@@ -1,10 +1,15 @@
 ---
 gsd_state_version: "1.0"
 milestone: v13.0
-milestone_name: CI turnaround
+current_phase: 32
+current_phase_name: Measured CI critical-path attribution
 status: planning
-last_updated: "2026-12-10T00:00:00.000Z"
+stopped_at: "Paused at v13.0/Phase 32: plan Phase 32 (measured CI critical-path attribution)"
+last_updated: "2026-12-10T19:51:57.138Z"
 last_activity: 2026-12-10
+last_activity_desc: v13.0 roadmap created; Phase 32 ready to plan
+state_head: dcb0f317aeacaf7e6fa33ba2cfd93c831f8bcde2
+milestone_name: CI turnaround
 progress:
   total_phases: 3
   completed_phases: 0
@@ -131,8 +136,8 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 | deferred_items | 11/deferred-items.md: Found in plan 04  - `diag.bankset_tracer` and `diag.bankset` both write `build/ci/tests/diag/bankset/32n/` and carry no resource lock, so under `ctest -j` one can read the other's `pixels.png` half written (`bankset --bankset-png ... png: chunk longer than the file`). Seen once in `cmake --workflow --preset ci`; passes alone and on rerun. Not caused by plan 04; a fix is a `RESOURCE_LOCK` or a separate output directory in `tests/diag/tests.cmake`.  Resolved in the gap round: `diag.bankset` now writes `build/<preset>/tests/diag/bankset-matrix/` and `diag.bankset_tracer` keeps `build/<preset>/tests/diag/bankset/`, so the two tests share no output file. | acknowledged; historical disposition retained | 2026-10-29 | v2.0 |
 
 ## Session Continuity
-Last session: 2026-12-10T00:00:00Z
-Stopped at: v13.0 roadmap created; Phase 32 ready to plan
+Last session: 2026-12-10T19:51:57.122Z
+Stopped at: Paused at v13.0/Phase 32: plan Phase 32 (measured CI critical-path attribution)
 Resume file: None
 
 Next action: plan Phase 32 (measured CI critical-path attribution) with `$gsd-plan-phase 32`.
