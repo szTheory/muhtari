@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v13.0
 milestone_name: CI turnaround
 status: planning
-last_updated: "2026-12-10T19:46:45.611Z"
+last_updated: "2026-12-10T00:00:00.000Z"
 last_activity: 2026-12-10
 progress:
-  total_phases: 0
+  total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -18,14 +18,14 @@ progress:
 ## Project Reference
 See [PROJECT.md](PROJECT.md), the grouped [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v12.0 archive](milestones/v12.0-ROADMAP.md). The completed v12.0 requirements and delivery records remain in the archive.
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** v12.0 shipped and archived; no successor scope is selected. The recommendation and strongest alternative are in the rolling product roadmap.
+**Current focus:** v13.0 CI turnaround is active. Phase 32 measures the Windows ARM64 critical path and sets a comparable baseline.
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-12-10 — Milestone v13.0 started
+Phase: 32 of 34 (Measured CI critical-path attribution)
+Plan: 0 of TBD in current phase
+Status: Ready to plan
+Last activity: 2026-12-10 — v13.0 roadmap created; Phase 32 ready to plan
 
 
 ## Performance Metrics
@@ -66,6 +66,11 @@ The plan durations below are GSD elapsed time, not only test-run time. The local
 - [Phase 31]: Require the missing-export negative control to match its specific CMake diagnostic.
 - [Phase 31]: Keep all fault injection in the staged test driver; leave the documented example and public API unchanged.
 - [Phase 31]: Require setup and result fault checks before emitting the staged quickstart success marker.
+- [v13.0]: Improve CI feedback time starting with measured Windows ARM64 critical-path attribution; do not presume a workflow edit.
+- [v13.0]: Preserve current and independent-base test inventories, fault controls, source identity, release equality, attestation and latest-install checks; reduce no required coverage.
+- [v13.0]: Make no timeout, cache, topology, parallelism, resource or membership change without comparable completed measurements; one sample cannot justify a structural change.
+- [v13.0]: Keep local `act`/local-runner preflight evidence distinct from hosted platform, permission, OIDC, artifact and release evidence.
+- [v13.0]: A documented no-change disposition is an acceptable milestone outcome when the measured evidence supports no safe reduction.
 
 ### Pending Todos
 The [Windows path follow-up](todos/completed/2026-11-17-define-extended-windows-output-path-support.md) was completed in Phase 29. Other todos/seeds retain their dispositions. Root remains canonical and older dirty worktrees require content/ancestry reconciliation before import. See [workspace reconciliation](debug/workspace-reconciliation-2026-11-10.md).
@@ -76,6 +81,7 @@ The [Windows path follow-up](todos/completed/2026-11-17-define-extended-windows-
 - The original Phase 27 PR 77 one-push observation cap is spent; it authorizes no further update or retry. The historical source-authorization claim on `2160cfd` remains unverified. Subsequent PR 77 merge and v0.17.0 release evidence do not reopen that scope; see the [v10.0 records](milestones/v10.0-phases/27-headless-developer-trace/).
 - v11.0 shipped as stable v0.18.0. PR #84 merged; final main CI [44627149615](https://github.com/szTheory/muhtari/actions/runs/44627149615) and Release [44627149696](https://github.com/szTheory/muhtari/actions/runs/44627149696) passed, with all 20 assets and the latest-install check. No owner-device or real-host run was required or claimed.
 - v12.0 shipped as stable v0.18.1. PR #85 merged as `3686819b`; release PR #86 merged as `a051a3b3`. Main CI [44726104022](https://github.com/szTheory/muhtari/actions/runs/44726104022), Release [44726103946](https://github.com/szTheory/muhtari/actions/runs/44726103946) and its latest-install check passed. The [v12.0 audit](v12.0-MILESTONE-AUDIT.md) retains the evidence and four non-blocking follow-ups; no owner-device or real-host run was required or claimed.
+- v13.0 is a small, bounded CI milestone: Phase 32 measurement, Phase 33 evidence-backed change or no-change, Phase 34 runbook and delivery. Windows ARM64 was the v11.0/v12.0 critical path (independent-base evidence about 25–27 minutes), but no per-test attribution yet supports a specific safe reduction.
 
 ## Deferred Items
 At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged; 51 earlier items remain suppressed with their original verdicts. Suppression expires if the artifact changes. At v11.0 close, no new items were acknowledged; at v10.0 close, two items were newly acknowledged; 50 earlier items remained suppressed. At v9.0 close, no new items were acknowledged. At v8.0 close, no new items were acknowledged; at v7.0 close, one debug-session item was newly acknowledged and 49 were carried forward. Its `unknown` verdict is preserved. Earlier disclosures from v3.0 and prior closes remain below.
@@ -125,13 +131,12 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 | deferred_items | 11/deferred-items.md: Found in plan 04  - `diag.bankset_tracer` and `diag.bankset` both write `build/ci/tests/diag/bankset/32n/` and carry no resource lock, so under `ctest -j` one can read the other's `pixels.png` half written (`bankset --bankset-png ... png: chunk longer than the file`). Seen once in `cmake --workflow --preset ci`; passes alone and on rerun. Not caused by plan 04; a fix is a `RESOURCE_LOCK` or a separate output directory in `tests/diag/tests.cmake`.  Resolved in the gap round: `diag.bankset` now writes `build/<preset>/tests/diag/bankset-matrix/` and `diag.bankset_tracer` keeps `build/<preset>/tests/diag/bankset/`, so the two tests share no output file. | acknowledged; historical disposition retained | 2026-10-29 | v2.0 |
 
 ## Session Continuity
-Last session: 2026-11-20T10:25:07Z
-Stopped at: Phase 31 verification and audit complete; corrected-head delivery pending
+Last session: 2026-12-10T00:00:00Z
+Stopped at: v13.0 roadmap created; Phase 32 ready to plan
 Resume file: None
 
-Next action: commit the reviewed correction and refreshed planning records, then update PR #85 and inspect its exact-head CI and Release results.
+Next action: plan Phase 32 (measured CI critical-path attribution) with `$gsd-plan-phase 32`.
 
 ## Operator Next Steps
 
-
-- Start the next milestone with $gsd-new-milestone
+- Plan and run Phase 32 with `$gsd-plan-phase 32`.

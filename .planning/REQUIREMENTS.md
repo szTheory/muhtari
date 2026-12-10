@@ -58,21 +58,21 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CIM-01 | TBD | Pending |
-| CIM-02 | TBD | Pending |
-| CIM-03 | TBD | Pending |
-| CIO-01 | TBD | Pending |
-| CIO-02 | TBD | Pending |
-| CIO-03 | TBD | Pending |
-| CIG-01 | TBD | Pending |
-| CIG-02 | TBD | Pending |
-| CID-01 | TBD | Pending |
-| CID-02 | TBD | Pending |
+| CIM-01 | Phase 32 | Pending |
+| CIM-02 | Phase 32 | Pending |
+| CIM-03 | Phase 32 | Pending |
+| CIO-01 | Phase 33 | Pending |
+| CIO-02 | Phase 33 | Pending |
+| CIO-03 | Phase 33 | Pending |
+| CIG-01 | Phase 33 | Pending |
+| CIG-02 | Phase 33 | Pending |
+| CID-01 | Phase 34 | Pending |
+| CID-02 | Phase 34 | Pending |
 
 **Coverage:**
 - v13.0 requirements: 10 total
-- Mapped to phases: 0 (filled by roadmap)
-- Unmapped: 10 ⚠️
+- Mapped to phases: 10
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-10*
