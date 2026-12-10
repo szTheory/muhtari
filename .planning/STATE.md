@@ -1,20 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v12.0
-milestone_name: First-use readiness
-status: Awaiting next milestone
-stopped_at: v12.0 archived; awaiting successor scope choice
-last_updated: "2026-11-20T12:19:14.892Z"
-last_activity: 2026-11-20
-last_activity_desc: Milestone v12.0 completed and archived
-state_head: a051a3b3e3da1464c92d1e8084465411cb1f228d
+milestone: v13.0
+milestone_name: CI turnaround
+status: planning
+last_updated: "2026-12-10T19:46:45.611Z"
+last_activity: 2026-12-10
 progress:
-  total_phases: 2
-  completed_phases: 2
-  total_plans: 3
-  completed_plans: 3
-  percent: 100
-current_phase: 31
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -26,10 +22,11 @@ See [PROJECT.md](PROJECT.md), the grouped [roadmap](ROADMAP.md), the [rolling pr
 
 ## Current Position
 
-Phase: Milestone v12.0 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-11-20 — Milestone v12.0 completed and archived
+Status: Defining requirements
+Last activity: 2026-12-10 — Milestone v13.0 started
+
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
