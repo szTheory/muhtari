@@ -185,9 +185,9 @@ leaked in, and read back with `config-get` (section 8).
 | `workflow.auto_advance`, `workflow._auto_chain_active` | false | Stops discuss, plan and execute from chaining |
 | `granularity` | coarse | About four phases per milestone |
 | `parallelization`, `workflow.use_worktrees` | false | A small, coupled codebase; no worktree paths in tracked files |
-| `runtime`, `model_profile`, `resolve_model_ids` | codex, adaptive, false | Owner choice (2026-10-29): Codex is active until switched again; role tiers select separate models. `inherit` is the fallback when one session model should drive every subagent |
-| `model_profile_overrides.codex` | opus gpt-6.1-sol; sonnet/haiku gpt-6-luna | Explicit project overrides are required: OpenGSD 1.19.0 ignores global model overrides when project config exists. The Claude install and its global overrides remain available |
-| `effort.routing_tier_defaults` | light xhigh, standard xhigh, heavy high | Owner's requested effort levels, also saved in the global defaults |
+| `runtime`, `model_profile`, `resolve_model_ids` | codex, adaptive, false | The owner selected Codex on 2026-12-14. The adaptive profile routes agents by role. |
+| `model_profile_overrides.codex` | light and standard `gpt-6-luna`, heavy `gpt-6.2-sol` | The adaptive profile uses the override keys `haiku`, `sonnet`, and `opus` for light, standard, and heavy respectively. |
+| `effort.routing_tier_defaults` | light `high`, standard `xhigh`, heavy `high` | Owner's requested effort levels |
 | `workflow.research`, `plan_check`, `verifier`, `code_review` | true | GSD's own research and checks before and after every phase |
 | `workflow.ui_phase`, `ui_safety_gate`, `ui_review`, `ai_integration_phase`, `api_coverage_gate`, `schema_push_detection`, `schema_drift_gate` | false | Written for web projects; they react to words like "screen" and "vector" |
 | `workflow.security_enforcement` | false | A web threat-model checklist; fuzz targets and sanitizer builds are requirements instead |

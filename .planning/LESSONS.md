@@ -1185,3 +1185,14 @@ cost and provenance, so no safe workflow change was justified. The active-run
 and completed-run efficiency checklist is now in `docs/maintaining.md`.
 
 Status: reproduced; v12 exact-source CI and Release confirmed.
+
+### Windows ARM64 shows where to profile publisher controls
+
+Across four full main CI runs and two stable Release runs, serial base CI
+testing consumed about 96–98% of the independent-base step. The publisher
+controls alone took 788–853 seconds and were the largest CTest case every
+time. The runner logs attribute the test, not its internal fault groups.
+Preserve the semantic controls and collect finer timing before changing
+their harness or the runner topology. The source-bound run and job URLs,
+matched fixtures and clocks are in the [v13.0 runbook method](../docs/maintaining.md#measuring-windows-arm64-feedback)
+and the Phase 32 baseline. Status: reproduced, GitHub-hosted Windows ARM64.

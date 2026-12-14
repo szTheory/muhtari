@@ -11,24 +11,24 @@ critical-path attribution, without weakening any required gate.
 
 ### Measurement
 
-- [ ] **CIM-01**: Capture source-bound timing for the Windows ARM64 current-build and independent-base jobs from real CI and Release runs — queue time, critical path, job and step durations, and any cancelled work — with run URLs and exact source identities.
-- [ ] **CIM-02**: Attribute the independent-base comparison to its slowest stages or cases and classify each as reducible work or fixed cost, with evidence rather than assumption.
-- [ ] **CIM-03**: Establish a comparable baseline and a success metric (for example critical-path minutes across several runs) before any workflow change.
+- [x] **CIM-01**: Capture source-bound timing for the Windows ARM64 current-build and independent-base jobs from real CI and Release runs — queue time, critical path, job and step durations, and any cancelled work — with run URLs and exact source identities.
+- [x] **CIM-02**: Attribute the independent-base comparison to its slowest stages or cases and classify each as reducible work or fixed cost, with evidence rather than assumption.
+- [x] **CIM-03**: Establish a comparable baseline and a success metric (for example critical-path minutes across several runs) before any workflow change.
 
 ### Optimization
 
-- [ ] **CIO-01**: Implement at least one safe, evidence-backed reduction to the measured critical path, or record a documented no-change disposition when no safe reduction is supported.
-- [ ] **CIO-02**: Verify any change with before/after measurements across comparable runs rather than a single sample.
-- [ ] **CIO-03**: Use compatible local `act` or local-runner preflight where it shortens feedback, keeping its evidence distinct from hosted platform, permission, OIDC, artifact and release evidence.
+- [x] **CIO-01**: Implement at least one safe, evidence-backed reduction to the measured critical path, or record a documented no-change disposition when no safe reduction is supported.
+- [x] **CIO-02**: Verify any change with before/after measurements across comparable runs rather than a single sample.
+- [x] **CIO-03**: Use compatible local `act` or local-runner preflight where it shortens feedback, keeping its evidence distinct from hosted platform, permission, OIDC, artifact and release evidence.
 
 ### Guardrails
 
-- [ ] **CIG-01**: Preserve current and independent-base test inventories, fault controls, source identity, release equality, attestation and latest-install checks.
-- [ ] **CIG-02**: Make no timeout, cache, topology, parallelism, resource or membership change without comparable completed measurements, and reduce no required coverage.
+- [x] **CIG-01**: Preserve current and independent-base test inventories, fault controls, source identity, release equality, attestation and latest-install checks.
+- [x] **CIG-02**: Make no timeout, cache, topology, parallelism, resource or membership change without comparable completed measurements, and reduce no required coverage.
 
 ### Documentation and delivery
 
-- [ ] **CID-01**: Update `docs/maintaining.md` and any tuning record with the measured method, findings and disposition.
+- [x] **CID-01**: Update `docs/maintaining.md` and any tuning record with the measured method, findings and disposition.
 - [ ] **CID-02**: Finish with a green `main` and the normal release and publication checks at the milestone delivery point.
 
 ## Future Requirements
@@ -58,15 +58,15 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CIM-01 | Phase 32 | Pending |
-| CIM-02 | Phase 32 | Pending |
-| CIM-03 | Phase 32 | Pending |
-| CIO-01 | Phase 33 | Pending |
-| CIO-02 | Phase 33 | Pending |
-| CIO-03 | Phase 33 | Pending |
-| CIG-01 | Phase 33 | Pending |
-| CIG-02 | Phase 33 | Pending |
-| CID-01 | Phase 34 | Pending |
+| CIM-01 | Phase 32 | Complete |
+| CIM-02 | Phase 32 | Complete |
+| CIM-03 | Phase 32 | Complete |
+| CIO-01 | Phase 33 | Complete |
+| CIO-02 | Phase 33 | Complete |
+| CIO-03 | Phase 33 | Complete |
+| CIG-01 | Phase 33 | Complete |
+| CIG-02 | Phase 33 | Complete |
+| CID-01 | Phase 34 | Complete |
 | CID-02 | Phase 34 | Pending |
 
 **Coverage:**

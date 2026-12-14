@@ -1,6 +1,6 @@
 {
   "model_profile": "adaptive",
-  "runtime": "claude",
+  "runtime": "codex",
   "model_profile_overrides": {
     "claude": {
       "opus": "opus",
@@ -95,8 +95,8 @@
   "resolve_model_ids": false,
   "effort": {
     "routing_tier_defaults": {
-      "light": "low",
-      "standard": "medium",
+      "light": "high",
+      "standard": "xhigh",
       "heavy": "high"
     }
   },

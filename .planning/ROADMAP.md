@@ -18,17 +18,17 @@
 
 ## Current position
 
-v13.0 CI turnaround is active. Phase 32 measures the Windows ARM64 critical path
-and sets a comparable baseline; Phase 33 lands a safe, evidence-backed reduction
-or records a documented no-change disposition; Phase 34 documents the method and
-delivers with green `main` and the normal release checks. Existing quality,
-release and installation gates stay intact throughout.
+v13.0 local work is verified. Phases 32 and 33 attributed the Windows ARM64
+critical path and recorded a no-change disposition. Phase 34's runbook passed
+local verification. Exact-source main CI, stable publication and latest-install
+remain the shipping gate before milestone closure.
+
 
 ## Phases
 
-- [ ] **Phase 32: Measured CI critical-path attribution** - Capture source-bound Windows ARM64 current-build and independent-base timing, attribute the slowest work, and set a comparable multi-run baseline.
-- [ ] **Phase 33: Evidence-backed CI change or no-change** - Land at least one safe measured reduction, or record a documented no-change disposition, with every guardrail preserved.
-- [ ] **Phase 34: Runbook, delivery and green main** - Document the measured method and disposition, then deliver with green `main` and the normal release and installation checks.
+- [x] **Phase 32: Measured CI critical-path attribution** - Capture source-bound Windows ARM64 current-build and independent-base timing, attribute the slowest work, and set a comparable multi-run baseline.
+- [x] **Phase 33: Evidence-backed CI change or no-change** - Land at least one safe measured reduction, or record a documented no-change disposition, with every guardrail preserved.
+- [x] **Phase 34: Runbook, delivery and green main** - Document the measured method and disposition, then deliver with green `main` and the normal release and installation checks.
 
 <details>
 <summary>✅ v12.0 — First-use readiness (phases 30–31) — SHIPPED 2026-11-20</summary>
@@ -70,7 +70,10 @@ Earlier phase and milestone detail is preserved in the linked archives and
   1. Source-bound timing receipts capture queue, critical path, job and step durations, and cancelled work for the Windows ARM64 current-build and independent-base jobs from real CI and Release runs, with run URLs and exact source identities.
   2. The independent-base comparison is attributed to its slowest stages or cases, and each is classified as reducible work or fixed cost from evidence rather than assumption.
   3. A comparable baseline and an explicit success metric (for example critical-path minutes across several runs) are recorded before any workflow change.
-**Plans**: TBD
+**Plans:** 1/1 plan complete
+
+Plans:
+- [x] 32-01-PLAN.md — Measure and attribute hosted timing
 
 ### Phase 33: Evidence-backed CI change or no-change
 **Goal**: The measured critical path improves through at least one safe, evidence-backed reduction, or the milestone records a reasoned no-change disposition, with every current, independent-base, release and installation gate preserved.
@@ -81,7 +84,10 @@ Earlier phase and milestone detail is preserved in the linked archives and
   2. Any change is verified by before/after measurements across comparable runs rather than a single sample.
   3. Current and independent-base test inventories, fault controls, source identity, release equality, attestation and latest-install checks still pass; no timeout, cache, topology, parallelism, resource or membership change is made without comparable completed measurements, and no required coverage is reduced.
   4. Any compatible local `act` or local-runner preflight used is recorded as separate local evidence, distinct from hosted platform, permission, OIDC, artifact and release evidence.
-**Plans**: TBD
+**Plans:** 1/1 plan complete
+
+Plans:
+- [x] 33-01-PLAN.md — Review safe reductions and verify preserved gates
 
 ### Phase 34: Runbook, delivery and green main
 **Goal**: The measured method, findings and disposition are durable maintainer documentation, and the milestone closes through the normal delivery path with green `main` and release checks.
@@ -91,12 +97,15 @@ Earlier phase and milestone detail is preserved in the linked archives and
   1. `docs/maintaining.md` and any tuning record describe the measurement method, findings and final disposition accurately enough for the next maintainer to repeat them.
   2. `main` CI is green on the delivered source.
   3. The normal release and publication checks pass at the milestone delivery point, including latest-install verification.
-**Plans**: TBD
+**Plans:** 1/1 plan complete
+
+Plans:
+- [x] 34-01-PLAN.md — Document and verify the CI timing runbook
 
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 32. Measured CI critical-path attribution | 0/TBD | Not started | - |
-| 33. Evidence-backed CI change or no-change | 0/TBD | Not started | - |
-| 34. Runbook, delivery and green main | 0/TBD | Not started | - |
+| 32. Measured CI critical-path attribution | 1/1 | Complete | 2026-12-14 |
+| 33. Evidence-backed CI change or no-change | 1/1 | Complete | 2026-12-14 |
+| 34. Runbook, delivery and green main | 1/1 | Complete | 2026-12-14 |
