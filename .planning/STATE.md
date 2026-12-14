@@ -1,33 +1,32 @@
 ---
 gsd_state_version: "1.0"
-milestone: v13.0
-status: Awaiting next milestone
-stopped_at: v13.0 delivered and archived
-last_updated: "2026-12-14T20:53:13Z"
+milestone: v14.0
+milestone_name: Gameplay replay qualification
+status: planning
+last_updated: "2026-12-14T22:26:31.089Z"
 last_activity: 2026-12-14
-last_activity_desc: Milestone v13.0 completed and archived
-state_head: 059912fdcfa2b050b9cb7ce8198f602372306e53
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 3
-  completed_plans: 3
-milestone_name: CI turnaround
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
 
 ## Project Reference
-See [PROJECT.md](PROJECT.md), the grouped [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v12.0 archive](milestones/v12.0-ROADMAP.md). The completed v12.0 requirements and delivery records remain in the archive.
+See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v13.0 archive](milestones/v13.0-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** v13.0 is delivered and archived. No successor is selected. See the [v13.0 audit](milestones/v13.0-MILESTONE-AUDIT.md) and [successor recommendation](research/next-milestone/2026-12-14-v13.0-successor-review.md).
+**Current focus:** v14.0 will qualify one finite Atari 7800 gameplay replay and record a go/no-go on its readiness. See the [successor review](research/next-milestone/2026-12-14-v13.0-successor-review.md).
 
 ## Current Position
 
-Phase: Milestone v13.0 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-14 — Milestone v13.0 completed and archived
+Status: Defining requirements
+Last activity: 2026-12-14 — Milestone v14.0 started
+
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
@@ -136,7 +135,4 @@ Last session: 2026-12-14T20:53:13Z
 Stopped at: v13.0 delivered and archived
 Resume file: None
 
-Next action: select the next scope with `$gsd-new-milestone`. The
-[successor review](research/next-milestone/2026-12-14-v13.0-successor-review.md) recommends one finite gameplay replay
-qualification and presents publisher fault-harness profiling as the strongest
-alternative.
+Next action: define the requirements and roadmap for v14.0.
