@@ -37,13 +37,15 @@ fixture distribution route, with attribution and CI handling compatible
 with the repository's admission policy. A route that retains only a
 pinned artifact in CI requires evidence for that specific route. Public
 gameplay media would require its own applicable terms. The phase kept the
-test bytes and captures in disposable local storage. [Asset policy](../../../ASSET_POLICY.md#2-allowed-when-listed-in-testsromsmanifesttxt)
+test bytes and captures in disposable local storage. [Asset policy](../../../../ASSET_POLICY.md#2-allowed-when-listed-in-testsromsmanifesttxt)
 
 ## Finite scenario
 
 Start a fresh NTSC load with no BIOS file, restored state, persistent save
-or expansion. Keep both ports ProLine, P2 neutral and both console
-difficulty switches at B. In Muhtari use `boot fast`. Frame numbers are
+or expansion. Keep both ports configured for ProLine input and P2 neutral. In Muhtari
+use `boot fast` and set both difficulty switches to B. In ProSystem
+leave all console inputs neutral and use its fresh-load defaults.
+The reference console switch bits were not probed. Frame numbers are
 one-based emulator calls and apply within each host. Observe the title
 at frame 80 in the reference, setup with one player, Normal bots, Foundry
 and first to three wins after the first press, then the running round by
@@ -64,7 +66,7 @@ at the corresponding observation. The tile and P1 movement distinguish
 the event from autonomous bot action, title animation and passive progress.
 The single-frame change is the only input difference.
 
-For Muhtari, use the [version 1 movie format](../../../docs/runner.md#movies).
+For Muhtari, use the [version 1 movie format](../../../../docs/runner.md#movies).
 The first line is `muhtari-movie 1`; then, in order, use `port1 proline`,
 `port2 proline`, `region ntsc`, `boot fast` and `rom-sha256` followed
 by the payload digest. Emit exactly 315 rows with a final newline and

@@ -1,7 +1,7 @@
 # Phase 35 discussion
 
 The autonomous phase used the approved qualification scope and the
-[decision brief](../../research/fan-out/prompt.txt). The choices below govern
+[decision brief](../../../research/fan-out/prompt.txt). The choices below govern
 one experiment and can be changed in the planning record.
 
 ## Decided autonomously

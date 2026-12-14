@@ -7,6 +7,7 @@ requirements-completed:
   - REPLAY-01
   - REPLAY-02
   - REPLAY-03
+  - REPLAY-04
 coverage:
   - id: REPLAY-01
     description: "Pinned TIA release and assessed proposed fixture permission"
@@ -33,12 +34,12 @@ coverage:
       status: pass
     human_judgment: false
   - id: REPLAY-04
-    description: "Recorded no-go and revisit condition, with delivery receipt due after merge"
+    description: "Recorded no-go and revisit condition, with green exact-source main delivery"
     requirement: REPLAY-04
     verification:
       kind: other
-      ref: "35-QUALIFICATION.md, Revisit condition"
-      status: pending
+      ref: "35-QUALIFICATION.md and 35-DELIVERY.md"
+      status: pass
     human_judgment: false
 ---
 
@@ -48,6 +49,5 @@ The [qualification](35-QUALIFICATION.md) records one exact TIA release, the
 boot-to-game script and the result of independently omitting one input.
 The event passed. Permission for the proposed fixture remains missing.
 
-Local verification is recorded in the [review](35-REVIEW.md). REPLAY-04's
-hosted clause remains pending until the merged source CI and Release
-evaluation are recorded at closeout.
+Local verification is recorded in the [review](35-REVIEW.md). The [delivery receipt](35-DELIVERY.md) records green CI and
+Release evaluation on the merged source.
