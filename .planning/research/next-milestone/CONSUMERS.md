@@ -5,7 +5,13 @@ read_when: "Selecting Muhtari's successor milestone or deciding whether a consum
 updated: 2026-11-11
 ---
 
-# Consumer boundaries and next Muhtari scope
+# Consumer boundaries and next Muhtari scope — historical snapshot
+
+> **Snapshot status (2026-11-20):** This review describes consumer and sibling
+> evidence inspected on 2026-11-11. Its YM2151 recommendation was adopted and
+> shipped in v6.0, so it is not a current successor candidate. Recheck its
+> sibling checkout claims before relying on them. The current successor
+> comparison is in [the 2026-11-20 review](2026-11-20-successor-review.md).
 
 ## Recommendation
 

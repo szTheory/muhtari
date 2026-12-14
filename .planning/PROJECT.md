@@ -40,6 +40,27 @@ and [archived phase records](milestones/v12.0-phases/) retain the acceptance
 evidence. The earlier [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md) and
 [phase records](milestones/v11.0-phases/) remain available.
 
+## Current Milestone: v13.0 CI turnaround
+
+**Goal:** Shorten CI feedback time, starting with measured Windows ARM64
+critical-path attribution, by landing a safe, evidence-backed reduction — or a
+documented no-change disposition when the existing gates cannot be made faster
+safely — while preserving every current, independent-base, release and
+installation gate.
+
+**Target features:**
+- Source-bound stage and per-case timing attribution for the Windows ARM64
+  current-build and independent-base jobs, with run receipts and a comparable
+  baseline.
+- Identification of the slowest attributable steps and whether each is reducible
+  or fixed cost.
+- At least one safe, measured reduction, or a documented no-change result, with
+  before/after evidence across comparable runs rather than a single sample.
+- Preserved test and fault inventories, source identity, release equality,
+  attestation and latest-install coverage; no unsupported timeout, cache,
+  topology, parallelism or membership change.
+- Updated maintainer runbook and a green `main` at milestone end.
+
 ## Completed Milestone: v12.0 First-use readiness
 
 **Outcome:** Stable v0.18.1 now has accurate first-use paths for players, `muhtari-run` users and C host integrators. The milestone updates docs and test coverage without changing emulation behavior, public API/ABI or package format.
@@ -365,9 +386,9 @@ Next separate command: $gsd-ship 11; milestone audit/archive follows shipping.
 
 ### Active
 
-No next-milestone requirements are selected. The nine unmet v3.0 requirements
-remain deferred with their original evidence and stops; see the
-[v3.0 audit](milestones/v3.0-MILESTONE-AUDIT.md).
+v13.0 CI turnaround requirements are defined in [REQUIREMENTS.md](REQUIREMENTS.md).
+The nine unmet v3.0 requirements remain deferred with their original evidence and
+stops; see the [v3.0 audit](milestones/v3.0-MILESTONE-AUDIT.md).
 
 ### Out of Scope
 
@@ -524,4 +545,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-20 after v12.0 milestone closeout*
+*Last updated: 2026-12-10 after v13.0 milestone start*

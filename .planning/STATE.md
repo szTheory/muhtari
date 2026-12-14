@@ -1,20 +1,21 @@
 ---
 gsd_state_version: "1.0"
-milestone: v12.0
-milestone_name: First-use readiness
-status: Awaiting next milestone
-stopped_at: v12.0 archived; awaiting successor scope choice
-last_updated: "2026-11-20T12:19:14.892Z"
-last_activity: 2026-11-20
-last_activity_desc: Milestone v12.0 completed and archived
-state_head: a051a3b3e3da1464c92d1e8084465411cb1f228d
+milestone: v13.0
+current_phase: 34
+current_phase_name: Runbook, delivery and green main
+status: verifying
+stopped_at: v13.0 local verification complete; hosted delivery pending
+last_updated: "2026-12-14T19:07:34Z"
+last_activity: 2026-12-14
+last_activity_desc: Windows ARM64 timing and no-change disposition documented; candidate ready for delivery
+state_head: a51491a05baf5b59197b8faa01bd671ef6d6deb8
+milestone_name: CI turnaround
 progress:
-  total_phases: 2
-  completed_phases: 2
+  total_phases: 3
+  completed_phases: 3
   total_plans: 3
   completed_plans: 3
   percent: 100
-current_phase: 31
 ---
 
 # Project State
@@ -22,14 +23,15 @@ current_phase: 31
 ## Project Reference
 See [PROJECT.md](PROJECT.md), the grouped [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v12.0 archive](milestones/v12.0-ROADMAP.md). The completed v12.0 requirements and delivery records remain in the archive.
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** v12.0 shipped and archived; no successor scope is selected. The recommendation and strongest alternative are in the rolling product roadmap.
+**Current focus:** v13.0 local phase work is verified. The ARM64 baseline and no-change decision are documented. Exact-source main CI, publication and latest-install still gate delivery.
 
 ## Current Position
 
-Phase: Milestone v12.0 complete
-Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-11-20 — Milestone v12.0 completed and archived
+Phase: 34 of 34 (Runbook, delivery and green main)
+Plan: 1 of 1 locally verified
+Status: Ready to ship; CID-02 pending hosted evidence
+Last activity: 2026-12-14 — baseline, disposition and runbook verified
+
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
@@ -69,6 +71,11 @@ The plan durations below are GSD elapsed time, not only test-run time. The local
 - [Phase 31]: Require the missing-export negative control to match its specific CMake diagnostic.
 - [Phase 31]: Keep all fault injection in the staged test driver; leave the documented example and public API unchanged.
 - [Phase 31]: Require setup and result fault checks before emitting the staged quickstart success marker.
+- [v13.0]: Improve CI feedback time starting with measured Windows ARM64 critical-path attribution; do not presume a workflow edit.
+- [v13.0]: Preserve current and independent-base test inventories, fault controls, source identity, release equality, attestation and latest-install checks; reduce no required coverage.
+- [v13.0]: Make no timeout, cache, topology, parallelism, resource or membership change without comparable completed measurements; one sample cannot justify a structural change.
+- [v13.0]: Keep local `act`/local-runner preflight evidence distinct from hosted platform, permission, OIDC, artifact and release evidence.
+- [v13.0]: A documented no-change disposition is an acceptable milestone outcome when the measured evidence supports no safe reduction.
 
 ### Pending Todos
 The [Windows path follow-up](todos/completed/2026-11-17-define-extended-windows-output-path-support.md) was completed in Phase 29. Other todos/seeds retain their dispositions. Root remains canonical and older dirty worktrees require content/ancestry reconciliation before import. See [workspace reconciliation](debug/workspace-reconciliation-2026-11-10.md).
@@ -79,6 +86,7 @@ The [Windows path follow-up](todos/completed/2026-11-17-define-extended-windows-
 - The original Phase 27 PR 77 one-push observation cap is spent; it authorizes no further update or retry. The historical source-authorization claim on `2160cfd` remains unverified. Subsequent PR 77 merge and v0.17.0 release evidence do not reopen that scope; see the [v10.0 records](milestones/v10.0-phases/27-headless-developer-trace/).
 - v11.0 shipped as stable v0.18.0. PR #84 merged; final main CI [44627149615](https://github.com/szTheory/muhtari/actions/runs/44627149615) and Release [44627149696](https://github.com/szTheory/muhtari/actions/runs/44627149696) passed, with all 20 assets and the latest-install check. No owner-device or real-host run was required or claimed.
 - v12.0 shipped as stable v0.18.1. PR #85 merged as `3686819b`; release PR #86 merged as `a051a3b3`. Main CI [44726104022](https://github.com/szTheory/muhtari/actions/runs/44726104022), Release [44726103946](https://github.com/szTheory/muhtari/actions/runs/44726103946) and its latest-install check passed. The [v12.0 audit](v12.0-MILESTONE-AUDIT.md) retains the evidence and four non-blocking follow-ups; no owner-device or real-host run was required or claimed.
+- v13.0 is a small, bounded CI milestone: Phase 32 measurement, Phase 33 evidence-backed change or no-change, Phase 34 runbook and delivery. Windows ARM64 was the v11.0/v12.0 critical path (independent-base evidence about 25–27 minutes), but no per-test attribution yet supports a specific safe reduction.
 
 ## Deferred Items
 At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged; 51 earlier items remain suppressed with their original verdicts. Suppression expires if the artifact changes. At v11.0 close, no new items were acknowledged; at v10.0 close, two items were newly acknowledged; 50 earlier items remained suppressed. At v9.0 close, no new items were acknowledged. At v8.0 close, no new items were acknowledged; at v7.0 close, one debug-session item was newly acknowledged and 49 were carried forward. Its `unknown` verdict is preserved. Earlier disclosures from v3.0 and prior closes remain below.
@@ -128,13 +136,13 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 | deferred_items | 11/deferred-items.md: Found in plan 04  - `diag.bankset_tracer` and `diag.bankset` both write `build/ci/tests/diag/bankset/32n/` and carry no resource lock, so under `ctest -j` one can read the other's `pixels.png` half written (`bankset --bankset-png ... png: chunk longer than the file`). Seen once in `cmake --workflow --preset ci`; passes alone and on rerun. Not caused by plan 04; a fix is a `RESOURCE_LOCK` or a separate output directory in `tests/diag/tests.cmake`.  Resolved in the gap round: `diag.bankset` now writes `build/<preset>/tests/diag/bankset-matrix/` and `diag.bankset_tracer` keeps `build/<preset>/tests/diag/bankset/`, so the two tests share no output file. | acknowledged; historical disposition retained | 2026-10-29 | v2.0 |
 
 ## Session Continuity
-Last session: 2026-11-20T10:25:07Z
-Stopped at: Phase 31 verification and audit complete; corrected-head delivery pending
+Last session: 2026-12-14T19:07:34Z
+Stopped at: Phase 34 local verification passed; v13.0 delivery pending
 Resume file: None
 
-Next action: commit the reviewed correction and refreshed planning records, then update PR #85 and inspect its exact-head CI and Release results.
+Next action: ship the verified candidate with `$gsd-ship 34` and inspect
+exact-source CI, stable Release, package and latest-install receipts.
 
 ## Operator Next Steps
 
-
-- Start the next milestone with $gsd-new-milestone
+- The agent owns normal delivery and then archives the milestone once CID-02 passes.

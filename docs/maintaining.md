@@ -281,6 +281,46 @@ evidence across runs before changing workflow structure, caches or deadlines.
 See [Local GitHub Actions preflight](#local-github-actions-preflight) for when
 `act` can shorten feedback and which hosted results it cannot establish.
 
+### Measuring Windows ARM64 feedback
+
+Use successful full runs with the same trigger, Windows ARM64 image and
+toolchain, test configuration, fixture signatures and test inventory. Keep PR,
+direct main CI and stable Release measurements distinct, and record cancelled
+or skipped work with its outcome. In a disposable directory, capture the run
+and the Windows ARM64 job before comparing times:
+
+```sh
+gh run view "$RUN_ID" --json attempt,event,createdAt,startedAt,headSha,jobs,url,status,conclusion > run.json
+gh run download "$RUN_ID" --name quality-windows-arm64 --dir arm64-quality
+gh run view "$RUN_ID" --job "$ARM64_JOB_ID" --log > arm64-job.log
+```
+
+Check each command's exit status before reading its output. Take
+`ARM64_JOB_ID` from the attempt's jobs, using `build (windows-arm64)` for
+direct CI or `release-ci / build (windows-arm64)` for stable Release.
+Compare the quality artifacts' producer URL, candidate and base SHAs,
+`quality-base-sha.txt` and environments. Use the artifact's built SHA for a
+PR merge checkout or called Release job. For stable Release, corroborate it
+with the immutable release tag. The run head alone may refer to another tree.
+
+Record run creation to workflow start for the visible start delay, and record
+job start and finish separately. Job start delay can include predecessor work.
+Follow workflow dependencies when identifying the last contributing job.
+For direct CI, use creation to successful `CI required`. Release waits for full
+reusable CI and separate release equality before publication. Record the
+publication job and latest-install completion separately.
+
+On the ARM64 job, record `Build, test, package` and `Quality observations and
+independent base` as distinct steps. Use the job log's candidate and base
+CTest totals and named case timings to attribute the expensive work. The
+six-run reference found about 43–45 minutes to direct CI required success
+and 51–52 minutes to stable latest-install. The base CI test pass took
+about 24–26 minutes, including about 13–14 minutes in publisher fault
+controls. Those controls are the first profiling target. The measurements
+support keeping the existing workflow and fault coverage. Compare the same
+endpoint and attributable stage over multiple matching runs before accepting
+a speedup.
+
 Final source acceptance uses the pull request's genuine stable `main` base. Await the push, verify the
 advertised branch SHA, and retain the run attempt, source head, tested merge commit and base separately.
 A dispatch that repeats one source does not establish phase-versus-base performance. Complete tracked

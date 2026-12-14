@@ -98,6 +98,11 @@ the [complete embedding API guide](docs/embedding.md).
 - [docs/compatibility.md](docs/compatibility.md): which games and test ROMs run, generated from the compatibility ledger.
 - [docs/testing.md](docs/testing.md): building, testing and the checks CI runs.
 
+For cross-core hosting and native or browser consumers, see the companion
+[LibFuturo project](https://github.com/szTheory/libfuturo). It uses Muhtari's C
+API and owns host and player responsibilities; Muhtari remains the Atari 7800
+core, runner and libretro adapter.
+
 ## Legal
 
 muhtari ships no game, BIOS or high-score-cartridge images. See [PROVENANCE.md](PROVENANCE.md) for how code from

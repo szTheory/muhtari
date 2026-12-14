@@ -162,34 +162,75 @@ verification passed. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md)
 records exact-source receipts, remaining follow-ups and the measured CI/CD
 review. No owner-device or RetroArch host result is claimed.
 
-## Immediate recommendation — qualify one finite gameplay replay
+## Immediate recommendation — improve CI turnaround, starting with Windows ARM64
 
-Recommend a bounded qualification milestone for one named, player-visible
-gameplay scenario using existing movie and runner support. First identify an
-exact fixture with documented distribution/use rights and an independent
-expected in-game state or event; record region, device and bounded input. If
-those prerequisites cannot be met, return NO-GO without implementing a replay
-or turning the 201 unevaluated compatibility rows into presumed defects. A
-successful emulator recording alone is not an independent oracle, and frame or
-audio hashes do not establish broad gameplay compatibility. The [2026-11-19
-successor review](research/next-milestone/2026-11-19-successor-review.md)
-contains the earlier evidence and reopen conditions.
+The owner reports playing commercial games with Muhtari without issue
+(2026-11-20). This is direct experience, but no titles, host configuration or
+session evidence were captured. It lowers the immediate priority of a generic
+gameplay-replay milestone; it does not change the compatibility ledger or
+establish broad title support. No reproducible accuracy defect is currently
+named, but the owner identifies slow CI as an important iteration target.
 
-**Strongest alternative — bounded Windows ARM64 CI profiling.** Latest main CI
-and Release still show independent-base evidence as the longest measured step
-(about 26 minutes), with zero workflow queue and no cancelled jobs. The v12
-review found no safe change: parallelizing that work could increase runner
-cost and would alter evidence provenance. Select profiling only if comparable
-runs or existing stage data can isolate a repeatable cost, and preserve all
-current test, fault, source-identity, Release and install checks. Use compatible
-`act` or cheap local checks for feedback where useful; see the [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review)
-and [maintainer preflight](../docs/maintaining.md#local-github-actions-preflight).
+Recommend v13.0 focus on shortening CI feedback time, starting with measured
+Windows ARM64 critical-path attribution. Seek a concrete safe reduction while
+preserving current and independent-base test inventories, fault controls,
+source identity, Release and installation evidence. The existing 25–27 minute
+independent-base stage is measured, but no safe optimization has been isolated;
+profile first, implement only an evidence-backed improvement, and report a
+no-change result if the existing gates cannot be made faster safely. Continue
+normal maintenance and source-bound release checks.
 
-These are recommendations, not a selected scope. The owner selects the next
-milestone; no next-milestone requirements are active. Existing exclusions and
-stops remain: nine deferred v3.0 requirements, the denied Phase 12 request, the
-spent Phase 14 host scope, GameDrive NO-GO, and sibling-owned browser/player
-work.
+The [2026-11-20 successor review](research/next-milestone/2026-11-20-successor-review.md)
+records the owner's priorities, current evidence limits, remaining candidate
+areas and why the ranking changed.
+
+### Small v12.0 follow-ups
+
+The v12.0 audit lists three narrow documentation/coverage follow-ups and one
+pre-existing whitespace item: compare the extracted `.info` payload with
+generated metadata, assert the libretro 2600-refusal log, add a direct
+source-at-release-tag step to the C quickstart, and preserve/resolve the old
+Phase 30 whitespace record. These did not break shipped flows. Fold the first
+three into a targeted maintenance change when the related files are next
+touched; do not turn them into a broad rewrite.
+
+### Next and long-term candidates
+
+- **Finite gameplay replay:** preferred follow-up after CI turnaround. The owner
+  wants this feature and is open to a strong homebrew fixture. Research one game
+  with objective recognition, attractive motion and explicit rights for the
+  fixture and any public gameplay capture. Use existing movie/runner support
+  where possible; if the independent expected outcome cannot be established,
+  keep the scope at NO-GO. The [2026-11-20 candidate review](research/homebrew-showcase-candidates-2026-11-20.md)
+  identifies free-to-obtain candidates but clears none for ROM redistribution
+  or public GIF use.
+- **Code craft kaizen:** ongoing across milestones, with a repository-wide
+  quality inventory and bounded fixes in the highest-impact areas. Assess
+  correctness, determinism/bounds, security/provenance, performance, portability,
+  architecture, API/state compatibility, test independence, code readability,
+  documentation, build/release operations and dependency cost. Reuse the
+  existing joy-to-read style contract and weakest-dimension loop; do not add
+  scoring or line-count quotas.
+- **Brand and companion showcase:** once the owner provides the proposed brand
+  book/logo, explore a polished README and a distinct project website for
+  discovery, trust and lawful game showcases. The site should complement rather
+  than repeat technical docs; define its audience, evidence, content rights,
+  upkeep and evaluation signals before implementation. GitHub stars, traffic
+  and users remain hypotheses, not guaranteed outcomes. The candidate review
+  records that commercial game clips need a publisher policy or permission for
+  reliable clearance; fair use is case-specific and YouTube examples are not
+  permission evidence.
+- **Accuracy, new hardware, tools and ports:** keep behind a named player need,
+  lawful independent evidence, a source-qualified hardware contract, a
+  demonstrated developer workflow, or measured target budgets. GameDrive stays
+  NO-GO, BupChip lacks a qualified profile, and browser/player-host work remains
+  with LibFuturo and Playstead.
+
+Windows ARM64 CI turnaround is the recommended v13.0 scope; gameplay replay is
+the preferred follow-up, with code craft ongoing and the showcase/site later.
+The owner has not yet confirmed the v13.0 scope. Existing limits remain: nine
+deferred v3.0 requirements, the denied Phase 12 request, spent Phase 14 host
+scope, GameDrive NO-GO, and sibling-owned browser/player work.
 
 ## Qualification gates and standing exclusions
 
@@ -273,6 +314,23 @@ Inspection sources in the sibling checkout: `docs/browser-host.md`,
 `.planning/workstreams/browser-host/MILESTONE-CONTEXT.md`. No sibling edits,
 builds, host runs or CI were performed.
 
+### Current sibling check — inspected 2026-11-20
+
+Read-only inspection at LibFuturo commit
+`cef893e39ad5e4c5aa9b09bf37059b12bf1f2883` found a dirty checkout with active
+changes across several independent workstreams. The browser-host workstream is
+v2.2, stopped at its single Firefox trusted-input attempt; a local harness
+ordering fix passed its regression checks, but the browser was not retried and
+HOST-10/VERIFY-05 remain unqualified. A separate Nov 19 LibFuturo review routes
+its next independent work to that project. This confirms browser-host and
+player work remain sibling-owned; it does not establish a Muhtari API/package
+gap or browser qualification. The inspection read the sibling state and review
+only; it did not change files, run checks or touch the dirty work.
+
+The older Nov 11 consumer and browser findings above remain a historical
+snapshot. Use the [2026-11-20 successor review](research/next-milestone/2026-11-20-successor-review.md)
+for the current Muhtari scope comparison.
+
 ## Mid — measured accuracy and qualified hardware
 
 Broader hardware such as BupChip, composite filtering, or other boards follows
@@ -314,6 +372,9 @@ example; reproduce sibling lessons locally before adopting them.
 | 2026-11-18 | Reconciled the v10.0 archive, refreshed the successor recommendation and selected v11.0 | v10.0 shipped as v0.17.0 and PR #80 archived it. The trace exposed one safe but user-visible Windows path false-positive; the owner selected end-to-end explicit extended-path support and correction of the deferred-register counts during tune-up. A clear refusal was the lower-risk alternative. A finite gameplay set remains unready without named lawful inputs and independent outcomes. |
 | 2026-11-19 | Shipped and archived v11.0; refreshed the successor recommendation | v0.18.0, exact-source main CI/Release and latest-install passed. Windows ARM64 and its independent-base comparison are measured cost centers, but no per-test profile supports a safe shortcut. Prefer one lawful gameplay replay scenario when its fixture rights and independent outcome are qualified; otherwise keep scope unselected. |
 | 2026-11-19 | Selected v12.0 first-use readiness after the owner prioritized product maturity and approachable onboarding | Current source inspection found a README that stops at the test card, stale Phase 25 links, and persona horizons that predate the current product. Refresh user jobs and verify first-use paths for RetroArch, the runner and the installed C package; keep gameplay replay next until its rights/oracle gate closes. Mid/Long remain directional: accuracy and hardware need qualified sources/fixtures, while tools and ports need demonstrated users and measured budgets. |
+| 2026-11-20 | Reconciled v12.0 shipment and refreshed v13.0 successor candidates | v0.18.1 and the three first-use paths are now shipped and checked, so onboarding is complete for this slice. Reaffirm one finite gameplay replay qualification as the player-facing candidate, gated on lawful fixture rights and an independent outcome; retain bounded Windows ARM64 profiling as the strongest alternative because repeatable time is measured but no safe optimization is isolated. Mark the Nov 11 consumer review historical because its YM2151 recommendation shipped in v6.0. See the [2026-11-20 successor review](research/next-milestone/2026-11-20-successor-review.md). |
+| 2026-11-20 | Re-ranked after the owner's commercial-gameplay feedback | The owner reports playing commercial games without issue; this is firsthand but has no named titles or test details, so it lowers urgency without changing compatibility claims. Recommend maintenance and no new feature milestone until a concrete need appears. Keep finite gameplay evidence and Windows ARM64 profiling as long-term candidates; list the four narrow v12 follow-ups separately. See the [successor review](research/next-milestone/2026-11-20-successor-review.md). |
+| 2026-11-20 | Prioritized CI turnaround and recorded longer-term adoption and code-quality directions | The owner reports commercial games work in personal use and sees no current accuracy issue; this lowers urgency without changing compatibility claims. The owner prioritizes Windows ARM64 CI improvement, wants finite gameplay replay next, and requests ongoing code-craft kaizen, a lawful visual showcase and a companion website. Sequence the measured CI target first, keep user-facing replay next, and make the site conditional on purpose, content rights and upkeep. See the [successor review](research/next-milestone/2026-11-20-successor-review.md). |
 
 | 2026-11-10 | Completed the offline v4.0 core slice; retain ship and real-browser work as distinct next decisions | All five scoped requirements and integration flows passed locally; measured SDK results are explicitly headless and emulated. |
 

@@ -3,7 +3,7 @@
 **Source:** owner direction in the 2026-10-29 milestone/onboarding conversation,
 combined with the standing contracts linked below. These are product preferences
 and accepted instructions; technical research and observed behavior have separate
-evidence. Updated 2026-11-19.
+evidence. Updated 2026-11-20.
 
 ## Gamer value comes first
 
@@ -63,8 +63,33 @@ friction in how players, runner users, homebrew developers and library
 integrators get started. Improve the affected docs and comments as work proceeds:
 remove generic narration that does not explain intent, keep hardware claims
 sourced, and fix the highest-impact code or documentation debt found on those
-paths. Avoid a repository-wide style sweep, unsupported compatibility claims,
-and new host or device responsibilities.
+paths. Avoid an unbounded, subjective rewrite in one pass, unsupported
+compatibility claims, and new host or device responsibilities.
+
+Owner direction, 2026-11-20: make code craft an ongoing kaizen practice and
+periodically assess the whole repository across correctness and compatibility;
+determinism and bounds; security, licensing and provenance; performance and
+resource use; portability and build/release behavior; architecture, ownership,
+coupling and change locality; API/ABI/state compatibility; independent tests,
+fault controls and diagnostics; code readability and self-documenting control
+flow; documentation and first-use clarity; and maintenance/dependency cost.
+Aim for code that is clear and pleasurable to read. Remove generic AI-like
+narration and comments when they do not explain a decision, invariant or
+hardware fact; preserve concise intent and sourced hardware comments. Use the
+existing joy-to-read style contract, architecture review and milestone
+weakest-dimension loop rather than adding a new score or LOC quota. Rank findings
+by concrete user, correctness, security or iteration impact, then fix them in
+bounded module-sized slices with their existing tests and review limits. Do not
+turn this into a one-pass mass rewrite.
+
+Owner direction, 2026-11-20: improve public presentation while keeping the
+README concise and user-serving. A future brand book/logo may inform its visual
+polish. Explore lawful homebrew screenshots or short animations and a companion
+showcase website whose job is discovery, evidence and trust, distinct from the
+technical documentation. Define audience, purpose, upkeep and rights before
+building the site; treat stars, traffic and adoption as hypotheses to evaluate,
+not promised results. Mention LibFuturo as a separate companion project and keep
+its host/UI responsibilities distinct from Muhtari.
 
 Owner direction, 2026-11-19: keep the repository root as the canonical
 workspace for sequential GSD work. At milestone close, finish publication and
