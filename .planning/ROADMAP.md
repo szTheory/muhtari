@@ -24,7 +24,7 @@ go/no-go decision. See the [successor review](research/next-milestone/2026-12-14
 
 ## v14.0 — Gameplay replay qualification
 
-- [ ] **Phase 35: Qualify one finite gameplay replay** — Determine whether one scenario is ready for reproducible headless replay.
+- [x] **Phase 35: Qualify one finite gameplay replay** — The independent result passed. Fixture rights block implementation. Main delivery checks are pending.
 
 ### Phase 35: Qualify one finite gameplay replay
 
