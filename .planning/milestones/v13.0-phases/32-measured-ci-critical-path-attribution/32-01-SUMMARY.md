@@ -2,6 +2,7 @@
 phase: 32-measured-ci-critical-path-attribution
 plan: "01"
 status: complete
+one-liner: "Measured six successful hosted ARM64 jobs, attributed the base to serial testing and publisher controls, and established separate CI and Release feedback baselines."
 requirements-completed:
   - CIM-01
   - CIM-02
@@ -31,9 +32,13 @@ coverage:
       ref: "32-BASELINE.md, timestamp arithmetic and dependency checks"
       status: pass
     human_judgment: false
-completed: 2026-12-14T19:05:26Z
+completed: 2026-12-14T20:50:53Z
 ---
 
 # Phase 32 plan summary
 
 Measured six successful hosted ARM64 jobs, attributed the base to serial testing and publisher controls, and established separate CI and Release feedback baselines.
+
+## Performance
+
+**Tasks:** 1

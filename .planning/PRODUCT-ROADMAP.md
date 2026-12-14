@@ -162,27 +162,23 @@ verification passed. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md)
 records exact-source receipts, remaining follow-ups and the measured CI/CD
 review. No owner-device or RetroArch host result is claimed.
 
-## Immediate recommendation — improve CI turnaround, starting with Windows ARM64
+## Completed — v13.0 CI turnaround
 
-The owner reports playing commercial games with Muhtari without issue
-(2026-11-20). This is direct experience, but no titles, host configuration or
-session evidence were captured. It lowers the immediate priority of a generic
-gameplay-replay milestone; it does not change the compatibility ledger or
-establish broad title support. No reproducible accuracy defect is currently
-named, but the owner identifies slow CI as an important iteration target.
+The Windows ARM64 baseline attributes about 25–27 minutes to the independent-base
+step. Publisher fault controls account for 13–14 minutes per sampled base.
+The evidence supports retaining the current workflows and documenting where
+to profile next. PR [#91](https://github.com/szTheory/muhtari/pull/91) delivered the runbook. Main CI and Release evaluation
+passed, and the current stable [v0.18.1](https://github.com/szTheory/muhtari/releases/tag/v0.18.1) package verified.
+See the [v13.0 audit](milestones/v13.0-MILESTONE-AUDIT.md).
 
-Recommend v13.0 focus on shortening CI feedback time, starting with measured
-Windows ARM64 critical-path attribution. Seek a concrete safe reduction while
-preserving current and independent-base test inventories, fault controls,
-source identity, Release and installation evidence. The existing 25–27 minute
-independent-base stage is measured, but no safe optimization has been isolated;
-profile first, implement only an evidence-backed improvement, and report a
-no-change result if the existing gates cannot be made faster safely. Continue
-normal maintenance and source-bound release checks.
+## Immediate recommendation — qualify one finite gameplay replay
 
-The [2026-11-20 successor review](research/next-milestone/2026-11-20-successor-review.md)
-records the owner's priorities, current evidence limits, remaining candidate
-areas and why the ranking changed.
+Choose one fixture, input sequence, hardware profile and independent in-game
+result. Make fixture rights and an independent outcome the first decision.
+A failed qualification leaves the feature unimplemented. The strongest
+alternative is timing individual groups in the Windows ARM64 publisher fault
+harness before attempting a measured, coverage-preserving reduction.
+See the [successor review](research/next-milestone/2026-12-14-v13.0-successor-review.md). No next scope is selected.
 
 ### Small v12.0 follow-ups
 
@@ -226,11 +222,11 @@ touched; do not turn them into a broad rewrite.
   NO-GO, BupChip lacks a qualified profile, and browser/player-host work remains
   with LibFuturo and Playstead.
 
-Windows ARM64 CI turnaround is the recommended v13.0 scope; gameplay replay is
-the preferred follow-up, with code craft ongoing and the showcase/site later.
-The owner has not yet confirmed the v13.0 scope. Existing limits remain: nine
-deferred v3.0 requirements, the denied Phase 12 request, spent Phase 14 host
-scope, GameDrive NO-GO, and sibling-owned browser/player work.
+Finite gameplay replay qualification is the recommended next decision.
+Code craft continues in bounded changes and the visual showcase stays
+conditional. Existing limits remain: nine deferred v3.0 requirements,
+the denied Phase 12 request, spent Phase 14 host scope, GameDrive NO-GO,
+and sibling-owned browser and player work.
 
 ## Qualification gates and standing exclusions
 
@@ -375,6 +371,7 @@ example; reproduce sibling lessons locally before adopting them.
 | 2026-11-20 | Reconciled v12.0 shipment and refreshed v13.0 successor candidates | v0.18.1 and the three first-use paths are now shipped and checked, so onboarding is complete for this slice. Reaffirm one finite gameplay replay qualification as the player-facing candidate, gated on lawful fixture rights and an independent outcome; retain bounded Windows ARM64 profiling as the strongest alternative because repeatable time is measured but no safe optimization is isolated. Mark the Nov 11 consumer review historical because its YM2151 recommendation shipped in v6.0. See the [2026-11-20 successor review](research/next-milestone/2026-11-20-successor-review.md). |
 | 2026-11-20 | Re-ranked after the owner's commercial-gameplay feedback | The owner reports playing commercial games without issue; this is firsthand but has no named titles or test details, so it lowers urgency without changing compatibility claims. Recommend maintenance and no new feature milestone until a concrete need appears. Keep finite gameplay evidence and Windows ARM64 profiling as long-term candidates; list the four narrow v12 follow-ups separately. See the [successor review](research/next-milestone/2026-11-20-successor-review.md). |
 | 2026-11-20 | Prioritized CI turnaround and recorded longer-term adoption and code-quality directions | The owner reports commercial games work in personal use and sees no current accuracy issue; this lowers urgency without changing compatibility claims. The owner prioritizes Windows ARM64 CI improvement, wants finite gameplay replay next, and requests ongoing code-craft kaizen, a lawful visual showcase and a companion website. Sequence the measured CI target first, keep user-facing replay next, and make the site conditional on purpose, content rights and upkeep. See the [successor review](research/next-milestone/2026-11-20-successor-review.md). |
+| 2026-12-14 | Delivered v13.0 and refreshed the successor recommendation | The base publisher controls are the strongest maintainer timing lead. Recommend one finite gameplay replay qualification while keeping fixture rights and the independent outcome as entry gates. |
 
 | 2026-11-10 | Completed the offline v4.0 core slice; retain ship and real-browser work as distinct next decisions | All five scoped requirements and integration flows passed locally; measured SDK results are explicitly headless and emulated. |
 

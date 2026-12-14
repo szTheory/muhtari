@@ -1,6 +1,6 @@
 # Phase 32 discussion
 
-Reused the scope selected in the [successor review](../../research/next-milestone/2026-11-20-successor-review.md).
+Reused the scope selected in the [successor review](../../../research/next-milestone/2026-11-20-successor-review.md).
 The growth in hosted wall time is a maintainer feedback problem. Historical receipts
 can answer where time went and retain prior failed work. A fresh dispatch would
 consume a runner without improving the historical comparison. The aggregate

@@ -1,16 +1,16 @@
 ---
 phase: 32-measured-ci-critical-path-attribution
-verified: 2026-12-14T19:05:26Z
+verified: 2026-12-14T20:50:53Z
 status: passed
 covered_files:
   - .github/workflows/ci.yml
   - .github/workflows/release.yml
-  - .planning/phases/32-measured-ci-critical-path-attribution/32-01-PLAN.md
-  - .planning/phases/32-measured-ci-critical-path-attribution/32-01-SUMMARY.md
-  - .planning/phases/32-measured-ci-critical-path-attribution/32-BASELINE.md
-  - .planning/phases/32-measured-ci-critical-path-attribution/32-REVIEW.md
+  - .planning/milestones/v13.0-phases/32-measured-ci-critical-path-attribution/32-01-PLAN.md
+  - .planning/milestones/v13.0-phases/32-measured-ci-critical-path-attribution/32-01-SUMMARY.md
+  - .planning/milestones/v13.0-phases/32-measured-ci-critical-path-attribution/32-BASELINE.md
+  - .planning/milestones/v13.0-phases/32-measured-ci-critical-path-attribution/32-REVIEW.md
   - tests/cmake/quality_evidence.cmake
-covered_digest: "v4:sha256:3d098189c5957e24996da1e9e981e0e21d1b38709651623059dcf3311d7afda8"
+covered_digest: "v4:sha256:823523d714ec427ea818ea1be2898ee8854a00646b722a39ceafe9c964026f4e"
 behavior_unverified: 0
 ---
 

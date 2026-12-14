@@ -371,6 +371,33 @@ Keep user-facing release references version-free and link exact package evidence
 
 The six reviewed corrected-source and main runs passed without failed or cancelled jobs; workflow queue was zero at one-second precision. Corrected PR CI took 47m09s, Release rehearsal 53m57s, Nightly 22m33s, merge-commit CI 46m18s, current-main CI 48m26s and production Release 51m05s. Windows ARM64 independent-base evidence took about 25–27 minutes. The local serial CI suite took 481.59 seconds. The detailed job paths and `act` limits are in the [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review). Session, model and monetary costs are not recorded.
 
+## Milestone: v13.0 — CI turnaround
+
+**Delivered:** 2026-12-14
+
+### What was built
+
+- Source-bound Windows ARM64 timing receipts and comparisons for full main CI
+  and stable Release, plus a reproducible maintainer workflow.
+- A measured no-change disposition. Publisher fault controls are the leading
+  optimization hypothesis and no required coverage was removed.
+
+### What worked
+
+The existing logs and artifacts yielded the top cases without dispatching
+profiling jobs. The PR verified the same tree that landed on main. Subsequent
+exact-source CI and Release evaluation passed and the current released package
+verified with an isolated install.
+
+### Cost observations
+
+The historic ARM64 independent-base step ran about 25–27 minutes. On the
+delivery run GitHub held both macOS jobs for 33–36 minutes before assignment.
+Intel macOS became the last native job even though the ARM64 work retained
+its prior profile. Separating hosted queue delay from actual work avoided
+attributing the increase to a build change. The [v13.0 audit](milestones/v13.0-MILESTONE-AUDIT.md)
+links the timing and delivery receipts.
+
 ## Cross-Milestone Trends
 
 | Milestone | Phases | Plans | Requirements | Test evidence | Closeout |
