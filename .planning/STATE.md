@@ -1,33 +1,32 @@
 ---
 gsd_state_version: "1.0"
-milestone: v13.0
-status: Awaiting next milestone
-stopped_at: v13.0 delivered and archived
-last_updated: "2026-12-14T20:53:13Z"
+milestone: v14.0
+milestone_name: Gameplay replay qualification
+status: verifying
+last_updated: "2026-12-14T22:26:31.089Z"
 last_activity: 2026-12-14
-last_activity_desc: Milestone v13.0 completed and archived
-state_head: 059912fdcfa2b050b9cb7ce8198f602372306e53
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 3
-  completed_plans: 3
-milestone_name: CI turnaround
+  total_phases: 1
+  completed_phases: 1
+  total_plans: 1
+  completed_plans: 1
+  percent: 100
 ---
 
 # Project State
 
 ## Project Reference
-See [PROJECT.md](PROJECT.md), the grouped [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v12.0 archive](milestones/v12.0-ROADMAP.md). The completed v12.0 requirements and delivery records remain in the archive.
+See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v13.0 archive](milestones/v13.0-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** v13.0 is delivered and archived. No successor is selected. See the [v13.0 audit](milestones/v13.0-MILESTONE-AUDIT.md) and [successor recommendation](research/next-milestone/2026-12-14-v13.0-successor-review.md).
+**Current focus:** The Phase 35 qualification passed its independent gameplay control. The proposed fixture is a no-go pending rights. Verify normal delivery on main before archiving.
 
 ## Current Position
 
-Phase: Milestone v13.0 complete
-Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-14 — Milestone v13.0 completed and archived
+Phase: 35 of 35 (Qualify one finite gameplay replay)
+Plan: 1 of 1
+Status: Qualification verified locally; ready to ship
+Last activity: 2026-12-14 — Phase 35 qualification completed
+
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
@@ -82,7 +81,7 @@ The [Windows path follow-up](todos/completed/2026-11-17-define-extended-windows-
 - The original Phase 27 PR 77 one-push observation cap is spent; it authorizes no further update or retry. The historical source-authorization claim on `2160cfd` remains unverified. Subsequent PR 77 merge and v0.17.0 release evidence do not reopen that scope; see the [v10.0 records](milestones/v10.0-phases/27-headless-developer-trace/).
 - v11.0 shipped as stable v0.18.0. PR #84 merged; final main CI [44627149615](https://github.com/szTheory/muhtari/actions/runs/44627149615) and Release [44627149696](https://github.com/szTheory/muhtari/actions/runs/44627149696) passed, with all 20 assets and the latest-install check. No owner-device or real-host run was required or claimed.
 - v12.0 shipped as stable v0.18.1. PR #85 merged as `3686819b`; release PR #86 merged as `a051a3b3`. Main CI [44726104022](https://github.com/szTheory/muhtari/actions/runs/44726104022), Release [44726103946](https://github.com/szTheory/muhtari/actions/runs/44726103946) and its latest-install check passed. The [v12.0 audit](v12.0-MILESTONE-AUDIT.md) retains the evidence and four non-blocking follow-ups; no owner-device or real-host run was required or claimed.
-- v13.0 is a small, bounded CI milestone: Phase 32 measurement, Phase 33 evidence-backed change or no-change, Phase 34 runbook and delivery. Windows ARM64 was the v11.0/v12.0 critical path (independent-base evidence about 25–27 minutes), but no per-test attribution yet supports a specific safe reduction.
+- v13.0 measured Windows ARM64 independent-base cost at about 25–27 minutes and isolated publisher fault controls as the largest case. Case-group cost remains unmeasured. See the [v13.0 audit](milestones/v13.0-MILESTONE-AUDIT.md).
 
 ## Deferred Items
 At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged; 51 earlier items remain suppressed with their original verdicts. Suppression expires if the artifact changes. At v11.0 close, no new items were acknowledged; at v10.0 close, two items were newly acknowledged; 50 earlier items remained suppressed. At v9.0 close, no new items were acknowledged. At v8.0 close, no new items were acknowledged; at v7.0 close, one debug-session item was newly acknowledged and 49 were carried forward. Its `unknown` verdict is preserved. Earlier disclosures from v3.0 and prior closes remain below.
@@ -133,10 +132,7 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 
 ## Session Continuity
 Last session: 2026-12-14T20:53:13Z
-Stopped at: v13.0 delivered and archived
+Stopped at: Phase 35 qualification verified locally
 Resume file: None
 
-Next action: select the next scope with `$gsd-new-milestone`. The
-[successor review](research/next-milestone/2026-12-14-v13.0-successor-review.md) recommends one finite gameplay replay
-qualification and presents publisher fault-harness profiling as the strongest
-alternative.
+Next action: `$gsd-ship 35`.

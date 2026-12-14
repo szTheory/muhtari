@@ -40,11 +40,17 @@ and [archived phase records](milestones/v12.0-phases/) retain the acceptance
 evidence. The earlier [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md) and
 [phase records](milestones/v11.0-phases/) remain available.
 
-## Current Milestone
+## Current Milestone: v14.0 Gameplay replay qualification
 
-No successor scope is selected. The [successor review](research/next-milestone/2026-12-14-v13.0-successor-review.md) contrasts one
-bounded gameplay replay qualification with profiling the measured publisher
-fault harness.
+**Goal:** Determine whether one bounded Atari 7800 gameplay scenario is ready
+for repeatable headless replay.
+
+- Identify one exact fixture and document the rights for its intended use.
+- Specify one finite input sequence and an independently checkable gameplay
+  outcome, including a wrong-input control.
+- Record a go/no-go decision and the evidence needed to revisit a no-go.
+
+See the [successor review](research/next-milestone/2026-12-14-v13.0-successor-review.md).
 
 ## Completed Milestone: v13.0 CI turnaround
 
@@ -383,7 +389,8 @@ Next separate command: $gsd-ship 11; milestone audit/archive follows shipping.
 
 ### Active
 
-No active milestone requirements. See the [v13.0 requirements archive](milestones/v13.0-REQUIREMENTS.md).
+[v14.0 requirements](REQUIREMENTS.md) cover fixture qualification, the replay
+scenario and the readiness decision.
 The nine unmet v3.0 requirements remain deferred with their original evidence and
 stops; see the [v3.0 audit](milestones/v3.0-MILESTONE-AUDIT.md).
 
@@ -542,4 +549,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-10 after v13.0 milestone start*
+*Last updated: 2026-12-14 after v14.0 milestone start*

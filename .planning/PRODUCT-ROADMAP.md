@@ -2,7 +2,7 @@
 title: "Product roadmap (rolling)"
 summary: "Completed / Immediate / Next / Mid / Long direction for muhtari with evidence and promotion triggers."
 read_when: "At every new-milestone and complete-milestone step, and when a finding changes priorities."
-updated: 2026-11-20
+updated: 2026-12-14
 ---
 
 # Product roadmap (rolling)
@@ -170,15 +170,20 @@ The evidence supports retaining the current workflows and documenting where
 to profile next. PR [#91](https://github.com/szTheory/muhtari/pull/91) delivered the runbook. Main CI and Release evaluation
 passed, and the current stable [v0.18.1](https://github.com/szTheory/muhtari/releases/tag/v0.18.1) package verified.
 See the [v13.0 audit](milestones/v13.0-MILESTONE-AUDIT.md).
+Archive PR [#92](https://github.com/szTheory/muhtari/pull/92) merged. Its
+[main CI](https://github.com/szTheory/muhtari/actions/runs/49390883613) and
+[Release evaluation](https://github.com/szTheory/muhtari/actions/runs/49390883742)
+passed. Release evaluation found no new package target.
 
-## Immediate recommendation — qualify one finite gameplay replay
+## Immediate — v14.0 gameplay replay qualification
 
-Choose one fixture, input sequence, hardware profile and independent in-game
-result. Make fixture rights and an independent outcome the first decision.
-A failed qualification leaves the feature unimplemented. The strongest
-alternative is timing individual groups in the Windows ARM64 publisher fault
-harness before attempting a measured, coverage-preserving reduction.
-See the [successor review](research/next-milestone/2026-12-14-v13.0-successor-review.md). No next scope is selected.
+The owner selected v14.0 starting at Phase 35. Qualify one exact Atari 7800 fixture, input
+sequence, hardware profile and independent in-game result for headless replay.
+A go/no-go report is the milestone deliverable. A go supplies the evidence for
+a subsequent implementation decision. The strongest alternative is timing
+individual groups in the Windows ARM64 publisher fault harness before a
+measured, coverage-preserving reduction.
+See the [successor review](research/next-milestone/2026-12-14-v13.0-successor-review.md).
 
 ### Small v12.0 follow-ups
 
@@ -192,12 +197,10 @@ touched; do not turn them into a broad rewrite.
 
 ### Next and long-term candidates
 
-- **Finite gameplay replay:** preferred follow-up after CI turnaround. The owner
-  wants this feature and is open to a strong homebrew fixture. Research one game
-  with objective recognition, attractive motion and explicit rights for the
-  fixture and any public gameplay capture. Use existing movie/runner support
-  where possible; if the independent expected outcome cannot be established,
-  keep the scope at NO-GO. The [2026-11-20 candidate review](research/homebrew-showcase-candidates-2026-11-20.md)
+- **Finite gameplay replay implementation:** follow-up if v14.0 qualifies
+  one fixture and independent outcome. Reuse the existing movie/runner path.
+  Treat rights for any public gameplay capture as a separate decision.
+  The [2026-11-20 candidate review](research/homebrew-showcase-candidates-2026-11-20.md)
   identifies free-to-obtain candidates but clears none for ROM redistribution
   or public GIF use.
 - **Code craft kaizen:** ongoing across milestones, with a repository-wide
@@ -323,9 +326,10 @@ player work remain sibling-owned; it does not establish a Muhtari API/package
 gap or browser qualification. The inspection read the sibling state and review
 only; it did not change files, run checks or touch the dirty work.
 
-The older Nov 11 consumer and browser findings above remain a historical
-snapshot. Use the [2026-11-20 successor review](research/next-milestone/2026-11-20-successor-review.md)
-for the current Muhtari scope comparison.
+The older November findings remain historical. The December boundary recheck
+found LibFuturo developing its own Muhtari macOS reference host and Playstead
+retaining the player and continuity work. Atari 2600 remains in twentysixhundo.
+See the [current successor review](research/next-milestone/2026-12-14-v13.0-successor-review.md).
 
 ## Mid — measured accuracy and qualified hardware
 
@@ -372,6 +376,7 @@ example; reproduce sibling lessons locally before adopting them.
 | 2026-11-20 | Re-ranked after the owner's commercial-gameplay feedback | The owner reports playing commercial games without issue; this is firsthand but has no named titles or test details, so it lowers urgency without changing compatibility claims. Recommend maintenance and no new feature milestone until a concrete need appears. Keep finite gameplay evidence and Windows ARM64 profiling as long-term candidates; list the four narrow v12 follow-ups separately. See the [successor review](research/next-milestone/2026-11-20-successor-review.md). |
 | 2026-11-20 | Prioritized CI turnaround and recorded longer-term adoption and code-quality directions | The owner reports commercial games work in personal use and sees no current accuracy issue; this lowers urgency without changing compatibility claims. The owner prioritizes Windows ARM64 CI improvement, wants finite gameplay replay next, and requests ongoing code-craft kaizen, a lawful visual showcase and a companion website. Sequence the measured CI target first, keep user-facing replay next, and make the site conditional on purpose, content rights and upkeep. See the [successor review](research/next-milestone/2026-11-20-successor-review.md). |
 | 2026-12-14 | Delivered v13.0 and refreshed the successor recommendation | The base publisher controls are the strongest maintainer timing lead. Recommend one finite gameplay replay qualification while keeping fixture rights and the independent outcome as entry gates. |
+| 2026-12-14 | Selected v14.0 gameplay replay qualification | The owner chose to qualify one replay before making an implementation decision. Publisher harness profiling remains an alternative for a later milestone. |
 
 | 2026-11-10 | Completed the offline v4.0 core slice; retain ship and real-browser work as distinct next decisions | All five scoped requirements and integration flows passed locally; measured SDK results are explicitly headless and emulated. |
 
