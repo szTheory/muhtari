@@ -118,6 +118,22 @@ separate base release-test pass.
   genuine base. The faster candidate CTest is a differently scheduled workload
   and supplies no equivalent serial-versus-parallel experiment.
 
+
+The same cases in the candidate CTest runs took the following seconds. The
+publisher case took longer under the candidate schedule in all six pairs,
+while the candidate suite as a whole finished sooner. The difference is a
+reason to test contention and per-case behavior alongside elapsed time if
+scheduling changes are ever proposed.
+
+| Run | Candidate publisher controls | Candidate digest controls | Candidate lane equality controls | Candidate quality controls |
+|---|---:|---:|---:|---:|
+| 44606205865 | 917.84 | 127.44 | 116.37 | 99.27 |
+| 44725660837 | 899.37 | 129.19 | 116.88 | 102.44 |
+| 44726104022 | 931.24 | 131.70 | 118.76 | 102.01 |
+| 46058725308 | 868.77 | 127.05 | 117.66 | 100.26 |
+| 44606205880 | 911.02 | 132.23 | 115.81 | 102.95 |
+| 44726103946 | 858.28 | 125.50 | 112.61 | 98.54 |
+
 ## Comparison rule
 
 For developer feedback, compare time from run creation to successful

@@ -1,21 +1,18 @@
 ---
 gsd_state_version: "1.0"
 milestone: v13.0
-current_phase: 34
-current_phase_name: Runbook, delivery and green main
-status: verifying
-stopped_at: v13.0 local verification complete; hosted delivery pending
-last_updated: "2026-12-14T19:07:34Z"
+status: Awaiting next milestone
+stopped_at: v13.0 delivered and archived
+last_updated: "2026-12-14T20:53:13Z"
 last_activity: 2026-12-14
-last_activity_desc: Windows ARM64 timing and no-change disposition documented; candidate ready for delivery
-state_head: a51491a05baf5b59197b8faa01bd671ef6d6deb8
-milestone_name: CI turnaround
+last_activity_desc: Milestone v13.0 completed and archived
+state_head: 059912fdcfa2b050b9cb7ce8198f602372306e53
 progress:
   total_phases: 3
   completed_phases: 3
   total_plans: 3
   completed_plans: 3
-  percent: 100
+milestone_name: CI turnaround
 ---
 
 # Project State
@@ -23,18 +20,17 @@ progress:
 ## Project Reference
 See [PROJECT.md](PROJECT.md), the grouped [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v12.0 archive](milestones/v12.0-ROADMAP.md). The completed v12.0 requirements and delivery records remain in the archive.
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** v13.0 local phase work is verified. The ARM64 baseline and no-change decision are documented. Exact-source main CI, publication and latest-install still gate delivery.
+**Current focus:** v13.0 is delivered and archived. No successor is selected. See the [v13.0 audit](milestones/v13.0-MILESTONE-AUDIT.md) and [successor recommendation](research/next-milestone/2026-12-14-v13.0-successor-review.md).
 
 ## Current Position
 
-Phase: 34 of 34 (Runbook, delivery and green main)
-Plan: 1 of 1 locally verified
-Status: Ready to ship; CID-02 pending hosted evidence
-Last activity: 2026-12-14 — baseline, disposition and runbook verified
-
+Phase: Milestone v13.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-14 — Milestone v13.0 completed and archived
 
 ## Performance Metrics
-The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
+The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
 **Per-Plan Metrics:**
 
 | Plan | Duration | Tasks | Files |
@@ -136,13 +132,11 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 | deferred_items | 11/deferred-items.md: Found in plan 04  - `diag.bankset_tracer` and `diag.bankset` both write `build/ci/tests/diag/bankset/32n/` and carry no resource lock, so under `ctest -j` one can read the other's `pixels.png` half written (`bankset --bankset-png ... png: chunk longer than the file`). Seen once in `cmake --workflow --preset ci`; passes alone and on rerun. Not caused by plan 04; a fix is a `RESOURCE_LOCK` or a separate output directory in `tests/diag/tests.cmake`.  Resolved in the gap round: `diag.bankset` now writes `build/<preset>/tests/diag/bankset-matrix/` and `diag.bankset_tracer` keeps `build/<preset>/tests/diag/bankset/`, so the two tests share no output file. | acknowledged; historical disposition retained | 2026-10-29 | v2.0 |
 
 ## Session Continuity
-Last session: 2026-12-14T19:07:34Z
-Stopped at: Phase 34 local verification passed; v13.0 delivery pending
+Last session: 2026-12-14T20:53:13Z
+Stopped at: v13.0 delivered and archived
 Resume file: None
 
-Next action: ship the verified candidate with `$gsd-ship 34` and inspect
-exact-source CI, stable Release, package and latest-install receipts.
-
-## Operator Next Steps
-
-- The agent owns normal delivery and then archives the milestone once CID-02 passes.
+Next action: select the next scope with `$gsd-new-milestone`. The
+[successor review](research/next-milestone/2026-12-14-v13.0-successor-review.md) recommends one finite gameplay replay
+qualification and presents publisher fault-harness profiling as the strongest
+alternative.

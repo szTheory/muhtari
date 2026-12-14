@@ -1,5 +1,24 @@
 # Project Milestones: muhtari
 
+## v13.0 CI turnaround (Delivered: 2026-12-14)
+
+**Closeout type:** `verified_closeout`. All three phase verifications and ten
+requirements passed. The 52 prior acknowledgments retain their existing
+dispositions. No new override was needed.
+
+**Delivery:** PR [#91](https://github.com/szTheory/muhtari/pull/91) merged as `059912fdcfa2b050b9cb7ce8198f602372306e53`. [main CI](https://github.com/szTheory/muhtari/actions/runs/49378503365) and [Release evaluation](https://github.com/szTheory/muhtari/actions/runs/49378503353) passed.
+The normal documentation-only run had no new release target. Stable
+[v0.18.1](https://github.com/szTheory/muhtari/releases/tag/v0.18.1) passed fresh published-asset and latest-install verification.
+See the [v13.0 audit](milestones/v13.0-MILESTONE-AUDIT.md).
+
+**Key accomplishments**
+
+- Established source-bound CI and stable Release timing baselines.
+- Isolated publisher fault controls as the largest base test cost.
+- Documented the comparison method and evidence-backed no-change disposition.
+
+---
+
 ## v12.0 First-use readiness (Shipped: 2026-11-20)
 
 **Phases completed:** 2 phases, 3 plans, 8 tasks

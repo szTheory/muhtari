@@ -40,26 +40,23 @@ and [archived phase records](milestones/v12.0-phases/) retain the acceptance
 evidence. The earlier [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md) and
 [phase records](milestones/v11.0-phases/) remain available.
 
-## Current Milestone: v13.0 CI turnaround
+## Current Milestone
 
-**Goal:** Shorten CI feedback time, starting with measured Windows ARM64
-critical-path attribution, by landing a safe, evidence-backed reduction — or a
-documented no-change disposition when the existing gates cannot be made faster
-safely — while preserving every current, independent-base, release and
-installation gate.
+No successor scope is selected. The [successor review](research/next-milestone/2026-12-14-v13.0-successor-review.md) contrasts one
+bounded gameplay replay qualification with profiling the measured publisher
+fault harness.
 
-**Target features:**
-- Source-bound stage and per-case timing attribution for the Windows ARM64
-  current-build and independent-base jobs, with run receipts and a comparable
-  baseline.
-- Identification of the slowest attributable steps and whether each is reducible
-  or fixed cost.
-- At least one safe, measured reduction, or a documented no-change result, with
-  before/after evidence across comparable runs rather than a single sample.
-- Preserved test and fault inventories, source identity, release equality,
-  attestation and latest-install coverage; no unsupported timeout, cache,
-  topology, parallelism or membership change.
-- Updated maintainer runbook and a green `main` at milestone end.
+## Completed Milestone: v13.0 CI turnaround
+
+**Outcome:** Attributed the Windows ARM64 critical path to serial independent-base
+testing and identified publisher fault controls as the largest case. The measured
+result supports keeping the existing workflows and preserving every gate. The
+maintainer runbook documents the method and decision.
+
+**Delivery:** PR [#91](https://github.com/szTheory/muhtari/pull/91) delivered the documentation. [main CI](https://github.com/szTheory/muhtari/actions/runs/49378503365) and
+[Release evaluation](https://github.com/szTheory/muhtari/actions/runs/49378503353) passed on the delivered source. Documentation-only delivery
+retains stable [v0.18.1](https://github.com/szTheory/muhtari/releases/tag/v0.18.1). Published archive verification and the latest
+install passed. See the [v13.0 audit](milestones/v13.0-MILESTONE-AUDIT.md).
 
 ## Completed Milestone: v12.0 First-use readiness
 
@@ -386,7 +383,7 @@ Next separate command: $gsd-ship 11; milestone audit/archive follows shipping.
 
 ### Active
 
-v13.0 CI turnaround requirements are defined in [REQUIREMENTS.md](REQUIREMENTS.md).
+No active milestone requirements. See the [v13.0 requirements archive](milestones/v13.0-REQUIREMENTS.md).
 The nine unmet v3.0 requirements remain deferred with their original evidence and
 stops; see the [v3.0 audit](milestones/v3.0-MILESTONE-AUDIT.md).
 

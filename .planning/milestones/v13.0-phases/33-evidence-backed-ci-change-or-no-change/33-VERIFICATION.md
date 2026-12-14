@@ -1,18 +1,18 @@
 ---
 phase: 33-evidence-backed-ci-change-or-no-change
-verified: 2026-12-14T19:06:18Z
+verified: 2026-12-14T20:50:53Z
 status: passed
 covered_files:
   - .github/workflows/ci.yml
   - .github/workflows/release.yml
-  - .planning/phases/33-evidence-backed-ci-change-or-no-change/33-01-PLAN.md
-  - .planning/phases/33-evidence-backed-ci-change-or-no-change/33-01-SUMMARY.md
-  - .planning/phases/33-evidence-backed-ci-change-or-no-change/33-DISPOSITION.md
-  - .planning/phases/33-evidence-backed-ci-change-or-no-change/33-REVIEW.md
+  - .planning/milestones/v13.0-phases/33-evidence-backed-ci-change-or-no-change/33-01-PLAN.md
+  - .planning/milestones/v13.0-phases/33-evidence-backed-ci-change-or-no-change/33-01-SUMMARY.md
+  - .planning/milestones/v13.0-phases/33-evidence-backed-ci-change-or-no-change/33-DISPOSITION.md
+  - .planning/milestones/v13.0-phases/33-evidence-backed-ci-change-or-no-change/33-REVIEW.md
   - CMakePresets.json
   - tests/inventory/ci.txt
   - tests/policy/publish.cmake
-covered_digest: "v4:sha256:11e590e53b20cd65a50f425cb35c8bc6d4979690309a695eb60df07dc31a3340"
+covered_digest: "v4:sha256:16f194bee133df9a3f88e80bad5013697b1900ca30ad621f46a39ef4eb0fb4da"
 behavior_unverified: 0
 ---
 

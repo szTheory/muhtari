@@ -2,7 +2,7 @@
 
 ## Milestones
 
-- [ ] **v13.0 — CI turnaround** — phases 32–34; in progress.
+- [x] **v13.0 — CI turnaround** — phases 32–34; documentation shipped 2026-12-14. [Audit](milestones/v13.0-MILESTONE-AUDIT.md) · [Archive](milestones/v13.0-ROADMAP.md) · [Requirements](milestones/v13.0-REQUIREMENTS.md)
 - [x] **v12.0 — First-use readiness** — phases 30–31; shipped as v0.18.1 on 2026-11-20. [Audit](milestones/v12.0-MILESTONE-AUDIT.md) · [Archive](milestones/v12.0-ROADMAP.md) · [Requirements](milestones/v12.0-REQUIREMENTS.md)
 - [x] **v11.0 — Windows extended-path support** — phases 28–29; shipped as v0.18.0 on 2026-11-19. [Audit](milestones/v11.0-MILESTONE-AUDIT.md) · [Archive](milestones/v11.0-ROADMAP.md) · [Requirements](milestones/v11.0-REQUIREMENTS.md)
 - [x] **v10.0 — Headless developer trace** — phases 26–27; shipped as v0.17.0 on 2026-11-17. [Audit](milestones/v10.0-MILESTONE-AUDIT.md) · [Archive](milestones/v10.0-ROADMAP.md) · [Requirements](milestones/v10.0-REQUIREMENTS.md)
@@ -18,17 +18,25 @@
 
 ## Current position
 
-v13.0 local work is verified. Phases 32 and 33 attributed the Windows ARM64
-critical path and recorded a no-change disposition. Phase 34's runbook passed
-local verification. Exact-source main CI, stable publication and latest-install
-remain the shipping gate before milestone closure.
+v13.0 measured Windows ARM64 feedback and documented why the existing CI and
+Release workflows stay in place. The delivered source passed [main CI](https://github.com/szTheory/muhtari/actions/runs/49378503365) and
+[Release evaluation](https://github.com/szTheory/muhtari/actions/runs/49378503353). The existing stable [v0.18.1](https://github.com/szTheory/muhtari/releases/tag/v0.18.1) package and latest install
+were verified. See the [audit](milestones/v13.0-MILESTONE-AUDIT.md). No successor scope is selected. See
+the [successor recommendation](research/next-milestone/2026-12-14-v13.0-successor-review.md) and [rolling product roadmap](PRODUCT-ROADMAP.md).
 
+## Completed phases
 
-## Phases
+<details>
+<summary>v13.0 — CI turnaround (phases 32–34) — delivered 2026-12-14</summary>
 
-- [x] **Phase 32: Measured CI critical-path attribution** - Capture source-bound Windows ARM64 current-build and independent-base timing, attribute the slowest work, and set a comparable multi-run baseline.
-- [x] **Phase 33: Evidence-backed CI change or no-change** - Land at least one safe measured reduction, or record a documented no-change disposition, with every guardrail preserved.
-- [x] **Phase 34: Runbook, delivery and green main** - Document the measured method and disposition, then deliver with green `main` and the normal release and installation checks.
+- [x] Phase 32: Measured CI critical-path attribution (1/1 plan).
+- [x] Phase 33: Evidence-backed CI change or no-change (1/1 plan).
+- [x] Phase 34: Runbook, delivery and green main (1/1 plan).
+
+[Archived phase records](milestones/v13.0-phases/) preserve the exact-source
+timing, disposition and delivery receipts.
+
+</details>
 
 <details>
 <summary>✅ v12.0 — First-use readiness (phases 30–31) — SHIPPED 2026-11-20</summary>
@@ -59,53 +67,3 @@ and the latest-install check passed. See the [v11.0 audit](milestones/v11.0-MILE
 
 Earlier phase and milestone detail is preserved in the linked archives and
 [MILESTONES.md](MILESTONES.md).
-
-## Phase Details
-
-### Phase 32: Measured CI critical-path attribution
-**Goal**: A source-bound, multi-run measurement of the Windows ARM64 critical path identifies the slowest attributable work and sets an explicit success metric before any workflow change.
-**Depends on**: Nothing (first phase of v13.0)
-**Requirements**: CIM-01, CIM-02, CIM-03
-**Success Criteria** (what must be TRUE):
-  1. Source-bound timing receipts capture queue, critical path, job and step durations, and cancelled work for the Windows ARM64 current-build and independent-base jobs from real CI and Release runs, with run URLs and exact source identities.
-  2. The independent-base comparison is attributed to its slowest stages or cases, and each is classified as reducible work or fixed cost from evidence rather than assumption.
-  3. A comparable baseline and an explicit success metric (for example critical-path minutes across several runs) are recorded before any workflow change.
-**Plans:** 1/1 plan complete
-
-Plans:
-- [x] 32-01-PLAN.md — Measure and attribute hosted timing
-
-### Phase 33: Evidence-backed CI change or no-change
-**Goal**: The measured critical path improves through at least one safe, evidence-backed reduction, or the milestone records a reasoned no-change disposition, with every current, independent-base, release and installation gate preserved.
-**Depends on**: Phase 32
-**Requirements**: CIO-01, CIO-02, CIO-03, CIG-01, CIG-02
-**Success Criteria** (what must be TRUE):
-  1. At least one safe reduction to the measured critical path lands, or a documented no-change disposition explains — with evidence — why no safe reduction is supported.
-  2. Any change is verified by before/after measurements across comparable runs rather than a single sample.
-  3. Current and independent-base test inventories, fault controls, source identity, release equality, attestation and latest-install checks still pass; no timeout, cache, topology, parallelism, resource or membership change is made without comparable completed measurements, and no required coverage is reduced.
-  4. Any compatible local `act` or local-runner preflight used is recorded as separate local evidence, distinct from hosted platform, permission, OIDC, artifact and release evidence.
-**Plans:** 1/1 plan complete
-
-Plans:
-- [x] 33-01-PLAN.md — Review safe reductions and verify preserved gates
-
-### Phase 34: Runbook, delivery and green main
-**Goal**: The measured method, findings and disposition are durable maintainer documentation, and the milestone closes through the normal delivery path with green `main` and release checks.
-**Depends on**: Phase 33
-**Requirements**: CID-01, CID-02
-**Success Criteria** (what must be TRUE):
-  1. `docs/maintaining.md` and any tuning record describe the measurement method, findings and final disposition accurately enough for the next maintainer to repeat them.
-  2. `main` CI is green on the delivered source.
-  3. The normal release and publication checks pass at the milestone delivery point, including latest-install verification.
-**Plans:** 1/1 plan complete
-
-Plans:
-- [x] 34-01-PLAN.md — Document and verify the CI timing runbook
-
-## Progress
-
-| Phase | Plans Complete | Status | Completed |
-|-------|----------------|--------|-----------|
-| 32. Measured CI critical-path attribution | 1/1 | Complete | 2026-12-14 |
-| 33. Evidence-backed CI change or no-change | 1/1 | Complete | 2026-12-14 |
-| 34. Runbook, delivery and green main | 1/1 | Complete | 2026-12-14 |
