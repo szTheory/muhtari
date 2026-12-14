@@ -1,19 +1,19 @@
 ---
 phase: 34-runbook-delivery-and-green-main
-verified: 2026-12-14T19:07:34Z
+verified: 2026-12-14T19:08:35Z
 status: passed
 covered_files:
   - .planning/phases/34-runbook-delivery-and-green-main/34-01-PLAN.md
   - .planning/phases/34-runbook-delivery-and-green-main/34-01-SUMMARY.md
   - .planning/phases/34-runbook-delivery-and-green-main/34-REVIEW.md
   - docs/maintaining.md
-covered_digest: "v4:sha256:24d66baa63a8f9f826848bdc18b946e5ca618bf166fb2ee8fd5d745bbbf1eeba"
+covered_digest: "v4:sha256:d522fb8d786136881256794922485560a4ab6518b76bbe4d89c9cf7918a67b93"
 behavior_unverified: 0
 ---
 
 # Phase 34 verification
 
-Documented the source checks, timing endpoints, attribution method and comparison guardrails. Delivery acceptance remains scoped to the ensuing hosted PR, main CI, release package and latest-install checks.
+Documented the source checks, timing endpoints, attribution method and comparison guardrails. Delivery acceptance remains scoped to the ensuing hosted PR, main CI, Release evaluation and current latest-package verification.
 
 | Requirement | Status | Evidence |
 |---|---|---|

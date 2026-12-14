@@ -2,15 +2,16 @@
 
 <domain>
 Make the maintainer workflow reproducible. Deliver the measured no-change
-result through the normal PR, exact-source main CI, stable Release and latest
+result through the normal PR, exact-source main CI, Release evaluation and latest
 install. Archive only after publication evidence is verified.
 </domain>
 
 <decisions>
 - D-01. Put the repeatable method and current observation in maintaining.md.
   Keep per-run data and attributable conclusions in the planning evidence.
-- D-02. Use the normal patch release path established in v12.0. Track the
-  candidate and release commit separately. Accept CID-02 only after exact
-  hosted outcomes exist.
+- D-02. Use the repository’s docs-only title policy. Track main CI and Release
+  on the merged source, and independently verify the latest existing package,
+  its original stable Release run and the latest-install command. Accept
+  CID-02 only after those outcomes exist.
 - D-03. Preserve unrelated existing stops and the dependency update on main.
 </decisions>
