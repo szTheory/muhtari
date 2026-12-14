@@ -40,17 +40,16 @@ and [archived phase records](milestones/v12.0-phases/) retain the acceptance
 evidence. The earlier [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md) and
 [phase records](milestones/v11.0-phases/) remain available.
 
-## Current Milestone: v14.0 Gameplay replay qualification
+## Completed Milestone: v14.0 Gameplay replay qualification
 
-**Goal:** Determine whether one bounded Atari 7800 gameplay scenario is ready
-for repeatable headless replay.
+A 315-frame BOMB MAN 7800 v1.0 TIA run demonstrates a first P1 bomb
+placement with a single-frame omission control on an independent core.
+The proposed shared fixture is a no-go pending exact-asset permission.
+See the [qualification](milestones/v14.0-phases/35-qualify-one-finite-gameplay-replay/35-QUALIFICATION.md) and [delivery audit](milestones/v14.0-MILESTONE-AUDIT.md).
 
-- Identify one exact fixture and document the rights for its intended use.
-- Specify one finite input sequence and an independently checkable gameplay
-  outcome, including a wrong-input control.
-- Record a go/no-go decision and the evidence needed to revisit a no-go.
-
-See the [successor review](research/next-milestone/2026-12-14-v13.0-successor-review.md).
+The [successor review](research/next-milestone/2026-12-14-v14.0-successor-review.md) recommends measuring the Windows ARM64
+publisher harness by case group. Replay implementation remains conditional
+on fixture permission.
 
 ## Completed Milestone: v13.0 CI turnaround
 
@@ -387,10 +386,11 @@ Next separate command: $gsd-ship 11; milestone audit/archive follows shipping.
 - ✓ Source-qualified release, CI, hygiene and quality evidence with a bounded tune-up and a measured single-deadline correction — TUNE-12, v8.0 Phase 23.
 - ✓ GameDrive contract evidence, legal generated-fixture/oracle feasibility, consumer/resource/state consequences and an evidence-backed no-go — GDA-01–04, v8.0 Phase 24.
 
+- ✓ Exact fixture identity and rights disposition, finite replay, independent omission control and delivery — v14.0 Phase 35.
+
 ### Active
 
-[v14.0 requirements](REQUIREMENTS.md) cover fixture qualification, the replay
-scenario and the readiness decision.
+No new milestone is selected. See the [rolling product roadmap](PRODUCT-ROADMAP.md).
 The nine unmet v3.0 requirements remain deferred with their original evidence and
 stops; see the [v3.0 audit](milestones/v3.0-MILESTONE-AUDIT.md).
 
@@ -549,4 +549,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-14 after v14.0 milestone start*
+*Last updated: 2026-12-14 after v14.0 closeout*

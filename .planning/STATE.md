@@ -2,9 +2,12 @@
 gsd_state_version: "1.0"
 milestone: v14.0
 milestone_name: Gameplay replay qualification
-status: verifying
-last_updated: "2026-12-14T22:26:31.089Z"
+status: Awaiting next milestone
+stopped_at: v14.0 milestone archived
+last_updated: "2026-12-14T23:15:19.010Z"
 last_activity: 2026-12-14
+last_activity_desc: Milestone v14.0 completed and archived
+state_head: 1f53bae64be349e56fa25210280850b48f79c5c8
 progress:
   total_phases: 1
   completed_phases: 1
@@ -16,17 +19,16 @@ progress:
 # Project State
 
 ## Project Reference
-See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v13.0 archive](milestones/v13.0-ROADMAP.md).
+See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v14.0 archive](milestones/v14.0-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** The Phase 35 qualification passed its independent gameplay control. The proposed fixture is a no-go pending rights. Verify normal delivery on main before archiving.
+**Current focus:** v14.0 is archived. One replay passed the independent gameplay control. Shared fixture use requires permission. See the [qualification](milestones/v14.0-phases/35-qualify-one-finite-gameplay-replay/35-QUALIFICATION.md) and [successor review](research/next-milestone/2026-12-14-v14.0-successor-review.md).
 
 ## Current Position
 
-Phase: 35 of 35 (Qualify one finite gameplay replay)
-Plan: 1 of 1
-Status: Qualification verified locally; ready to ship
-Last activity: 2026-12-14 — Phase 35 qualification completed
-
+Phase: 35 complete and archived
+Plan: 1 of 1 complete
+Status: Milestone complete; next scope unselected
+Last activity: 2026-12-14 — v14.0 qualification delivered and archived
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
@@ -131,8 +133,12 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 | deferred_items | 11/deferred-items.md: Found in plan 04  - `diag.bankset_tracer` and `diag.bankset` both write `build/ci/tests/diag/bankset/32n/` and carry no resource lock, so under `ctest -j` one can read the other's `pixels.png` half written (`bankset --bankset-png ... png: chunk longer than the file`). Seen once in `cmake --workflow --preset ci`; passes alone and on rerun. Not caused by plan 04; a fix is a `RESOURCE_LOCK` or a separate output directory in `tests/diag/tests.cmake`.  Resolved in the gap round: `diag.bankset` now writes `build/<preset>/tests/diag/bankset-matrix/` and `diag.bankset_tracer` keeps `build/<preset>/tests/diag/bankset/`, so the two tests share no output file. | acknowledged; historical disposition retained | 2026-10-29 | v2.0 |
 
 ## Session Continuity
-Last session: 2026-12-14T20:53:13Z
-Stopped at: Phase 35 qualification verified locally
+Last session: 2026-12-14T23:15:44Z
+Stopped at: v14.0 milestone archived
 Resume file: None
 
-Next action: `$gsd-ship 35`.
+Next action: `$gsd-new-milestone`.
+
+## Operator Next Steps
+
+- Start the next milestone with $gsd-new-milestone

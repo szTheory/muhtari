@@ -24,9 +24,9 @@ asset policy and uses the normal documentation delivery checks.
 <code_context>
 ## Existing Code Insights
 
-- The runner has `--probe`, `--info` and frame-indexed movies. The [movie contract](../../../docs/runner.md#movies) defines the boot and controller semantics.
-- Fixture admission follows the [asset policy](../../../ASSET_POLICY.md) and [conformance guidance](../../preparation/CONFORMANCE.md#7-admission-rules-for-third-party-fixtures).
-- The [successor review](../../research/next-milestone/2026-12-14-v13.0-successor-review.md) sets the single-candidate scope.
+- The runner has `--probe`, `--info` and frame-indexed movies. The [movie contract](../../../../docs/runner.md#movies) defines the boot and controller semantics.
+- Fixture admission follows the [asset policy](../../../../ASSET_POLICY.md) and [conformance guidance](../../../preparation/CONFORMANCE.md#7-admission-rules-for-third-party-fixtures).
+- The [successor review](../../../research/next-milestone/2026-12-14-v13.0-successor-review.md) sets the single-candidate scope.
 </code_context>
 
 <specifics>

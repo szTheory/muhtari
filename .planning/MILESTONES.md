@@ -1,5 +1,19 @@
 # Project Milestones: muhtari
 
+## v14.0 Gameplay replay qualification (Delivered: 2026-12-14)
+
+**Closeout type:** `verified_closeout`. The four qualification requirements
+passed. All 52 prior acknowledgments carry forward without a new override.
+
+**Phase completed:** 1 phase, 1 plan, 2 tasks
+
+[Audit](milestones/v14.0-MILESTONE-AUDIT.md) · [Roadmap](milestones/v14.0-ROADMAP.md) · [Requirements](milestones/v14.0-REQUIREMENTS.md)
+
+**Key accomplishments:**
+- An independently reproduced bomb placement passed its omission control. Fixture rights keep implementation at no-go.
+
+---
+
 ## v13.0 CI turnaround (Delivered: 2026-12-14)
 
 **Closeout type:** `verified_closeout`. All three phase verifications and ten

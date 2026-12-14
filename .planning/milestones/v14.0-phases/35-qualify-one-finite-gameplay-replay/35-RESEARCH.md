@@ -27,7 +27,7 @@ cannot cover the result. Gating on a round win or crate destruction would
 add unrelated gameplay dependencies. The omission branch must share
 startup, menus, movement and time window with the positive branch.
 
-Use the existing [runner movie format](../../../docs/runner.md#movies)
+Use the existing [runner movie format](../../../../docs/runner.md#movies)
 with both controller ports declared and the headerless digest set. Use a
 released [ProSystem binary](https://buildbot.libretro.com/nightly/apple/osx/arm64/latest/)
 in a minimal offline frontend for a separate implementation of the

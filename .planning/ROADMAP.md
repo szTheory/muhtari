@@ -2,7 +2,7 @@
 
 ## Milestones
 
-- [ ] **v14.0 — Gameplay replay qualification** — phase 35; scoped 2026-12-14. [Requirements](REQUIREMENTS.md) · [Product roadmap](PRODUCT-ROADMAP.md)
+- [x] **v14.0 — Gameplay replay qualification** — phase 35; delivered. [Audit](milestones/v14.0-MILESTONE-AUDIT.md) · [Archive](milestones/v14.0-ROADMAP.md) · [Requirements](milestones/v14.0-REQUIREMENTS.md)
 - [x] **v13.0 — CI turnaround** — phases 32–34; documentation shipped 2026-12-14. [Audit](milestones/v13.0-MILESTONE-AUDIT.md) · [Archive](milestones/v13.0-ROADMAP.md) · [Requirements](milestones/v13.0-REQUIREMENTS.md)
 - [x] **v12.0 — First-use readiness** — phases 30–31; shipped as v0.18.1 on 2026-11-20. [Audit](milestones/v12.0-MILESTONE-AUDIT.md) · [Archive](milestones/v12.0-ROADMAP.md) · [Requirements](milestones/v12.0-REQUIREMENTS.md)
 - [x] **v11.0 — Windows extended-path support** — phases 28–29; shipped as v0.18.0 on 2026-11-19. [Audit](milestones/v11.0-MILESTONE-AUDIT.md) · [Archive](milestones/v11.0-ROADMAP.md) · [Requirements](milestones/v11.0-REQUIREMENTS.md)
@@ -19,28 +19,20 @@
 
 ## Current position
 
-v14.0 qualifies one finite Atari 7800 replay and ends with a documented
-go/no-go decision. See the [successor review](research/next-milestone/2026-12-14-v13.0-successor-review.md).
-
-## v14.0 — Gameplay replay qualification
-
-- [x] **Phase 35: Qualify one finite gameplay replay** — The independent result passed. Fixture rights block implementation. Main delivery checks are pending.
-
-### Phase 35: Qualify one finite gameplay replay
-
-**Goal**: A runner user or maintainer can tell whether one exact Atari 7800
-scenario is ready to become a reproducible gameplay replay.
-
-**Requirements**: REPLAY-01, REPLAY-02, REPLAY-03, REPLAY-04
-
-**Success Criteria** (what must be TRUE):
-
-1. The qualification records the candidate revision, intended use and source-bound permission evidence or the precise gap preventing use.
-2. The record specifies the cartridge and input profile, starting conditions, finite input and observation window, and what a successful in-game result would look like. Unknowns that prevent reproduction are explicit.
-3. An independent reference supports the expected result and a wrong-input control distinguishes the intended event from passive progression, or the report identifies the specific missing evidence. Any Muhtari hash result is attributed to repeatability.
-4. The report recommends go only with both fixture permission and a discriminating independent result for the exact scenario. A no-go names the evidence required to revisit it. Closeout verifies normal documentation delivery and green `main`.
+v14.0 delivered and archived one [replay qualification](milestones/v14.0-phases/35-qualify-one-finite-gameplay-replay/35-QUALIFICATION.md).
+The independently checked bomb-placement event passed. Shared fixture use
+remains a no-go pending permission for the tested bytes. The
+[successor review](research/next-milestone/2026-12-14-v14.0-successor-review.md) records the next options.
 
 ## Completed phases
+
+<details>
+<summary>v14.0 — Gameplay replay qualification (phase 35)</summary>
+
+- [x] Phase 35: Qualify one finite gameplay replay (1/1 plan).
+- [Qualification](milestones/v14.0-phases/35-qualify-one-finite-gameplay-replay/35-QUALIFICATION.md) · [Audit](milestones/v14.0-MILESTONE-AUDIT.md)
+
+</details>
 
 <details>
 <summary>v13.0 — CI turnaround (phases 32–34) — delivered 2026-12-14</summary>
