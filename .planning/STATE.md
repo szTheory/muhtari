@@ -6,7 +6,7 @@ status: planning
 last_updated: "2026-12-14T22:26:31.089Z"
 last_activity: 2026-12-14
 progress:
-  total_phases: 0
+  total_phases: 1
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -22,10 +22,10 @@ See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product ro
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 35 of 35 (Qualify one finite gameplay replay)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-12-14 — Milestone v14.0 started
+Status: Ready to discuss Phase 35
+Last activity: 2026-12-14 — Milestone v14.0 roadmap approved
 
 
 ## Performance Metrics
@@ -81,7 +81,7 @@ The [Windows path follow-up](todos/completed/2026-11-17-define-extended-windows-
 - The original Phase 27 PR 77 one-push observation cap is spent; it authorizes no further update or retry. The historical source-authorization claim on `2160cfd` remains unverified. Subsequent PR 77 merge and v0.17.0 release evidence do not reopen that scope; see the [v10.0 records](milestones/v10.0-phases/27-headless-developer-trace/).
 - v11.0 shipped as stable v0.18.0. PR #84 merged; final main CI [44627149615](https://github.com/szTheory/muhtari/actions/runs/44627149615) and Release [44627149696](https://github.com/szTheory/muhtari/actions/runs/44627149696) passed, with all 20 assets and the latest-install check. No owner-device or real-host run was required or claimed.
 - v12.0 shipped as stable v0.18.1. PR #85 merged as `3686819b`; release PR #86 merged as `a051a3b3`. Main CI [44726104022](https://github.com/szTheory/muhtari/actions/runs/44726104022), Release [44726103946](https://github.com/szTheory/muhtari/actions/runs/44726103946) and its latest-install check passed. The [v12.0 audit](v12.0-MILESTONE-AUDIT.md) retains the evidence and four non-blocking follow-ups; no owner-device or real-host run was required or claimed.
-- v13.0 is a small, bounded CI milestone: Phase 32 measurement, Phase 33 evidence-backed change or no-change, Phase 34 runbook and delivery. Windows ARM64 was the v11.0/v12.0 critical path (independent-base evidence about 25–27 minutes), but no per-test attribution yet supports a specific safe reduction.
+- v13.0 measured Windows ARM64 independent-base cost at about 25–27 minutes and isolated publisher fault controls as the largest case. Case-group cost remains unmeasured. See the [v13.0 audit](milestones/v13.0-MILESTONE-AUDIT.md).
 
 ## Deferred Items
 At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged; 51 earlier items remain suppressed with their original verdicts. Suppression expires if the artifact changes. At v11.0 close, no new items were acknowledged; at v10.0 close, two items were newly acknowledged; 50 earlier items remained suppressed. At v9.0 close, no new items were acknowledged. At v8.0 close, no new items were acknowledged; at v7.0 close, one debug-session item was newly acknowledged and 49 were carried forward. Its `unknown` verdict is preserved. Earlier disclosures from v3.0 and prior closes remain below.
@@ -132,7 +132,7 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 
 ## Session Continuity
 Last session: 2026-12-14T20:53:13Z
-Stopped at: v13.0 delivered and archived
+Stopped at: v14.0 requirements and roadmap ready
 Resume file: None
 
-Next action: define the requirements and roadmap for v14.0.
+Next action: `$gsd-discuss-phase 35`.

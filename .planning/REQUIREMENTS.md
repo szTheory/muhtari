@@ -29,7 +29,14 @@
 
 ## Traceability
 
-Filled during roadmap creation.
+| Requirement | Phase | Status |
+|---|---|---|
+| REPLAY-01 | Phase 35 | Pending |
+| REPLAY-02 | Phase 35 | Pending |
+| REPLAY-03 | Phase 35 | Pending |
+| REPLAY-04 | Phase 35 | Pending |
+
+**Coverage:** All four requirements map to Phase 35.
 
 ---
-*Last updated: 2026-12-14 after initial definition*
+*Last updated: 2026-12-14 after roadmap creation*
