@@ -40,16 +40,16 @@ and [archived phase records](milestones/v12.0-phases/) retain the acceptance
 evidence. The earlier [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md) and
 [phase records](milestones/v11.0-phases/) remain available.
 
-## Current Milestone: v15.0 Windows ARM64 publisher control profiling
+## Completed Milestone: v15.0 Windows ARM64 publisher control profiling
 
-Measure where `policy.publish.controls` spends time on Windows ARM64 so
-maintainers can reduce CI wait time without weakening publication checks.
-Profile setup and the existing fault-control groups in normal hosted CI after
-a focused local check. Use comparable hosted measurements and equivalent fault
-detection to verify any narrow change. If the evidence supports keeping the
-harness as it is, document the result and what would reopen it.
-
-See the [requirements](REQUIREMENTS.md) and [execution roadmap](ROADMAP.md).
+The native evidence step records setup and existing publisher fault-group
+times against the candidate and independent base. Rehearsal lifecycle and
+attestation accounted for about 93% of the measured Windows ARM64 case.
+Retain the existing harness until a narrower evidence-backed speedup
+preserves its checks. The [maintainer guide](../docs/maintaining.md#profiling-publisher-controls)
+documents the workflow. The [audit](milestones/v15.0-MILESTONE-AUDIT.md)
+records passing main CI and Release evaluation and the existing stable
+package verification.
 
 ## Completed Milestone: v14.0 Gameplay replay qualification
 
@@ -399,10 +399,11 @@ Next separate command: $gsd-ship 11; milestone audit/archive follows shipping.
 
 - ✓ Exact fixture identity and rights disposition, finite replay, independent omission control and delivery — v14.0 Phase 35.
 
+- ✓ Source-bound Windows ARM64 publisher attribution, measured no-change decision and green main delivery — v15.0 Phases 36–37.
+
 ### Active
 
-- [ ] Attribute Windows ARM64 publisher control time to setup and existing fault groups.
-- [ ] Deliver a measured, coverage-preserving improvement or a documented decision to keep the harness, with green `main`.
+No new milestone is selected.
 
 The nine unmet v3.0 requirements remain deferred with their original evidence and
 stops; see the [v3.0 audit](milestones/v3.0-MILESTONE-AUDIT.md).
@@ -562,4 +563,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-14 at v15.0 kickoff*
+*Last updated: 2026-12-15 after v15.0*

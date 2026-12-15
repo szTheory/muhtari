@@ -2,32 +2,31 @@
 gsd_state_version: "1.0"
 milestone: v15.0
 milestone_name: Windows ARM64 publisher control profiling
-status: executing
-stopped_at: Phase 36 accepted; Phase 37 delivery checks pending
-last_updated: "2026-12-15T02:15:02.539Z"
+status: Awaiting next milestone
+stopped_at: v15.0 completed and archived
+last_updated: "2026-12-15T03:52:59.503Z"
 last_activity: 2026-12-14
-last_activity_desc: Phase 36 accepted and instrumentation merged
+last_activity_desc: Milestone v15.0 completed and archived
+state_head: 3dffeff345b3d20ac5685891a3959eaf96db1ddb
 progress:
   total_phases: 2
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 2
-  completed_plans: 1
-  percent: 50
+  completed_plans: 2
+  percent: 100
 ---
 
 # Project State
 
 ## Project Reference
-See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v14.0 archive](milestones/v14.0-ROADMAP.md).
+See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v15.0 archive](milestones/v15.0-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** Phase 37 records the Windows ARM64 profiling outcome and validates the delivered source. See the [requirements](REQUIREMENTS.md) and [successor review](research/next-milestone/2026-12-14-v14.0-successor-review.md).
+**Current focus:** v15.0 complete. The next scope has not been selected. See the [successor review](research/next-milestone/2026-12-15-v15.0-successor-review.md).
 
 ## Current Position
 
-Phase: 37 of 37 (Verify and deliver the profiling outcome)
-Plan: 37-01
-Status: Publishing the profiling method and measured decision
-Last activity: 2026-12-14 — profiling instrumentation merged and Phase 36 accepted
+Milestone v15.0 completed and archived. Two phases and all scoped
+requirements passed. See the [audit](milestones/v15.0-MILESTONE-AUDIT.md).
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
@@ -134,8 +133,8 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 
 ## Session Continuity
 
-Last session: 2026-12-14
-Stopped at: Phase 37 delivery verification
-Resume file: [Phase 37 disposition](phases/37-verify-and-deliver-the-profiling-outcome/37-DISPOSITION.md)
+Last session: 2026-12-15
+Stopped at: v15.0 completed and archived
+Resume file: [Successor review](research/next-milestone/2026-12-15-v15.0-successor-review.md)
 
-Next action: resume `$gsd-autonomous` and check normal CI and Release for Phase 37.
+Next action: `$gsd-new-milestone` when selecting the next scope.

@@ -33,7 +33,7 @@ ran the complete selection. It exited 8 after `fuzz.regress.run` and
 passed. CTest's timeout cleanup also reported that the sandbox denied
 `/bin/ps`. The serial focused rerun passed both tests and their fixture
 dependencies (exit 0), consistent with the earlier scheduling finding in
-[LESSONS](../../LESSONS.md).
+[LESSONS](../../../LESSONS.md).
 
 On the instrumentation commit, `ctest --preset ci --parallel 1` exited 0
 (453.14 s). `cmake --build --preset ci --target package` and
@@ -54,7 +54,7 @@ quality collector, relevant workflow, presets and inventory.
 
 The two job profiles below are from first attempts for PR #95. Use the job
 logs and `quality-windows-arm64` artifacts, as described in the
-[maintainer guide](../../../docs/maintaining.md#measuring-windows-arm64-feedback).
+[maintainer guide](../../../../docs/maintaining.md#measuring-windows-arm64-feedback).
 `gh run view`, the completed-job log download and `gh run download` exited 0.
 The reported role and source match each artifact's test observations and the
 trusted base receipt. CTest names matched between candidate and base and across
@@ -141,3 +141,35 @@ waited 486 s after rehearsal completion and ran for 7 s. Cleanup passed
 at 3,624 s after run creation. These runner waits varied across jobs, while
 the publisher runtime persisted. The observations support profiling the
 harness and keeping the current workflow structure and deadlines.
+
+## Additional delivery observations
+
+The [instrumentation push to main](https://github.com/szTheory/muhtari/actions/runs/49445026165/job/152203962310)
+on `230caded85c5610e6030988da8d87351b5bb50b7` used the same image,
+CMake, compiler and fixture identities as the two baseline samples. It ran
+in `southcentralus`; both PR samples reported `northcentralus`.
+Its candidate took 628.590 s, with 401.137 s in rehearsal lifecycle and
+182.239 s in attestation (92.8% together). The same pre-instrumentation
+serial base also ran faster, at 565.254 s, with unavailable group data.
+The 37 ms residual between group sum and CTest corroborates the profile.
+Keep this push/region observation outside the two-PR variation range.
+It confirms the group ordering and shows that large elapsed changes occur
+without a harness speedup. The data do not determine which host condition
+caused the difference.
+
+The [Phase 37 PR build](https://github.com/szTheory/muhtari/actions/runs/49445263091/job/152204719595)
+used the same image and tools in `westus3`. The candidate PR merge checkout
+`f2ef42c4fbafe9fef36a6c104e8a49fce2d52528` took 940.781 s.
+The instrumented serial base `230caded85c5610e6030988da8d87351b5bb50b7`
+took 857.921 s. Both roles produced all groups and the same native CTest
+inventory as Phase 36. Rehearsal lifecycle and attestation accounted for
+872.864 s (92.8%) for the candidate and 805.495 s (93.9%) for the serial
+base. This repeat supplies group observations for the serial base. The
+measurements support the same decision to retain the current harness.
+
+The [delivered main build](https://github.com/szTheory/muhtari/actions/runs/49452054573/job/152227742746)
+used that image and toolchain in `canadacentral`. The published candidate
+`3dffeff345b3d20ac5685891a3959eaf96db1ddb` took 849.538 s with 787.231 s
+in the two leading groups (92.7%). The same instrumented serial base took
+773.033 s with 726.769 s in those groups (94.0%). Both roles retained the
+complete native and release selections.

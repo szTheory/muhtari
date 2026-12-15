@@ -1,5 +1,19 @@
 # Project Milestones: muhtari
 
+## v15.0 Windows ARM64 publisher control profiling (Delivered: 2026-12-14)
+
+**Closeout type:** `verified_closeout`. Both phase verifications and all six requirements passed. Existing acknowledgments carry forward.
+
+**Phases completed:** 2 phases, 2 plans, 4 tasks
+
+**Key accomplishments:**
+- Timed the existing publisher controls. Two Windows ARM64 profiles put about 93% of the case in rehearsal lifecycle and attestation.
+- Recorded the measured decision and verified green main CI and Release evaluation without requiring a new stable package.
+
+[Audit](milestones/v15.0-MILESTONE-AUDIT.md) · [Roadmap](milestones/v15.0-ROADMAP.md) · [Requirements](milestones/v15.0-REQUIREMENTS.md)
+
+---
+
 ## v14.0 Gameplay replay qualification (Delivered: 2026-12-14)
 
 **Closeout type:** `verified_closeout`. The four qualification requirements

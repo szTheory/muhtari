@@ -2,7 +2,7 @@
 
 ## Milestones
 
-- [ ] **v15.0 — Windows ARM64 publisher control profiling** — phases 36–37. [Requirements](REQUIREMENTS.md)
+- [x] **v15.0 — Windows ARM64 publisher control profiling** — phases 36–37; delivered. [Audit](milestones/v15.0-MILESTONE-AUDIT.md) · [Archive](milestones/v15.0-ROADMAP.md) · [Requirements](milestones/v15.0-REQUIREMENTS.md)
 - [x] **v14.0 — Gameplay replay qualification** — phase 35; delivered. [Audit](milestones/v14.0-MILESTONE-AUDIT.md) · [Archive](milestones/v14.0-ROADMAP.md) · [Requirements](milestones/v14.0-REQUIREMENTS.md)
 - [x] **v13.0 — CI turnaround** — phases 32–34; documentation shipped 2026-12-14. [Audit](milestones/v13.0-MILESTONE-AUDIT.md) · [Archive](milestones/v13.0-ROADMAP.md) · [Requirements](milestones/v13.0-REQUIREMENTS.md)
 - [x] **v12.0 — First-use readiness** — phases 30–31; shipped as v0.18.1 on 2026-11-20. [Audit](milestones/v12.0-MILESTONE-AUDIT.md) · [Archive](milestones/v12.0-ROADMAP.md) · [Requirements](milestones/v12.0-REQUIREMENTS.md)
@@ -20,42 +20,19 @@
 
 ## Current position
 
-Phase 36 profiled the publisher controls. Phase 37 documents the measured
-decision and confirms delivery. The [successor review](research/next-milestone/2026-12-14-v14.0-successor-review.md)
-records the baseline and the fixture permission that still gates replay integration.
-
-## v15.0 — Windows ARM64 publisher control profiling
-
-- [x] **Phase 36: Attribute publisher control time** — Time setup and existing fault-control groups with a focused local preflight and normal Windows ARM64 CI.
-- [ ] **Phase 37: Verify and deliver the profiling outcome** — Deliver a verified narrow speedup or document the case for keeping the harness as it is. Confirm green `main`.
-
-### Phase 36: Attribute publisher control time
-
-**Goal**: A maintainer can identify which groups explain the Windows ARM64 cost and use that profile to evaluate a narrow improvement.
-
-**Requirements**: PUBPROF-01, PUBPROF-02, PUBPROF-03
-
-**Success Criteria**
-
-1. A focused local check accounts for setup and each existing fault-control group, verifies the timing output, and confirms that observations preserve pass and fault verdicts.
-2. Completed Windows ARM64 CI receipts bind group and whole-test timings to the source that executed them. Candidate and independent-base results record source, attempt, runner and toolchain conditions, with unavailable group data called out for revisions that predate instrumentation.
-3. The baseline describes repeatability and variation across comparable runs, distinguishes queue and test execution time, and records the metric for evaluating a potential change.
-
-### Phase 37: Verify and deliver the profiling outcome
-
-**Goal**: A maintainer can tell whether a safe reduction was demonstrated and reproduce the decision from the saved evidence.
-
-**Depends on**: Phase 36
-
-**Requirements**: PUBPROF-04, PUBPROF-05, PUBPROF-06
-
-**Success Criteria**
-
-1. A proposed reduction passes equivalent fault checks and demonstrates improvement across repeated comparable hosted before/after measurements. If no candidate qualifies, the decision records what was measured and what evidence would warrant revisiting it.
-2. Acceptance records preserve the current and independent-base test inventories, source binding, release equality, attestation and latest-install checks. The maintainer documentation explains the measurement method and outcome.
-3. Normal delivery receipts confirm green `main` and the Release evaluation for the delivered source. The closeout reviews queue, critical path, job durations and cancellations.
+v15.0 is complete. The [rolling product roadmap](PRODUCT-ROADMAP.md)
+records the recommended next scope and its alternative.
 
 ## Completed phases
+
+<details>
+<summary>v15.0 — Windows ARM64 publisher control profiling (phases 36–37)</summary>
+
+- [x] Phase 36: Attribute publisher control time (1/1 plan).
+- [x] Phase 37: Verify and deliver the profiling outcome (1/1 plan).
+- [Profile](milestones/v15.0-phases/36-attribute-publisher-control-time/36-PROFILE.md) · [Decision](milestones/v15.0-phases/37-verify-and-deliver-the-profiling-outcome/37-DISPOSITION.md) · [Delivery](milestones/v15.0-phases/37-verify-and-deliver-the-profiling-outcome/37-DELIVERY.md)
+
+</details>
 
 <details>
 <summary>v14.0 — Gameplay replay qualification (phase 35)</summary>
