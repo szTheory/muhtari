@@ -13,8 +13,8 @@
 
 ### Testing docs
 
-- [ ] **DOCS-01**: `docs/testing.md` says accurately what a pull request does with the nightly workflow (it runs the workflow, writes no issue, only when a trigger-listed file changes).
-- [ ] **DOCS-02**: `docs/testing.md` stays within its document budget with at least 200 bytes of headroom, and the budget check still passes.
+- [x] **DOCS-01**: `docs/testing.md` says accurately what a pull request does with the nightly workflow (it runs the workflow, writes no issue, only when a trigger-listed file changes).
+- [x] **DOCS-02**: `docs/testing.md` stays within its document budget with at least 200 bytes of headroom, and the budget check still passes.
 
 ## Future Requirements
 
@@ -36,8 +36,8 @@
 | DIGEST-01 | Phase 40 | Complete |
 | DIGEST-02 | Phase 40 | Complete |
 | DIGEST-03 | Phase 40 | Complete |
-| DOCS-01 | Phase 41 | Pending |
-| DOCS-02 | Phase 41 | Pending |
+| DOCS-01 | Phase 41 | Complete |
+| DOCS-02 | Phase 41 | Complete |
 
 **Coverage:**
 - v1 requirements: 5 total
