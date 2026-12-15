@@ -2,15 +2,15 @@
 gsd_state_version: "1.0"
 milestone: v19.0
 milestone_name: SuperGame gameplay qualification
-status: planning
-last_updated: "2026-12-15T22:32:56Z"
+status: blocked
+last_updated: "2026-12-15T22:41:43Z"
 last_activity: 2026-12-15
 progress:
   total_phases: 2
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  completed_phases: 1
+  total_plans: 1
+  completed_plans: 1
+  percent: 50
 ---
 
 # Project State
@@ -18,16 +18,16 @@ progress:
 ## Project Reference
 See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v18.0 archive](milestones/v18.0-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** Phase 44 of v19.0. Define how to qualify one player action on the pinned 7800basic `doublebuffer` SuperGame+RAM sample.
+**Current focus:** Phase 44 qualification is complete with NO-GO. Phase 45 needs approval and independent qualification of an input-responsive SuperGame+RAM fixture.
 
 ## Current Position
 
-Phase: 44 (Tune-up and SuperGame gameplay qualification)
+Phase: 45 (Automate and deliver the qualified SuperGame replay)
 Plan: —
-Status: Ready to discuss Phase 44
-Last activity: 2026-12-15 — Created the v19.0 roadmap
+Status: Blocked on Phase 44 qualification GO
+Last activity: 2026-12-15 — Verified Phase 44 qualification and recorded NO-GO
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [█████░░░░░] 50%
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
@@ -84,6 +84,7 @@ The plan durations below are GSD elapsed time, not only test-run time. The local
 ### Pending Todos
 The [Windows path follow-up](todos/completed/2026-11-17-define-extended-windows-output-path-support.md) was completed in Phase 29. Other todos/seeds retain their dispositions. Root remains canonical and older dirty worktrees require content/ancestry reconciliation before import. See [workspace reconciliation](debug/workspace-reconciliation-2026-11-10.md).
 ### Blockers/Concerns
+- Phase 45 and the v19.0 milestone close are blocked. The exact `doublebuffer` demo lacks a controller-driven action, and repeated Right and omission runs yield identical animated video in both emulators. The [qualification record](phases/44-tune-up-and-supergame-gameplay-qualification/44-QUALIFICATION.md) recommends a small first-party fixture with a visible input effect involving cartridge RAM. The owner decides whether to change the selected fixture scope. The next calibrated scheduled Nightly remains an independent follow-up.
 - v10.0 is complete and shipped as stable v0.17.0. PR #77 and release PR #78 merged; main CI [44214206424](https://github.com/szTheory/muhtari/actions/runs/44214206424) and Release [44214206354](https://github.com/szTheory/muhtari/actions/runs/44214206354) passed on source `333380b118f62b618cb6df29cdfdd4388efc7b22`. The two newly acknowledged v10.0 items are recorded as deferred; 50 earlier acknowledgments retain their original verdicts. Nine deferred v3.0 requirements remain open: TUNE-06/07, PLAY-01–04 and FRONT-02–04. The denied Phase 12 diagnostic-app request must not be retried; original Phase 12/14 host/remote stops, spent allowances, expired windows and no-retry limits remain binding.
 - GameDrive implementation remains NO-GO pending authoritative timing/framing, a lawful independent exact-profile PCM oracle and finite resource facts. Preserve the [v8.0 qualification](milestones/v8.0-phases/24-qualify-the-gamedrive-audio-contract/24-QUALIFICATION.md); no unlicensed sample/encoder source is permitted.
 - Phase 21's spec-less probe remains unresolved and nonblocking. No retail, physical hardware or owner-device acceptance is inferred. LibFuturo owns browser/host routes; Playstead owns player integration; twentysixhundo owns Atari 2600.
@@ -142,11 +143,11 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 ## Session Continuity
 
 Last session: 2026-12-15
-Stopped at: v19.0 requirements mapped and roadmap created. Both phases are pending.
-Resume file: None
+Stopped at: Phase 44 verified with NO-GO. Phase 45 is pending.
+Resume file: [Continuation](continue.md)
 
-Next action: `$gsd-discuss-phase 44`
+Next action: Owner selects whether to qualify a first-party input-responsive SuperGame+RAM fixture. No phase command can advance the current fixture scope.
 
 ## Operator Next Steps
 
-- Run `$gsd-discuss-phase 44` to define the qualification scope and evidence needed for a GO.
+- After the owner approves a revised fixture scope, resume with `$gsd-autonomous --from 44` and the approval in the same request. Reconcile the locked scope and rerun qualification before Phase 45.

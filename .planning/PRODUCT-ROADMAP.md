@@ -230,20 +230,22 @@ evaluation. Stable v0.18.1 remains the latest package.
 
 ## Immediate — v19.0 SuperGame gameplay and delivery feedback
 
-Qualify one player action on the pinned 7800basic `doublebuffer`
-SuperGame+RAM sample. The compatibility ledger records boot evidence.
-If the exact fixture terms, independent outcome, and input-omission result
-qualify, add one regression through the current runner movie path. Record
-the reopening condition if qualification stops.
-[v19.0 execution roadmap](ROADMAP.md) · [Compatibility evidence](../docs/compatibility.md)
+The pinned 7800basic `doublebuffer` SuperGame+RAM demo retained its boot
+evidence and reached a NO-GO for the player-action replay. The P1 Right
+hold and omission yielded identical animated frames in both emulators.
+Reopen with an approved input-responsive SuperGame+RAM fixture and an
+independent action and omission result. A small first-party fixture is
+the recommended path for a targeted mapper and input regression. A
+playable permissive homebrew is the alternative for broader gameplay
+coverage.
+[Qualification](phases/44-tune-up-and-supergame-gameplay-qualification/44-QUALIFICATION.md) ·
+[Compatibility evidence](../docs/compatibility.md)
 
 Review property completion and reporting on the first scheduled Nightly
-with the calibrated configuration. For a possible v19.0 CI feedback
-milestone, measure whether starting the required RetroArch smoke after its
-macOS ARM64 artifact is available would shorten the required check. Recent
-runs changed which lane controlled the critical path. Keep the current
-workflow until comparable evidence supports a change that preserves the
-source-bound artifact and all required checks.
+with the calibrated configuration. Earlier runs varied in which lane
+controlled the required CI check. Keep the current workflow until
+comparable evidence supports a change that preserves the source-bound
+artifact and all required checks.
 [Successor review](research/next-milestone/2026-12-15-v18.0-successor-review.md)
 
 ### Small v12.0 follow-ups (closed in v16.0)

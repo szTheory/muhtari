@@ -31,9 +31,13 @@ reopening condition and leaves Phase 45, SGPLAY-03 and SGPLAY-04 pending.
 Review the scheduled Nightly property result when it arrives. Qualification
 can proceed while that run is pending.
 
+Phase 44 recorded a [NO-GO](phases/44-tune-up-and-supergame-gameplay-qualification/44-QUALIFICATION.md).
+The pinned demo has no observed player-action effect. Phase 45 needs
+an approved input-responsive fixture and independent qualification.
+
 ## Phases
 
-- [ ] **Phase 44: Tune-up and SuperGame gameplay qualification** - Establish the delivery baseline and decide whether one bounded player action qualifies.
+- [x] **Phase 44: Tune-up and SuperGame gameplay qualification** - Establish the delivery baseline and decide whether one bounded player action qualifies.
 - [ ] **Phase 45: Automate and deliver the qualified SuperGame replay** - Verify the paired replay in native and Wasm tests and document the exact evidence.
 
 ## Phase Details
@@ -63,7 +67,7 @@ SuperGame+RAM fixture is suitable for a shared gameplay regression.
 4. A GO cites both the fixture-use evidence and the independent outcomes. A
    NO-GO records the reason and the evidence needed to reopen qualification.
 
-**Plans**: TBD
+**Plans**: [44-01](phases/44-tune-up-and-supergame-gameplay-qualification/44-01-PLAN.md)
 
 ### Phase 45: Automate and deliver the qualified SuperGame replay
 
@@ -90,8 +94,8 @@ through the existing runner and users can see exactly what the test proves.
 
 | Phase | Plans complete | Status |
 | --- | --- | --- |
-| 44. Tune-up and SuperGame gameplay qualification | 0/TBD | Not started |
-| 45. Automate and deliver the qualified SuperGame replay | 0/TBD | Not started |
+| 44. Tune-up and SuperGame gameplay qualification | 1/1 | Complete, qualification NO-GO |
+| 45. Automate and deliver the qualified SuperGame replay | 0/TBD | Blocked on qualification GO |
 
 ## Completed phases
 

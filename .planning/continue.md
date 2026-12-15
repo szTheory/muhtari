@@ -1,4 +1,17 @@
-# Current continuation — v15.0 selected; Phase 36 is next
+# Current continuation — v19.0 at the fixture decision
+
+Phase 44 verified a [NO-GO](phases/44-tune-up-and-supergame-gameplay-qualification/44-QUALIFICATION.md)
+for the pinned `doublebuffer` player-action replay. Phase 45 and milestone
+close remain pending. The recommended scope change is a small first-party
+SuperGame+RAM scene that changes visibly after one P1 action. A playable
+permissive homebrew is the alternative when broader gameplay coverage matters.
+
+Context can be cleared. After approving revised fixture scope, resume with
+`$gsd-autonomous --from 44` and include the decision in that request. The
+agent owns follow-up checks for the first calibrated scheduled Nightly.
+See [STATE](STATE.md) for the exact stop.
+
+## Historical continuation — v15.0 selection
 
 The owner approved Windows ARM64 publisher control profiling. Phase 36
 measures setup and the existing publisher fault-control groups. Phase 37

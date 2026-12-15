@@ -1252,3 +1252,12 @@ the full suite. The Windows review also reproduced a hash parser failure
 when real runner output used CRLF. Normalize captured CRLF and use a
 focused wrapper to exercise that input before hosted tests.
 [Phase 43 verification](milestones/v18.0-phases/43-automate-the-qualified-gameplay-replay/43-VERIFICATION.md)
+
+## Gameplay samples need an input check before replay qualification (2026-12-15)
+
+The pinned `doublebuffer` fixture builds and animates on SuperGame+RAM.
+Its sprite velocities are autonomous. Checking for a controller read and
+running action and omission in a released reference exposed the missing
+player action before any new CI test was written. Keep a known responding
+sample as a control for a disposable input harness.
+[Phase 44 commands and results](phases/44-tune-up-and-supergame-gameplay-qualification/44-QUALIFICATION.md)

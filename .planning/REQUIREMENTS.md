@@ -9,7 +9,7 @@ across platforms, from a small MIT-licensed C library hosts can embed.
 
 ### Milestone tune-up
 
-- [ ] **TUNE-18**: Review source-specific delivery receipts and the next
+- [x] **TUNE-18**: Review source-specific delivery receipts and the next
   scheduled Nightly property result when available. Identify the quality
   issue that most affects this scope and record a narrow maintenance
   decision with evidence. Preserve current coverage and bounds unless
@@ -18,10 +18,10 @@ across platforms, from a small MIT-licensed C library hosts can embed.
 
 ### SuperGame gameplay
 
-- [ ] **SGPLAY-01**: Verify the pinned `doublebuffer` A78 and payload
+- [x] **SGPLAY-01**: Verify the pinned `doublebuffer` A78 and payload
   identities, the NTSC SuperGame+RAM profile, and fixture terms covering the
   intended local and CI use. Record any missing evidence.
-- [ ] **SGPLAY-02**: Compare one bounded player action and its input-omission
+- [x] **SGPLAY-02**: Compare one bounded player action and its input-omission
   control against a released independent reference on the same fixture.
   Record the reproducible observation and a go decision, or record the
   reason qualification stopped and what would reopen it.
@@ -53,8 +53,8 @@ across platforms, from a small MIT-licensed C library hosts can embed.
 
 | Requirement | Phase | Status |
 | --- | --- | --- |
-| TUNE-18 | Phase 44 | Pending |
-| SGPLAY-01 | Phase 44 | Pending |
-| SGPLAY-02 | Phase 44 | Pending |
+| TUNE-18 | Phase 44 | Verified |
+| SGPLAY-01 | Phase 44 | Verified |
+| SGPLAY-02 | Phase 44 | Verified, NO-GO |
 | SGPLAY-03 | Phase 45 | Pending |
 | SGPLAY-04 | Phase 45 | Pending |
