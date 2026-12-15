@@ -253,6 +253,16 @@ The owner has preauthorized ordinary Git publication, PR merge and the CI/releas
 automation they trigger at natural milestone delivery points. Preserve all
 other exact stops until new evidence or authority resolves them.
 
+## Keep the rolling roadmap current — 2026-12-15
+
+Treat [PRODUCT-ROADMAP.md](PRODUCT-ROADMAP.md) as the record of where Muhtari
+can improve next. Update it during development when a result changes a
+candidate, and reconcile the horizons at every milestone start and close.
+Record who benefits, what is already shipped, what remains an inference, and
+what would justify picking the work. Use sibling evidence with a revision and
+scope. The owner named input latency, cheats and other quality dimensions as
+future milestone ideas alongside the selected SuperGame work.
+
 ## Early publication and cheap preflight — 2026-11-14
 
 Publish at natural delivery points, release early and often, and finish each

@@ -1,8 +1,8 @@
 ---
 title: "Prompt coverage: every owner ask and where it lives"
-summary: "Maps each of the owner's 69 asks (the preparation brief, all layers, plus later messages) to the file section, rule, seed or milestone that carries it, with a status and what remains."
+summary: "Maps the owner's asks to the file section, rule, seed or milestone that carries each one, with its status and what remains."
 read_when: "At kickoff review and at every milestone close; also before calling an owner ask done, deferred or out of scope."
-updated: 2026-11-19
+updated: 2026-12-15
 ---
 
 # Prompt coverage
@@ -105,6 +105,8 @@ at the root; LESSONS, PRODUCT-ROADMAP, SEED-NNN under `.planning/`. "v1.0 ph2" =
 | 68 | Publish at natural delivery points and finish each milestone with green main CI; inspect real queue, critical path, job durations and cancellations before proposing efficiency changes | AGENTS owner direction; INTENT; ENGINEERING; LESSONS; phase tune-up and ship receipts | Documented | Applied to v8.0 PRs #67/#68 and main run 43757444707; no safe CI topology/cache change was supported by the measured evidence. |
 | 69 | Review active and completed CI/Release runs for low-effort feedback-time gains, preserve test/fault/release evidence, use `act` for compatible local preflight, and run cheap consistency checks before long suites | AGENTS owner direction; INTENT; GSD-HANDOFF 3; `docs/maintaining.md` CI and Release runbooks | Documented | Added 2026-11-19 and applied during v11.0: measured queue, critical path, job durations and cancellations; local `act` parsing plus native hygiene; no safe workflow-structure, cache or deadline change supported by the available runs. |
 | 70 | As Muhtari matures, make its deliverables approachable, maintain evidence-backed personas/JTBD, keep comments and user docs accurate, and retire high-impact code/documentation debt as work touches it | AGENTS owner direction; INTENT; PRODUCT-ROADMAP; v12.0 requirements | Documented | Added 2026-11-19. v12.0 makes first-use and persona currency explicit; future milestones continue targeted debt cleanup without broad style sweeps. |
+| 71 | Keep the rolling roadmap current throughout development, including promising lessons from sibling emulators | AGENTS owner direction; INTENT; PRODUCT-ROADMAP | Documented | Reconcile evidence at relevant phase outcomes and each milestone boundary. |
+| 72 | Keep cheat interoperability, lower input latency, and other practical quality improvements visible as future milestones | PRODUCT-ROADMAP; HOSTS 2–3; v19.0 REQUIREMENTS | Later | Qualify a named use and evidence threshold before moving a candidate into execution. |
 | 71 | Follow the recommended successor scope and prepare this milestone for an explicit `$gsd-autonomous` run; provide the exact post-context command | AGENTS owner direction; INTENT; PRODUCT-ROADMAP; v12.0 scope review and roadmap | Documented | Added 2026-11-19. The command is provided after v12.0 requirements and phases are committed; autonomous execution remains the owner's next invocation. |
 | 72 | Keep sequential GSD work in the canonical root checkout; close milestones with main current and clean, reconciling and removing temporary worktrees before handoff | AGENTS owner direction; INTENT; v12.0 root reconciliation | Documented | Added 2026-11-19 after the owner identified repeated worktree handoff confusion. Root now contains the v12 scope on its milestone branch; the duplicate v12 checkout was removed. |
 

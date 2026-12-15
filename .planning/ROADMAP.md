@@ -2,6 +2,7 @@
 
 ## Milestones
 
+- [ ] **v19.0 — SuperGame gameplay qualification** — phases 44–45. [Requirements](REQUIREMENTS.md)
 - [x] **v18.0 — Gameplay replay** — phases 42–43; delivered 2026-12-15. [Audit](milestones/v18.0-MILESTONE-AUDIT.md) · [Archive](milestones/v18.0-ROADMAP.md) · [Requirements](milestones/v18.0-REQUIREMENTS.md)
 - [x] **v17.0 — Digest minutes and testing-doc budget** — phases 40–41; delivered 2026-12-15. [Audit](milestones/v17.0-MILESTONE-AUDIT.md) · [Archive](milestones/v17.0-ROADMAP.md) · [Requirements](milestones/v17.0-REQUIREMENTS.md)
 - [x] **v16.0 — Nightly signal and first-use checks** — phases 38–39; delivered. [Audit](milestones/v16.0-MILESTONE-AUDIT.md) · [Archive](milestones/v16.0-ROADMAP.md) · [Requirements](milestones/v16.0-REQUIREMENTS.md)
@@ -21,10 +22,76 @@
 - [x] **v2.0 — The whole library** — shipped. [Archive](milestones/v2.0-ROADMAP.md)
 - [x] **v1.0 — 7800 games play with sound in RetroArch** — shipped. [Archive](milestones/v1.0-ROADMAP.md)
 
-## Current position
+## v19.0 — SuperGame gameplay qualification
 
-v18.0 is delivered in [PR #103](https://github.com/szTheory/muhtari/pull/103).
-The [rolling product roadmap](PRODUCT-ROADMAP.md) records the next recommendation.
+Qualify one player action on the pinned 7800basic `doublebuffer` sample.
+Phase 45 requires a recorded Phase 44 GO on both fixture use and the
+independently observed outcome. A NO-GO records the evidence gap and
+reopening condition and leaves Phase 45, SGPLAY-03 and SGPLAY-04 pending.
+Review the scheduled Nightly property result when it arrives. Qualification
+can proceed while that run is pending.
+
+## Phases
+
+- [ ] **Phase 44: Tune-up and SuperGame gameplay qualification** - Establish the delivery baseline and decide whether one bounded player action qualifies.
+- [ ] **Phase 45: Automate and deliver the qualified SuperGame replay** - Verify the paired replay in native and Wasm tests and document the exact evidence.
+
+## Phase Details
+
+### Phase 44: Tune-up and SuperGame gameplay qualification
+
+**Goal**: Maintainers can tell whether one action on the exact pinned
+SuperGame+RAM fixture is suitable for a shared gameplay regression.
+
+**Depends on**: Nothing
+
+**Requirements**: TUNE-18, SGPLAY-01, SGPLAY-02
+
+**Success Criteria**:
+
+1. The tune-up records source-specific delivery receipts, the most relevant
+   quality issue, and the evidence supporting a narrow maintenance decision.
+   The next scheduled Nightly property result is reviewed when available.
+   Any change to existing coverage or bounds cites comparable completed runs.
+2. The fixture record identifies the pinned `doublebuffer` A78 and payload,
+   the NTSC SuperGame+RAM profile, and the terms for the intended local and CI
+   use. It records any missing evidence.
+3. The qualification record gives a reproducible, bounded player action and
+   input-omission control on the same fixture. It records the observable result
+   of each input sequence in a released independent reference, or identifies
+   the specific evidence gap that prevents the comparison.
+4. A GO cites both the fixture-use evidence and the independent outcomes. A
+   NO-GO records the reason and the evidence needed to reopen qualification.
+
+**Plans**: TBD
+
+### Phase 45: Automate and deliver the qualified SuperGame replay
+
+**Goal**: Maintainers can detect a regression in the qualified player action
+through the existing runner and users can see exactly what the test proves.
+
+**Depends on**: Phase 44
+
+**Requirements**: SGPLAY-03, SGPLAY-04
+
+**Success Criteria**:
+
+1. Native CI and the Wasm test inventory both exercise the exact fixture and
+   bounded input pair through the existing runner movie path. The action
+   matches the qualified outcome. Input omission matches the control outcome
+   and fails the positive assertion.
+2. The compatibility documentation identifies the exact sample, profile and
+   action and reports the observed outcomes within those limits. Required
+   main CI and Release evaluation pass on the delivered source.
+
+**Plans**: TBD
+
+## Progress
+
+| Phase | Plans complete | Status |
+| --- | --- | --- |
+| 44. Tune-up and SuperGame gameplay qualification | 0/TBD | Not started |
+| 45. Automate and deliver the qualified SuperGame replay | 0/TBD | Not started |
 
 ## Completed phases
 

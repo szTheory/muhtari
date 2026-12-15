@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v19.0
 milestone_name: SuperGame gameplay qualification
 status: planning
-last_updated: "2026-12-15T22:28:09.158Z"
+last_updated: "2026-12-15T22:32:56Z"
 last_activity: 2026-12-15
 progress:
-  total_phases: 0
+  total_phases: 2
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -18,15 +18,16 @@ progress:
 ## Project Reference
 See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v18.0 archive](milestones/v18.0-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** v18.0 delivered. Evaluate a successor when a concrete scope is selected.
+**Current focus:** Phase 44 of v19.0. Define how to qualify one player action on the pinned 7800basic `doublebuffer` SuperGame+RAM sample.
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 44 (Tune-up and SuperGame gameplay qualification)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-12-15 — Milestone v19.0 started
+Status: Ready to discuss Phase 44
+Last activity: 2026-12-15 — Created the v19.0 roadmap
 
+Progress: [░░░░░░░░░░] 0%
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
@@ -41,6 +42,7 @@ The plan durations below are GSD elapsed time, not only test-run time. The local
 
 ## Accumulated Context
 ### Decisions
+- [v19.0]: Use pinned 7800basic `doublebuffer` to qualify one bounded player action on the NTSC SuperGame+RAM profile. Phase 45 requires a Phase 44 GO on fixture use and the independently observed action and omission outcomes. A NO-GO leaves Phase 45, SGPLAY-03 and SGPLAY-04 pending. Review the next scheduled Nightly property result as it arrives while gameplay qualification proceeds.
 - [v18.0]: Use the pinned 7800basic `smasteroids` sample for one finite replay. Phase 43 depends on fixture and independent outcome qualification in Phase 42. Review Nightly independently as results arrive.
 - Owner selected support for explicit absolute Windows drive-letter `\\?\` and extended UNC `\\?\UNC\` paths throughout `muhtari-run`; Unicode, literal suffixes and long-path claims require the complete file-operation chain and real Windows CI evidence.
 - Keep public API 8, ABI 1, existing state formats (legacy 1/6, YM 2/7, Souper 3/8 format/behavior), emulated behavior and all three deliverables unchanged. New namespaces, dependencies and host/UI work are outside this runner-only scope.
@@ -140,11 +142,11 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 ## Session Continuity
 
 Last session: 2026-12-15
-Stopped at: Milestone v18.0 was delivered and archived.
+Stopped at: v19.0 requirements mapped and roadmap created. Both phases are pending.
 Resume file: None
 
-Next action: `$gsd-new-milestone` when a successor is selected.
+Next action: `$gsd-discuss-phase 44`
 
 ## Operator Next Steps
 
-- Review the [successor recommendation](research/next-milestone/2026-12-15-v18.0-successor-review.md) before selecting a milestone.
+- Run `$gsd-discuss-phase 44` to define the qualification scope and evidence needed for a GO.
