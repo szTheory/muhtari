@@ -2,15 +2,15 @@
 gsd_state_version: "1.0"
 milestone: v15.0
 milestone_name: Windows ARM64 publisher control profiling
-status: planning
-stopped_at: v15.0 roadmap approved; Phase 36 ready to discuss
-last_updated: "2026-12-15T00:43:41.363Z"
+status: executing
+stopped_at: Phase 36 publisher controls instrumented; hosted profile pending
+last_updated: "2026-12-15T01:10:53.377Z"
 last_activity: 2026-12-14
-last_activity_desc: v15.0 roadmap approved
+last_activity_desc: Phase 36 instrumentation and focused preflight
 progress:
   total_phases: 2
   completed_phases: 0
-  total_plans: 0
+  total_plans: 1
   completed_plans: 0
   percent: 0
 ---
@@ -25,9 +25,9 @@ See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product ro
 ## Current Position
 
 Phase: 36 of 37 (Attribute publisher control time)
-Plan: —
-Status: Ready to discuss Phase 36
-Last activity: 2026-12-14 — v15.0 roadmap approved
+Plan: 36-01
+Status: Local profiling validated; full workflow and hosted baseline in progress
+Last activity: 2026-12-14 — instrumented existing publisher controls
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
@@ -83,7 +83,7 @@ The [Windows path follow-up](todos/completed/2026-11-17-define-extended-windows-
 - The original Phase 27 PR 77 one-push observation cap is spent; it authorizes no further update or retry. The historical source-authorization claim on `2160cfd` remains unverified. Subsequent PR 77 merge and v0.17.0 release evidence do not reopen that scope; see the [v10.0 records](milestones/v10.0-phases/27-headless-developer-trace/).
 - v11.0 shipped as stable v0.18.0. PR #84 merged; final main CI [44627149615](https://github.com/szTheory/muhtari/actions/runs/44627149615) and Release [44627149696](https://github.com/szTheory/muhtari/actions/runs/44627149696) passed, with all 20 assets and the latest-install check. No owner-device or real-host run was required or claimed.
 - v12.0 shipped as stable v0.18.1. PR #85 merged as `3686819b`; release PR #86 merged as `a051a3b3`. Main CI [44726104022](https://github.com/szTheory/muhtari/actions/runs/44726104022), Release [44726103946](https://github.com/szTheory/muhtari/actions/runs/44726103946) and its latest-install check passed. The [v12.0 audit](v12.0-MILESTONE-AUDIT.md) retains the evidence and four non-blocking follow-ups; no owner-device or real-host run was required or claimed.
-- v13.0 measured Windows ARM64 independent-base cost at about 25–27 minutes and isolated publisher fault controls as the largest case. Case-group cost remains unmeasured. See the [v13.0 audit](milestones/v13.0-MILESTONE-AUDIT.md).
+- v13.0 measured Windows ARM64 independent-base cost at about 25–27 minutes and isolated publisher fault controls as the largest case. Phase 36 is collecting hosted group costs. See the [v13.0 audit](milestones/v13.0-MILESTONE-AUDIT.md).
 
 ## Deferred Items
 At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged; 51 earlier items remain suppressed with their original verdicts. Suppression expires if the artifact changes. At v11.0 close, no new items were acknowledged; at v10.0 close, two items were newly acknowledged; 50 earlier items remained suppressed. At v9.0 close, no new items were acknowledged. At v8.0 close, no new items were acknowledged; at v7.0 close, one debug-session item was newly acknowledged and 49 were carried forward. Its `unknown` verdict is preserved. Earlier disclosures from v3.0 and prior closes remain below.
@@ -133,12 +133,9 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 | deferred_items | 11/deferred-items.md: Found in plan 04  - `diag.bankset_tracer` and `diag.bankset` both write `build/ci/tests/diag/bankset/32n/` and carry no resource lock, so under `ctest -j` one can read the other's `pixels.png` half written (`bankset --bankset-png ... png: chunk longer than the file`). Seen once in `cmake --workflow --preset ci`; passes alone and on rerun. Not caused by plan 04; a fix is a `RESOURCE_LOCK` or a separate output directory in `tests/diag/tests.cmake`.  Resolved in the gap round: `diag.bankset` now writes `build/<preset>/tests/diag/bankset-matrix/` and `diag.bankset_tracer` keeps `build/<preset>/tests/diag/bankset/`, so the two tests share no output file. | acknowledged; historical disposition retained | 2026-10-29 | v2.0 |
 
 ## Session Continuity
+
 Last session: 2026-12-14
-Stopped at: v15.0 roadmap approved; Phase 36 ready to discuss
-Resume file: None
+Stopped at: Running Phase 36 verification
+Resume file: [Phase 36 profile](phases/36-attribute-publisher-control-time/36-PROFILE.md)
 
-Next action: `$gsd-discuss-phase 36`.
-
-## Operator Next Steps
-
-- Start Phase 36 discussion with `$gsd-discuss-phase 36`.
+Next action: resume `$gsd-autonomous` and collect the source-bound normal CI samples.
