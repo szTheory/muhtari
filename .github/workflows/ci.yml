@@ -42,8 +42,8 @@ defaults:
     shell: bash
 
 jobs:
-  # heavy=false only for planning-only PRs or the exact generated release-
-  # please metadata diff on its same-repository main release branch. The latter
+  # heavy=false only for planning-only PRs or pushes to main, or the exact
+  # generated release-please metadata diff on its same-repository main release branch. The latter
   # still gets full exact-source CI from release.yml before publication.
   changes:
     runs-on: ubuntu-26.04
@@ -67,7 +67,21 @@ jobs:
           NUMBER: ${{ github.event.pull_request.number }}
           CHANGED: ${{ github.event.pull_request.changed_files }}
           RELEASE_METADATA_PR: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'release-please--branches--main' && github.event.pull_request.base.ref == 'main' }}
+          # A push to main is classified from the commits it adds. A call from
+          # release.yml (inputs.ref set) and every other event stay heavy.
+          PUSH_RANGE: ${{ github.event_name == 'push' && !inputs.ref && format('{0}...{1}', github.event.before, github.sha) || '' }}
         run: |
+          if [ -z "$NUMBER" ] && [ -n "$PUSH_RANGE" ]; then
+            # The compare API lists at most 300 files; 3001 forces heavy.
+            if compare=$(gh api "repos/$GITHUB_REPOSITORY/compare/$PUSH_RANGE" --jq '.files // []'); then
+              CHANGED=$(printf '%s' "$compare" | jq 'if length < 300 then length else 3001 end') || CHANGED=
+              { printf '%s' "$compare" | jq -r -f scripts/classify-pr-paths.jq || echo '(listing failed)'; } |
+                sh scripts/classify-changes.sh "$CHANGED" false | tee -a "$GITHUB_OUTPUT"
+            else
+              echo heavy=true | tee -a "$GITHUB_OUTPUT"
+            fi
+            exit 0
+          fi
           if [ -z "$NUMBER" ]; then
             echo heavy=true | tee -a "$GITHUB_OUTPUT"
             exit 0

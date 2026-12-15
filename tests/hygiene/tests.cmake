@@ -227,7 +227,10 @@ paths=$(printf '%s' '[{"filename":".release-please-manifest.json\nCHANGELOG.md"}
 check true "$paths" 3 true
 paths=$(printf '%s' '[{"filename":".release-please-manifest.json","previous_filename":"CHANGELOG.md\nversion.txt"},{"filename":"CHANGELOG.md"},{"filename":"version.txt"}]' | "$jq" -r -f "$jq_filter")
 check true "$paths" 3 true
-echo "ci.classify: 24 lists"
+check true '.planning/STATE.md\n' 3001 false
+check false '.planning/STATE.md\n' 1 false
+check true 'src/core.c\n' 1 false
+echo "ci.classify: 27 lists"
 if ! grep -F 'RELEASE_METADATA_PR: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == '\''release-please--branches--main'\'' && github.event.pull_request.base.ref == '\''main'\'' }}' "$workflow" > /dev/null
 then
   echo "ci.classify: trusted release guard missing"
@@ -241,6 +244,16 @@ fi
 if ! grep -F 'jq -r -f scripts/classify-pr-paths.jq' "$workflow" > /dev/null
 then
   echo "ci.classify: line-safe API path filter is not connected to the classifier"
+  exit 1
+fi
+if ! grep -F 'sh scripts/classify-changes.sh "$CHANGED" false' "$workflow" > /dev/null
+then
+  echo "ci.classify: push classification is not connected to the classifier"
+  exit 1
+fi
+if ! grep -F "github.event_name == 'push' && !inputs.ref" "$workflow" > /dev/null
+then
+  echo "ci.classify: push classification does not exclude release calls"
   exit 1
 fi
 echo "ci.classify: trusted release guard present"

@@ -237,7 +237,7 @@ Windows loads MSVC via `vswhere` and `vcvarsall`; actions use SHA pins.
 
 **The roll-up.** The ruleset requires one check, `CI required`. It always runs and passes only when every job it
 needs succeeded, with three exceptions: the heavy jobs may be skipped when `changes` says `heavy=false` for
-planning-only paths or release metadata-only PRs;
+planning-only PRs or pushes, or release metadata-only PRs;
 `title` and `perf` may be skipped outside pull
 requests; and `perf` may be skipped in a nested call that passes `ref`. `wasm32` stays advisory: 9 distinct
 successful main executions as of 2026-10-22; ten are required. `library` is required (18, 2026-10-29). Skips, PR/branch controls and duplicate reruns do not count.
