@@ -108,6 +108,15 @@ checks the corresponding runner frame hashes. The ROM is generated in
 the build tree. The result covers this one action on the generated
 sample with this profile.
 
+`runner.supergame_motion_replay` uses the first-party SuperGame Motion
+scene (NTSC, SuperGame with 16 KiB cartridge RAM, two ProLine ports,
+fast boot). P1 holds Right on frames 20–28 of a 34-frame movie. The
+square moves right by frame 27 and stays there through frame 34 after
+release. With neutral input it stays at its starting position. A
+released ProSystem core corroborated both outcomes. Native and Wasm
+CI check the corresponding runner frame hashes using the scene built
+from source.
+
 ## Owned rows
 
 | Id | Title | Board | Region | Peripherals | Predicate kind | Status |

@@ -24,7 +24,7 @@
 
 ## v19.0 — SuperGame gameplay qualification
 
-Qualify one player action on the pinned 7800basic `doublebuffer` sample.
+Qualify one player action on the approved first-party SuperGame Motion scene.
 Phase 45 requires a recorded Phase 44 GO on both fixture use and the
 independently observed outcome. A NO-GO records the evidence gap and
 reopening condition and leaves Phase 45, SGPLAY-03 and SGPLAY-04 pending.
@@ -32,13 +32,14 @@ Review the scheduled Nightly property result when it arrives. Qualification
 can proceed while that run is pending.
 
 Phase 44 recorded a [NO-GO](phases/44-tune-up-and-supergame-gameplay-qualification/44-QUALIFICATION.md).
-The pinned demo has no observed player-action effect. Phase 45 needs
-an approved input-responsive fixture and independent qualification.
+The pinned demo has no observed player-action effect. The owner approved
+a first-party replacement. [SuperGame Motion qualified](phases/44-tune-up-and-supergame-gameplay-qualification/44-MOTION-QUALIFICATION.md)
+with a repeatable move and omission in ProSystem.
 
 ## Phases
 
 - [x] **Phase 44: Tune-up and SuperGame gameplay qualification** - Establish the delivery baseline and decide whether one bounded player action qualifies.
-- [ ] **Phase 45: Automate and deliver the qualified SuperGame replay** - Verify the paired replay in native and Wasm tests and document the exact evidence.
+- [x] **Phase 45: Automate and deliver the qualified SuperGame replay** - Verify the paired replay in native and Wasm tests and document the exact evidence.
 
 ## Phase Details
 
@@ -67,7 +68,7 @@ SuperGame+RAM fixture is suitable for a shared gameplay regression.
 4. A GO cites both the fixture-use evidence and the independent outcomes. A
    NO-GO records the reason and the evidence needed to reopen qualification.
 
-**Plans**: [44-01](phases/44-tune-up-and-supergame-gameplay-qualification/44-01-PLAN.md)
+**Plans**: [44-01](phases/44-tune-up-and-supergame-gameplay-qualification/44-01-PLAN.md), [44-02](phases/44-tune-up-and-supergame-gameplay-qualification/44-02-PLAN.md)
 
 ### Phase 45: Automate and deliver the qualified SuperGame replay
 
@@ -88,14 +89,14 @@ through the existing runner and users can see exactly what the test proves.
    action and reports the observed outcomes within those limits. Required
    main CI and Release evaluation pass on the delivered source.
 
-**Plans**: TBD
+**Plans**: [45-01](phases/45-automate-and-deliver-the-qualified-supergame-replay/45-01-PLAN.md)
 
 ## Progress
 
 | Phase | Plans complete | Status |
 | --- | --- | --- |
-| 44. Tune-up and SuperGame gameplay qualification | 1/1 | Complete, qualification NO-GO |
-| 45. Automate and deliver the qualified SuperGame replay | 0/TBD | Blocked on qualification GO |
+| 44. Tune-up and SuperGame gameplay qualification | 2/2 | Complete, replacement qualified |
+| 45. Automate and deliver the qualified SuperGame replay | 1/1 | Complete, hosted delivery pending |
 
 ## Completed phases
 

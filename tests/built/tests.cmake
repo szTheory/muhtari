@@ -62,6 +62,16 @@ foreach(built_row IN LISTS built_rows)
   set_tests_properties(basic.${name} PROPERTIES FIXTURES_REQUIRED built_${name})
 endforeach()
 
+# Owned scene assembled, signed and stamped with the pinned sample tools.
+set(motion_src ${PROJECT_SOURCE_DIR}/tests/runner/supergame-motion)
+muhtari_add_test(NAME built.supergame_motion
+  COMMAND ${CMAKE_COMMAND} ${built_tools} -DSRC=${motion_src}.s -DCFG=${motion_src}.cfg
+    -DOUT=${MUHTARI_BUILT_DIR}
+    -DEXPECTED_SHA256=3ca708bbb9768e67ec8d00007845e16070fecfe16eaccae64f544f5f4301e773
+    -P ${PROJECT_SOURCE_DIR}/tests/diag/assemble.cmake
+  LABELS built portable TIMEOUT 16)
+set_tests_properties(built.supergame_motion PROPERTIES FIXTURES_SETUP built_supergame_motion)
+
 # Negative control for the revision guard: a copy of expected.txt that says
 # revision 0 must fail by name. The call is a generated script, so the
 # emulator list reaches frames.cmake without a second level of escaping.

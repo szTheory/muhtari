@@ -18,14 +18,14 @@ across platforms, from a small MIT-licensed C library hosts can embed.
 
 ### SuperGame gameplay
 
-- [x] **SGPLAY-01**: Verify the pinned `doublebuffer` A78 and payload
+- [x] **SGPLAY-01**: Verify the selected SuperGame+RAM A78 and payload
   identities, the NTSC SuperGame+RAM profile, and fixture terms covering the
   intended local and CI use. Record any missing evidence.
 - [x] **SGPLAY-02**: Compare one bounded player action and its input-omission
   control against a released independent reference on the same fixture.
   Record the reproducible observation and a go decision, or record the
   reason qualification stopped and what would reopen it.
-- [ ] **SGPLAY-03**: After a go, add the paired replay through the existing
+- [x] **SGPLAY-03**: After a go, add the paired replay through the existing
   runner movie path to native CI and the Wasm test inventory. Verify that
   omitted input produces the expected control and fails the positive check.
 - [ ] **SGPLAY-04**: After a go, document the exact observed outcome and
@@ -55,6 +55,6 @@ across platforms, from a small MIT-licensed C library hosts can embed.
 | --- | --- | --- |
 | TUNE-18 | Phase 44 | Verified |
 | SGPLAY-01 | Phase 44 | Verified |
-| SGPLAY-02 | Phase 44 | Verified, NO-GO |
-| SGPLAY-03 | Phase 45 | Pending |
+| SGPLAY-02 | Phase 44 | Verified, GO for the approved SuperGame Motion fixture |
+| SGPLAY-03 | Phase 45 | Verified locally |
 | SGPLAY-04 | Phase 45 | Pending |

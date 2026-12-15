@@ -233,11 +233,11 @@ evaluation. Stable v0.18.1 remains the latest package.
 The pinned 7800basic `doublebuffer` SuperGame+RAM demo retained its boot
 evidence and reached a NO-GO for the player-action replay. The P1 Right
 hold and omission yielded identical animated frames in both emulators.
-Reopen with an approved input-responsive SuperGame+RAM fixture and an
-independent action and omission result. A small first-party fixture is
-the recommended path for a targeted mapper and input regression. A
-playable permissive homebrew is the alternative for broader gameplay
-coverage.
+The approved first-party SuperGame Motion scene has a
+[GO](phases/44-tune-up-and-supergame-gameplay-qualification/44-MOTION-QUALIFICATION.md).
+Phase 45 adds its paired control to native and Wasm CI. A playable
+permissive homebrew remains a candidate if broader gameplay coverage
+becomes necessary.
 [Qualification](phases/44-tune-up-and-supergame-gameplay-qualification/44-QUALIFICATION.md) ·
 [Compatibility evidence](../docs/compatibility.md)
 

@@ -45,3 +45,9 @@ action and omission result.
 Track broader responsiveness, cheat and CI feedback work in the product roadmap.
 
 </deferred>
+
+## Approved fixture change — 2026-12-15
+
+After the pinned demo's NO-GO, the owner approved one first-party
+SuperGame+RAM scene. Keep the NTSC, bounded P1 action, independent
+reference and fresh-load omission requirements.

@@ -1,15 +1,9 @@
-# Current continuation — v19.0 at the fixture decision
+# Current continuation — v19.0 delivery
 
-Phase 44 verified a [NO-GO](phases/44-tune-up-and-supergame-gameplay-qualification/44-QUALIFICATION.md)
-for the pinned `doublebuffer` player-action replay. Phase 45 and milestone
-close remain pending. The recommended scope change is a small first-party
-SuperGame+RAM scene that changes visibly after one P1 action. A playable
-permissive homebrew is the alternative when broader gameplay coverage matters.
-
-Context can be cleared. After approving revised fixture scope, resume with
-`$gsd-autonomous --from 44` and include the decision in that request. The
-agent owns follow-up checks for the first calibrated scheduled Nightly.
-See [STATE](STATE.md) for the exact stop.
+The owner approved the first-party SuperGame Motion scene. Phase 44
+[qualified it](phases/44-tune-up-and-supergame-gameplay-qualification/44-MOTION-QUALIFICATION.md).
+The agent owns Phase 45 verification, delivery and receipt checks and
+the independent calibrated scheduled Nightly follow-up.
 
 ## Historical continuation — v15.0 selection
 
