@@ -1,16 +1,20 @@
 ---
 gsd_state_version: "1.0"
 milestone: v17.0
-milestone_name: Digest minutes and testing-doc budget
+current_phase: 40
+current_phase_name: Digest minutes
 status: planning
-last_updated: "2026-12-15T16:22:45.013Z"
+stopped_at: Phase 38 complete — all phases complete
+last_updated: "2026-12-15T16:36:35.067Z"
 last_activity: 2026-12-15
+last_activity_desc: Milestone v17.0 started
+state_head: 5a261989ea896e9ed2a34d8585aa43a23619ae32
 progress:
-  total_phases: 0
+  total_phases: 2
   completed_phases: 0
-  total_plans: 0
+  total_plans: 1
   completed_plans: 0
-  percent: 0
+milestone_name: Digest minutes and testing-doc budget
 ---
 
 # Project State
@@ -22,7 +26,7 @@ See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product ro
 
 ## Current Position
 
-Phase: 40 (not started)
+Phase: 40 (Digest minutes) — READY TO EXECUTE
 Plan: —
 Status: Roadmap created; ready to discuss Phase 40
 Last activity: 2026-12-15 — Milestone v17.0 started
