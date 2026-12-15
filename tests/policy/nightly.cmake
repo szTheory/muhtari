@@ -52,7 +52,7 @@ if(fault_detected)
   message(FATAL_ERROR "nightly: control failed to reject a report that does not need prop")
 endif()
 
-string(REPLACE "    runs-on: ubuntu-26.04\n    timeout-minutes: 38" "    runs-on: ubuntu-26.04\n    continue-on-error: true\n    timeout-minutes: 38" tolerant "${workflow}")
+string(REGEX REPLACE "(\n  prop:\n[^\n]*\n[^\n]*\n)" "\\1    continue-on-error: true\n" tolerant "${workflow}")
 nightly_property_reported_valid("${tolerant}" fault_detected)
 if(fault_detected)
   message(FATAL_ERROR "nightly: control failed to reject a tolerated property failure")
