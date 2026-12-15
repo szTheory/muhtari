@@ -115,7 +115,7 @@ with the module disabled. Both keep the portable BankSet/XBoard/XM diagnostics a
 | `host` | The palette helper shared by the runner and the core. |
 | `cart` | Cartridge identification: the core's SHA-1 against the FIPS 180-4 example messages, and `muhtari_probe` on images that `tests/cart/images.c` builds in memory, one test per status class and one for the warning bits, and the internal loader, which allocates nothing for a refused image. `cart.identify.test_list` finds the built 7800basic sample through the test hash list. No image bytes are tracked. |
 | `fuzz` | Loader/run replay, typed pin/EEPROM traffic and output/allocation invariants; Linux also uses libFuzzer. [Expansion coverage and fault evidence](hardware/bus.md#expansion-replay-and-properties). |
-| `prop` | 100 seeded cases; advisory nightly 10,000. Isolation covers nine typed families and all BankSet/expansion profiles, battery gates, state continuation/refusal and pure observers. |
+| `prop` | 100 seeded cases; nightly 10,000. Isolation covers nine typed families, all BankSet/expansion profiles, battery gates, state continuation/refusal and pure observers. |
 | `runner` | `muhtari-run` options/output/statuses, PNG/MD5, `runner.movie_parse` exact bad-line locations, `runner.state.*`, and `--probe` generated-image order/digests/refusals. |
 | `built` | Samples built from pinned tools (`tests/built/`). `built.<name>` builds one 7800basic 0.41 sample per row of `expected.txt` under wasmtime with our own recipe (`build.cmake`, each stage run with the package mapped to `/b`) in a fresh `build/<preset>/built/<name>/`, and checks the `.a78` and `.bin` SHA-256s in that row. `runner.probe.sample_*` then probe `simple`: the headered `.a78`, the stripped `.bin` found by its footer (reset vector $F4AD), and the `.bin` found by the test hash list through `muhtari-run-testdb`, the runner linked with `tests/cart/test_cartdb.c` in place of `src/cartdb.c`. The built files never leave the build tree. |
 | `basic` | Each built sample's 600 fast-boot frames against the chain pinned in `tests/built/expected.txt` ([emulation tests, basic](emulation-tests.md#basic)). |
@@ -312,10 +312,8 @@ never committed. A failed night opens or comments on the one open issue labelled
 it; the report decides from the jobs' results. Dispatching the workflow with `force_failure` fails a run on purpose.
 The same workflow runs the `vectors-full` lane (`cmake --workflow --preset vectors-full`) and the `fuzz` lane (job
 `fuzz`, `cmake --workflow --preset fuzz`) on `ubuntu-26.04`, each followed by the JUnit check on its inventory;
-`fuzz` uploads both targets' crash directories when it fails. The `prop` job
-builds the `ci` preset with `MUHTARI_TIMEOUT_SCALE=10` and runs `ctest -L prop` with `MUHTARI_PROP_CASES=10000` and
-the run's ID as `MUHTARI_PROP_SEED`; it stays advisory outside `report.needs`: 2/10 successful main runs as of
-2026-10-22. A pull request runs the whole workflow, writing no issue, when it changes a file listed in the trigger's
+`fuzz` uploads both targets' crash directories when it fails. The `prop` job builds the `ci` preset with `MUHTARI_TIMEOUT_SCALE=49` and runs `ctest -L prop` with `MUHTARI_PROP_CASES=10000` and
+the run's ID as `MUHTARI_PROP_SEED`. A property failure fails the nightly and opens the issue; no merge waits on it. Bounds: 2x one run, provisional. A pull request runs the whole workflow, writing no issue, when it changes a file listed in the trigger's
 `paths`: the workflow, the core and runner sources, the build files and pins, and each job's tests, scripts and
 inventories.
 
@@ -364,7 +362,7 @@ establish the exercised persistence and optional-firmware behavior, not general 
 
 - the names `muhtari-{library,runner,libretro}-<os>-<arch>.zip`, with no version and no other `muhtari-*.zip`;
 - exactly the expected members at the root, with no top-level folder;
-- `LICENSE` and `THIRD-PARTY-NOTICES.md` byte-identical to the source tree's;
+- `LICENSE` and `THIRD-PARTY-NOTICES.md` byte-identical to the source tree's, `.info` to the build's;
 - no file containing the absolute source or build directory.
 
 `muhtari-libretro-emscripten.zip` is another variant of the same three deliverables. `emscripten.bundle` checks its 14

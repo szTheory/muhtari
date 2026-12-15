@@ -8,7 +8,9 @@ by the library.
 
 Use the [exact C source](../examples/embedding/quickstart.c) and its
 [standalone CMake project](../examples/embedding/CMakeLists.txt) from the source revision matching the library
-archive. The complete [embedding API guide](embedding.md) describes the rest of the public contract.
+archive; [the step below](#get-the-matching-example-source) fetches them. These links are for browsing: they show
+`main`, which can be ahead of the download. The complete [embedding API guide](embedding.md) describes the rest of
+the public contract.
 
 ## Choose and extract the package
 
@@ -16,23 +18,48 @@ Download `muhtari-library-<os>-<arch>.zip` from the
 [latest release](https://github.com/szTheory/muhtari/releases/latest). Choose the archive for the
 compiler's output architecture: for example, `muhtari-library-macos-arm64.zip` for Apple Silicon,
 `muhtari-library-linux-x64.zip` for Linux x64, or `muhtari-library-windows-x64.zip` for Windows x64. Extract
-the archive into a separate `library` directory and place the two linked example files in a separate `consumer`
-directory beside it:
+the archive into a `library` directory inside `quickstart-work`. The next step adds `source` and `consumer`
+beside it:
 
 ```text
 quickstart-work/
   library/       # extracted release ZIP; this is the package prefix
+  source/        # repository checkout at the package's version tag
   consumer/
     CMakeLists.txt
     quickstart.c
 ```
 
-The CMake route needs CMake 3.25 or newer and a C17 compiler. On POSIX, install `unzip` as well. Use a fresh
+The CMake route needs git, CMake 3.25 or newer and a C17 compiler. On POSIX, install `unzip` as well. Use a fresh
 consumer build directory so CMake tests the extracted package and not another copy of Muhtari.
+
+## Get the matching example source
+
+The package records its version in `library/lib/pkgconfig/muhtari.pc`. Run one of these blocks from
+`quickstart-work` to check out the tag for that version and copy the two example files.
+
+On Linux or macOS:
+
+```sh
+version=$(sed -n 's/^Version: //p' library/lib/pkgconfig/muhtari.pc)
+git clone --depth 1 --branch "v$version" https://github.com/szTheory/muhtari.git source
+mkdir -p consumer
+cp source/examples/embedding/CMakeLists.txt source/examples/embedding/quickstart.c consumer/
+```
+
+On Windows, in PowerShell:
+
+```powershell
+$line = Select-String -Path library\lib\pkgconfig\muhtari.pc -Pattern '^Version: (.+)$'
+$version = $line.Matches[0].Groups[1].Value.Trim()
+git clone --depth 1 --branch "v$version" https://github.com/szTheory/muhtari.git source
+New-Item -ItemType Directory -Force consumer | Out-Null
+Copy-Item source\examples\embedding\CMakeLists.txt, source\examples\embedding\quickstart.c consumer
+```
 
 ## CMake on Linux or macOS
 
-From `quickstart-work`, after saving the linked files into `consumer/`:
+From `quickstart-work`, after fetching the example source:
 
 ```sh
 cmake -S consumer -B consumer/build -DCMAKE_PREFIX_PATH="$PWD/library" -DCMAKE_BUILD_TYPE=Release
@@ -51,7 +78,8 @@ you selected.
 
 Install `pkg-config` and run from a fresh working directory with a path that contains no spaces (for example
 `/tmp/muhtari-quickstart`). Keep the extraction prefix as the literal relative directory `library`; its
-`muhtari.pc` supplies the include and link flags. After saving the linked files into `consumer/`:
+`muhtari.pc` supplies the include and link flags. After extracting the package and fetching the example source
+there:
 
 ```sh
 set -eu

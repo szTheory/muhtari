@@ -486,7 +486,7 @@ k starts at 1 because the first frame after a fast-boot load starts at the hand-
 nothing.
 
 **Cases.** A pull request runs 100 cases per property from a fixed seed on every lane that builds the samples. The
-advisory nightly `prop` job runs 10,000 per property with the workflow run's ID as the seed. Both come from the test
+nightly `prop` job runs 10,000 per property with the workflow run's ID as the seed. Both come from the test
 program's environment, `MUHTARI_PROP_CASES` and `MUHTARI_PROP_SEED` (decimal); the core reads no environment. Case
 c's stream depends only on the seed and c.
 

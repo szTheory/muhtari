@@ -1,18 +1,20 @@
 ---
 gsd_state_version: "1.0"
-milestone: v15.0
-milestone_name: Windows ARM64 publisher control profiling
-status: Awaiting next milestone
-stopped_at: v15.0 completed and archived
-last_updated: "2026-12-15T03:52:59.503Z"
-last_activity: 2026-12-14
-last_activity_desc: Milestone v15.0 completed and archived
-state_head: 3dffeff345b3d20ac5685891a3959eaf96db1ddb
+milestone: v16.0
+milestone_name: Nightly signal and first-use checks
+current_phase: 38
+current_phase_name: Nightly property signal
+status: completed
+stopped_at: Phase 38 complete — all phases complete
+last_updated: "2026-12-15T14:25:06.880Z"
+last_activity: 2026-12-15
+last_activity_desc: Phase 38 complete
+state_head: 6e362f846602214a12446ce81959bfa66577f85d
 progress:
   total_phases: 2
   completed_phases: 2
-  total_plans: 2
-  completed_plans: 2
+  total_plans: 3
+  completed_plans: 3
   percent: 100
 ---
 
@@ -21,12 +23,17 @@ progress:
 ## Project Reference
 See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v15.0 archive](milestones/v15.0-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** v15.0 complete. The next scope has not been selected. See the [successor review](research/next-milestone/2026-12-15-v15.0-successor-review.md).
+**Current focus:** v16.0 Nightly signal and first-use checks. See the [research summary](research/v16.0/SUMMARY.md).
 
 ## Current Position
 
-Milestone v15.0 completed and archived. Two phases and all scoped
-requirements passed. See the [audit](milestones/v15.0-MILESTONE-AUDIT.md).
+Phase: 38 of 39 (Nightly property signal)
+Plan: Not started
+Status: All phases complete
+Last activity: 2026-12-15 — Phase 38 complete
+
+Progress: [██████████] 100%
+
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
@@ -37,6 +44,7 @@ The plan durations below are GSD elapsed time, not only test-run time. The local
 | Phase 30 P01 | 34m | 3 tasks | 9 files |
 | Phase 31 P01 | 33min | 3 tasks | 9 files |
 | Phase 31 P02 | 12min | 2 tasks | 3 files |
+| Phase 39 P01 | 6min | 3 tasks | 7 files |
 
 ## Accumulated Context
 ### Decisions
@@ -72,6 +80,10 @@ The plan durations below are GSD elapsed time, not only test-run time. The local
 - [v13.0]: Keep local `act`/local-runner preflight evidence distinct from hosted platform, permission, OIDC, artifact and release evidence.
 - [v13.0]: A documented no-change disposition is an acceptable milestone outcome when the measured evidence supports no safe reduction.
 - [v15.0]: Use normal hosted CI after a focused local preflight. Attribute timings to their executed source and require repeated comparable measurements and equivalent fault rejection for any speedup.
+- [v16.0]: Phase 38 raises the property job cap and per-test scale provisionally, uses one owner-authorized hosted run from the branch, and calibrates only from complete results. This is a scoped change to the SEED-010 deferral.
+- [v16.0]: After calibration, add `prop` to `report.needs` and drop `continue-on-error`, replacing the ten-successes rule. `prop` stays out of the required merge check.
+- [v16.0]: A branch dispatch also runs `report`, which may write the rolling Nightly issue.
+- [v16.0]: Phase 39 does not depend on Phase 38.
 
 ### Pending Todos
 The [Windows path follow-up](todos/completed/2026-11-17-define-extended-windows-output-path-support.md) was completed in Phase 29. Other todos/seeds retain their dispositions. Root remains canonical and older dirty worktrees require content/ancestry reconciliation before import. See [workspace reconciliation](debug/workspace-reconciliation-2026-11-10.md).
@@ -133,8 +145,8 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 
 ## Session Continuity
 
-Last session: 2026-12-15
-Stopped at: v15.0 completed and archived
-Resume file: [Successor review](research/next-milestone/2026-12-15-v15.0-successor-review.md)
+Last session: 2026-12-15T05:36:05.331Z
+Stopped at: Phase 38 complete — all phases complete
+Resume file: None
 
-Next action: `$gsd-new-milestone` when selecting the next scope.
+Next action: `/gsd-plan-phase 38`

@@ -39,6 +39,32 @@ muhtari_add_test(NAME release.archive_contents.self_test
     "-DREGEX=lacks: THIRD-PARTY-NOTICES.md" -P ${release_scripts}/expect_fail.cmake
   LABELS release TIMEOUT 10)
 
+# A complete libretro zip whose .info differs from the build's, in its own
+# root so that nothing else about the archive is wrong.
+set(release_info ${PROJECT_BINARY_DIR}/release/self_test_info)
+file(REMOVE_RECURSE ${release_info})
+file(COPY ${PROJECT_SOURCE_DIR}/LICENSE ${PROJECT_SOURCE_DIR}/THIRD-PARTY-NOTICES.md
+  DESTINATION ${release_info}/stage)
+file(WRITE ${release_info}/stage/cores/${release_core} "core\n")
+file(WRITE ${release_info}/stage/info/muhtari_libretro.info "zipped\n")
+file(WRITE ${release_info}/libretro/muhtari_libretro.info "built\n")
+file(MAKE_DIRECTORY ${release_info}/zips)
+execute_process(
+  COMMAND ${CMAKE_COMMAND} -E tar cf
+    ${release_info}/zips/muhtari-libretro-${release_suffix}.zip --format=zip
+    LICENSE THIRD-PARTY-NOTICES.md cores info
+  WORKING_DIRECTORY ${release_info}/stage
+  COMMAND_ERROR_IS_FATAL ANY)
+set(release_cmd ${CMAKE_COMMAND} -DDIR=${release_info}/zips -DSUFFIX=${release_suffix}
+  -DSOURCE_DIR=${PROJECT_SOURCE_DIR} -DBINARY_DIR=${release_info} -DCOMPONENTS=libretro
+  -P ${release_scripts}/archive_contents.cmake)
+string(REPLACE ";" "$<SEMICOLON>" release_cmd "${release_cmd}")
+muhtari_add_test(NAME release.archive_contents.self_test.info
+  COMMAND ${CMAKE_COMMAND} "-DCMD=${release_cmd}" -DCODE=1
+    "-DREGEX=info/muhtari_libretro.info differs from the build's"
+    -P ${release_scripts}/expect_fail.cmake
+  LABELS release TIMEOUT 10)
+
 # The floors each binary reads as, from its own extraction of the zips. The
 # self test passes an impossible floor for this leg's system and expects it
 # named.

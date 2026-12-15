@@ -608,6 +608,7 @@ prop.state_continuation	portable,prop
 prop.state_refusal	portable,prop
 release.archive_contents	release
 release.archive_contents.self_test	release
+release.archive_contents.self_test.info	release
 release.firmware_scan	release
 release.firmware_scan.self_test	release
 release.floor	release

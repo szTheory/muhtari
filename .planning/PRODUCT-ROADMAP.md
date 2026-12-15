@@ -196,13 +196,15 @@ available with independently verified assets and latest installation.
 
 ## Immediate — select the next scoped maintenance work
 
-If choosing a maintenance milestone, start with the already recorded first-use
-coverage gaps. Compare the packaged libretro `.info` bytes against their generated
-source, then qualify the frontend refusal message and pin the embed example to
-its package tag where those gaps remain. Integrating the qualified finite
-gameplay replay is the strongest alternative once the exact fixture has
-permission. The [successor review](research/next-milestone/2026-12-15-v15.0-successor-review.md)
-records the evidence and promotion triggers. No successor has been selected.
+Recommended: a small v16.0 that restores the Nightly property signal
+(SEED-010) and closes the three recorded first-use check gaps. The property job
+was cancelled at its job cap in every scheduled run from 2026-10-29 through
+2026-12-15 (last success 2026-10-28), while the Nightly report does not include it.
+The strongest alternative is to open no milestone until a consumer need or the
+replay fixture permission appears. See the
+[successor review](research/next-milestone/2026-12-15-v15.0-successor-review.md).
+The owner selected v16.0 as recommended on 2026-12-15, including one measurement
+run on GitHub.
 
 ### Small v12.0 follow-ups
 
@@ -406,6 +408,7 @@ example; reproduce sibling lessons locally before adopting them.
 | 2026-12-14 | Closed v14.0 and refreshed the successor choice | The independent gameplay result passed. Permission still gates fixture reuse. Windows ARM64 case-group profiling is the next recommended scope. |
 | 2026-12-14 | Selected v15.0 Windows ARM64 publisher control profiling | Profile the existing harness in phase 36. Verify a narrow improvement or record why the evidence supports keeping the harness in phase 37. |
 | 2026-12-15 | Delivered v15.0 and refreshed successor options | Lifecycle and attestation dominate the publisher case. Retain its coverage and consider narrow first-use verification next. The qualified replay requires exact fixture permission. |
+| 2026-12-15 | Re-ranked the Nightly property job above the first-use gaps | Every scheduled execution since 2026-10-29 hit the cap, so the 10,000-case properties give no result. SEED-010 names the next tune-up as its revisit point. |
 
 | 2026-11-10 | Completed the offline v4.0 core slice; retain ship and real-browser work as distinct next decisions | All five scoped requirements and integration flows passed locally; measured SDK results are explicitly headless and emulated. |
 
