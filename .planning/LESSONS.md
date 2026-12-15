@@ -1242,3 +1242,13 @@ a same-source re-run. Local `hygiene.tree` also timed out under parallel load
 and passed alone in 54 s. Push events now classify the commits they add; keep
 deadlines unchanged until timings repeat. Status: observed; timeout cause
 inferred from overlap, not isolated.
+
+### Check generated compatibility text and portable CLI output early (2026-12-15)
+
+Editing the generated compatibility page directly failed
+`policy.compat_doc_fresh` in the full CI preset. Apply compatibility copy
+to its generator, regenerate the page and run the freshness check before
+the full suite. The Windows review also reproduced a hash parser failure
+when real runner output used CRLF. Normalize captured CRLF and use a
+focused wrapper to exercise that input before hosted tests.
+[Phase 43 verification](milestones/v18.0-phases/43-automate-the-qualified-gameplay-replay/43-VERIFICATION.md)

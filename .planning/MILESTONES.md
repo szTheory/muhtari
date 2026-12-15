@@ -1,5 +1,21 @@
 # Project Milestones: muhtari
 
+## v18.0 Gameplay replay (Delivered: 2026-12-15)
+
+**Closeout type:** `verified_closeout`. Both phases and all five requirements passed.
+
+**Phases completed:** 2 phases, 2 plans
+
+**Key accomplishments:**
+
+- Independently observed a projectile in the pinned smasteroids sample and verified its absence with fire omitted.
+- Added the paired native and Wasm runner test and documented its exact scope.
+- Delivered through PR #103 with green main CI and Release evaluation. Stable v0.18.1 remains the latest package.
+
+[Audit](milestones/v18.0-MILESTONE-AUDIT.md) · [Roadmap](milestones/v18.0-ROADMAP.md) · [Requirements](milestones/v18.0-REQUIREMENTS.md)
+
+---
+
 ## v17.0 Digest minutes and testing-doc budget (Delivered: 2026-12-15)
 
 **Closeout type:** `verified_closeout`. Both phase verifications and all five requirements passed. Existing acknowledgments carry forward.

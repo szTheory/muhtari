@@ -218,17 +218,20 @@ main CI and Release evaluation. Stable v0.18.1 remains the latest package.
 See the [audit](milestones/v17.0-MILESTONE-AUDIT.md) and
 [archive](milestones/v17.0-ROADMAP.md).
 
-## Immediate — one finite gameplay replay
+## Completed — v18.0 gameplay replay
 
-The owner approved one finite gameplay replay for v18.0 using the
-existing pinned 7800basic `smasteroids` build. Qualify an observable player
-action independently, prove that omitting its input removes the outcome, and
-add a runner regression only if both the exact fixture and that result qualify.
-The sample currently has title-screen evidence. The strongest alternative is
-the v14.0 BOMB MAN 7800 replay once exact fixture permission is available.
-Review scheduled Nightlies alongside development. Their results inform any
-recalibration of the provisional property job and per-test limits. See the
-[successor review](research/next-milestone/2026-12-15-v17.0-successor-review.md).
+The pinned smasteroids sample has a portable CI replay for one projectile.
+ProSystem verified the positive and input-omission outcome. PR #103
+merged with green main CI and Release evaluation.
+[Audit](milestones/v18.0-MILESTONE-AUDIT.md)
+
+## Immediate — delivery feedback and scheduled Nightly
+
+Review completed macOS queue timing and the next completed scheduled
+Nightly. Confirm the archive push uses the light path. Advance a new
+milestone when the evidence identifies a concrete change the project can
+make without reducing coverage.
+[Successor review](research/next-milestone/2026-12-15-v18.0-successor-review.md)
 
 ### Small v12.0 follow-ups (closed in v16.0)
 
@@ -240,8 +243,7 @@ whitespace record.
 
 ## Next — finite gameplay evidence and targeted maintenance
 
-- **Finite gameplay replay implementation:** follow-up once the qualified
-  scenario has permission for its exact fixture. Reuse the existing movie/runner path.
+- **Another cartridge profile:** qualify one different pinned build and player action if consumer evidence warrants it. Reuse the existing movie/runner path.
   Treat rights for any public gameplay capture as a separate decision.
   The [2026-11-20 candidate review](research/homebrew-showcase-candidates-2026-11-20.md)
   identifies free-to-obtain candidates but clears none for ROM redistribution
@@ -434,6 +436,7 @@ example; reproduce sibling lessons locally before adopting them.
 | 2026-12-15 | Selected, ran and closed v16.0 | The owner followed the recommendation. One complete hosted run set provisional bounds, property failures now reach the report, and the three first-use gaps closed. Hold the next scope until the first scheduled nightlies test the cap. |
 | 2026-12-15 | Reconciled v17.0 and refreshed the successor recommendation | The digest and testing guide work is complete. Recommend one bounded replay using the pinned 7800basic sample and review Nightly separately as results arrive. |
 | 2026-12-15 | Selected v18.0 Gameplay replay | Qualify one independently observable `smasteroids` input effect and automate it if it qualifies. |
+| 2026-12-15 | Delivered v18.0 | The CI replay covers the qualified projectile. Review delivery feedback and scheduled Nightly next. |
 
 | 2026-11-10 | Completed the offline v4.0 core slice; retain ship and real-browser work as distinct next decisions | All five scoped requirements and integration flows passed locally; measured SDK results are explicitly headless and emulated. |
 

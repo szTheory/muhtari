@@ -2,6 +2,7 @@
 phase: 42-tune-up-and-gameplay-replay-qualification
 plan: "01"
 status: complete
+one_liner: The pinned smasteroids replay passed independent projectile and omission qualification.
 requirements-completed:
   - TUNE-17
   - GAME-01
