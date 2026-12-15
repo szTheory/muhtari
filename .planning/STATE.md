@@ -1,20 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v18.0
-milestone_name: Gameplay replay
-status: Awaiting next milestone
-stopped_at: Milestone v18.0 was delivered and archived.
-last_updated: "2026-12-15T22:12:40.691Z"
+milestone: v19.0
+milestone_name: SuperGame gameplay qualification
+status: planning
+last_updated: "2026-12-15T22:28:09.158Z"
 last_activity: 2026-12-15
-last_activity_desc: Milestone v18.0 completed and archived
-state_head: 083a5bb3bb8d53b6e85d9c39aa679db8e21827e6
 progress:
-  total_phases: 2
-  completed_phases: 2
-  total_plans: 2
-  completed_plans: 2
-  percent: 100
-current_phase: 43
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -26,10 +22,11 @@ See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product ro
 
 ## Current Position
 
-Phase: Milestone v18.0 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-15 — Milestone v18.0 completed and archived
+Status: Defining requirements
+Last activity: 2026-12-15 — Milestone v19.0 started
+
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
