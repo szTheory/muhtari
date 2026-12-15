@@ -7,9 +7,9 @@
 
 ### Nightly signal
 
-- [ ] **NIGHT-01**: A maintainer gets one complete hosted result for all eight properties at 10,000 cases each, with cases, properties and fixtures unchanged.
-- [ ] **NIGHT-02**: The property job's cap and per-test scale are set from complete hosted evidence, at twice the slowest measured time, with the run ID beside each.
-- [ ] **NIGHT-03**: A failed or cancelled property job shows in the Nightly report and its rolling issue, without becoming a required merge check.
+- [x] **NIGHT-01**: A maintainer gets one complete hosted result for all eight properties at 10,000 cases each, with cases, properties and fixtures unchanged.
+- [x] **NIGHT-02**: The property job's cap and per-test scale are set from complete hosted evidence, at twice the slowest measured time, with the run ID beside each.
+- [x] **NIGHT-03**: A failed or cancelled property job shows in the Nightly report and its rolling issue, without becoming a required merge check.
 
 ### First use
 
@@ -36,9 +36,9 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| NIGHT-01 | Phase 38 | Pending |
-| NIGHT-02 | Phase 38 | Pending |
-| NIGHT-03 | Phase 38 | Pending |
+| NIGHT-01 | Phase 38 | Complete |
+| NIGHT-02 | Phase 38 | Complete |
+| NIGHT-03 | Phase 38 | Complete |
 | CHECK-01 | Phase 39 | Complete |
 | CHECK-02 | Phase 39 | Complete |
 | DOCS-01 | Phase 39 | Complete |

@@ -4,18 +4,18 @@ milestone: v16.0
 milestone_name: Nightly signal and first-use checks
 current_phase: 38
 current_phase_name: Nightly property signal
-status: planning
-stopped_at: Phase 39 complete, ready to plan Phase 38
-last_updated: "2026-12-15T14:24:20.386Z"
+status: completed
+stopped_at: Phase 38 complete — all phases complete
+last_updated: "2026-12-15T14:25:06.880Z"
 last_activity: 2026-12-15
-last_activity_desc: Phase 39 complete, transitioned to Phase 38
-state_head: e7bca05bfe5dd1504b94ea77bb2a5bef2d70c301
+last_activity_desc: Phase 38 complete
+state_head: 6e362f846602214a12446ce81959bfa66577f85d
 progress:
   total_phases: 2
   completed_phases: 2
   total_plans: 3
-  completed_plans: 2
-  percent: 67
+  completed_plans: 3
+  percent: 100
 ---
 
 # Project State
@@ -29,10 +29,10 @@ See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product ro
 
 Phase: 38 of 39 (Nightly property signal)
 Plan: Not started
-Status: Ready to plan
-Last activity: 2026-12-15 — Phase 39 complete, transitioned to Phase 38
+Status: All phases complete
+Last activity: 2026-12-15 — Phase 38 complete
 
-Progress: [███████░░░] 67%
+Progress: [██████████] 100%
 
 
 ## Performance Metrics
@@ -146,7 +146,7 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 ## Session Continuity
 
 Last session: 2026-12-15T05:36:05.331Z
-Stopped at: Phase 39 complete, ready to plan Phase 38
+Stopped at: Phase 38 complete — all phases complete
 Resume file: None
 
 Next action: `/gsd-plan-phase 38`

@@ -26,7 +26,7 @@ v16.0 is planned and Phase 38 has not started. The
 
 ## Phases
 
-- [ ] **Phase 38: Nightly property signal** - The Nightly property job completes, and its failures are reported.
+- [x] **Phase 38: Nightly property signal** - The Nightly property job completes, and its failures are reported. (completed 2026-12-15)
 - [x] **Phase 39: First-use checks** - The three recorded first-use check gaps are closed. (completed 2026-12-15)
 
 ## Phase Details
@@ -46,10 +46,10 @@ v16.0 is planned and Phase 38 has not started. The
 3. A failed or cancelled property job shows in the Nightly report and its rolling issue.
 4. `prop` is still not a required merge check.
 
-**Plans**: 2 plans
+**Plans**: 2/2 plans complete
 
-- [ ] 38-01-PLAN.md — provisional bounds, one hosted dispatch (run by the orchestrator)
-- [ ] 38-02-PLAN.md — calibrate, report `prop` failures, docs and SEED-010
+- [x] 38-01-PLAN.md — provisional bounds, one hosted dispatch (run by the orchestrator)
+- [x] 38-02-PLAN.md — calibrate, report `prop` failures, docs and SEED-010
 
 ### Phase 39: First-use checks
 
@@ -73,7 +73,7 @@ v16.0 is planned and Phase 38 has not started. The
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 38. Nightly property signal | 0/TBD | Not started | - |
+| 38. Nightly property signal | 2/2 | Complete    | 2026-12-15 |
 | 39. First-use checks | 1/1 | Complete    | 2026-12-15 |
 
 ## Completed phases
