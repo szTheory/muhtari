@@ -1,35 +1,34 @@
 ---
 gsd_state_version: "1.0"
 milestone: v17.0
-current_phase: 41
-status: completed
+status: Awaiting next milestone
 stopped_at: Phase 41 complete — all phases complete
-last_updated: "2026-12-15T16:48:57.003Z"
+last_updated: "2026-12-15T17:24:34.165Z"
 last_activity: 2026-12-15
-last_activity_desc: Phase 41 complete
-state_head: 2fd393e6650627da68fe2662f162a935792c499b
+last_activity_desc: Milestone v17.0 completed and archived
+state_head: a35fde3d97dbffb9f2cc03a9b28e831251a9ee5d
 progress:
   total_phases: 2
   completed_phases: 2
   total_plans: 2
   completed_plans: 2
 milestone_name: Digest minutes and testing-doc budget
+current_phase: 41
 ---
 
 # Project State
 
 ## Project Reference
-See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v16.0 archive](milestones/v16.0-ROADMAP.md).
+See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v17.0 archive](milestones/v17.0-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** v17.0 Digest minutes and testing-doc budget — Phase 40 not started.
+**Current focus:** Planning next milestone (v17.0 delivered).
 
 ## Current Position
 
-Phase: 41
-Plan: Not started
-Status: All phases complete
-Last activity: 2026-12-15 — Phase 41 complete
-
+Phase: Milestone v17.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-15 — Milestone v17.0 completed and archived
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.

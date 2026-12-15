@@ -1,5 +1,18 @@
 # Project Milestones: muhtari
 
+## v17.0 Digest minutes and testing-doc budget (Delivered: 2026-12-15)
+
+**Closeout type:** `verified_closeout`. Both phase verifications and all five requirements passed. Existing acknowledgments carry forward.
+
+**Phases completed:** 2 phases, 2 plans
+
+**Key accomplishments:**
+- The monthly digest sums runner minutes from jobs that have both timestamps and always prints how many non-skipped jobs it left out, so one cancelled job no longer blanks the month. The policy test covers partial, no-timestamp and default cases and runs in the `ci` preset.
+- `docs/testing.md` now says a pull request runs every nightly job except `prop` and the report, and only when a listed path changes. It went from 40,951 to 40,713 bytes against a 40,960 budget.
+- Delivered through PR #100. No emulation, API, ABI, state or package change.
+
+[Audit](milestones/v17.0-MILESTONE-AUDIT.md) · [Roadmap](milestones/v17.0-ROADMAP.md) · [Requirements](milestones/v17.0-REQUIREMENTS.md)
+
 ## v16.0 Nightly signal and first-use checks (Delivered: 2026-12-15)
 
 **Closeout type:** `verified_closeout`. Both phase verifications and all six requirements passed. Existing acknowledgments carry forward.
