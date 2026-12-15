@@ -316,10 +316,9 @@ CTest totals and named case timings to attribute the expensive work. The
 six-run reference found about 43–45 minutes to direct CI required success
 and 51–52 minutes to stable latest-install. The base CI test pass took
 about 24–26 minutes, including about 13–14 minutes in publisher fault
-controls. Those controls are the first profiling target. The measurements
-support keeping the existing workflow and fault coverage. Compare the same
-endpoint and attributable stage over multiple matching runs before accepting
-a speedup.
+controls. Those measurements led to the publisher profiling below.
+Compare the same endpoint and attributable stage over multiple matching
+runs before accepting a speedup.
 
 Final source acceptance uses the pull request's genuine stable `main` base. Await the push, verify the
 advertised branch SHA, and retain the run attempt, source head, tested merge commit and base separately.
@@ -340,6 +339,42 @@ run before writing, including under the PowerPC emulator. Fixture admission and
 current/base three-ZIP measurements remain separate authorities. Local schema
 controls do not replace full hosted execution. WASM/property remain advisory;
 the two existing RetroArch cases retain their own acceptance.
+
+#### Profiling publisher controls
+
+Run the existing harness from the repository root in a disposable physical
+directory. On macOS, resolve the temporary path before passing it to CMake.
+
+```sh
+scratch=$(mktemp -d "${TMPDIR:-/tmp}/muhtari-publish.XXXXXXXX")
+scratch=$(cd "$scratch" && pwd -P)
+cmake "-DROOT=$PWD" "-DWORK=$scratch/publish" -P tests/policy/publish.cmake &&
+  cat "$scratch/publish/profile-ms.txt"
+```
+
+A successful run writes one elapsed-millisecond value per group after the
+last assertion passes. A standard run covers setup, missing and valid
+preparation, strict notice rejection, malformed inputs, the rehearsal
+lifecycle, attestation and version checks, workflow lookups and permissions,
+stable release targets, and dispatch gates. The real SDK archive group
+appears when production archive controls are enabled. Remove the temporary
+directory after reading the results.
+
+In the completed Windows ARM64 job log, find `publish profile:` under
+`Quality observations and independent base`. Match its role and built SHA to
+the quality artifacts. `ctest_s` is the whole-test elapsed time and
+`group_ms` lists control-group elapsed times. Older sources have whole-test
+time and unavailable group data. Treat a missing group, a fixed or reversed
+clock, or a large discrepancy with the CTest total as unusable for comparison.
+Retain the run, attempt, runner image, toolchain, inventory and pinned input
+identities. Compare candidate with candidate and serial base with serial base.
+Require repeated whole-test improvement beyond observed variation and the
+same fault verdicts before accepting a speedup.
+
+The v15.0 Windows ARM64 samples put about 93% of the test in the rehearsal
+lifecycle and attestation groups, with a 43-second spread in whole-test time.
+The measured cost supports investigating those groups if a specific,
+coverage-preserving change emerges. The existing harness was retained.
 
 ## Weekly digest
 

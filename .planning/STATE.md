@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 milestone: v15.0
 milestone_name: Windows ARM64 publisher control profiling
 status: executing
-stopped_at: Phase 36 publisher controls instrumented; hosted profile pending
-last_updated: "2026-12-15T01:10:53.377Z"
+stopped_at: Phase 36 accepted; Phase 37 delivery checks pending
+last_updated: "2026-12-15T02:15:02.539Z"
 last_activity: 2026-12-14
-last_activity_desc: Phase 36 instrumentation and focused preflight
+last_activity_desc: Phase 36 accepted and instrumentation merged
 progress:
   total_phases: 2
-  completed_phases: 0
-  total_plans: 1
-  completed_plans: 0
-  percent: 0
+  completed_phases: 1
+  total_plans: 2
+  completed_plans: 1
+  percent: 50
 ---
 
 # Project State
@@ -20,14 +20,14 @@ progress:
 ## Project Reference
 See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v14.0 archive](milestones/v14.0-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** Phase 36 of v15.0 profiles setup and existing publisher fault groups in Windows ARM64 CI. See the [requirements](REQUIREMENTS.md) and [successor review](research/next-milestone/2026-12-14-v14.0-successor-review.md).
+**Current focus:** Phase 37 records the Windows ARM64 profiling outcome and validates the delivered source. See the [requirements](REQUIREMENTS.md) and [successor review](research/next-milestone/2026-12-14-v14.0-successor-review.md).
 
 ## Current Position
 
-Phase: 36 of 37 (Attribute publisher control time)
-Plan: 36-01
-Status: Local profiling validated; full workflow and hosted baseline in progress
-Last activity: 2026-12-14 — instrumented existing publisher controls
+Phase: 37 of 37 (Verify and deliver the profiling outcome)
+Plan: 37-01
+Status: Publishing the profiling method and measured decision
+Last activity: 2026-12-14 — profiling instrumentation merged and Phase 36 accepted
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
@@ -83,7 +83,7 @@ The [Windows path follow-up](todos/completed/2026-11-17-define-extended-windows-
 - The original Phase 27 PR 77 one-push observation cap is spent; it authorizes no further update or retry. The historical source-authorization claim on `2160cfd` remains unverified. Subsequent PR 77 merge and v0.17.0 release evidence do not reopen that scope; see the [v10.0 records](milestones/v10.0-phases/27-headless-developer-trace/).
 - v11.0 shipped as stable v0.18.0. PR #84 merged; final main CI [44627149615](https://github.com/szTheory/muhtari/actions/runs/44627149615) and Release [44627149696](https://github.com/szTheory/muhtari/actions/runs/44627149696) passed, with all 20 assets and the latest-install check. No owner-device or real-host run was required or claimed.
 - v12.0 shipped as stable v0.18.1. PR #85 merged as `3686819b`; release PR #86 merged as `a051a3b3`. Main CI [44726104022](https://github.com/szTheory/muhtari/actions/runs/44726104022), Release [44726103946](https://github.com/szTheory/muhtari/actions/runs/44726103946) and its latest-install check passed. The [v12.0 audit](v12.0-MILESTONE-AUDIT.md) retains the evidence and four non-blocking follow-ups; no owner-device or real-host run was required or claimed.
-- v13.0 measured Windows ARM64 independent-base cost at about 25–27 minutes and isolated publisher fault controls as the largest case. Phase 36 is collecting hosted group costs. See the [v13.0 audit](milestones/v13.0-MILESTONE-AUDIT.md).
+- v13.0 measured Windows ARM64 independent-base cost at about 25–27 minutes and isolated publisher fault controls as the largest case. Phase 36 attributed the publisher control costs to rehearsal lifecycle and attestation. See the [v13.0 audit](milestones/v13.0-MILESTONE-AUDIT.md).
 
 ## Deferred Items
 At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged; 51 earlier items remain suppressed with their original verdicts. Suppression expires if the artifact changes. At v11.0 close, no new items were acknowledged; at v10.0 close, two items were newly acknowledged; 50 earlier items remained suppressed. At v9.0 close, no new items were acknowledged. At v8.0 close, no new items were acknowledged; at v7.0 close, one debug-session item was newly acknowledged and 49 were carried forward. Its `unknown` verdict is preserved. Earlier disclosures from v3.0 and prior closes remain below.
@@ -135,7 +135,7 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 ## Session Continuity
 
 Last session: 2026-12-14
-Stopped at: Running Phase 36 verification
-Resume file: [Phase 36 profile](phases/36-attribute-publisher-control-time/36-PROFILE.md)
+Stopped at: Phase 37 delivery verification
+Resume file: [Phase 37 disposition](phases/37-verify-and-deliver-the-profiling-outcome/37-DISPOSITION.md)
 
-Next action: resume `$gsd-autonomous` and collect the source-bound normal CI samples.
+Next action: resume `$gsd-autonomous` and check normal CI and Release for Phase 37.

@@ -20,13 +20,13 @@
 
 ## Current position
 
-v15.0 starts with timing Windows ARM64 publisher controls. The
-[successor review](research/next-milestone/2026-12-14-v14.0-successor-review.md)
+Phase 36 profiled the publisher controls. Phase 37 documents the measured
+decision and confirms delivery. The [successor review](research/next-milestone/2026-12-14-v14.0-successor-review.md)
 records the baseline and the fixture permission that still gates replay integration.
 
 ## v15.0 — Windows ARM64 publisher control profiling
 
-- [ ] **Phase 36: Attribute publisher control time** — Time setup and existing fault-control groups with a focused local preflight and normal Windows ARM64 CI.
+- [x] **Phase 36: Attribute publisher control time** — Time setup and existing fault-control groups with a focused local preflight and normal Windows ARM64 CI.
 - [ ] **Phase 37: Verify and deliver the profiling outcome** — Deliver a verified narrow speedup or document the case for keeping the harness as it is. Confirm green `main`.
 
 ### Phase 36: Attribute publisher control time

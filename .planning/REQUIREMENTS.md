@@ -7,9 +7,9 @@
 
 ### Profile the publisher controls
 
-- [ ] **PUBPROF-01**: A maintainer can run a focused local preflight that checks timing output for setup and each existing `policy.publish.controls` fault group, and confirms that the same passing and failing conditions still reach their original verdicts.
-- [ ] **PUBPROF-02**: A maintainer can attribute hosted Windows ARM64 time to setup and individual fault groups from completed runs of the instrumented harness in normal CI. Record the built source, candidate or independent-base role, run and attempt, runner/toolchain and relevant cache conditions. Record whole-test timings for pre-instrumentation source with a clear note that its group timings are unavailable.
-- [ ] **PUBPROF-03**: A maintainer can compare a repeated hosted baseline with known differences in source and environment, distinguish queue time from execution time, and identify which group costs are consistent enough to evaluate against a defined metric.
+- [x] **PUBPROF-01**: A maintainer can run a focused local preflight that checks timing output for setup and each existing `policy.publish.controls` fault group, and confirms that the same passing and failing conditions still reach their original verdicts.
+- [x] **PUBPROF-02**: A maintainer can attribute hosted Windows ARM64 time to setup and individual fault groups from completed runs of the instrumented harness in normal CI. Record the built source, candidate or independent-base role, run and attempt, runner/toolchain and relevant cache conditions. Record whole-test timings for pre-instrumentation source with a clear note that its group timings are unavailable.
+- [x] **PUBPROF-03**: A maintainer can compare a repeated hosted baseline with known differences in source and environment, distinguish queue time from execution time, and identify which group costs are consistent enough to evaluate against a defined metric.
 
 ### Decide and deliver
 
@@ -35,9 +35,9 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| PUBPROF-01 | Phase 36 | Pending |
-| PUBPROF-02 | Phase 36 | Pending |
-| PUBPROF-03 | Phase 36 | Pending |
+| PUBPROF-01 | Phase 36 | Verified |
+| PUBPROF-02 | Phase 36 | Verified |
+| PUBPROF-03 | Phase 36 | Verified |
 | PUBPROF-04 | Phase 37 | Pending |
 | PUBPROF-05 | Phase 37 | Pending |
 | PUBPROF-06 | Phase 37 | Pending |
