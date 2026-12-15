@@ -15,14 +15,14 @@ covered_files:
   - "docs/hardware/bus.md"
   - "docs/testing.md"
   - "tests/policy/nightly.cmake"
-covered_digest: "v4:sha256:dc532c1107c06a5d0adccff680021e7482ef37f7851502812ddb2907e000e285"
+covered_digest: "v4:sha256:cd2ab454662e8aba4899cb2a5c6fadacd36cfce104522044e315037d6ab38eee"
 behavior_unverified: 0
 ---
 
 # Phase 38: Nightly property signal Verification Report
 
 **Phase Goal:** A maintainer can trust the Nightly property result again.
-**Re-verification:** Yes. The earlier pass predates review fix e7bca05 (policy scoped to the report job) and the docs/testing.md rewording in 71c6192.
+**Re-verification:** Yes. The earlier pass predates review fix e7bca05 (policy scoped to the report job) and the docs/testing.md rewording in 71c6192. A second pass follows 1f666a9, which changed `tests/policy/nightly.cmake` so the tolerated-failure control inserts `continue-on-error: true` into the `prop` job by regex instead of hard-coding the 38-minute cap. In a temp copy a `prop` job with `continue-on-error: true` is rejected (policy exits non-zero with the tolerate-failure message) and a cap of 40 is not rejected (exit 0). The in-repo policy exits 0. Criteria 1-4 evidence was rerun: scale 49, cap 38, `needs` includes `prop`, `prop` absent from `ci.yml`, `tests/prop` unchanged against origin/main.
 
 | # | Criterion | Status | Evidence (command, exit) |
 |---|-----------|--------|--------------------------|
