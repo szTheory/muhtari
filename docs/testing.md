@@ -364,7 +364,7 @@ establish the exercised persistence and optional-firmware behavior, not general 
 
 - the names `muhtari-{library,runner,libretro}-<os>-<arch>.zip`, with no version and no other `muhtari-*.zip`;
 - exactly the expected members at the root, with no top-level folder;
-- `LICENSE` and `THIRD-PARTY-NOTICES.md` byte-identical to the source tree's;
+- `LICENSE` and `THIRD-PARTY-NOTICES.md` byte-identical to the source tree's, `.info` to the build's;
 - no file containing the absolute source or build directory.
 
 `muhtari-libretro-emscripten.zip` is another variant of the same three deliverables. `emscripten.bundle` checks its 14

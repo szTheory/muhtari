@@ -6,6 +6,8 @@
 # must exist, be the only muhtari zip besides its siblings, hold exactly its
 # expected files at the root, carry LICENSE and THIRD-PARTY-NOTICES.md
 # byte-identical to SOURCE_DIR's, and contain neither SOURCE_DIR nor BINARY_DIR.
+# The libretro zip's .info must also be byte-identical to BINARY_DIR's, so a
+# stale or edited one cannot be published.
 foreach(var DIR SUFFIX SOURCE_DIR BINARY_DIR)
   if("${${var}}" STREQUAL "")
     message(FATAL_ERROR "archive_contents: -D${var} is required")
@@ -61,6 +63,15 @@ foreach(component IN LISTS COMPONENTS)
       message(FATAL_ERROR "archive_contents: ${name}: ${notice} differs from the tree's")
     endif()
   endforeach()
+  if(component STREQUAL "libretro")
+    file(SHA256 "${out}/info/muhtari_libretro.info" got)
+    file(SHA256 "${BINARY_DIR}/libretro/muhtari_libretro.info" want)
+    if(NOT got STREQUAL want)
+      # The indented line is one CMake does not word-wrap.
+      message(FATAL_ERROR
+        "archive_contents: ${name}:\n  info/muhtari_libretro.info differs from the build's")
+    endif()
+  endif()
   foreach(member IN LISTS members)
     file(STRINGS "${out}/${member}" text)
     foreach(path IN ITEMS "${SOURCE_DIR}" "${BINARY_DIR}")
