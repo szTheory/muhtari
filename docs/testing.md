@@ -313,8 +313,8 @@ it; the report decides from the jobs' results. Dispatching the workflow with `fo
 The same workflow runs the `vectors-full` lane (`cmake --workflow --preset vectors-full`) and the `fuzz` lane (job
 `fuzz`, `cmake --workflow --preset fuzz`) on `ubuntu-26.04`, each followed by the JUnit check on its inventory;
 `fuzz` uploads both targets' crash directories when it fails. The `prop` job builds the `ci` preset with `MUHTARI_TIMEOUT_SCALE=49` and runs `ctest -L prop` with `MUHTARI_PROP_CASES=10000` and
-the run's ID as `MUHTARI_PROP_SEED`. A property failure fails the nightly and opens an issue.
-Not a merge check; both bounds are 2x one run's times, provisional. A pull request runs the whole workflow, writing no issue, when it changes a file listed in the trigger's
+the run's ID as `MUHTARI_PROP_SEED`. A property failure fails the nightly, opens an issue.
+Not a merge check; bounds are 2x one run's times, provisional. A pull request runs the whole workflow, writing no issue, when it changes a file listed in the trigger's
 `paths`: the workflow, the core and runner sources, the build files and pins, and each job's tests, scripts and
 inventories.
 
