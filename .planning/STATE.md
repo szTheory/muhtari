@@ -1,21 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v16.0
-milestone_name: Nightly signal and first-use checks
-status: Awaiting next milestone
-stopped_at: Phase 38 complete — all phases complete
-last_updated: "2026-12-15T16:05:54.822Z"
+milestone: v17.0
+milestone_name: Digest minutes and testing-doc budget
+status: planning
+last_updated: "2026-12-15T16:22:45.013Z"
 last_activity: 2026-12-15
-last_activity_desc: Milestone v16.0 completed and archived
-state_head: 72291316b459351fe2f6181f343061b64180805c
 progress:
-  total_phases: 2
-  completed_phases: 2
-  total_plans: 3
-  completed_plans: 3
-  percent: 100
-current_phase: 38
-current_phase_name: Nightly property signal
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -23,14 +18,14 @@ current_phase_name: Nightly property signal
 ## Project Reference
 See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v16.0 archive](milestones/v16.0-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** v16.0 complete and archived. The next scope has not been selected. See the [successor review](research/next-milestone/2026-12-15-v16.0-successor-review.md).
+**Current focus:** v17.0 Digest minutes and testing-doc budget — Phase 40 not started.
 
 ## Current Position
 
-Phase: Milestone v16.0 complete
+Phase: 40 (not started)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-15 — Milestone v16.0 completed and archived
+Status: Roadmap created; ready to discuss Phase 40
+Last activity: 2026-12-15 — Milestone v17.0 started
 
 
 ## Performance Metrics
@@ -147,7 +142,7 @@ Last session: 2026-12-15T05:36:05.331Z
 Stopped at: Phase 38 complete — all phases complete
 Resume file: None
 
-Next action: `/gsd-plan-phase 38`
+Next action: `/gsd-discuss-phase 40`
 
 ## Operator Next Steps
 

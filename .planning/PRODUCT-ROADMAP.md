@@ -218,7 +218,9 @@ strongest alternative is a small maintenance milestone for the digest's
 has about 9 bytes left. Integrating the qualified gameplay replay still needs
 permission for the exact ROM. See the
 [successor review](research/next-milestone/2026-12-15-v16.0-successor-review.md).
-No successor has been selected.
+The owner selected the small maintenance alternative as v17.0 on 2026-12-15
+(phases 40–41: digest runner minutes, `docs/testing.md` budget); the cap decision
+still waits for the first scheduled Nightlies.
 
 ### Small v12.0 follow-ups (closed in v16.0)
 
