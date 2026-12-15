@@ -198,8 +198,8 @@ available with independently verified assets and latest installation.
 
 Recommended: a small v16.0 that restores the Nightly property signal
 (SEED-010) and closes the three recorded first-use check gaps. The property job
-was cancelled at its nine-minute cap in every run that executed it from
-2026-12-01 through 2026-12-15, while the Nightly report still recorded a pass.
+was cancelled at its job cap in every scheduled run from 2026-10-29 through
+2026-12-15 (last success 2026-10-28), while the Nightly report does not include it.
 The strongest alternative is to open no milestone until a consumer need or the
 replay fixture permission appears. See the
 [successor review](research/next-milestone/2026-12-15-v15.0-successor-review.md).
@@ -408,7 +408,7 @@ example; reproduce sibling lessons locally before adopting them.
 | 2026-12-14 | Closed v14.0 and refreshed the successor choice | The independent gameplay result passed. Permission still gates fixture reuse. Windows ARM64 case-group profiling is the next recommended scope. |
 | 2026-12-14 | Selected v15.0 Windows ARM64 publisher control profiling | Profile the existing harness in phase 36. Verify a narrow improvement or record why the evidence supports keeping the harness in phase 37. |
 | 2026-12-15 | Delivered v15.0 and refreshed successor options | Lifecycle and attestation dominate the publisher case. Retain its coverage and consider narrow first-use verification next. The qualified replay requires exact fixture permission. |
-| 2026-12-15 | Re-ranked the Nightly property job above the first-use gaps | Fifteen consecutive executions hit the cap, so the 10,000-case properties give no result. SEED-010 names the next tune-up as its revisit point. |
+| 2026-12-15 | Re-ranked the Nightly property job above the first-use gaps | Every scheduled execution since 2026-10-29 hit the cap, so the 10,000-case properties give no result. SEED-010 names the next tune-up as its revisit point. |
 
 | 2026-11-10 | Completed the offline v4.0 core slice; retain ship and real-browser work as distinct next decisions | All five scoped requirements and integration flows passed locally; measured SDK results are explicitly headless and emulated. |
 
