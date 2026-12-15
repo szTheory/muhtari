@@ -671,8 +671,21 @@ static void card(void)
     memset(&dummy, 0, sizeof dummy);
     dummy.data = dummy_bytes;
     dummy.size = sizeof dummy_bytes;
+    log_used = 0u;
+    log_text[0] = '\0';
     CHECK_EQ_U64(p_load_game(&dummy), 0);
     CHECK_EQ_U64(pixel_format_calls, 0);
+    CHECK(strstr(log_text, "Atari 2600") == NULL);
+
+    /* An Atari 2600 image is refused too, and the log says which machine. */
+    static uint8_t image_2600[4096];
+    dummy.data = image_2600;
+    dummy.size = images_2600(image_2600, (uint32_t)sizeof image_2600);
+    log_used = 0u;
+    log_text[0] = '\0';
+    CHECK_EQ_U64(p_load_game(&dummy), 0);
+    CHECK_EQ_U64(pixel_format_calls, 0);
+    CHECK(strstr(log_text, "muhtari: content refused: unsupported: Atari 2600\n") != NULL);
 
     /* No content: the pixel format is set before load returns (L861-865). */
     CHECK_EQ_U64(p_load_game(NULL), 1);
