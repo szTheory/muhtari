@@ -40,6 +40,18 @@ and [archived phase records](milestones/v12.0-phases/) retain the acceptance
 evidence. The earlier [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md) and
 [phase records](milestones/v11.0-phases/) remain available.
 
+## Current Milestone: v16.0 Nightly signal and first-use checks
+
+**Goal:** The Nightly property job completes again, and the three recorded
+first-use check gaps are closed.
+
+**Target features:**
+- A complete 10,000-case Nightly property run, with its limit set from that
+  measurement (SEED-010)
+- A byte check of the release ZIP's libretro `.info` against the generated file
+- A consumer test of the libretro core's Atari 2600 refusal message
+- A C quickstart step for getting the example source at the release tag
+
 ## Completed Milestone: v15.0 Windows ARM64 publisher control profiling
 
 The native evidence step records setup and existing publisher fault-group
