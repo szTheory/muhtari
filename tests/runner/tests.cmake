@@ -1667,6 +1667,15 @@ runner_play_control(mirrored "^sign did not flip:" mirrored ${runner_play} none 
 runner_play_control(static_mutant "^mask 2:" static ${runner_play} ${runner_play_l} none input)
 runner_play_control(late_mutant "^mask 1:" late ${runner_play} ${runner_play_l} none input)
 
+muhtari_add_test(NAME runner.smasteroids_replay
+  COMMAND ${CMAKE_COMMAND} -DRUNNER=$<TARGET_FILE:muhtari-run>
+    "-DEMULATOR=${runner_emulator}"
+    -DROM=${PROJECT_BINARY_DIR}/built/smasteroids/smasteroids.bas.a78
+    -DOUT=${PROJECT_BINARY_DIR}/tests/smasteroids-replay
+    -P ${CMAKE_CURRENT_LIST_DIR}/smasteroids.cmake
+  LABELS runner portable TIMEOUT 3)
+set_tests_properties(runner.smasteroids_replay PROPERTIES FIXTURES_REQUIRED built_smasteroids)
+
 # The device, region and boot options.
 foreach(case IN ITEMS usage.port region.pal usage.boot_bios_no_file)
   muhtari_add_test(NAME runner.${case}

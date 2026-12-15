@@ -8,12 +8,12 @@ platforms, from a small MIT-licensed C library hosts can embed.
 
 ### Milestone tune-up
 
-- [ ] **TUNE-17**: Record source-specific CI and Release receipts, the weakest relevant quality dimension, and any narrow evidence-supported maintenance adjustment. Review scheduled Nightly results as they arrive and preserve required coverage and existing bounds unless comparable measurements support a scoped change.
+- [x] **TUNE-17**: Record source-specific CI and Release receipts, the weakest relevant quality dimension, and any narrow evidence-supported maintenance adjustment. Review scheduled Nightly results as they arrive and preserve required coverage and existing bounds unless comparable measurements support a scoped change.
 
 ### Gameplay replay
 
-- [ ] **GAME-01**: Identify the exact generated 7800basic `smasteroids` fixture, its build pins, and evidence covering its intended use in the runner regression. Record any unresolved provenance or fixture-use gap.
-- [ ] **GAME-02**: Record a bounded movie for one player action, a discriminating expected result from an independent reference, and an input-omission control. Issue a go only when the exact fixture and independent outcome both qualify. A no-go records the missing evidence and the condition for reopening the decision.
+- [x] **GAME-01**: Identify the exact generated 7800basic `smasteroids` fixture, its build pins, and evidence covering its intended use in the runner regression. Record any unresolved provenance or fixture-use gap.
+- [x] **GAME-02**: Record a bounded movie for one player action, a discriminating expected result from an independent reference, and an input-omission control. Issue a go only when the exact fixture and independent outcome both qualify. A no-go records the missing evidence and the condition for reopening the decision.
 - [ ] **GAME-03**: After a go, use the existing runner movie path and pinned sample build to reproduce the observable gameplay result in `cmake --workflow --preset ci`. Verify that omission of the relevant input yields the expected control result and cannot satisfy the positive assertion.
 - [ ] **GAME-04**: Document the exact claim, fixture and limitations in the compatibility evidence and verify delivery through the required main CI and Release evaluation. A no-go leaves this requirement and GAME-03 pending.
 
@@ -35,9 +35,9 @@ platforms, from a small MIT-licensed C library hosts can embed.
 
 | Requirement | Phase | Status |
 | --- | --- | --- |
-| TUNE-17 | Phase 42 | Pending |
-| GAME-01 | Phase 42 | Pending |
-| GAME-02 | Phase 42 | Pending |
+| TUNE-17 | Phase 42 | Verified |
+| GAME-01 | Phase 42 | Verified |
+| GAME-02 | Phase 42 | Verified |
 | GAME-03 | Phase 43 | Pending qualification |
 | GAME-04 | Phase 43 | Pending qualification |
 

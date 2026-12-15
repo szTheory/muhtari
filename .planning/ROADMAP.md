@@ -29,7 +29,7 @@ from Phase 42. Scheduled Nightly results are reviewed as they arrive.
 
 ## Phases
 
-- [ ] **Phase 42: Tune-up and gameplay replay qualification** — Establish a delivery baseline and one independently verified player action.
+- [x] **Phase 42: Tune-up and gameplay replay qualification** — Establish a delivery baseline and one independently verified player action.
 - [ ] **Phase 43: Automate the qualified gameplay replay** — Run that action and its omission control in the existing CI workflow.
 
 ### Phase 42: Tune-up and gameplay replay qualification
@@ -40,7 +40,7 @@ support a shared gameplay regression.
 **Requirements:** TUNE-17, GAME-01, GAME-02
 **Plans:** 1 plan
 
-- [ ] 42-01: Review delivery and qualify the pinned sample replay.
+- [x] 42-01: Review delivery and qualify the pinned sample replay.
 
 **Success Criteria**:
 
@@ -62,7 +62,9 @@ test and give users the exact scope of evidence.
 **Depends on:** Phase 42 go decision
 
 **Requirements:** GAME-03, GAME-04
-**Plans:** 0 plans
+**Plans:** 1 plan
+
+- [ ] 43-01: Add the paired runner replay and deliver the compatibility evidence.
 
 **Success Criteria**:
 
@@ -76,8 +78,8 @@ test and give users the exact scope of evidence.
 
 | Phase | Plans complete | Status |
 | --- | --- | --- |
-| 42. Tune-up and gameplay replay qualification | 0/1 | In progress |
-| 43. Automate the qualified gameplay replay | 0/TBD | Pending qualification |
+| 42. Tune-up and gameplay replay qualification | 1/1 | Complete |
+| 43. Automate the qualified gameplay replay | 0/1 | In progress |
 
 ## Completed phases
 
