@@ -52,7 +52,7 @@ Each lane is one workflow preset: `cmake --workflow --preset <name>`. Its build 
 | `vectors-full` | SALLY matches all 2,560,000 SingleStepTests 6502 tests at the pinned commit. `cpu.vectors-full.fetch` checks `6502/v1` out sparse and blobless into `build/vectors-full/vectors-full` (`MUHTARI_VECTORS_DIR`; a path in the source tree outside `build/` is refused), verifies each file against `tests/vectors/6502-v1.sha256` and fetches nothing when all verify. `cpu.vectors-full.sample_match` proves the committed sample is the first 100 tests of each file; `cmake -DWRITE=ON ... -P tests/cmake/vectors_sample_match.cmake` rewrites it for a pin bump. A failed fetch leaves the other 257 not run. Needs the network, 1 GiB of disk and 90 s. | `vectors-full` | `vectors-full` |
 | `be32-compile` / `be32-full` | Required PR PowerPC compilation; full nightly native/BE equality under qemu-ppc. | `ci` | compile only / all normal, package, release |
 | `wasm32` | The same hashes in WebAssembly. It builds with clang-21 for `wasm32-wasi` (`cmake/toolchains/wasm32-wasi.cmake`) and runs under the pinned wasmtime. WASI cannot load a libretro core, so this lane builds none. | `wasm32` | `portable` |
-| `library` | The compatibility ledger holds: each `pr` row is judged on its file under `MUHTARI_ROM_DIR`, `build/ci/built` or `tests/diag`, on both boot paths, and the ratchet compares (label `library` below). Run the `ci` preset's `built` tests first, then `MUHTARI_ROM_DIR=build/ci/built cmake --workflow --preset library`. | `library` | `library` |
+| `library` | The compatibility ledger holds: each `pr` row is judged on its file under `MUHTARI_ROM_DIR`, `build/ci/built` or `tests/diag`, on both boot paths, and the ratchet compares. Run the `ci` preset's `built` tests first, then `MUHTARI_ROM_DIR=build/ci/built cmake --workflow --preset library`. | `library` | `library` |
 
 Emulated test binaries and runner subprocesses use `CMAKE_CROSSCOMPILING_EMULATOR`
 (scripts take `-DEMULATOR=`). wasm32 uses
@@ -60,7 +60,7 @@ Emulated test binaries and runner subprocesses use `CMAKE_CROSSCOMPILING_EMULATO
 the build tree at matching guest paths. Configure refuses a missing runtime. WASI outputs have no `.wasm` suffix.
 
 `MUHTARI_TIMEOUT_SCALE`: provisional `asan`/`be32`/`wasm32`/Intel macOS scales 2/13/2/2 (env); same-run Linux x64 duration-sum
-ratios max 1.713/12.127/1.612 (n=4/4/2). ASan keeps short runs. `audio.samples`: eight 600-frame driver/runner
+ratios max 1.713/12.127/1.612 (n=4/4/2). `audio.samples`: eight 600-frame driver/runner
 pairs, eight fixtures; 250 s = twice 124.92 s (11 Intel Mac successes, run 39617761785). COST 125 starts it early;
 builds/basic/coverage use costs 7/10/28 (control 27), basic/coverage bounds 19/55 s (control 53). Movies: 3 s from
 1.05 s maximum (Windows n=7, provisional). Fixtures retain prerequisites; page writers own separate outputs.
@@ -113,8 +113,8 @@ with the module disabled. Both keep the portable BankSet/XBoard/XM diagnostics a
 | `portable` | Cross-platform frame/audio hashes and state-byte/continuation rows; Emscripten also checks Souper restore. |
 | `abi` | The public header compiled alone as C17 and C++17, the API test, and the core library's symbols. |
 | `host` | The palette helper shared by the runner and the core. |
-| `cart` | Cartridge identification: the core's SHA-1 against the FIPS 180-4 example messages, and `muhtari_probe` on images that `tests/cart/images.c` builds in memory, one test per status class and one for the warning bits, and the internal loader, which allocates nothing for a refused image. `cart.identify.test_list` finds the built 7800basic sample through the test hash list. No image bytes are tracked. |
-| `fuzz` | Loader/run replay, typed pin/EEPROM traffic and output/allocation invariants; Linux also uses libFuzzer. [Expansion coverage and fault evidence](hardware/bus.md#expansion-replay-and-properties). |
+| `cart` | Cartridge identification: the core's SHA-1 against the FIPS 180-4 example messages, and `muhtari_probe` on images that `tests/cart/images.c` builds in memory, one test per status class and one for the warning bits, and the internal loader, which allocates nothing for a refused image. `cart.identify.test_list` finds the built 7800basic sample through the test hash list. |
+| `fuzz` | Loader/run replay, typed pin/EEPROM traffic and output/allocation invariants. [Expansion coverage and fault evidence](hardware/bus.md#expansion-replay-and-properties). |
 | `prop` | 100 seeded cases; nightly 10,000. Isolation covers nine typed families, all BankSet/expansion profiles, battery gates, state continuation/refusal and pure observers. |
 | `runner` | `muhtari-run` options/output/statuses, PNG/MD5, `runner.movie_parse` exact bad-line locations, `runner.state.*`, and `--probe` generated-image order/digests/refusals. |
 | `built` | Samples built from pinned tools (`tests/built/`). `built.<name>` builds one 7800basic 0.41 sample per row of `expected.txt` under wasmtime with our own recipe (`build.cmake`, each stage run with the package mapped to `/b`) in a fresh `build/<preset>/built/<name>/`, and checks the `.a78` and `.bin` SHA-256s in that row. `runner.probe.sample_*` then probe `simple`: the headered `.a78`, the stripped `.bin` found by its footer (reset vector $F4AD), and the `.bin` found by the test hash list through `muhtari-run-testdb`, the runner linked with `tests/cart/test_cartdb.c` in place of `src/cartdb.c`. The built files never leave the build tree. |
@@ -133,7 +133,7 @@ with the module disabled. Both keep the portable BankSet/XBoard/XM diagnostics a
 
 A check that cannot fail proves nothing, so each repository check has a self test that feeds it a known fault.
 `tests/cmake/expect_fail.cmake` runs a command and passes only when it exits with the expected code and its
-output matches the expected message; a crash or a missing file does not count as the expected failure.
+output matches the expected message; a crash or a missing file does not count.
 
 | Self test | Fault fed to the check |
 |---|---|
@@ -237,7 +237,7 @@ Windows loads MSVC via `vswhere` and `vcvarsall`; actions use SHA pins.
 
 **The roll-up.** The ruleset requires one check, `CI required`. It always runs and passes only when every job it
 needs succeeded, with three exceptions: the heavy jobs may be skipped when `changes` says `heavy=false` for
-planning-only paths or release metadata-only PRs (see [maintaining](maintaining.md#how-a-release-happens));
+planning-only paths or release metadata-only PRs;
 `title` and `perf` may be skipped outside pull
 requests; and `perf` may be skipped in a nested call that passes `ref`. `wasm32` stays advisory: 9 distinct
 successful main executions as of 2026-10-22; ten are required. `library` is required (18, 2026-10-29). Skips, PR/branch controls and duplicate reruns do not count.
@@ -290,9 +290,9 @@ in ephemeral `quality-perf.json`. Run `runner.trace.equality` and `perf.trace.co
 
 `NO_BASE` depends on the base tree's contents; a base with presets that fails to build fails the job.
 Empty, non-numeric and nonpositive measurements fail even unarmed. Release-called CI skips `perf` because it
-checks out the PR head; `CI required` accepts that skip only when the call passes `ref`.
+checks out the PR head.
 
-**Arming.** `MUHTARI_PERF_ARMED` is `"true"` after the 2026-10-22 controls and nightly issue recovery.
+**Arming.** `MUHTARI_PERF_ARMED` is `"true"` since 2026-10-22.
 Arming requires two fresh dispatches of one immutable commit, each with three identical positive measurements,
 a current numeric PR comparison with identical duplicate base measurements, and observed nightly failure/issue
 recovery. Dispatches print `perf control testcard runs=<a>,<b>,<c> spread=<n>`. Once armed, `FAIL`, `UNSTABLE`
@@ -310,12 +310,13 @@ Each report has the runner's nine keys (`frames`, `fps_milli`, `p50_us` to `p99_
 run's job summaries and its `bench-<runner>` and `bench-wasm32` artifacts; they are trend data, never a gate and
 never committed. A failed night opens or comments on the one open issue labelled `nightly`, and a good night closes
 it; the report decides from the jobs' results. Dispatching the workflow with `force_failure` fails a run on purpose.
-The same workflow runs the `vectors-full` lane (`cmake --workflow --preset vectors-full`) and the `fuzz` lane (job
-`fuzz`, `cmake --workflow --preset fuzz`) on `ubuntu-26.04`, each followed by the JUnit check on its inventory;
-`fuzz` uploads both targets' crash directories when it fails. The `prop` job builds the `ci` preset with `MUHTARI_TIMEOUT_SCALE=49` and runs `ctest -L prop` with `MUHTARI_PROP_CASES=10000` and
-the run's ID as `MUHTARI_PROP_SEED`. A property failure fails the nightly and opens the issue; no merge waits on it. Bounds: 2x one run, provisional. A pull request runs the whole workflow, writing no issue, when it changes a file listed in the trigger's
-`paths`: the workflow, the core and runner sources, the build files and pins, and each job's tests, scripts and
-inventories.
+The same workflow runs the `vectors-full` and `fuzz` lanes (`cmake --workflow --preset <name>`) on `ubuntu-26.04`, each
+followed by the JUnit check on its inventory; `fuzz` uploads both targets' crash directories when it fails. The `prop` job builds the `ci` preset with `MUHTARI_TIMEOUT_SCALE=49` and runs `ctest -L prop` with `MUHTARI_PROP_CASES=10000` and
+the run's ID as `MUHTARI_PROP_SEED`. A property failure fails the nightly; no merge waits on it. Bounds: 2x one run, provisional.
+A pull request runs this workflow only when it changes a file in the trigger's `paths`: this workflow and
+`.github/workflows/be-equality.yml`, `CMakeLists.txt`, `CMakePresets.json`, `pins.txt`, `scripts/fetch-pin.sh`, and any
+file under `cmake/`, `include/`, `libretro/`, `runner/`, `src/`, `tests/` and `tools/`. It runs every job but `prop` and
+the report, so it writes no issue.
 
 **Bumping the vector pin.** One `ci:` pull request: set the new commit in the `sst-6502-v1` row and the sample's
 manifest row; run the `vectors-full` workflow once, whose fetch fails against the old list but leaves the new files
@@ -348,7 +349,7 @@ the shared mailbox/media faults and pixel judge; loaded-module tests retain life
 Hosted support files total at most 300 lines. Only owned diagnostic shots enter `retroarch-frames`;
 saves, firmware and logs stay uncommitted.
 
-**Rerunning it.** Rerun the job from the run page, or `gh run rerun <run-id> --failed`. On a Mac with a desktop
+**Rerunning it.** From the run page, or `gh run rerun <run-id> --failed`. On a Mac with a desktop
 session, the same steps run locally from the job's commands, with `-DRETROARCH` pointing at an installed
 `RetroArch.app/Contents/MacOS/RetroArch`.
 
@@ -434,8 +435,8 @@ sample's manifest pin.
 
 ## Running the Linux lanes locally
 
-Every Linux lane runs in an `ubuntu:26.04` container on a Mac or any Docker host. Its apt CMake is older than the
-presets need, so the recipe fetches the pinned CMake first. An anonymous volume over `build` keeps the container's
+Every Linux lane runs in an `ubuntu:26.04` container on a Mac or any Docker host. Its apt CMake is too old for the
+presets, so the recipe fetches the pinned one first. An anonymous volume over `build` keeps the container's
 build apart from the host's:
 
 ```sh

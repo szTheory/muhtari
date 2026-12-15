@@ -159,6 +159,7 @@ jq -r '
     "\(if $release then "Stale/red release PR" elif .user.login=="dependabot[bot]" then "Dependabot age/major (inspect release notes)" else "Idle PR" end) | \($idle) idle | [\(.title|safe)](\(.html_url)) | Review checks, release notes and next change"),
   (.news[]|. as $n|"Runner-image deprecation | \($e|age($n.created_at)) | [\(.title|safe)](\(.html_url)) | Compare announcement with workflow runner labels"),
   "\nRunner-image announcements: \(.announcements). Sources are restricted to this public repository and actions/runner-images.\n"' "$out/evidence.json" > "$out/triage.md"
+# Minutes sum jobs with both timestamps; untimed, non-skipped jobs are counted as left out instead of blanking the total.
 jq -r '
   def seconds: if .started_at and .completed_at then ((.completed_at|fromdateiso8601)-(.started_at|fromdateiso8601)) else null end;
   def percentile($p): sort|.[((length*$p|ceil)-1)];
@@ -168,17 +169,20 @@ jq -r '
       elif ($r.path|endswith("/release.yml")) and (.name|startswith("ci / ")) then "release-called"
       elif $r.path|endswith("/ci.yml") then "direct CI" else "other" end),control:($controls|index($j.run_id)!=null)}] as $jobs |
   [.prs[]|select(.merged_at >= $e.start and .merged_at < $e.end)]|length as $merged |
+  [$jobs[]|select(.seconds!=null)] as $timed |
+  [$jobs[]|select(.seconds==null and .conclusion!="skipped")]|length as $left |
   "<!-- digest-month:start -->\n## Monthly CI efficiency\n\nWindow: \($e.start) to \($e.end) UTC (end exclusive). Generated: \($e.generated).",
   "\nRuns: \($e.runs|length); attempts with in-window jobs: \($jobs|unique_by([.run_id,.attempt])|length); jobs: \($jobs|length).",
-  "Runner minutes: \(if ($jobs|length)==0 or any($jobs[];.seconds==null and .conclusion!="skipped") then "unavailable (no completed timestamp sample)" else ([$jobs[].seconds//0]|add//0)/60 end) (cancelled and intentional controls retained). Merged PRs: \($merged).",
-  "Minutes per merged PR: \(if $merged==0 or any($jobs[];.seconds==null and .conclusion!="skipped") then "unavailable" else ([$jobs[].seconds//0]|add//0)/60/$merged end).",
+  "Runner minutes: \(if ($timed|length)==0 then "unavailable (no completed timestamp sample)" else ([$timed[].seconds]|add)/60 end) (cancelled and intentional controls retained). Merged PRs: \($merged).",
+  "Minutes per merged PR: \(if $merged==0 or ($timed|length)==0 then "unavailable" else ([$timed[].seconds]|add)/60/$merged end).",
+  "Jobs left out of the minutes total (no timestamps): \($left).",
   "Rerun-pass candidates: \([$jobs|group_by([.run_id,.name,.labels])[]|select(.[0].control|not)|select(any(.[];.conclusion=="failure"))|select(any(.[];.conclusion=="success" and .attempt>1))]|length) (candidate only; not proven flakes).",
   "\nCategory | Jobs | Cancelled | Failures | Intentional control jobs\n--- | ---: | ---: | ---: | ---:",
   ($jobs|group_by(.category)[]|"\(.[0].category) | \(length) | \(map(select(.conclusion=="cancelled"))|length) | \(map(select(.conclusion=="failure"))|length) | \(map(select(.control))|length)"),
   "\nJob / runner labels | n | p50 seconds | p95 seconds\n--- | ---: | ---: | ---:",
   ($jobs|map(select(.seconds!=null))|group_by([.name,.labels])[]|
     "\(.[0].name|gsub("[|\\r\\n<>`]";" ")) / \(.[0].labels|join(", ")) | \(length) | \(map(.seconds)|percentile(0.5)) | \(map(.seconds)|percentile(0.95))"),
-  "\nObserved longest job: \(if ($jobs|length)==0 then "unavailable" else ($jobs|map(.seconds)|max) end) seconds; workflow DAG critical path unavailable (API does not expose needs edges).",
+  "\nObserved longest job: \(if ($timed|length)==0 then "unavailable" else ($timed|map(.seconds)|max) end) seconds; workflow DAG critical path unavailable (API does not expose needs edges).",
   "Runner queue and dependency wait unavailable separately; run creation is never treated as dependent-job queue time.",
   "Compile share unavailable: step names do not prove compiler-only time. CTest utilization unavailable: JUnit duration and matching CTest wall-time artifacts not collected.",
   "Cohorts above use job name and runner labels; image/tool/workload changes are not recorded by this API. Compare immutable run links and workflow commits before interpreting trends; sub-ten samples are provisional.",

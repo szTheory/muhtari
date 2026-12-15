@@ -40,6 +40,18 @@ and [archived phase records](milestones/v12.0-phases/) retain the acceptance
 evidence. The earlier [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md) and
 [phase records](milestones/v11.0-phases/) remain available.
 
+## Current Milestone: v17.0 Digest minutes and testing-doc budget
+
+**Goal:** Make the monthly CI efficiency digest report runner minutes whenever jobs
+ran, and give `docs/testing.md` real budget headroom with accurate nightly wording.
+
+**Target features:**
+- The digest sums runner minutes from jobs that have timestamps and states how many
+  never-started (cancelled or timestamp-less) jobs it left out, instead of reporting
+  the whole month as unavailable because of one such job.
+- `docs/testing.md` is trimmed with its stale pull-request sentence corrected, and
+  the document budget check still holds with headroom.
+
 ## Completed Milestone: v16.0 Nightly signal and first-use checks
 
 The Nightly property job had been cancelled at its cap in every scheduled run
@@ -418,7 +430,8 @@ Next separate command: $gsd-ship 11; milestone audit/archive follows shipping.
 
 ### Active
 
-No new milestone is selected.
+- [ ] Monthly digest reports runner minutes and minutes per merged PR from jobs with timestamps, and counts the jobs it excluded — v17.0.
+- [ ] `docs/testing.md` states the nightly pull-request behaviour accurately and keeps budget headroom — v17.0.
 
 The nine unmet v3.0 requirements remain deferred with their original evidence and
 stops; see the [v3.0 audit](milestones/v3.0-MILESTONE-AUDIT.md).
@@ -578,4 +591,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-15 after v16.0*
+*Last updated: 2026-12-15 after starting v17.0*
