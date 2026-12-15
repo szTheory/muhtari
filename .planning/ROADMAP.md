@@ -2,7 +2,7 @@
 
 ## Milestones
 
-- [ ] **v17.0 — Digest minutes and testing-doc budget** — phases 40–41; in progress.
+- [x] **v17.0 — Digest minutes and testing-doc budget** — phases 40–41; delivered 2026-12-15. [Audit](milestones/v17.0-MILESTONE-AUDIT.md) · [Archive](milestones/v17.0-ROADMAP.md) · [Requirements](milestones/v17.0-REQUIREMENTS.md)
 - [x] **v16.0 — Nightly signal and first-use checks** — phases 38–39; delivered. [Audit](milestones/v16.0-MILESTONE-AUDIT.md) · [Archive](milestones/v16.0-ROADMAP.md) · [Requirements](milestones/v16.0-REQUIREMENTS.md)
 - [x] **v15.0 — Windows ARM64 publisher control profiling** — phases 36–37; delivered. [Audit](milestones/v15.0-MILESTONE-AUDIT.md) · [Archive](milestones/v15.0-ROADMAP.md) · [Requirements](milestones/v15.0-REQUIREMENTS.md)
 - [x] **v14.0 — Gameplay replay qualification** — phase 35; delivered. [Audit](milestones/v14.0-MILESTONE-AUDIT.md) · [Archive](milestones/v14.0-ROADMAP.md) · [Requirements](milestones/v14.0-REQUIREMENTS.md)
@@ -22,34 +22,18 @@
 
 ## Current position
 
-v17.0 is selected and not started. The [rolling product roadmap](PRODUCT-ROADMAP.md)
-records why this small maintenance scope was chosen over holding.
-
-## Phases
-
-- [x] **Phase 40: Digest minutes** — The monthly digest reports measured runner minutes even when some jobs never started. (completed 2026-12-15)
-- [x] **Phase 41: Testing doc budget** — `docs/testing.md` is accurate about nightly pull-request runs and has budget headroom. (completed 2026-12-15)
-
-### Phase 40: Digest minutes
-
-**Goal:** A maintainer reading the monthly digest gets runner minutes and minutes per merged PR from the jobs that have timestamps, with the excluded count shown.
-**Requirements:** DIGEST-01, DIGEST-02, DIGEST-03
-**Success criteria:**
-1. A digest fixture with one cancelled, timestamp-less job still prints a minutes total and per-PR figure.
-2. The same output names how many jobs were left out for lacking timestamps.
-3. A fixture with no timestamped jobs still prints "unavailable".
-4. The digest policy test fails against the old behavior and passes against the new, in `cmake --workflow --preset ci`.
-
-### Phase 41: Testing doc budget
-
-**Goal:** `docs/testing.md` describes the nightly pull-request behavior correctly and sits comfortably inside its budget.
-**Requirements:** DOCS-01, DOCS-02
-**Success criteria:**
-1. The nightly paragraph says a pull request runs the workflow, writes no issue, and only when a trigger-listed file changes.
-2. The file is at least 200 bytes under its budget and the budget check passes.
-3. No behavior described in the file is removed; only wording is shortened.
+v17.0 is delivered (PR #100). No milestone is selected; the [rolling product roadmap](PRODUCT-ROADMAP.md) holds the next recommendation.
 
 ## Completed phases
+
+<details>
+<summary>v17.0 — Digest minutes and testing-doc budget (phases 40–41) — delivered 2026-12-15</summary>
+
+- [x] Phase 40: Digest minutes (1/1 plan).
+- [x] Phase 41: Testing doc budget (1/1 plan).
+- [Audit](milestones/v17.0-MILESTONE-AUDIT.md) · [Phase records](milestones/v17.0-phases/)
+
+</details>
 
 <details>
 <summary>v16.0 — Nightly signal and first-use checks (phases 38–39)</summary>

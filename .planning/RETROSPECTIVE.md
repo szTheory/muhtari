@@ -422,6 +422,30 @@ Check how far back a failure runs before sizing it. A gating-free job still need
 - Sessions: 2 (one restart during the hosted run)
 - Notable: the milestone ran autonomously from scope to merge with no routine prompts; one hosted dispatch.
 
+## Milestone: v17.0 — Digest minutes and testing-doc budget
+
+**Shipped:** 2026-12-15
+**Phases:** 2 | **Plans:** 2
+
+### What Was Built
+A digest that counts runner minutes from timestamped jobs and reports the jobs it left out, a policy test that fails on the old script, and a corrected, shorter nightly paragraph in `docs/testing.md`.
+
+### What Worked
+Two disjoint file sets let the phases run back to back with no cross-phase wiring to audit. Running the policy test against the old script proved it catches the fault.
+
+### What Was Inefficient
+The final PR's CI took about 30 minutes, dominated by the Windows ARM64 build, for a script and doc change.
+
+### Patterns Established
+Report what a metric excluded next to the metric.
+
+### Key Lessons
+A single missing field should narrow a total, not blank it.
+
+### Cost Observations
+- Sessions: 2
+- Notable: scope was small enough to run without routine prompts.
+
 ## Cross-Milestone Trends
 
 | Milestone | Phases | Plans | Requirements | Test evidence | Closeout |

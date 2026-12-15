@@ -40,17 +40,14 @@ and [archived phase records](milestones/v12.0-phases/) retain the acceptance
 evidence. The earlier [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md) and
 [phase records](milestones/v11.0-phases/) remain available.
 
-## Current Milestone: v17.0 Digest minutes and testing-doc budget
+## Completed Milestone: v17.0 Digest minutes and testing-doc budget
 
-**Goal:** Make the monthly CI efficiency digest report runner minutes whenever jobs
-ran, and give `docs/testing.md` real budget headroom with accurate nightly wording.
-
-**Target features:**
-- The digest sums runner minutes from jobs that have timestamps and states how many
-  never-started (cancelled or timestamp-less) jobs it left out, instead of reporting
-  the whole month as unavailable because of one such job.
-- `docs/testing.md` is trimmed with its stale pull-request sentence corrected, and
-  the document budget check still holds with headroom.
+The monthly digest now sums runner minutes from jobs with both timestamps and
+states how many jobs it left out, instead of reporting the month as unavailable
+because of one cancelled job. `docs/testing.md` describes the nightly
+pull-request behaviour accurately and has 247 bytes of budget headroom. The
+[audit](milestones/v17.0-MILESTONE-AUDIT.md) records PR #100. No milestone is
+selected.
 
 ## Completed Milestone: v16.0 Nightly signal and first-use checks
 
@@ -428,10 +425,10 @@ Next separate command: $gsd-ship 11; milestone audit/archive follows shipping.
 
 - ✓ Complete hosted Nightly property run, calibrated provisional bounds, reported property failures, packaged `.info` byte check, libretro 2600-refusal log test and tag-matched quickstart source — v16.0 Phases 38–39.
 
+- ✓ Digest minutes from timestamped jobs with the excluded count shown, and an accurate `docs/testing.md` nightly paragraph with budget headroom — v17.0 Phases 40–41.
+
 ### Active
 
-- [ ] Monthly digest reports runner minutes and minutes per merged PR from jobs with timestamps, and counts the jobs it excluded — v17.0.
-- [ ] `docs/testing.md` states the nightly pull-request behaviour accurately and keeps budget headroom — v17.0.
 
 The nine unmet v3.0 requirements remain deferred with their original evidence and
 stops; see the [v3.0 audit](milestones/v3.0-MILESTONE-AUDIT.md).
@@ -591,4 +588,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-15 after starting v17.0*
+*Last updated: 2026-12-15 after v17.0 milestone*
