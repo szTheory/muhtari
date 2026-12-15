@@ -20,6 +20,7 @@ function(check_replay branch input expected)
   endif()
 
   set(wanted "frame 19 sha256 ${before}\nframe 27 sha256 ${expected}\nframe 30 sha256 ${released}\n")
+  string(REPLACE "\r\n" "\n" hashes "${hashes}")
   string(REGEX MATCHALL "frame [0-9]+ sha256 [0-9a-f]+\n" frame_lines "${hashes}")
   list(JOIN frame_lines "" observed)
   if(NOT observed STREQUAL wanted)

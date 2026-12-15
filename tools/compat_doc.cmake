@@ -387,6 +387,17 @@ that shows only that the sample boots. none: no evidence. No real HSC ROM is exe
 describes the evidence, not a promise about any title.
 
 ${claim_table}
+### Gameplay replay
+
+`runner.smasteroids_replay` uses the pinned 7800basic 0.41 build of
+`smasteroids` (linear NTSC, two ProLine ports, fast boot). In a 30-frame
+movie, P1 holds left fire on frames 20–28. At frame 27 a projectile
+appears above the ship. The neutral-input replay has no projectile
+there. A released ProSystem core corroborated both outcomes, and CI
+checks the corresponding runner frame hashes. The ROM is generated in
+the build tree. The result covers this one action on the generated
+sample with this profile.
+
 ## Owned rows
 
 ${columns}
