@@ -2,7 +2,7 @@
 title: "Product roadmap (rolling)"
 summary: "Completed / Immediate / Next / Mid / Long direction for muhtari with evidence and promotion triggers."
 read_when: "At every new-milestone and complete-milestone step, and when a finding changes priorities."
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
 # Product roadmap (rolling)
@@ -185,17 +185,24 @@ normal documentation delivery. The archive merged through [PR #94](https://githu
 Its main CI passed and Release evaluation found no new package target.
 [Main CI](https://github.com/szTheory/muhtari/actions/runs/49418041326) · [Release](https://github.com/szTheory/muhtari/actions/runs/49418041409)
 
-## Immediate — v15.0 Windows ARM64 publisher control profiling
+## Completed — v15.0 Windows ARM64 publisher control profiling
 
-Phase 36 measures setup and existing fault-control groups in
-`policy.publish.controls`. The v14.0 archive CI reran the full Windows
-ARM64 lane and measured 14m 35s for the base case inside a 26m 48s
-independent-base step. Use comparable measurements and preserve each fault
-check. Phase 37 closes the milestone with a verified speedup or a documented decision
-to keep the harness as it is. The strongest alternative is integrating the
-qualified gameplay replay once the exact fixture has permission for shared
-use. The [successor review](research/next-milestone/2026-12-14-v14.0-successor-review.md)
-records both options and the owner's selection. See the [execution roadmap](ROADMAP.md#v150--windows-arm64-publisher-control-profiling).
+The existing publisher controls now report elapsed times for setup and its
+fault groups in normal CI. Rehearsal lifecycle and attestation account for
+about 93% of the comparable Windows ARM64 profiles. The measured decision
+keeps the harness and its release coverage. The [audit](milestones/v15.0-MILESTONE-AUDIT.md)
+records green delivered main CI and Release evaluation. Stable v0.18.1 remains
+available with independently verified assets and latest installation.
+
+## Immediate — select the next scoped maintenance work
+
+If choosing a maintenance milestone, start with the already recorded first-use
+coverage gaps. Compare the packaged libretro `.info` bytes against their generated
+source, then qualify the frontend refusal message and pin the embed example to
+its package tag where those gaps remain. Integrating the qualified finite
+gameplay replay is the strongest alternative once the exact fixture has
+permission. The [successor review](research/next-milestone/2026-12-15-v15.0-successor-review.md)
+records the evidence and promotion triggers. No successor has been selected.
 
 ### Small v12.0 follow-ups
 
@@ -237,7 +244,7 @@ touched; do not turn them into a broad rewrite.
   NO-GO, BupChip lacks a qualified profile, and browser/player-host work remains
   with LibFuturo and Playstead.
 
-Case-group timing is the active milestone.
+Case-group timing is available in the publisher job logs.
 Code craft continues in bounded changes and the visual showcase stays
 conditional. Existing limits remain: nine deferred v3.0 requirements,
 the denied Phase 12 request, spent Phase 14 host scope, GameDrive NO-GO,
@@ -398,6 +405,7 @@ example; reproduce sibling lessons locally before adopting them.
 | 2026-12-14 | Selected v14.0 gameplay replay qualification | The owner chose to qualify one replay before making an implementation decision. Publisher harness profiling remains an alternative for a later milestone. |
 | 2026-12-14 | Closed v14.0 and refreshed the successor choice | The independent gameplay result passed. Permission still gates fixture reuse. Windows ARM64 case-group profiling is the next recommended scope. |
 | 2026-12-14 | Selected v15.0 Windows ARM64 publisher control profiling | Profile the existing harness in phase 36. Verify a narrow improvement or record why the evidence supports keeping the harness in phase 37. |
+| 2026-12-15 | Delivered v15.0 and refreshed successor options | Lifecycle and attestation dominate the publisher case. Retain its coverage and consider narrow first-use verification next. The qualified replay requires exact fixture permission. |
 
 | 2026-11-10 | Completed the offline v4.0 core slice; retain ship and real-browser work as distinct next decisions | All five scoped requirements and integration flows passed locally; measured SDK results are explicitly headless and emulated. |
 

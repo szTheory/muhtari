@@ -1196,3 +1196,16 @@ Preserve the semantic controls and collect finer timing before changing
 their harness or the runner topology. The source-bound run and job URLs,
 matched fixtures and clocks are in the [v13.0 runbook method](../docs/maintaining.md#measuring-windows-arm64-feedback)
 and the Phase 32 baseline. Status: reproduced, GitHub-hosted Windows ARM64.
+
+
+### Publisher timing varies across runners with the same image (2026-12-15)
+
+The [v15.0 Windows ARM64 profiles](milestones/v15.0-phases/36-attribute-publisher-control-time/36-PROFILE.md)
+put about 93% of the candidate publisher case in rehearsal lifecycle and
+attestation. Two first-attempt PR runs with matching harness, image,
+compiler, pins and inventories varied by 43 s for the candidate. A push
+on that same image in a different runner region took much less time in
+both the candidate and the identical pre-instrumentation serial base.
+Keep roles, workflow conditions and runner context with each sample.
+A shorter one-off job does not establish an improvement to the harness.
+Status: reproduced in GitHub-hosted Windows ARM64 CI.

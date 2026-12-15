@@ -22,5 +22,5 @@ inventories, and the normal release gates.
 
 The only harness change is elapsed-time recording. The publisher, required
 inventories, release equality, attestations and latest-install check still
-run through their existing paths. The [maintainer guide](../../../docs/maintaining.md#profiling-publisher-controls)
+run through their existing paths. The [maintainer guide](../../../../docs/maintaining.md#profiling-publisher-controls)
 documents the local and hosted reproduction.
