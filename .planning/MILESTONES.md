@@ -1,5 +1,20 @@
 # Project Milestones: muhtari
 
+## v16.0 Nightly signal and first-use checks (Delivered: 2026-12-15)
+
+**Closeout type:** `verified_closeout`. Both phase verifications and all six requirements passed. Existing acknowledgments carry forward.
+
+**Phases completed:** 2 phases, 3 plans
+
+**Key accomplishments:**
+- Restored the Nightly property signal. One complete hosted run passed all eight properties at 10,000 cases; the per-test scale (49) and job cap (38 minutes) now come from it and stay provisional. A property failure or cancellation now fails the nightly report.
+- Added a release check that compares the packaged libretro `.info` with the generated one, a libretro host assertion for the Atari 2600 refusal log, and a quickstart step that fetches example source at the package's tag.
+- Delivered through PR #98 with green main CI and Release evaluation. No emulation, API, ABI, state or package change; stable v0.18.1 remains latest.
+
+[Audit](milestones/v16.0-MILESTONE-AUDIT.md) · [Roadmap](milestones/v16.0-ROADMAP.md) · [Requirements](milestones/v16.0-REQUIREMENTS.md)
+
+---
+
 ## v15.0 Windows ARM64 publisher control profiling (Delivered: 2026-12-14)
 
 **Closeout type:** `verified_closeout`. Both phase verifications and all six requirements passed. Existing acknowledgments carry forward.

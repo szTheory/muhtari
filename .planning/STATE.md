@@ -2,37 +2,35 @@
 gsd_state_version: "1.0"
 milestone: v16.0
 milestone_name: Nightly signal and first-use checks
-current_phase: 38
-current_phase_name: Nightly property signal
-status: completed
+status: Awaiting next milestone
 stopped_at: Phase 38 complete — all phases complete
-last_updated: "2026-12-15T14:25:06.880Z"
+last_updated: "2026-12-15T16:05:54.822Z"
 last_activity: 2026-12-15
-last_activity_desc: Phase 38 complete
-state_head: 6e362f846602214a12446ce81959bfa66577f85d
+last_activity_desc: Milestone v16.0 completed and archived
+state_head: 72291316b459351fe2f6181f343061b64180805c
 progress:
   total_phases: 2
   completed_phases: 2
   total_plans: 3
   completed_plans: 3
   percent: 100
+current_phase: 38
+current_phase_name: Nightly property signal
 ---
 
 # Project State
 
 ## Project Reference
-See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v15.0 archive](milestones/v15.0-ROADMAP.md).
+See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v16.0 archive](milestones/v16.0-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** v16.0 Nightly signal and first-use checks. See the [research summary](research/v16.0/SUMMARY.md).
+**Current focus:** v16.0 complete and archived. The next scope has not been selected. See the [successor review](research/next-milestone/2026-12-15-v16.0-successor-review.md).
 
 ## Current Position
 
-Phase: 38 of 39 (Nightly property signal)
-Plan: Not started
-Status: All phases complete
-Last activity: 2026-12-15 — Phase 38 complete
-
-Progress: [██████████] 100%
+Phase: Milestone v16.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-15 — Milestone v16.0 completed and archived
 
 
 ## Performance Metrics
@@ -150,3 +148,7 @@ Stopped at: Phase 38 complete — all phases complete
 Resume file: None
 
 Next action: `/gsd-plan-phase 38`
+
+## Operator Next Steps
+
+- Start the next milestone with /gsd-new-milestone

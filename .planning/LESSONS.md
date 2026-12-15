@@ -1209,3 +1209,24 @@ both the candidate and the identical pre-instrumentation serial base.
 Keep roles, workflow conditions and runner context with each sample.
 A shorter one-off job does not establish an improvement to the harness.
 Status: reproduced in GitHub-hosted Windows ARM64 CI.
+
+
+### An advisory job left out of the report can fail silently for weeks (2026-12-15)
+
+The Nightly `prop` job hit its job cap in every scheduled run from 2026-10-29
+to 2026-12-15, and the report listed only the other jobs, so the rolling issue
+stayed closed. Raising the cap alone could not have helped: the 390 s per-test
+timeouts fired first, so cap and scale had to move together. After one complete
+hosted run ([49471579094](https://github.com/szTheory/muhtari/actions/runs/49471579094))
+both were set from measured times. When a job is reported but not gating, give
+its outcome a visible place in the report. Status: reproduced in GitHub-hosted
+Nightly.
+
+### Hosted job logs are unavailable until the whole run ends (2026-12-15)
+
+`gh run view --log` for a finished job refused with "run is still in progress"
+while a longer job in the same run was still running (here `be-equality` outlasted
+`prop` by about 14 minutes). Read per-test times after the run completes, or
+upload a timing artifact. A policy control that hard-codes a calibrated value
+(the cap) fails misleadingly on recalibration; derive the fault copy by
+pattern. Status: reproduced in GitHub-hosted Nightly.

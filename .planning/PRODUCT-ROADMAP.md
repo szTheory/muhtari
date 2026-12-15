@@ -194,22 +194,36 @@ keeps the harness and its release coverage. The [audit](milestones/v15.0-MILESTO
 records green delivered main CI and Release evaluation. Stable v0.18.1 remains
 available with independently verified assets and latest installation.
 
-## Immediate — select the next scoped maintenance work
+## Completed — v16.0 Nightly signal and first-use checks
 
-Recommended: a small v16.0 that restores the Nightly property signal
-(SEED-010) and closes the three recorded first-use check gaps. The property job
-was cancelled at its job cap in every scheduled run from 2026-10-29 through
-2026-12-15 (last success 2026-10-28), while the Nightly report does not include it.
-The strongest alternative is to open no milestone until a consumer need or the
-replay fixture permission appears. See the
-[successor review](research/next-milestone/2026-12-15-v15.0-successor-review.md).
-The owner selected v16.0 as recommended on 2026-12-15, including one measurement
-run on GitHub.
+The Nightly property job had no result from 2026-10-29 to 2026-12-15: it hit
+its job cap every night and the report left it out. One complete hosted run
+([49471579094](https://github.com/szTheory/muhtari/actions/runs/49471579094))
+passed all eight properties at 10,000 cases; the per-test scale (49) and job cap
+(38 minutes) come from it and stay provisional. A failed or cancelled property
+job now fails the nightly report; it is not a required merge check. The same
+milestone closed the three v12.0 first-use check gaps. PR
+[#98](https://github.com/szTheory/muhtari/pull/98) merged with green main CI
+[49573603421](https://github.com/szTheory/muhtari/actions/runs/49573603421) and
+Release [49573603426](https://github.com/szTheory/muhtari/actions/runs/49573603426);
+no package was cut. See the [audit](milestones/v16.0-MILESTONE-AUDIT.md).
 
-### Small v12.0 follow-ups
+## Immediate — hold scope; let the first nightlies test the cap
 
-The v12.0 audit lists three narrow documentation/coverage follow-ups and one
-pre-existing whitespace item: compare the extracted `.info` payload with
+Recommended: select no milestone yet. The first scheduled Nightlies on `main`
+are the real test of the 38-minute cap, and a red night would open an issue.
+If one fails, a small recalibration from complete runs is the next work. The
+strongest alternative is a small maintenance milestone for the digest's
+"runner minutes unavailable" cause and for the `docs/testing.md` budget, which
+has about 9 bytes left. Integrating the qualified gameplay replay still needs
+permission for the exact ROM. See the
+[successor review](research/next-milestone/2026-12-15-v16.0-successor-review.md).
+No successor has been selected.
+
+### Small v12.0 follow-ups (closed in v16.0)
+
+The v12.0 audit listed three narrow documentation/coverage follow-ups, now closed
+in v16.0, and one pre-existing whitespace item: compare the extracted `.info` payload with
 generated metadata, assert the libretro 2600-refusal log, add a direct
 source-at-release-tag step to the C quickstart, and preserve/resolve the old
 Phase 30 whitespace record. These did not break shipped flows. Fold the first
@@ -409,6 +423,7 @@ example; reproduce sibling lessons locally before adopting them.
 | 2026-12-14 | Selected v15.0 Windows ARM64 publisher control profiling | Profile the existing harness in phase 36. Verify a narrow improvement or record why the evidence supports keeping the harness in phase 37. |
 | 2026-12-15 | Delivered v15.0 and refreshed successor options | Lifecycle and attestation dominate the publisher case. Retain its coverage and consider narrow first-use verification next. The qualified replay requires exact fixture permission. |
 | 2026-12-15 | Re-ranked the Nightly property job above the first-use gaps | Every scheduled execution since 2026-10-29 hit the cap, so the 10,000-case properties give no result. SEED-010 names the next tune-up as its revisit point. |
+| 2026-12-15 | Selected, ran and closed v16.0 | The owner followed the recommendation. One complete hosted run set provisional bounds, property failures now reach the report, and the three first-use gaps closed. Hold the next scope until the first scheduled nightlies test the cap. |
 
 | 2026-11-10 | Completed the offline v4.0 core slice; retain ship and real-browser work as distinct next decisions | All five scoped requirements and integration flows passed locally; measured SDK results are explicitly headless and emulated. |
 
