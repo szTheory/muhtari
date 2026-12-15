@@ -27,7 +27,7 @@ v16.0 is planned and Phase 38 has not started. The
 ## Phases
 
 - [ ] **Phase 38: Nightly property signal** - The Nightly property job completes, and its failures are reported.
-- [ ] **Phase 39: First-use checks** - The three recorded first-use check gaps are closed.
+- [x] **Phase 39: First-use checks** - The three recorded first-use check gaps are closed. (completed 2026-12-15)
 
 ## Phase Details
 
@@ -65,7 +65,7 @@ v16.0 is planned and Phase 38 has not started. The
 2. A consumer test fails when the libretro core stops logging its Atari 2600 refusal.
 3. A C host developer following the quickstart, on a POSIX shell or PowerShell, gets the example source at the tag matching the downloaded package.
 
-**Plans**: 1/1 plans executed
+**Plans**: 1/1 plans complete
 
 - [x] 39-01-PLAN.md — close the three first-use check gaps
 
@@ -74,7 +74,7 @@ v16.0 is planned and Phase 38 has not started. The
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 38. Nightly property signal | 0/TBD | Not started | - |
-| 39. First-use checks | 1/1 | In Progress | - |
+| 39. First-use checks | 1/1 | Complete    | 2026-12-15 |
 
 ## Completed phases
 
