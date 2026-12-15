@@ -2,6 +2,7 @@
 
 ## Milestones
 
+- [ ] **v18.0 — Gameplay replay** — phases 42–43. [Requirements](REQUIREMENTS.md)
 - [x] **v17.0 — Digest minutes and testing-doc budget** — phases 40–41; delivered 2026-12-15. [Audit](milestones/v17.0-MILESTONE-AUDIT.md) · [Archive](milestones/v17.0-ROADMAP.md) · [Requirements](milestones/v17.0-REQUIREMENTS.md)
 - [x] **v16.0 — Nightly signal and first-use checks** — phases 38–39; delivered. [Audit](milestones/v16.0-MILESTONE-AUDIT.md) · [Archive](milestones/v16.0-ROADMAP.md) · [Requirements](milestones/v16.0-REQUIREMENTS.md)
 - [x] **v15.0 — Windows ARM64 publisher control profiling** — phases 36–37; delivered. [Audit](milestones/v15.0-MILESTONE-AUDIT.md) · [Archive](milestones/v15.0-ROADMAP.md) · [Requirements](milestones/v15.0-REQUIREMENTS.md)
@@ -20,9 +21,61 @@
 - [x] **v2.0 — The whole library** — shipped. [Archive](milestones/v2.0-ROADMAP.md)
 - [x] **v1.0 — 7800 games play with sound in RetroArch** — shipped. [Archive](milestones/v1.0-ROADMAP.md)
 
-## Current position
+## v18.0 — Gameplay replay
 
-v17.0 is delivered (PR #100). No milestone is selected; the [rolling product roadmap](PRODUCT-ROADMAP.md) holds the next recommendation.
+v18.0 is approved. Phase 42 starts with the milestone tune-up and then
+qualifies the exact sample and replay. Phase 43 requires a recorded go
+from Phase 42. Scheduled Nightly results are reviewed as they arrive.
+
+## Phases
+
+- [ ] **Phase 42: Tune-up and gameplay replay qualification** — Establish a delivery baseline and one independently verified player action.
+- [ ] **Phase 43: Automate the qualified gameplay replay** — Run that action and its omission control in the existing CI workflow.
+
+### Phase 42: Tune-up and gameplay replay qualification
+
+**Goal:** Establish whether one exact sample and finite input sequence can
+support a shared gameplay regression.
+
+**Requirements:** TUNE-17, GAME-01, GAME-02
+**Plans:** 0 plans
+
+**Success Criteria**:
+
+1. A source-specific delivery and maintenance review records the weakest
+   relevant quality dimension and any evidence-supported adjustment.
+2. The record identifies the exact generated fixture, supported profile and
+   evidence for its intended use.
+3. A finite movie, independent expectation, and input-omission control show
+   which observable result the player action causes, or document the
+   specific evidence gap.
+4. A go/no-go decision cites the fixture and outcome evidence and names the
+   condition for reopening a no-go.
+
+### Phase 43: Automate the qualified gameplay replay
+
+**Goal:** Catch a regression in that one player action with a bounded runner
+test and give users the exact scope of evidence.
+
+**Depends on:** Phase 42 go decision
+
+**Requirements:** GAME-03, GAME-04
+**Plans:** 0 plans
+
+**Success Criteria**:
+
+1. The existing CI preset builds the pinned sample and runs the finite movie
+   through the runner. The assertion distinguishes the independently
+   qualified action from the omission control.
+2. The compatibility documentation describes the exact workload, result,
+   and limits. The required main CI and Release evaluation verify delivery.
+
+## Progress
+
+| Phase | Plans complete | Status |
+| --- | --- | --- |
+| 42. Tune-up and gameplay replay qualification | 0/TBD | Not started |
+| 43. Automate the qualified gameplay replay | 0/TBD | Pending qualification |
 
 ## Completed phases
 

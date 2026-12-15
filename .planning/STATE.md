@@ -1,19 +1,18 @@
 ---
 gsd_state_version: "1.0"
-milestone: v17.0
-status: Awaiting next milestone
-stopped_at: Phase 41 complete — all phases complete
-last_updated: "2026-12-15T17:24:34.165Z"
+milestone: v18.0
+milestone_name: Gameplay replay
+status: planning
+last_updated: "2026-12-15T20:09:42.597Z"
 last_activity: 2026-12-15
-last_activity_desc: Milestone v17.0 completed and archived
-state_head: a35fde3d97dbffb9f2cc03a9b28e831251a9ee5d
+last_activity_desc: v18.0 scope and roadmap approved
+current_phase: 42
 progress:
   total_phases: 2
-  completed_phases: 2
-  total_plans: 2
-  completed_plans: 2
-milestone_name: Digest minutes and testing-doc budget
-current_phase: 41
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -21,14 +20,14 @@ current_phase: 41
 ## Project Reference
 See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v17.0 archive](milestones/v17.0-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** Planning next milestone (v17.0 delivered).
+**Current focus:** Phase 42 — Tune-up and gameplay replay qualification.
 
 ## Current Position
 
-Phase: Milestone v17.0 complete
+Phase: 42 of 43 (Tune-up and gameplay replay qualification)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-15 — Milestone v17.0 completed and archived
+Status: Ready to discuss
+Last activity: 2026-12-15 — v18.0 scope and roadmap approved
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
@@ -43,6 +42,7 @@ The plan durations below are GSD elapsed time, not only test-run time. The local
 
 ## Accumulated Context
 ### Decisions
+- [v18.0]: Use the pinned 7800basic `smasteroids` sample for one finite replay. Phase 43 depends on fixture and independent outcome qualification in Phase 42. Review Nightly independently as results arrive.
 - Owner selected support for explicit absolute Windows drive-letter `\\?\` and extended UNC `\\?\UNC\` paths throughout `muhtari-run`; Unicode, literal suffixes and long-path claims require the complete file-operation chain and real Windows CI evidence.
 - Keep public API 8, ABI 1, existing state formats (legacy 1/6, YM 2/7, Souper 3/8 format/behavior), emulated behavior and all three deliverables unchanged. New namespaces, dependencies and host/UI work are outside this runner-only scope.
 - Phase 28 maps TUNE-15/16: SEED-007/009's source-qualified measured tune-up plus count-only reconciliation to 52 total, 16 open, 0 waived, 36 fixed. Preserve every register entry and verdict. Phase 29 maps WINPATH-01–04; implementation, Windows CI acceptance, documentation and review stay together.
@@ -141,11 +141,11 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 ## Session Continuity
 
 Last session: 2026-12-15T05:36:05.331Z
-Stopped at: Phase 41 complete — all phases complete
+Stopped at: v18.0 initialized; Phase 42 ready to discuss
 Resume file: None
 
-Next action: `/gsd-discuss-phase 40`
+Next action: `$gsd-discuss-phase 42`
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Start Phase 42 with `$gsd-discuss-phase 42`.

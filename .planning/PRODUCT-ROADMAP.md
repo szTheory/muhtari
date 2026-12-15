@@ -208,31 +208,37 @@ milestone closed the three v12.0 first-use check gaps. PR
 Release [49573603426](https://github.com/szTheory/muhtari/actions/runs/49573603426);
 no package was cut. See the [audit](milestones/v16.0-MILESTONE-AUDIT.md).
 
-## Immediate — hold scope; let the first nightlies test the cap
+## Completed — v17.0 digest minutes and testing-doc budget
 
-Recommended: select no milestone yet. The first scheduled Nightlies on `main`
-are the real test of the 38-minute cap, and a red night would open an issue.
-If one fails, a small recalibration from complete runs is the next work. The
-strongest alternative is a small maintenance milestone for the digest's
-"runner minutes unavailable" cause and for the `docs/testing.md` budget, which
-has about 9 bytes left. Integrating the qualified gameplay replay still needs
-permission for the exact ROM. See the
-[successor review](research/next-milestone/2026-12-15-v16.0-successor-review.md).
-The owner selected the small maintenance alternative as v17.0 on 2026-12-15
-(phases 40–41: digest runner minutes, `docs/testing.md` budget); the cap decision
-still waits for the first scheduled Nightlies.
+The digest reports timed runner minutes and the count of jobs it leaves out.
+The testing guide now describes the Nightly pull-request jobs accurately and
+has 238 bytes of headroom after the subsequent CI classifier change in PR
+[#102](https://github.com/szTheory/muhtari/pull/102). The v17.0 archive passed
+main CI and Release evaluation. Stable v0.18.1 remains the latest package.
+See the [audit](milestones/v17.0-MILESTONE-AUDIT.md) and
+[archive](milestones/v17.0-ROADMAP.md).
+
+## Immediate — one finite gameplay replay
+
+The owner approved one finite gameplay replay for v18.0 using the
+existing pinned 7800basic `smasteroids` build. Qualify an observable player
+action independently, prove that omitting its input removes the outcome, and
+add a runner regression only if both the exact fixture and that result qualify.
+The sample currently has title-screen evidence. The strongest alternative is
+the v14.0 BOMB MAN 7800 replay once exact fixture permission is available.
+Review scheduled Nightlies alongside development. Their results inform any
+recalibration of the provisional property job and per-test limits. See the
+[successor review](research/next-milestone/2026-12-15-v17.0-successor-review.md).
 
 ### Small v12.0 follow-ups (closed in v16.0)
 
 The v12.0 audit listed three narrow documentation/coverage follow-ups, now closed
 in v16.0, and one pre-existing whitespace item: compare the extracted `.info` payload with
 generated metadata, assert the libretro 2600-refusal log, add a direct
-source-at-release-tag step to the C quickstart, and preserve/resolve the old
-Phase 30 whitespace record. These did not break shipped flows. Fold the first
-three into a targeted maintenance change when the related files are next
-touched; do not turn them into a broad rewrite.
+source-at-release-tag step to the C quickstart, and preserve the old Phase 30
+whitespace record.
 
-### Next and long-term candidates
+## Next — finite gameplay evidence and targeted maintenance
 
 - **Finite gameplay replay implementation:** follow-up once the qualified
   scenario has permission for its exact fixture. Reuse the existing movie/runner path.
@@ -426,6 +432,8 @@ example; reproduce sibling lessons locally before adopting them.
 | 2026-12-15 | Delivered v15.0 and refreshed successor options | Lifecycle and attestation dominate the publisher case. Retain its coverage and consider narrow first-use verification next. The qualified replay requires exact fixture permission. |
 | 2026-12-15 | Re-ranked the Nightly property job above the first-use gaps | Every scheduled execution since 2026-10-29 hit the cap, so the 10,000-case properties give no result. SEED-010 names the next tune-up as its revisit point. |
 | 2026-12-15 | Selected, ran and closed v16.0 | The owner followed the recommendation. One complete hosted run set provisional bounds, property failures now reach the report, and the three first-use gaps closed. Hold the next scope until the first scheduled nightlies test the cap. |
+| 2026-12-15 | Reconciled v17.0 and refreshed the successor recommendation | The digest and testing guide work is complete. Recommend one bounded replay using the pinned 7800basic sample and review Nightly separately as results arrive. |
+| 2026-12-15 | Selected v18.0 Gameplay replay | Qualify one independently observable `smasteroids` input effect and automate it if it qualifies. |
 
 | 2026-11-10 | Completed the offline v4.0 core slice; retain ship and real-browser work as distinct next decisions | All five scoped requirements and integration flows passed locally; measured SDK results are explicitly headless and emulated. |
 
