@@ -7,9 +7,9 @@
 
 ### Digest
 
-- [ ] **DIGEST-01**: A maintainer reading the monthly digest sees runner minutes and minutes per merged PR whenever any job in the window has timestamps; a cancelled or timestamp-less job no longer turns the month into "unavailable".
-- [ ] **DIGEST-02**: The digest states how many jobs it left out of the minutes total for lacking timestamps, and still says "unavailable" when no job has any.
-- [ ] **DIGEST-03**: A digest test fails if one timestamp-less job again blanks the minutes line, and still passes the all-timestamps and no-timestamps cases.
+- [x] **DIGEST-01**: A maintainer reading the monthly digest sees runner minutes and minutes per merged PR whenever any job in the window has timestamps; a cancelled or timestamp-less job no longer turns the month into "unavailable".
+- [x] **DIGEST-02**: The digest states how many jobs it left out of the minutes total for lacking timestamps, and still says "unavailable" when no job has any.
+- [x] **DIGEST-03**: A digest test fails if one timestamp-less job again blanks the minutes line, and still passes the all-timestamps and no-timestamps cases.
 
 ### Testing docs
 
@@ -33,9 +33,9 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DIGEST-01 | Phase 40 | Pending |
-| DIGEST-02 | Phase 40 | Pending |
-| DIGEST-03 | Phase 40 | Pending |
+| DIGEST-01 | Phase 40 | Complete |
+| DIGEST-02 | Phase 40 | Complete |
+| DIGEST-03 | Phase 40 | Complete |
 | DOCS-01 | Phase 41 | Pending |
 | DOCS-02 | Phase 41 | Pending |
 

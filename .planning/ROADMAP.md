@@ -27,7 +27,7 @@ records why this small maintenance scope was chosen over holding.
 
 ## Phases
 
-- [ ] **Phase 40: Digest minutes** — The monthly digest reports measured runner minutes even when some jobs never started.
+- [x] **Phase 40: Digest minutes** — The monthly digest reports measured runner minutes even when some jobs never started. (completed 2026-12-15)
 - [ ] **Phase 41: Testing doc budget** — `docs/testing.md` is accurate about nightly pull-request runs and has budget headroom.
 
 ### Phase 40: Digest minutes
