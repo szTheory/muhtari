@@ -1,4 +1,16 @@
-# Current continuation — v8.0 selected; Phase 23 is next
+# Current continuation — v15.0 selected; Phase 36 is next
+
+The owner approved Windows ARM64 publisher control profiling. Phase 36
+measures setup and the existing publisher fault-control groups. Phase 37
+delivers a verified improvement or records why the measured evidence supports
+keeping the harness as it is. See [STATE](STATE.md), [ROADMAP](ROADMAP.md) and
+[REQUIREMENTS](REQUIREMENTS.md).
+
+Context can be cleared. Run `$gsd-discuss-phase 36` from the canonical root
+checkout. The agent owns baseline and CI receipt checks. Original Phase 12/14
+host and remote stops remain binding.
+
+## Historical continuation — v8.0 selection
 
 The selected milestone is **v8.0 — GameDrive streamed-audio contract
 qualification**. It has two phases: Phase 23 measures the current release/CI
