@@ -392,7 +392,7 @@ publish, and the workflow uses no release App credentials. Publishers queue with
 For local inspection, run `sh scripts/digest.sh preview build/digest`; dates default to the preceding completed
 UTC calendar month. Pass start and exclusive end timestamps to inspect another window. Manual dispatch also has
 a current-partial-month option. Collection includes all pages and attempts, including cancelled/control cost;
-rerun passes are candidates, not proven flakes. Samples identify their window and run links. Queue/dependency,
+rerun passes are candidates, not proven flakes. Runner minutes and minutes per merged PR sum the jobs that have both start and end times; the report counts as left out the non-skipped jobs that started in the window but have no completion time (a job with no start time is outside the window selection and is not counted). Both figures read unavailable when no job has both timestamps, and the per-PR figure also needs a merged PR in the window. Samples identify their window and run links. Queue/dependency,
 compile share, CTest utilization and image/tool history remain explicitly unavailable without matching evidence.
 A partial update preserves the prior monthly section; a newer complete month replaces it. Failed required reads
 or issue writes fail visibly and leave the previously published success timestamp intact. Duplicate open digest
