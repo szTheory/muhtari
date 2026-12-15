@@ -25,13 +25,18 @@ case "$*" in
   *actions/runs/1/attempts/*/jobs*)
     case "$*" in *attempts/1/*) n=1; result=failure ;; *) n=2; result=success ;; esac
     steps='[]'
+    done_at='"2026-10-02T00:01:00Z"'
+    case "${DIGEST_CASE:-}" in
+      partial) if [ "$n" = 1 ]; then result=cancelled; done_at=null; else done_at='"2026-10-02T00:01:30Z"'; fi ;;
+      none) done_at=null ;;
+    esac
     if [ "$n" = 1 ]; then
       case "${DIGEST_CASE:-}" in
         cancelled) result=cancelled ;;
         control) steps='[{"name":"Forced failure","conclusion":"failure"}]' ;;
       esac
     fi
-    printf '{"total_count":1,"jobs":[{"id":%s,"run_id":1,"name":"native","conclusion":"%s","started_at":"2026-10-02T00:00:00Z","completed_at":"2026-10-02T00:01:00Z","html_url":"https://github.com/example/public/actions/runs/1","labels":["ubuntu"],"steps":%s}]}' "$n" "$result" "$steps" ;;
+    printf '{"total_count":1,"jobs":[{"id":%s,"run_id":1,"name":"native","conclusion":"%s","started_at":"2026-10-02T00:00:00Z","completed_at":%s,"html_url":"https://github.com/example/public/actions/runs/1","labels":["ubuntu"],"steps":%s}]}' "$n" "$result" "$done_at" "$steps" ;;
   *actions/runs*)
     [ "${DIGEST_CASE:-}" != api ] || { echo 'required API failed' >&2; exit 1; }
     count=1; [ "${DIGEST_CASE:-}" != truncated ] || count=2
@@ -39,7 +44,11 @@ case "$*" in
     printf '{"total_count":%s,"workflow_runs":[' "$count"; run 1; printf ']}' ;;
   *actions/runner-images*) [ "${DIGEST_CASE:-}" != optional ] || exit 1; echo '[]' ;;
   *issues*) echo '[{"number":7,"title":"$(touch SENTINEL) <script>bad</script>","labels":[],"created_at":"2026-10-01T00:00:00Z","updated_at":"2026-10-01T00:00:00Z","html_url":"https://github.com/example/public/issues/7"}]' ;;
-  *pulls*) echo '[]' ;;
+  *pulls*)
+    case "${DIGEST_CASE:-}" in
+      partial|none) echo '[{"number":9,"title":"merged change","labels":[],"created_at":"2026-10-04T00:00:00Z","updated_at":"2026-10-05T00:00:00Z","merged_at":"2026-10-05T00:00:00Z","state":"closed","html_url":"https://github.com/example/public/pulls/9","user":{"login":"example"},"head":{"sha":"def"}}]' ;;
+      *) echo '[]' ;;
+    esac ;;
   *) echo "unexpected API: $*" >&2; exit 1 ;;
 esac
 ]=])
@@ -89,6 +98,10 @@ foreach(text "Rerun-pass candidates: 1" "Runner minutes: 2" "unavailable" "touch
     message(FATAL_ERROR "digest assertion: missing report evidence ${text}")
   endif()
 endforeach()
+string(FIND "${report}" "Jobs left out of the minutes total (no timestamps): 0." found)
+if(found EQUAL -1)
+  message(FATAL_ERROR "digest assertion: default report must state left-out 0")
+endif()
 if(EXISTS "${ROOT}/SENTINEL" OR EXISTS "${WORK}/SENTINEL")
   message(FATAL_ERROR "digest assertion: hostile title executed")
 endif()
@@ -105,6 +118,37 @@ foreach(case cancelled control)
   file(READ "${WORK}/${case}/report.md" cost)
   if(NOT cost MATCHES "Runner minutes: 2" OR NOT cost MATCHES "Rerun-pass candidates: 0")
     message(FATAL_ERROR "digest assertion: ${case} cost or candidacy incorrect")
+  endif()
+  string(FIND "${cost}" "Jobs left out of the minutes total (no timestamps): 0." found)
+  if(found EQUAL -1)
+    message(FATAL_ERROR "digest assertion: ${case} report must state left-out 0")
+  endif()
+endforeach()
+# A single timestamp-less job must not blank the month's minutes, and the left-out count must be stated.
+foreach(case partial none)
+  execute_process(COMMAND "${CMAKE_COMMAND}" -E env "DIGEST_CASE=${case}" ${cmd} preview
+    "${WORK}/${case}" 2026-10-01T00:00:00Z 2026-11-01T00:00:00Z COMMAND_ERROR_IS_FATAL ANY)
+  file(READ "${WORK}/${case}/report.md" part)
+  if(case STREQUAL "partial")
+    set(wanted "Runner minutes: 1.5 (" "Minutes per merged PR: 1.5." "Observed longest job: 90 seconds")
+    set(left 1)
+  else()
+    set(wanted "Runner minutes: unavailable" "Minutes per merged PR: unavailable" "Observed longest job: unavailable")
+    set(left 2)
+  endif()
+  foreach(text ${wanted})
+    string(FIND "${part}" "${text}" found)
+    if(found EQUAL -1)
+      message(FATAL_ERROR "digest assertion: ${case} report missing ${text}")
+    endif()
+  endforeach()
+  string(FIND "${part}" "Jobs left out of the minutes total (no timestamps): ${left}." found)
+  if(found EQUAL -1)
+    message(FATAL_ERROR "digest assertion: ${case} left-out count wrong")
+  endif()
+  string(FIND "${part}" "null seconds" found)
+  if(NOT found EQUAL -1)
+    message(FATAL_ERROR "digest assertion: ${case} longest job printed null")
   endif()
 endforeach()
 file(READ "${WORK}/calls" calls)
