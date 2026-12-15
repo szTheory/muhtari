@@ -310,12 +310,13 @@ Each report has the runner's nine keys (`frames`, `fps_milli`, `p50_us` to `p99_
 run's job summaries and its `bench-<runner>` and `bench-wasm32` artifacts; they are trend data, never a gate and
 never committed. A failed night opens or comments on the one open issue labelled `nightly`, and a good night closes
 it; the report decides from the jobs' results. Dispatching the workflow with `force_failure` fails a run on purpose.
-The same workflow runs the `vectors-full` lane (`cmake --workflow --preset vectors-full`) and the `fuzz` lane (job
-`fuzz`, `cmake --workflow --preset fuzz`) on `ubuntu-26.04`, each followed by the JUnit check on its inventory;
-`fuzz` uploads both targets' crash directories when it fails. The `prop` job builds the `ci` preset with `MUHTARI_TIMEOUT_SCALE=49` and runs `ctest -L prop` with `MUHTARI_PROP_CASES=10000` and
-the run's ID as `MUHTARI_PROP_SEED`. A property failure fails the nightly and opens the issue; no merge waits on it. Bounds: 2x one run, provisional. A pull request runs the whole workflow, writing no issue, when it changes a file listed in the trigger's
-`paths`: the workflow, the core and runner sources, the build files and pins, and each job's tests, scripts and
-inventories.
+The same workflow runs the `vectors-full` and `fuzz` lanes (`cmake --workflow --preset <name>`) on `ubuntu-26.04`, each
+followed by the JUnit check on its inventory; `fuzz` uploads both targets' crash directories when it fails. The `prop` job builds the `ci` preset with `MUHTARI_TIMEOUT_SCALE=49` and runs `ctest -L prop` with `MUHTARI_PROP_CASES=10000` and
+the run's ID as `MUHTARI_PROP_SEED`. A property failure fails the nightly; no merge waits on it. Bounds: 2x one run, provisional.
+A pull request runs this workflow only when it changes a file in the trigger's `paths`: this workflow and
+`.github/workflows/be-equality.yml`, `CMakeLists.txt`, `CMakePresets.json`, `pins.txt`, `scripts/fetch-pin.sh`, and any
+file under `cmake/`, `include/`, `libretro/`, `runner/`, `src/`, `tests/` and `tools/`. It runs every job but `prop` and
+the report, so it writes no issue.
 
 **Bumping the vector pin.** One `ci:` pull request: set the new commit in the `sst-6502-v1` row and the sample's
 manifest row; run the `vectors-full` workflow once, whose fetch fails against the old list but leaves the new files
