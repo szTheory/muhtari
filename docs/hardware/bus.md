@@ -353,7 +353,7 @@ execution while XM HSC is hidden, check ignored hidden stores and changed/same-v
 visible stores, then preserve physical pointers, attachment and generation across
 controls, console Reset, power and refused loads. The fixed seed, failure printing
 and shrinking remain unchanged: 100 cases are required; nightly 10,000-case results
-remain advisory, including the previously recorded isolation timeout.
+do not block merges, including the previously recorded isolation timeout.
 
 One-off local fault controls substituted a wrong expansion-store byte (run replay
 abort), removed ADPCM refusal (loader replay abort), and ignored the XM HSC gate

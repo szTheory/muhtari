@@ -40,3 +40,18 @@ Revisit it at Phase 12 close; if unchanged, at the next milestone tune-up; or
 earlier when complete qualifying comparable evidence is supplied. The close
 revisit remains with the blocked Phase 12 acceptance plan. No case, seed, fixture,
 oracle, timeout, advisory status or report routing changes here.
+
+## 2026-12-15 calibration from one complete hosted run
+
+Nightly dispatch https://github.com/szTheory/muhtari/actions/runs/49471579094
+(run ID and seed 49471579094) completed every step on `ubuntu-26.04` with four
+workers and 10,000 cases per property. Test seconds: state_continuation 151.14,
+state_refusal 153.94, split_run 380.15, peek_pure 454.68, input_at_vblank
+480.25, battery_observers 313.97, battery_lifecycle 651.79, instances_isolated
+942.44. Job wall time was 1133 s.
+
+Scale = ceil(2 x 942.44 / 39) = 49; job cap = ceil(2 x 1133 / 60) = 38 minutes.
+Both are provisional. The ten-successes rule is replaced: a property failure or
+cancellation now fails the nightly report and opens its rolling issue, and the
+job is still not a required merge check. Cohort work (more samples, TUNE-07 and
+any case reduction) stays deferred.
