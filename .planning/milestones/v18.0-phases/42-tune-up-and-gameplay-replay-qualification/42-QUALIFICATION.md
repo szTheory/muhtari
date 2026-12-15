@@ -10,7 +10,7 @@ Use `built/smasteroids/smasteroids.bas.a78` from the existing
 `built.smasteroids` fixture. The recipe uses the released 7800basic v0.41
 Wasm archive (tag commit `03aebb85206f53046425c19a236f65ae80d9f498`),
 its bundled assembler, and wasmtime 48.0.6. The archives are digest-pinned
-in [pins.txt](../../../pins.txt). The sample path is
+in [pins.txt](../../../../pins.txt). The sample path is
 `samples/smasteroids/smasteroids.bas`.
 [Release](https://github.com/7800-devtools/7800basic/releases/tag/v0.41)
 
@@ -25,7 +25,7 @@ and `muhtari-run --probe A78` exited 0. The probe identified A78 v4,
 and no save device or expansion.
 
 The sample sources have no stated license in the pinned package.
-[Asset policy §3](../../../ASSET_POLICY.md#3-built-in-ci-hashes-committed)
+[Asset policy §3](../../../../ASSET_POLICY.md#3-built-in-ci-hashes-committed)
 covers using the existing generated output locally and in CI. Keep the
 sample and captures in disposable build output. Commit the movie description
 and hashes. Shipment of the ROM or public captures requires applicable
@@ -123,3 +123,10 @@ and test wiring, so its own run cannot measure the new light path.
 The previous matched timing review and publisher controls profiling
 support keeping the current coverage, workflow structure, caches and
 timeouts. This phase makes no delivery-workflow adjustment.
+
+The intake CI subsequently passed on the same source. The exact-source
+audit exited 0. Required CI finished in 88m01s. macOS ARM64 started after
+43m07s and macOS x64 after 50m18s. RetroArch ran for 39s after waiting
+about 26 minutes beyond the last native build. No jobs were cancelled.
+This adds a completed baseline for queue attribution.
+[Baseline CI](https://github.com/szTheory/muhtari/actions/runs/49633826233)

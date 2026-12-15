@@ -2,32 +2,34 @@
 gsd_state_version: "1.0"
 milestone: v18.0
 milestone_name: Gameplay replay
-status: verifying
-last_updated: "2026-12-15T20:09:42.597Z"
+status: Awaiting next milestone
+stopped_at: Milestone v18.0 was delivered and archived.
+last_updated: "2026-12-15T22:12:40.691Z"
 last_activity: 2026-12-15
-last_activity_desc: Phase 43 locally verified and ready to ship
-current_phase: 43
+last_activity_desc: Milestone v18.0 completed and archived
+state_head: 083a5bb3bb8d53b6e85d9c39aa679db8e21827e6
 progress:
   total_phases: 2
   completed_phases: 2
   total_plans: 2
   completed_plans: 2
   percent: 100
+current_phase: 43
 ---
 
 # Project State
 
 ## Project Reference
-See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v17.0 archive](milestones/v17.0-ROADMAP.md).
+See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v18.0 archive](milestones/v18.0-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** Phase 43 — Automate the qualified gameplay replay.
+**Current focus:** v18.0 delivered. Evaluate a successor when a concrete scope is selected.
 
 ## Current Position
 
-Phase: 43 of 43 (Automate the qualified gameplay replay)
-Plan: 43-01
-Status: Local verification passed. Hosted delivery is pending.
-Last activity: 2026-12-15 — v18.0 scope and roadmap approved
+Phase: Milestone v18.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-15 — Milestone v18.0 completed and archived
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
@@ -140,12 +142,12 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 
 ## Session Continuity
 
-Last session: 2026-12-15T05:36:05.331Z
-Stopped at: Phase 43 locally verified. Hosted delivery is pending.
+Last session: 2026-12-15
+Stopped at: Milestone v18.0 was delivered and archived.
 Resume file: None
 
-Next action: `$gsd-ship 43`
+Next action: `$gsd-new-milestone` when a successor is selected.
 
 ## Operator Next Steps
 
-- Ship the verified Phase 43 with `$gsd-ship 43`.
+- Review the [successor recommendation](research/next-milestone/2026-12-15-v18.0-successor-review.md) before selecting a milestone.
