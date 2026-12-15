@@ -6,7 +6,7 @@ status: planning
 last_updated: "2026-12-15T05:05:29.128Z"
 last_activity: 2026-12-15
 progress:
-  total_phases: 0
+  total_phases: 2
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -18,14 +18,16 @@ progress:
 ## Project Reference
 See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v15.0 archive](milestones/v15.0-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** v15.0 complete. The next scope has not been selected. See the [successor review](research/next-milestone/2026-12-15-v15.0-successor-review.md).
+**Current focus:** v16.0 Nightly signal and first-use checks. See the [research summary](research/v16.0/SUMMARY.md).
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 38 of 39 (Nightly property signal)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-12-15 — Milestone v16.0 started
+Status: Ready to plan
+Last activity: 2026-12-15 — v16.0 roadmap created (phases 38–39, 6/6 requirements mapped)
+
+Progress: [----------] 0%
 
 
 ## Performance Metrics
@@ -72,6 +74,10 @@ The plan durations below are GSD elapsed time, not only test-run time. The local
 - [v13.0]: Keep local `act`/local-runner preflight evidence distinct from hosted platform, permission, OIDC, artifact and release evidence.
 - [v13.0]: A documented no-change disposition is an acceptable milestone outcome when the measured evidence supports no safe reduction.
 - [v15.0]: Use normal hosted CI after a focused local preflight. Attribute timings to their executed source and require repeated comparable measurements and equivalent fault rejection for any speedup.
+- [v16.0]: Phase 38 raises the property job cap and per-test scale provisionally, uses one owner-authorized hosted run from the branch, and calibrates only from complete results. This is a scoped change to the SEED-010 deferral.
+- [v16.0]: After calibration, add `prop` to `report.needs` and drop `continue-on-error`, replacing the ten-successes rule. `prop` stays out of the required merge check.
+- [v16.0]: A branch dispatch also runs `report`, which may write the rolling Nightly issue.
+- [v16.0]: Phase 39 does not depend on Phase 38.
 
 ### Pending Todos
 The [Windows path follow-up](todos/completed/2026-11-17-define-extended-windows-output-path-support.md) was completed in Phase 29. Other todos/seeds retain their dispositions. Root remains canonical and older dirty worktrees require content/ancestry reconciliation before import. See [workspace reconciliation](debug/workspace-reconciliation-2026-11-10.md).
@@ -134,7 +140,7 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 ## Session Continuity
 
 Last session: 2026-12-15
-Stopped at: v15.0 completed and archived
-Resume file: [Successor review](research/next-milestone/2026-12-15-v15.0-successor-review.md)
+Stopped at: v16.0 roadmap created
+Resume file: [Roadmap](ROADMAP.md)
 
-Next action: `$gsd-new-milestone` when selecting the next scope.
+Next action: `/gsd-plan-phase 38`

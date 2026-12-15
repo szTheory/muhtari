@@ -36,5 +36,11 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| NIGHT-01 | Phase 38 | Pending |
+| NIGHT-02 | Phase 38 | Pending |
+| NIGHT-03 | Phase 38 | Pending |
+| CHECK-01 | Phase 39 | Pending |
+| CHECK-02 | Phase 39 | Pending |
+| DOCS-01 | Phase 39 | Pending |
 
-**Coverage:** 6 v1 requirements.
+**Coverage:** 6 v1 requirements, 6 mapped, 0 unmapped.

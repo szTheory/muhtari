@@ -415,7 +415,7 @@ Next separate command: $gsd-ship 11; milestone audit/archive follows shipping.
 
 ### Active
 
-No new milestone is selected.
+The six v16.0 requirements in [REQUIREMENTS.md](REQUIREMENTS.md).
 
 The nine unmet v3.0 requirements remain deferred with their original evidence and
 stops; see the [v3.0 audit](milestones/v3.0-MILESTONE-AUDIT.md).

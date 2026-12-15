@@ -2,6 +2,7 @@
 
 ## Milestones
 
+- [ ] **v16.0 — Nightly signal and first-use checks** — phases 38–39; planned. [Requirements](REQUIREMENTS.md)
 - [x] **v15.0 — Windows ARM64 publisher control profiling** — phases 36–37; delivered. [Audit](milestones/v15.0-MILESTONE-AUDIT.md) · [Archive](milestones/v15.0-ROADMAP.md) · [Requirements](milestones/v15.0-REQUIREMENTS.md)
 - [x] **v14.0 — Gameplay replay qualification** — phase 35; delivered. [Audit](milestones/v14.0-MILESTONE-AUDIT.md) · [Archive](milestones/v14.0-ROADMAP.md) · [Requirements](milestones/v14.0-REQUIREMENTS.md)
 - [x] **v13.0 — CI turnaround** — phases 32–34; documentation shipped 2026-12-14. [Audit](milestones/v13.0-MILESTONE-AUDIT.md) · [Archive](milestones/v13.0-ROADMAP.md) · [Requirements](milestones/v13.0-REQUIREMENTS.md)
@@ -18,10 +19,57 @@
 - [x] **v2.0 — The whole library** — shipped. [Archive](milestones/v2.0-ROADMAP.md)
 - [x] **v1.0 — 7800 games play with sound in RetroArch** — shipped. [Archive](milestones/v1.0-ROADMAP.md)
 
-## Current position
+## v16.0 — Nightly signal and first-use checks
 
-v15.0 is complete. The [rolling product roadmap](PRODUCT-ROADMAP.md)
-records the recommended next scope and its alternative.
+v16.0 is planned and Phase 38 has not started. The
+[research summary](research/v16.0/SUMMARY.md) records the basis for the scope.
+
+## Phases
+
+- [ ] **Phase 38: Nightly property signal** - The Nightly property job completes, and its failures are reported.
+- [ ] **Phase 39: First-use checks** - The three recorded first-use check gaps are closed.
+
+## Phase Details
+
+### Phase 38: Nightly property signal
+
+**Goal**: A maintainer can trust the Nightly property result again. This is also the milestone tune-up (SEED-007), limited to this weakest signal. Order: raise both limits provisionally, dispatch one hosted run from the branch (owner authorized), calibrate from complete results, then report `prop` failures. This explicitly changes the SEED-010 deferral and the ten-successes rule.
+
+**Depends on**: Nothing
+
+**Requirements**: NIGHT-01, NIGHT-02, NIGHT-03
+
+**Success Criteria** (what must be TRUE):
+
+1. One hosted run shows all eight properties passing at 10,000 cases each, with cases, properties and fixtures unchanged; its run URL, seed and eight times are recorded.
+2. The per-test scale and job cap are each twice the slowest measured time from complete hosted results, with the run ID beside each. An incomplete run sets neither.
+3. A failed or cancelled property job shows in the Nightly report and its rolling issue.
+4. `prop` is still not a required merge check.
+
+**Plans**: TBD
+
+### Phase 39: First-use checks
+
+**Goal**: Release and consumer checks catch the recorded first-use faults, and the quickstart gets matching source. This can proceed while the Phase 38 hosted run is in flight.
+
+**Depends on**: Nothing
+
+**Requirements**: CHECK-01, CHECK-02, DOCS-01
+
+**Success Criteria** (what must be TRUE):
+
+1. The release check fails when the `.info` file in the native libretro ZIP differs from the generated file, and passes on the real archive.
+2. A consumer test fails when the libretro core stops logging its Atari 2600 refusal.
+3. A C host developer following the quickstart, on a POSIX shell or PowerShell, gets the example source at the tag matching the downloaded package.
+
+**Plans**: TBD
+
+## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 38. Nightly property signal | 0/TBD | Not started | - |
+| 39. First-use checks | 0/TBD | Not started | - |
 
 ## Completed phases
 
