@@ -1,19 +1,18 @@
 ---
 gsd_state_version: "1.0"
-milestone: v14.0
-milestone_name: Gameplay replay qualification
-status: Awaiting next milestone
-stopped_at: v14.0 milestone archived
-last_updated: "2026-12-14T23:15:19.010Z"
+milestone: v15.0
+milestone_name: Windows ARM64 publisher control profiling
+status: planning
+stopped_at: v15.0 roadmap approved; Phase 36 ready to discuss
+last_updated: "2026-12-15T00:43:41.363Z"
 last_activity: 2026-12-14
-last_activity_desc: Milestone v14.0 completed and archived
-state_head: 1f53bae64be349e56fa25210280850b48f79c5c8
+last_activity_desc: v15.0 roadmap approved
 progress:
-  total_phases: 1
-  completed_phases: 1
-  total_plans: 1
-  completed_plans: 1
-  percent: 100
+  total_phases: 2
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -21,14 +20,14 @@ progress:
 ## Project Reference
 See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v14.0 archive](milestones/v14.0-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** v14.0 is archived. One replay passed the independent gameplay control. Shared fixture use requires permission. See the [qualification](milestones/v14.0-phases/35-qualify-one-finite-gameplay-replay/35-QUALIFICATION.md) and [successor review](research/next-milestone/2026-12-14-v14.0-successor-review.md).
+**Current focus:** Phase 36 of v15.0 profiles setup and existing publisher fault groups in Windows ARM64 CI. See the [requirements](REQUIREMENTS.md) and [successor review](research/next-milestone/2026-12-14-v14.0-successor-review.md).
 
 ## Current Position
 
-Phase: 35 complete and archived
-Plan: 1 of 1 complete
-Status: Milestone complete; next scope unselected
-Last activity: 2026-12-14 — v14.0 qualification delivered and archived
+Phase: 36 of 37 (Attribute publisher control time)
+Plan: —
+Status: Ready to discuss Phase 36
+Last activity: 2026-12-14 — v15.0 roadmap approved
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
@@ -73,6 +72,7 @@ The plan durations below are GSD elapsed time, not only test-run time. The local
 - [v13.0]: Make no timeout, cache, topology, parallelism, resource or membership change without comparable completed measurements; one sample cannot justify a structural change.
 - [v13.0]: Keep local `act`/local-runner preflight evidence distinct from hosted platform, permission, OIDC, artifact and release evidence.
 - [v13.0]: A documented no-change disposition is an acceptable milestone outcome when the measured evidence supports no safe reduction.
+- [v15.0]: Use normal hosted CI after a focused local preflight. Attribute timings to their executed source and require repeated comparable measurements and equivalent fault rejection for any speedup.
 
 ### Pending Todos
 The [Windows path follow-up](todos/completed/2026-11-17-define-extended-windows-output-path-support.md) was completed in Phase 29. Other todos/seeds retain their dispositions. Root remains canonical and older dirty worktrees require content/ancestry reconciliation before import. See [workspace reconciliation](debug/workspace-reconciliation-2026-11-10.md).
@@ -133,12 +133,12 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 | deferred_items | 11/deferred-items.md: Found in plan 04  - `diag.bankset_tracer` and `diag.bankset` both write `build/ci/tests/diag/bankset/32n/` and carry no resource lock, so under `ctest -j` one can read the other's `pixels.png` half written (`bankset --bankset-png ... png: chunk longer than the file`). Seen once in `cmake --workflow --preset ci`; passes alone and on rerun. Not caused by plan 04; a fix is a `RESOURCE_LOCK` or a separate output directory in `tests/diag/tests.cmake`.  Resolved in the gap round: `diag.bankset` now writes `build/<preset>/tests/diag/bankset-matrix/` and `diag.bankset_tracer` keeps `build/<preset>/tests/diag/bankset/`, so the two tests share no output file. | acknowledged; historical disposition retained | 2026-10-29 | v2.0 |
 
 ## Session Continuity
-Last session: 2026-12-14T23:15:44Z
-Stopped at: v14.0 milestone archived
+Last session: 2026-12-14
+Stopped at: v15.0 roadmap approved; Phase 36 ready to discuss
 Resume file: None
 
-Next action: `$gsd-new-milestone`.
+Next action: `$gsd-discuss-phase 36`.
 
 ## Operator Next Steps
 
-- Start the next milestone with $gsd-new-milestone
+- Start Phase 36 discussion with `$gsd-discuss-phase 36`.

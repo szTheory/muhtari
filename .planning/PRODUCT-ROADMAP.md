@@ -181,16 +181,21 @@ The [qualification](milestones/v14.0-phases/35-qualify-one-finite-gameplay-repla
 315-frame script. ProSystem confirmed a bomb on the vacated P1 spawn
 tile only with the intended input. Reuse of the exact ROM as a shared
 fixture requires appropriate permission. The [audit](milestones/v14.0-MILESTONE-AUDIT.md) records
-normal documentation delivery.
+normal documentation delivery. The archive merged through [PR #94](https://github.com/szTheory/muhtari/pull/94).
+Its main CI passed and Release evaluation found no new package target.
+[Main CI](https://github.com/szTheory/muhtari/actions/runs/49418041326) · [Release](https://github.com/szTheory/muhtari/actions/runs/49418041409)
 
-## Immediate — next scope decision
+## Immediate — v15.0 Windows ARM64 publisher control profiling
 
-Recommend profiling the Windows ARM64 publisher fault harness by existing
-case groups. The longest identified case is a measured maintainer wait.
-Require a comparable baseline and equivalent fault detection before a
-change. The strongest alternative is implementing the finite replay after
-an exact-asset grant. The [successor review](research/next-milestone/2026-12-14-v14.0-successor-review.md) sets the entry
-criteria. The next milestone scope is open.
+Phase 36 measures setup and existing fault-control groups in
+`policy.publish.controls`. The v14.0 archive CI reran the full Windows
+ARM64 lane and measured 14m 35s for the base case inside a 26m 48s
+independent-base step. Use comparable measurements and preserve each fault
+check. Phase 37 closes the milestone with a verified speedup or a documented decision
+to keep the harness as it is. The strongest alternative is integrating the
+qualified gameplay replay once the exact fixture has permission for shared
+use. The [successor review](research/next-milestone/2026-12-14-v14.0-successor-review.md)
+records both options and the owner's selection. See the [execution roadmap](ROADMAP.md#v150--windows-arm64-publisher-control-profiling).
 
 ### Small v12.0 follow-ups
 
@@ -232,7 +237,7 @@ touched; do not turn them into a broad rewrite.
   NO-GO, BupChip lacks a qualified profile, and browser/player-host work remains
   with LibFuturo and Playstead.
 
-Case-group timing is the recommended next milestone.
+Case-group timing is the active milestone.
 Code craft continues in bounded changes and the visual showcase stays
 conditional. Existing limits remain: nine deferred v3.0 requirements,
 the denied Phase 12 request, spent Phase 14 host scope, GameDrive NO-GO,
@@ -263,12 +268,19 @@ The exact diagnostic app request was denied before preflight/content; no retry i
 authorized by this planning decision. Resume those claims only under a separately
 scoped, newly authorized host/identity-bound action or qualifying external evidence.
 
-The sibling `libfuturo` project now implements the core/host interface and a
+The sibling `libfuturo` project implements the core/host interface and a
 reference browser consumer using Muhtari. The earlier
 [browser-player](seeds/SEED-261030-tt4-browser-libretro-player.md) and
 [interface](seeds/SEED-261030-zk3-emulator-interface.md) ideas must be reconciled
 with that implementation before proposing another host or interface. Neither
 adds a deliverable or UI to Muhtari.
+
+The v15.0 scope check found LibFuturo's browser-host v2.4 marked complete and
+its separate core-profiles workstream still awaiting external PAL
+qualification. Playstead's latest committed closeout concerned its Phoenix
+lane. The reviewed records supplied no new source-qualified Muhtari change
+request. The [successor review](research/next-milestone/2026-12-14-v14.0-successor-review.md)
+records the inspected revisions and evidence limits.
 
 ### Sibling responsibility boundaries — inspected 2026-11-11
 
@@ -385,6 +397,7 @@ example; reproduce sibling lessons locally before adopting them.
 | 2026-12-14 | Delivered v13.0 and refreshed the successor recommendation | The base publisher controls are the strongest maintainer timing lead. Recommend one finite gameplay replay qualification while keeping fixture rights and the independent outcome as entry gates. |
 | 2026-12-14 | Selected v14.0 gameplay replay qualification | The owner chose to qualify one replay before making an implementation decision. Publisher harness profiling remains an alternative for a later milestone. |
 | 2026-12-14 | Closed v14.0 and refreshed the successor choice | The independent gameplay result passed. Permission still gates fixture reuse. Windows ARM64 case-group profiling is the next recommended scope. |
+| 2026-12-14 | Selected v15.0 Windows ARM64 publisher control profiling | Profile the existing harness in phase 36. Verify a narrow improvement or record why the evidence supports keeping the harness in phase 37. |
 
 | 2026-11-10 | Completed the offline v4.0 core slice; retain ship and real-browser work as distinct next decisions | All five scoped requirements and integration flows passed locally; measured SDK results are explicitly headless and emulated. |
 
