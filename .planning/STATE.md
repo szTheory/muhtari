@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 milestone: v18.0
 milestone_name: Gameplay replay
-status: planning
+status: verifying
 last_updated: "2026-12-15T20:09:42.597Z"
 last_activity: 2026-12-15
-last_activity_desc: v18.0 scope and roadmap approved
+last_activity_desc: Phase 43 locally verified and ready to ship
 current_phase: 43
 progress:
   total_phases: 2
-  completed_phases: 1
-  total_plans: 1
-  completed_plans: 1
-  percent: 50
+  completed_phases: 2
+  total_plans: 2
+  completed_plans: 2
+  percent: 100
 ---
 
 # Project State
@@ -25,8 +25,8 @@ See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product ro
 ## Current Position
 
 Phase: 43 of 43 (Automate the qualified gameplay replay)
-Plan: —
-Status: Phase 42 qualified the smasteroids projectile and its omission
+Plan: 43-01
+Status: Local verification passed. Hosted delivery is pending.
 Last activity: 2026-12-15 — v18.0 scope and roadmap approved
 
 ## Performance Metrics
@@ -141,11 +141,11 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 ## Session Continuity
 
 Last session: 2026-12-15T05:36:05.331Z
-Stopped at: Phase 42 qualification passed, Phase 43 is runnable
+Stopped at: Phase 43 locally verified. Hosted delivery is pending.
 Resume file: None
 
-Next action: `$gsd-autonomous --from 43`
+Next action: `$gsd-ship 43`
 
 ## Operator Next Steps
 
-- Resume Phase 43 with `$gsd-autonomous --from 43`.
+- Ship the verified Phase 43 with `$gsd-ship 43`.
