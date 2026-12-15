@@ -398,6 +398,30 @@ its prior profile. Separating hosted queue delay from actual work avoided
 attributing the increase to a build change. The [v13.0 audit](milestones/v13.0-MILESTONE-AUDIT.md)
 links the timing and delivery receipts.
 
+## Milestone: v16.0 — Nightly signal and first-use checks
+
+**Shipped:** 2026-12-15
+**Phases:** 2 | **Plans:** 3
+
+### What Was Built
+A complete hosted Nightly property run with calibrated provisional bounds, property failures reported in the nightly issue, a packaged `.info` byte check, a libretro 2600-refusal log assertion and a tag-matched quickstart source step.
+
+### What Worked
+Three parallel research passes and an adversarial pass found, before planning, that the cap alone could not work and that the outage was seven weeks, not two. Running the independent first-use phase while the long hosted run was in flight kept the wait off the critical path.
+
+### What Was Inefficient
+The hosted log was unreadable until the longest Nightly job finished. Two review and verification rounds each re-staled the phase 38 fingerprint after a small policy fix. The first outage window I reported was too short because I sampled only recent runs.
+
+### Patterns Established
+Calibrate a deadline from one complete hosted run, keep it provisional, and surface the job in the report. Derive fault-control copies by pattern rather than by the calibrated value.
+
+### Key Lessons
+Check how far back a failure runs before sizing it. A gating-free job still needs a visible outcome.
+
+### Cost Observations
+- Sessions: 2 (one restart during the hosted run)
+- Notable: the milestone ran autonomously from scope to merge with no routine prompts; one hosted dispatch.
+
 ## Cross-Milestone Trends
 
 | Milestone | Phases | Plans | Requirements | Test evidence | Closeout |
@@ -421,3 +445,4 @@ output paths and measured calibration; aggregate record counts never prove accep
 | v10.0 | 2 | 8 plans, 16 tasks | 8/8 scoped | Source-qualified trace, compatibility, CI and Release passed; integration audit has one non-blocking warning | Shipped v0.17.0; override closeout with 2 new acknowledgments and 50 carried |
 | v11.0 | 2 | 5 plans, 10 tasks | 6/6 scoped | Windows x64/ARM64 path acceptance; exact-source CI, Release, 20 assets and latest install passed | Shipped v0.18.0; 0 new acknowledgments, 51 carried |
 | v12.0 | 2 | 3 plans, 8 tasks | 5/5 scoped | Local 736 CI + 8 release checks; exact-source CI/Release rehearsal; post-merge CI, v0.18.1 publication and latest install passed | Shipped v0.18.1; override closeout with 1 new acknowledgment and 51 carried |
+| v16.0 | 2 | 3 plans | 6/6 scoped | Local CI plus policy/release checks; hosted property run; main CI and Release passed | Verified closeout; 0 new acknowledgments, 52 carried |

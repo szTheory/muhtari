@@ -40,17 +40,18 @@ and [archived phase records](milestones/v12.0-phases/) retain the acceptance
 evidence. The earlier [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md) and
 [phase records](milestones/v11.0-phases/) remain available.
 
-## Current Milestone: v16.0 Nightly signal and first-use checks
+## Completed Milestone: v16.0 Nightly signal and first-use checks
 
-**Goal:** The Nightly property job completes again, and the three recorded
-first-use check gaps are closed.
-
-**Target features:**
-- A complete 10,000-case Nightly property run, with its limit set from that
-  measurement (SEED-010)
-- A byte check of the release ZIP's libretro `.info` against the generated file
-- A consumer test of the libretro core's Atari 2600 refusal message
-- A C quickstart step for getting the example source at the release tag
+The Nightly property job had been cancelled at its cap in every scheduled run
+since 2026-10-29 while the report left it out. One complete hosted run now
+times all eight properties at 10,000 cases; the scale (49) and job cap
+(38 minutes) come from it and stay provisional. A failed or cancelled property
+job now fails the nightly report, and it is still not a required merge check.
+The release check compares the packaged libretro `.info` with the generated
+one, the libretro host test asserts the Atari 2600 refusal log, and the C
+quickstart fetches example source at the package's tag. The
+[audit](milestones/v16.0-MILESTONE-AUDIT.md) records PR #98 and green main
+delivery. Stable v0.18.1 remains latest.
 
 ## Completed Milestone: v15.0 Windows ARM64 publisher control profiling
 
@@ -413,9 +414,11 @@ Next separate command: $gsd-ship 11; milestone audit/archive follows shipping.
 
 - ✓ Source-bound Windows ARM64 publisher attribution, measured no-change decision and green main delivery — v15.0 Phases 36–37.
 
+- ✓ Complete hosted Nightly property run, calibrated provisional bounds, reported property failures, packaged `.info` byte check, libretro 2600-refusal log test and tag-matched quickstart source — v16.0 Phases 38–39.
+
 ### Active
 
-The six v16.0 requirements in [REQUIREMENTS.md](REQUIREMENTS.md).
+No new milestone is selected.
 
 The nine unmet v3.0 requirements remain deferred with their original evidence and
 stops; see the [v3.0 audit](milestones/v3.0-MILESTONE-AUDIT.md).
@@ -575,4 +578,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-15 after v15.0*
+*Last updated: 2026-12-15 after v16.0*
