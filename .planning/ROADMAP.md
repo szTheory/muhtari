@@ -65,16 +65,16 @@ v16.0 is planned and Phase 38 has not started. The
 2. A consumer test fails when the libretro core stops logging its Atari 2600 refusal.
 3. A C host developer following the quickstart, on a POSIX shell or PowerShell, gets the example source at the tag matching the downloaded package.
 
-**Plans**: 1 plan
+**Plans**: 1/1 plans executed
 
-- [ ] 39-01-PLAN.md — close the three first-use check gaps
+- [x] 39-01-PLAN.md — close the three first-use check gaps
 
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 38. Nightly property signal | 0/TBD | Not started | - |
-| 39. First-use checks | 0/TBD | Not started | - |
+| 39. First-use checks | 1/1 | In Progress | - |
 
 ## Completed phases
 

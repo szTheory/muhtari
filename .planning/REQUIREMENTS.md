@@ -13,9 +13,9 @@
 
 ### First use
 
-- [ ] **CHECK-01**: The release check fails when the `.info` file in the native libretro ZIP differs from the generated file.
-- [ ] **CHECK-02**: A consumer test fails when the libretro core stops logging its Atari 2600 refusal.
-- [ ] **DOCS-01**: A C host developer can fetch the example source at the tag matching the downloaded package by following the quickstart.
+- [x] **CHECK-01**: The release check fails when the `.info` file in the native libretro ZIP differs from the generated file.
+- [x] **CHECK-02**: A consumer test fails when the libretro core stops logging its Atari 2600 refusal.
+- [x] **DOCS-01**: A C host developer can fetch the example source at the tag matching the downloaded package by following the quickstart.
 
 ## Future Requirements
 
@@ -39,8 +39,8 @@
 | NIGHT-01 | Phase 38 | Pending |
 | NIGHT-02 | Phase 38 | Pending |
 | NIGHT-03 | Phase 38 | Pending |
-| CHECK-01 | Phase 39 | Pending |
-| CHECK-02 | Phase 39 | Pending |
-| DOCS-01 | Phase 39 | Pending |
+| CHECK-01 | Phase 39 | Complete |
+| CHECK-02 | Phase 39 | Complete |
+| DOCS-01 | Phase 39 | Complete |
 
 **Coverage:** 6 v1 requirements, 6 mapped, 0 unmapped.
