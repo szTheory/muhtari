@@ -106,6 +106,7 @@ built.snescontrollers	built,portable
 built.soundeffects	built,portable
 built.soundtest	built,portable
 built.spacephysics	built,portable
+built.supergame_motion	built,portable
 built.trackertest	built,portable
 built.underthehood	built,portable
 bus.cycle.fast_4_ticks	portable,sally
@@ -662,6 +663,7 @@ runner.state.files	portable,runner
 runner.state.options	portable,runner
 runner.state.roundtrip	portable,runner
 runner.stop	portable,runner
+runner.supergame_motion_replay	portable,runner
 runner.trace.arguments	portable,runner
 runner.trace.bounds	portable,runner
 runner.trace.disabled_config	portable,runner

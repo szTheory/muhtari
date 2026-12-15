@@ -133,6 +133,10 @@ just to advance. Do not pass `--auto` or `--chain` to any GSD command.
 override closeout at milestone end when CI passes on the merged head and the milestone audit covers the phase;
 do not spend sessions refreshing digests.
 
+At phase close, review the [rolling product roadmap](../PRODUCT-ROADMAP.md).
+Update the relevant candidate if the result changes who benefits, the
+strength of the evidence, its priority, or the condition for promotion.
+
 ## 3.1. Recover a stalled step without restarting the phase
 
 For repeated retries or metadata repairs, use the

@@ -1,20 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v18.0
-milestone_name: Gameplay replay
-status: Awaiting next milestone
-stopped_at: Milestone v18.0 was delivered and archived.
-last_updated: "2026-12-15T22:12:40.691Z"
+milestone: v19.0
+milestone_name: SuperGame gameplay qualification
+status: shipping
+last_updated: "2026-12-15T22:41:43Z"
 last_activity: 2026-12-15
-last_activity_desc: Milestone v18.0 completed and archived
-state_head: 083a5bb3bb8d53b6e85d9c39aa679db8e21827e6
 progress:
   total_phases: 2
   completed_phases: 2
-  total_plans: 2
-  completed_plans: 2
+  total_plans: 3
+  completed_plans: 3
   percent: 100
-current_phase: 43
 ---
 
 # Project State
@@ -22,14 +18,16 @@ current_phase: 43
 ## Project Reference
 See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v18.0 archive](milestones/v18.0-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** v18.0 delivered. Evaluate a successor when a concrete scope is selected.
+**Current focus:** Phase 45 passed local verification. Hosted delivery checks are pending.
 
 ## Current Position
 
-Phase: Milestone v18.0 complete
-Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-15 — Milestone v18.0 completed and archived
+Phase: 45 (Automate and deliver the qualified SuperGame replay)
+Plan: 45-01
+Status: Locally verified, pending hosted delivery
+Last activity: 2026-12-15 — Qualified the approved first-party SuperGame Motion scene
+
+Progress: [██████████] 100% of phase plans
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
@@ -44,6 +42,7 @@ The plan durations below are GSD elapsed time, not only test-run time. The local
 
 ## Accumulated Context
 ### Decisions
+- [v19.0]: Use pinned 7800basic `doublebuffer` to qualify one bounded player action on the NTSC SuperGame+RAM profile. The pinned demo recorded NO-GO. The owner approved a first-party replacement and Phase 44 recorded a [GO](phases/44-tune-up-and-supergame-gameplay-qualification/44-MOTION-QUALIFICATION.md). Review the next scheduled Nightly property result as it arrives while gameplay qualification proceeds.
 - [v18.0]: Use the pinned 7800basic `smasteroids` sample for one finite replay. Phase 43 depends on fixture and independent outcome qualification in Phase 42. Review Nightly independently as results arrive.
 - Owner selected support for explicit absolute Windows drive-letter `\\?\` and extended UNC `\\?\UNC\` paths throughout `muhtari-run`; Unicode, literal suffixes and long-path claims require the complete file-operation chain and real Windows CI evidence.
 - Keep public API 8, ABI 1, existing state formats (legacy 1/6, YM 2/7, Souper 3/8 format/behavior), emulated behavior and all three deliverables unchanged. New namespaces, dependencies and host/UI work are outside this runner-only scope.
@@ -85,6 +84,7 @@ The plan durations below are GSD elapsed time, not only test-run time. The local
 ### Pending Todos
 The [Windows path follow-up](todos/completed/2026-11-17-define-extended-windows-output-path-support.md) was completed in Phase 29. Other todos/seeds retain their dispositions. Root remains canonical and older dirty worktrees require content/ancestry reconciliation before import. See [workspace reconciliation](debug/workspace-reconciliation-2026-11-10.md).
 ### Blockers/Concerns
+- Phase 45 delivery needs source-specific main CI and Release evidence. The first calibrated scheduled Nightly is an independent follow-up.
 - v10.0 is complete and shipped as stable v0.17.0. PR #77 and release PR #78 merged; main CI [44214206424](https://github.com/szTheory/muhtari/actions/runs/44214206424) and Release [44214206354](https://github.com/szTheory/muhtari/actions/runs/44214206354) passed on source `333380b118f62b618cb6df29cdfdd4388efc7b22`. The two newly acknowledged v10.0 items are recorded as deferred; 50 earlier acknowledgments retain their original verdicts. Nine deferred v3.0 requirements remain open: TUNE-06/07, PLAY-01–04 and FRONT-02–04. The denied Phase 12 diagnostic-app request must not be retried; original Phase 12/14 host/remote stops, spent allowances, expired windows and no-retry limits remain binding.
 - GameDrive implementation remains NO-GO pending authoritative timing/framing, a lawful independent exact-profile PCM oracle and finite resource facts. Preserve the [v8.0 qualification](milestones/v8.0-phases/24-qualify-the-gamedrive-audio-contract/24-QUALIFICATION.md); no unlicensed sample/encoder source is permitted.
 - Phase 21's spec-less probe remains unresolved and nonblocking. No retail, physical hardware or owner-device acceptance is inferred. LibFuturo owns browser/host routes; Playstead owns player integration; twentysixhundo owns Atari 2600.
@@ -143,11 +143,11 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 ## Session Continuity
 
 Last session: 2026-12-15
-Stopped at: Milestone v18.0 was delivered and archived.
-Resume file: None
+Current work: Phase 45 replay verification and delivery.
+Resume file: [Continuation](continue.md)
 
-Next action: `$gsd-new-milestone` when a successor is selected.
+Next action: Agent continues local verification, publication and receipt checks.
 
 ## Operator Next Steps
 
-- Review the [successor recommendation](research/next-milestone/2026-12-15-v18.0-successor-review.md) before selecting a milestone.
+- The fixture approval is recorded. The agent continues the same autonomous run.

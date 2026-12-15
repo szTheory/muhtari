@@ -1,4 +1,11 @@
-# Current continuation — v15.0 selected; Phase 36 is next
+# Current continuation — v19.0 delivery
+
+The owner approved the first-party SuperGame Motion scene. Phase 44
+[qualified it](phases/44-tune-up-and-supergame-gameplay-qualification/44-MOTION-QUALIFICATION.md).
+The agent owns Phase 45 verification, delivery and receipt checks and
+the independent calibrated scheduled Nightly follow-up.
+
+## Historical continuation — v15.0 selection
 
 The owner approved Windows ARM64 publisher control profiling. Phase 36
 measures setup and the existing publisher fault-control groups. Phase 37

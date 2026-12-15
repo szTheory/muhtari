@@ -1676,6 +1676,15 @@ muhtari_add_test(NAME runner.smasteroids_replay
   LABELS runner portable TIMEOUT 3)
 set_tests_properties(runner.smasteroids_replay PROPERTIES FIXTURES_REQUIRED built_smasteroids)
 
+muhtari_add_test(NAME runner.supergame_motion_replay
+  COMMAND ${CMAKE_COMMAND} -DRUNNER=$<TARGET_FILE:muhtari-run>
+    "-DEMULATOR=${runner_emulator}"
+    -DROM=${PROJECT_BINARY_DIR}/built/supergame-motion/supergame-motion.a78
+    -DOUT=${PROJECT_BINARY_DIR}/tests/supergame-motion
+    -P ${CMAKE_CURRENT_LIST_DIR}/supergame-motion.cmake
+  LABELS runner portable TIMEOUT 3)
+set_tests_properties(runner.supergame_motion_replay PROPERTIES FIXTURES_REQUIRED built_supergame_motion)
+
 # The device, region and boot options.
 foreach(case IN ITEMS usage.port region.pal usage.boot_bios_no_file)
   muhtari_add_test(NAME runner.${case}

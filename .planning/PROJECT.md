@@ -40,6 +40,17 @@ and [archived phase records](milestones/v12.0-phases/) retain the acceptance
 evidence. The earlier [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md) and
 [phase records](milestones/v11.0-phases/) remain available.
 
+## Current Milestone: v19.0 SuperGame gameplay qualification
+
+**Goal:** Establish independent evidence for one player action on a pinned
+7800basic SuperGame+RAM sample, and automate it if the evidence qualifies.
+
+Start with `doublebuffer`. Verify its exact build identity and permitted use,
+then try one bounded input and its omission against a released independent
+reference. Reuse the native and Wasm runner replay if both outcomes qualify.
+Record the evidence gap and reopening condition if qualification stops.
+[Requirements](REQUIREMENTS.md) · [Execution roadmap](ROADMAP.md)
+
 ## Completed Milestone: v18.0 Gameplay replay
 
 The pinned 7800basic smasteroids sample now has a 30-frame runner replay.
@@ -439,7 +450,9 @@ Next separate command: $gsd-ship 11; milestone audit/archive follows shipping.
 
 ### Active
 
-Select the next milestone after reviewing the [rolling product roadmap](PRODUCT-ROADMAP.md).
+- Qualify one SuperGame+RAM sample and one independently observable action.
+- Automate and document that outcome after a go decision.
+- Review the scheduled Nightly result independently and retain required CI coverage.
 
 The nine unmet v3.0 requirements remain deferred with their original evidence and
 stops; see the [v3.0 audit](milestones/v3.0-MILESTONE-AUDIT.md).
@@ -599,4 +612,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-15 after v18.0 delivery*
+*Last updated: 2026-12-15 at v19.0 kickoff*

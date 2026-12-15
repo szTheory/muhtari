@@ -223,14 +223,29 @@ See the [audit](milestones/v17.0-MILESTONE-AUDIT.md) and
 The pinned smasteroids sample has a portable CI replay for one projectile.
 ProSystem verified the positive and input-omission outcome. PR #103
 merged with green main CI and Release evaluation.
-[Audit](milestones/v18.0-MILESTONE-AUDIT.md)
+The planning-only archive push passed the light CI path and Release
+evaluation. Stable v0.18.1 remains the latest package.
+[Audit](milestones/v18.0-MILESTONE-AUDIT.md) ·
+[Archive CI](https://github.com/szTheory/muhtari/actions/runs/49661258820)
 
-## Immediate — delivery feedback and scheduled Nightly
+## Immediate — v19.0 SuperGame gameplay and delivery feedback
 
-Review completed macOS queue timing and the next completed scheduled
-Nightly. Confirm the archive push uses the light path. Advance a new
-milestone when the evidence identifies a concrete change the project can
-make without reducing coverage.
+The pinned 7800basic `doublebuffer` SuperGame+RAM demo retained its boot
+evidence and reached a NO-GO for the player-action replay. The P1 Right
+hold and omission yielded identical animated frames in both emulators.
+The approved first-party SuperGame Motion scene has a
+[GO](phases/44-tune-up-and-supergame-gameplay-qualification/44-MOTION-QUALIFICATION.md).
+Phase 45 adds its paired control to native and Wasm CI. A playable
+permissive homebrew remains a candidate if broader gameplay coverage
+becomes necessary.
+[Qualification](phases/44-tune-up-and-supergame-gameplay-qualification/44-QUALIFICATION.md) ·
+[Compatibility evidence](../docs/compatibility.md)
+
+Review property completion and reporting on the first scheduled Nightly
+with the calibrated configuration. Earlier runs varied in which lane
+controlled the required CI check. Keep the current workflow until
+comparable evidence supports a change that preserves the source-bound
+artifact and all required checks.
 [Successor review](research/next-milestone/2026-12-15-v18.0-successor-review.md)
 
 ### Small v12.0 follow-ups (closed in v16.0)
@@ -241,20 +256,61 @@ generated metadata, assert the libretro 2600-refusal log, add a direct
 source-at-release-tag step to the C quickstart, and preserve the old Phase 30
 whitespace record.
 
-## Next — finite gameplay evidence and targeted maintenance
+## Next — responsiveness, cheat interoperability and reliability
 
-- **Another cartridge profile:** qualify one different pinned build and player action if consumer evidence warrants it. Reuse the existing movie/runner path.
-  Treat rights for any public gameplay capture as a separate decision.
+Start with input-response measurement as the next discovery candidate.
+Use the [sibling evidence review](research/next-milestone/2026-12-15-sibling-quality-candidates.md)
+to choose specific experiments and their acceptance boundaries.
+
+- **Input responsiveness:** measure the frame and tick from a scripted input
+  to its first visible effect for one diagnostic and one qualified gameplay
+  action, with neutral controls and explicit boot and video region. Measure
+  host callback-to-presentation delay, frame pacing and audio underruns as
+  separate host signals. Promote a timing change only after repeated
+  measurements locate avoidable delay, and preserve Atari timing and
+  deterministic state continuation. Consider RetroArch run-ahead or
+  preemptive frames only on a qualified host with enough frame-time headroom.
+  [Core timing decision](preparation/DECISIONS.md) ·
+  [RetroArch latency guide](https://docs.libretro.com/guides/latency/) ·
+  [Run-ahead guide](https://docs.libretro.com/guides/runahead/)
+- **Host-managed cheats and practice aids:** qualify one explicit, reversible
+  RAM cheat through a host on a diagnostic fixture. The core exports memory
+  maps, advertises `cheats = "false"`, and the two libretro cheat callbacks
+  are empty. Preparation already tracks the address-to-offset question.
+  Before promoting this work, verify whether the chosen host uses descriptors
+  or a flat memory buffer and demonstrate the requested effect through the
+  existing boundary. Check wrong-ROM identity, enable/disable, state reload,
+  replay determinism, save data and the host's achievement policy. Frontends
+  own cheat lists and UI. RetroHQ's 7800 GameDrive offers cheats, a useful
+  7800 precedent. Exact hardware and code-format compatibility need separate
+  source qualification and consumer demand.
+  [Existing integration research](preparation/HOSTS-AND-INTEGRATION.md#2-retroachievements) ·
+  [RetroArch cheat guide](https://docs.libretro.com/guides/cheat-codes/) ·
+  [RetroHQ 7800 GameDrive](https://www.retrohq.co.uk/products/atari-7800-gamedrive-flash-cartridge)
+- **Further gameplay evidence:** promote another action or profile when a
+  consumer need and a lawful independent oracle identify a useful gap.
+  Treat rights for public gameplay capture as a separate decision.
   The [2026-11-20 candidate review](research/homebrew-showcase-candidates-2026-11-20.md)
   identifies free-to-obtain candidates but clears none for ROM redistribution
   or public GIF use.
+- **Diagnosability:** for a reported stall, silent failure or visual mismatch
+  that current replay and trace cannot explain, capture the first divergent
+  call or frame and determine whether the guest stopped or the host stopped
+  presenting. Use one reproducible report to drive the smallest improvement.
+- **Save and upgrade confidence:** prioritize a reproducible save-loss or
+  continuation regression. When a package or public interface change exposes
+  an install gap, exercise a clean external consumer against the delivered
+  archive, including relocation where the supported contract requires it.
+  Reuse existing compatibility and release checks.
 - **Code craft kaizen:** ongoing across milestones, with a repository-wide
   quality inventory and bounded fixes in the highest-impact areas. Assess
   correctness, determinism/bounds, security/provenance, performance, portability,
   architecture, API/state compatibility, test independence, code readability,
   documentation, build/release operations and dependency cost. Reuse the
   existing joy-to-read style contract and weakest-dimension loop; do not add
-  scoring or line-count quotas.
+  scoring or line-count quotas. Start feedback improvements with focused
+  CTest checks and verify all required cases still run before restructuring
+  a measured bottleneck.
 - **Brand and companion showcase:** once the owner provides the proposed brand
   book/logo, explore a polished README and a distinct project website for
   discovery, trust and lawful game showcases. The site should complement rather
@@ -437,6 +493,8 @@ example; reproduce sibling lessons locally before adopting them.
 | 2026-12-15 | Reconciled v17.0 and refreshed the successor recommendation | The digest and testing guide work is complete. Recommend one bounded replay using the pinned 7800basic sample and review Nightly separately as results arrive. |
 | 2026-12-15 | Selected v18.0 Gameplay replay | Qualify one independently observable `smasteroids` input effect and automate it if it qualifies. |
 | 2026-12-15 | Delivered v18.0 | The CI replay covers the qualified projectile. Review delivery feedback and scheduled Nightly next. |
+| 2026-12-15 | Reconciled the v18.0 successor | Archive CI verified the light path. Review scheduled Nightly during routine maintenance and measure the RetroArch dependency before promoting a CI milestone. SuperGame gameplay remains the strongest feature alternative. |
+| 2026-12-15 | Selected v19.0 SuperGame gameplay | Qualify one SuperGame+RAM player action. Keep Nightly follow-up independent and retain future candidates for responsiveness, cheats, and software quality. |
 
 | 2026-11-10 | Completed the offline v4.0 core slice; retain ship and real-browser work as distinct next decisions | All five scoped requirements and integration flows passed locally; measured SDK results are explicitly headless and emulated. |
 
