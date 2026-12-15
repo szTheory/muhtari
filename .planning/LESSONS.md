@@ -1230,3 +1230,15 @@ while a longer job in the same run was still running (here `be-equality` outlast
 upload a timing artifact. A policy control that hard-codes a calibrated value
 (the cap) fails misleadingly on recalibration; derive the fault copy by
 pattern. Status: reproduced in GitHub-hosted Nightly.
+
+### Overlapping main runs and planning-only pushes (2026-12-15)
+
+A planning-only archive PR ran light as a pull request, then ran the full
+matrix as a push to main, because the classifier needed a PR number. Merging it
+right after the previous PR put two full main runs on the runners at once.
+Windows ARM64 `runner.trace.paths` (96.8 s against its 95 s child limit; 42–51 s
+in earlier samples) and macOS x64 `title.pal.fast` timed out, and both passed on
+a same-source re-run. Local `hygiene.tree` also timed out under parallel load
+and passed alone in 54 s. Push events now classify the commits they add; keep
+deadlines unchanged until timings repeat. Status: observed; timeout cause
+inferred from overlap, not isolated.
