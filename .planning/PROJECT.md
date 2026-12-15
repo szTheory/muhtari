@@ -40,6 +40,17 @@ and [archived phase records](milestones/v12.0-phases/) retain the acceptance
 evidence. The earlier [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md) and
 [phase records](milestones/v11.0-phases/) remain available.
 
+## Current Milestone: v15.0 Windows ARM64 publisher control profiling
+
+Measure where `policy.publish.controls` spends time on Windows ARM64 so
+maintainers can reduce CI wait time without weakening publication checks.
+Profile setup and the existing fault-control groups in normal hosted CI after
+a focused local check. Use comparable hosted measurements and equivalent fault
+detection to verify any narrow change. If the evidence supports keeping the
+harness as it is, document the result and what would reopen it.
+
+See the [requirements](REQUIREMENTS.md) and [execution roadmap](ROADMAP.md).
+
 ## Completed Milestone: v14.0 Gameplay replay qualification
 
 A 315-frame BOMB MAN 7800 v1.0 TIA run demonstrates a first P1 bomb
@@ -47,9 +58,9 @@ placement with a single-frame omission control on an independent core.
 The proposed shared fixture is a no-go pending exact-asset permission.
 See the [qualification](milestones/v14.0-phases/35-qualify-one-finite-gameplay-replay/35-QUALIFICATION.md) and [delivery audit](milestones/v14.0-MILESTONE-AUDIT.md).
 
-The [successor review](research/next-milestone/2026-12-14-v14.0-successor-review.md) recommends measuring the Windows ARM64
-publisher harness by case group. Replay implementation remains conditional
-on fixture permission.
+The [successor review](research/next-milestone/2026-12-14-v14.0-successor-review.md)
+records the publisher profiling selection. Replay implementation remains
+conditional on fixture permission.
 
 ## Completed Milestone: v13.0 CI turnaround
 
@@ -390,7 +401,9 @@ Next separate command: $gsd-ship 11; milestone audit/archive follows shipping.
 
 ### Active
 
-No new milestone is selected. See the [rolling product roadmap](PRODUCT-ROADMAP.md).
+- [ ] Attribute Windows ARM64 publisher control time to setup and existing fault groups.
+- [ ] Deliver a measured, coverage-preserving improvement or a documented decision to keep the harness, with green `main`.
+
 The nine unmet v3.0 requirements remain deferred with their original evidence and
 stops; see the [v3.0 audit](milestones/v3.0-MILESTONE-AUDIT.md).
 
@@ -549,4 +562,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-14 after v14.0 closeout*
+*Last updated: 2026-12-14 at v15.0 kickoff*

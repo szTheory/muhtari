@@ -1,5 +1,21 @@
 # Fault prevented: publication accepting another workflow's valid attestation.
 cmake_minimum_required(VERSION 3.25)
+
+# A sample is useful only with a live clock and a completed harness.
+function(publish_profile group)
+  string(TIMESTAMP now "%s%f" UTC)
+  if(DEFINED ENV{SOURCE_DATE_EPOCH} OR now STREQUAL "" OR profile_boundary STREQUAL "" OR
+      now LESS profile_boundary)
+    set(elapsed unavailable)
+  else()
+    math(EXPR elapsed "(${now} - ${profile_boundary}) / 1000")
+  endif()
+  set(profile_boundary "${now}" PARENT_SCOPE)
+  set(profile "${profile}${group}=${elapsed}\n" PARENT_SCOPE)
+endfunction()
+
+set(profile "")
+string(TIMESTAMP profile_boundary "%s%f" UTC)
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}/bin" "${WORK}/dist")
 file(WRITE "${WORK}/bin/gh" [=[#!/bin/sh
@@ -187,6 +203,8 @@ function(publish_run_prepare destination expected_sha production output_rc outpu
   set(${output_text} "${out}${err}" PARENT_SCOPE)
 endfunction()
 
+publish_profile(setup)
+
 # A missing portable archive must fail before the publisher can leave a fresh
 # checksum file behind. Keep the native set and six build-leg receipts intact.
 set(prepare_missing "${WORK}/prepare-missing")
@@ -258,6 +276,7 @@ if(prepare_rc STREQUAL "0"
   message(FATAL_ERROR "publish preparation must reject an omitted portable ZIP before writing SHA256SUMS; exit ${prepare_rc}: ${prepare_out}${prepare_err}")
 endif()
 message(STATUS "publish: missing portable ZIP is rejected before checksums")
+publish_profile(missing_portable)
 
 set(prepare_valid "${WORK}/prepare-valid")
 publish_make_prepare_fixture("${prepare_valid}" "${synthetic_archive}" "${synthetic_commit}"
@@ -302,6 +321,7 @@ if(NOT prepare_rc STREQUAL "0" OR NOT reordered_sums STREQUAL first_sums)
   message(FATAL_ERROR "asset creation order changed the exact checksum receipt: ${prepare_rc}: ${prepare_out}")
 endif()
 message(STATUS "publish: exact 19 ZIPs, repeated preparation and reordered input controls passed")
+publish_profile(valid_preparation)
 
 set(strict_work "${synthetic_build}/strict-validation")
 execute_process(COMMAND "${CMAKE_COMMAND}" -DMODE=validate "-DROOT=${ROOT}"
@@ -312,6 +332,8 @@ execute_process(COMMAND "${CMAKE_COMMAND}" -DMODE=validate "-DROOT=${ROOT}"
 if(strict_rc STREQUAL "0" OR NOT "${strict_out}${strict_err}" MATCHES "runtime notice digest mismatch")
   message(FATAL_ERROR "unshimmed production bundle validation must reject synthetic notices: ${strict_rc}: ${strict_out}${strict_err}")
 endif()
+
+publish_profile(strict_notices)
 
 _muhtari_bundle_members("${ROOT}" bundle_members)
 set(wrong_commit "${WORK}/wrong-commit.zip")
@@ -370,6 +392,7 @@ foreach(fault missing extra empty wrong_commit damaged receipt_missing receipt_e
   endif()
 endforeach()
 message(STATUS "publish: omitted, extra, empty, wrong-commit and damaged portable archive controls passed")
+publish_profile(malformed_inputs)
 
 if(DEFINED PRODUCTION_ARCHIVE AND NOT PRODUCTION_ARCHIVE STREQUAL "")
   if(NOT EXISTS "${PRODUCTION_ARCHIVE}" OR EXPECTED_SHA STREQUAL "")
@@ -434,6 +457,7 @@ if(DEFINED PRODUCTION_ARCHIVE AND NOT PRODUCTION_ARCHIVE STREQUAL "")
     endif()
   endforeach()
   message(STATUS "publish: real SDK archive and all five qualified-notice mutation controls passed")
+  publish_profile(production_archive)
 endif()
 
 file(WRITE "${WORK}/calls" "")
@@ -600,6 +624,8 @@ foreach(row IN LISTS rows)
     message(FATAL_ERROR "publish lifecycle assertion ${row}: exit ${rc}: ${out}: ${calls}")
   endif()
 endforeach()
+publish_profile(rehearsal_lifecycle)
+
 # Execute the same short-circuit boundary as consecutive successful workflow steps.
 set(publish [=[
 script=$1/scripts/publish.sh
@@ -667,6 +693,8 @@ foreach(case correct tampered old wrong-signer prefix-signer wrong-ref case-ref 
   message(STATUS "publish: ${case} control passed")
   endforeach()
 endforeach()
+
+publish_profile(attestation)
 
 # Both Ubuntu attestation jobs must consume the verified pin before using PATH.
 file(READ "${ROOT}/.github/workflows/release.yml" workflow)
@@ -738,6 +766,8 @@ foreach(job rehearsal publish release-target)
   endif()
 endforeach()
 
+publish_profile(workflow_lookups)
+
 # A resumed release must resolve only the exact stable draft identity named by
 # the dispatch. Published releases use the existing safe rerun path.
 set(target_tag v98.76.54)
@@ -781,6 +811,7 @@ publish_target_control(target-prerelease "${target_prerelease}" 1 "requested sta
 publish_target_control(target-unavailable "${target_draft}" 1 "cannot read release")
 publish_target_control(target-bad-tag "${target_draft}" 1 "invalid stable release tag" stable)
 message(STATUS "publish: stable release target validation controls passed")
+publish_profile(stable_target)
 
 file(READ "${ROOT}/.github/workflows/release.yml" workflow)
 foreach(fragment "workflow_dispatch:\n    inputs:\n      release_id:" "run: sh scripts/publish.sh resolve-target"
@@ -827,3 +858,5 @@ if(ci_gate_fault)
   message(FATAL_ERROR "publish dispatch assertion: failed-CI publication fault was not detected")
 endif()
 message(STATUS "publish: manual dispatch gates override skipped prerequisites without bypassing CI/equality")
+publish_profile(dispatch_gates)
+file(WRITE "${WORK}/profile-ms.txt" "${profile}")
