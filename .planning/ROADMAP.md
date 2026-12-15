@@ -46,7 +46,10 @@ v16.0 is planned and Phase 38 has not started. The
 3. A failed or cancelled property job shows in the Nightly report and its rolling issue.
 4. `prop` is still not a required merge check.
 
-**Plans**: TBD
+**Plans**: 2 plans
+
+- [ ] 38-01-PLAN.md — provisional bounds, one hosted dispatch (run by the orchestrator)
+- [ ] 38-02-PLAN.md — calibrate, report `prop` failures, docs and SEED-010
 
 ### Phase 39: First-use checks
 
@@ -62,7 +65,9 @@ v16.0 is planned and Phase 38 has not started. The
 2. A consumer test fails when the libretro core stops logging its Atari 2600 refusal.
 3. A C host developer following the quickstart, on a POSIX shell or PowerShell, gets the example source at the tag matching the downloaded package.
 
-**Plans**: TBD
+**Plans**: 1 plan
+
+- [ ] 39-01-PLAN.md — close the three first-use check gaps
 
 ## Progress
 
