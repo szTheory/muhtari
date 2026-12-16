@@ -1,13 +1,14 @@
-# Current continuation — v23.0 delivery
+# Current continuation — v23.0 delivered
 
-Phase 52 attributed about 49% of the Windows ARM64 independent-base
-comparison to publisher rehearsal lifecycle and attestation.
-[Attribution](phases/52-tune-up-and-attribute-independent-base-cost/52-ATTRIBUTION.md)
+Both phases and all requirements passed. The existing comparison stays in
+place after publisher lifecycle and attestation accounted for about 49% of
+the Windows ARM64 independent-base step. Main CI and Release evaluation
+passed on the reviewed merge tree.
+[Decision](milestones/v23.0-phases/53-verify-and-deliver-the-cost-decision/53-DECISION.md) · [Delivery](milestones/v23.0-phases/53-verify-and-deliver-the-cost-decision/53-DELIVERY.md) · [Audit](milestones/v23.0-MILESTONE-AUDIT.md)
 
-Phase 53 verified the decision to retain the check and its local gate.
-The agent owns pull request, exact-source main CI and Release evaluation,
-then milestone audit and archive. Resume with `$gsd-autonomous`.
-[Decision](phases/53-verify-and-deliver-the-cost-decision/53-DECISION.md)
+Context can be cleared. Run `$gsd-new-milestone` to select a successor when
+ready. The agent owns receipt and workspace reconciliation. The exact
+existing live-host and manual remote stops carry forward.
 
 ## Historical continuation — v22.0 delivered
 
@@ -33,8 +34,8 @@ records the scope choice and the passing calibrated
 The owner approved Windows ARM64 publisher control profiling. Phase 36
 measures setup and the existing publisher fault-control groups. Phase 37
 delivers a verified improvement or records why the measured evidence supports
-keeping the harness as it is. See [STATE](STATE.md), [ROADMAP](ROADMAP.md) and
-[REQUIREMENTS](REQUIREMENTS.md).
+keeping the harness as it is. See the archived [roadmap](milestones/v15.0-ROADMAP.md)
+and [requirements](milestones/v15.0-REQUIREMENTS.md).
 
 Context can be cleared. Run `$gsd-discuss-phase 36` from the canonical root
 checkout. The agent owns baseline and CI receipt checks. Original Phase 12/14

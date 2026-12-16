@@ -483,3 +483,14 @@ The hosted Windows base comparison and macOS runner queues dominated elapsed
 delivery time. Further CI investigation needs commands or case profiles
 that isolate a specific repeated cost.
 [Audit](milestones/v22.0-MILESTONE-AUDIT.md)
+
+## Milestone: v23.0 — Windows ARM64 CI cost attribution
+
+The existing quality artifacts and publisher profile separated the Windows
+ARM64 candidate and serial base. Across two comparable runs, rehearsal
+lifecycle and attestation took about 49% of the full comparison. Runner
+and source variation make a speedup claim premature. Keep the checks and
+require per-case timing before proposing a specific change. The local
+native workflow and inventories, required main CI and Release evaluation
+passed. The delivery and archive use the existing CI classification.
+[Audit](milestones/v23.0-MILESTONE-AUDIT.md)

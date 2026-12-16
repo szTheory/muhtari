@@ -40,17 +40,14 @@ and [archived phase records](milestones/v12.0-phases/) retain the acceptance
 evidence. The earlier [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md) and
 [phase records](milestones/v11.0-phases/) remain available.
 
-## Current Milestone: v23.0 Windows ARM64 CI cost attribution
+## Completed Milestone: v23.0 Windows ARM64 CI cost attribution
 
-**Goal:** Explain one repeatable cost in the Windows ARM64 independent-base
-comparison and determine whether it can be removed while preserving the
-checks maintainers rely on.
-
-**Target outcomes**
-
-- Review the recent CI, Release and Nightly baseline.
-- Attribute one recurring cost to a command or test group using comparable runs.
-- Deliver one measured, equivalent improvement or a documented decision to retain the existing check.
+Rehearsal lifecycle and attestation took about 49% of the full independent-base
+comparison in two comparable Windows ARM64 main CI jobs. The published decision
+retains the existing checks and identifies the per-case measurement needed
+before evaluating a narrower change. Required main CI and Release evaluation
+passed on the reviewed merge.
+[Decision](milestones/v23.0-phases/53-verify-and-deliver-the-cost-decision/53-DECISION.md) · [Audit](milestones/v23.0-MILESTONE-AUDIT.md)
 
 ## Completed Milestone: v22.0 Practice-reset qualification
 
@@ -481,6 +478,7 @@ Next separate command: $gsd-ship 11; milestone audit/archive follows shipping.
 
 - ✓ Build-only smasteroids fixture, independently qualified input and omission, and native and Wasm runner coverage — v18.0 Phases 42–43.
 
+- ✓ Source-bound Windows ARM64 independent-base cost attribution and retention decision — v23.0 Phases 52–53.
 - ✓ Exact-image practice reset, undo, state restoration and native CI delivery — v22.0 Phases 50–51.
 
 ### Active

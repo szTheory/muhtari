@@ -276,20 +276,23 @@ libretro module. Native CI exercises the fixture identity, the writable
 cartridge-RAM descriptor, omission and both save/load directions.
 [Reproduction](../docs/libretro.md#headless-practice-reset) · [Audit](milestones/v22.0-MILESTONE-AUDIT.md)
 
-## Immediate — v23.0 Windows ARM64 CI cost attribution
+## Completed — v23.0 Windows ARM64 CI cost attribution
 
-The two comparable Windows ARM64 runs place rehearsal lifecycle and
-attestation at about 49% of the independent-base comparison. Retain the
-existing checks. Further tuning needs a per-case measurement that identifies
-an operation that can change while keeping the same fault verdicts and
-source, inventory and artifact checks.
-[Decision](phases/53-verify-and-deliver-the-cost-decision/53-DECISION.md)
+Publisher rehearsal lifecycle and attestation accounted for about 49% of the
+Windows ARM64 independent-base comparison in two comparable main CI jobs.
+The current checks remain in place. Revisit this cost when per-case timing
+identifies a specific shared operation that can change with equivalent
+source, inventory, artifact and fault evidence.
+[Decision](milestones/v23.0-phases/53-verify-and-deliver-the-cost-decision/53-DECISION.md) · [Audit](milestones/v23.0-MILESTONE-AUDIT.md)
 
-The strongest product alternative is to qualify one named frontend's
-practice-reset route when its integrator can provide concrete use and
-address-route evidence. Promote a player or developer issue ahead of either
-option if a reproducible save, input or compatibility regression appears.
-The owner selected cost attribution for v23.0. [Successor review](research/next-milestone/2026-12-16-v22.0-successor-review.md)
+## Immediate — qualify a demonstrated consumer need
+
+Prioritize a reproducible save, input or compatibility regression if one
+appears. The strongest scoped integration candidate is a practice reset in
+one named frontend once an integrator supplies the use case and exact
+address-route evidence. The v22.0 headless test provides a known positive
+control. Use the Windows ARM64 per-case timing trigger above before
+opening another comparable maintenance change.
 
 ## Near — make compatibility evidence and existing tools useful to consumers
 

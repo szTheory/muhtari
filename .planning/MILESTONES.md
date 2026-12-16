@@ -1,5 +1,20 @@
 # Project Milestones: muhtari
 
+## v23.0 Windows ARM64 CI cost attribution (Delivered: 2026-12-16)
+
+**Closeout type:** `verified_closeout`. Both phases and all four requirements
+passed. Existing acknowledgments carry forward.
+
+- Attributed approximately 49% of the full Windows ARM64 comparison to
+  publisher rehearsal lifecycle and attestation in two comparable runs.
+- Retained source, inventory, artifact and fault checks. Recorded the
+  per-case measurement that could inform a future change.
+- Delivered through PR #113 with passing main CI and Release evaluation.
+
+[Audit](milestones/v23.0-MILESTONE-AUDIT.md) · [Decision](milestones/v23.0-phases/53-verify-and-deliver-the-cost-decision/53-DECISION.md) · [Delivery](milestones/v23.0-phases/53-verify-and-deliver-the-cost-decision/53-DELIVERY.md)
+
+---
+
 ## v22.0 Practice-reset qualification (Shipped: 2026-12-16)
 
 **Closeout type:** `verified_closeout`. Both phases and all five requirements

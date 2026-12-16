@@ -2,36 +2,35 @@
 gsd_state_version: "1.0"
 milestone: v23.0
 milestone_name: Windows ARM64 CI cost attribution
-current_phase: 53
-current_phase_name: Verify and deliver the cost decision
-status: verifying
-stopped_at: Phase 53 local work complete, awaiting hosted delivery
-last_updated: "2026-12-16T16:28:13.658Z"
+status: complete
+stopped_at: v23.0 delivered and archived.
+last_updated: "2026-12-16T17:38:48.446Z"
 last_activity: 2026-12-16
-last_activity_desc: Phase 53 local work complete
-state_head: ba87cc03db05272fc724403751415e57e97efcbf
+last_activity_desc: Milestone v23.0 completed and archived
+state_head: 9eee8519f96cea59bebe02d34f0d0275e2854596
 progress:
   total_phases: 2
   completed_phases: 2
   total_plans: 2
   completed_plans: 2
   percent: 100
+current_phase: 53
+current_phase_name: Verify and deliver the cost decision
 ---
 
 # Project State
 
 ## Project Reference
-See [PROJECT.md](PROJECT.md), the [active roadmap](ROADMAP.md), [requirements](REQUIREMENTS.md), and the [rolling product roadmap](PRODUCT-ROADMAP.md).
+See [PROJECT.md](PROJECT.md), the [v23.0 archive](milestones/v23.0-ROADMAP.md), [archived requirements](milestones/v23.0-REQUIREMENTS.md), and the [rolling product roadmap](PRODUCT-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** Phase 53 — Deliver the Windows ARM64 CI cost decision.
+**Current focus:** v23.0 delivered and archived. Successor selection is open.
 
 ## Current Position
 
-Phase: 53 of 53 (Verify and deliver the cost decision)
-Plan: 53-01
-Status: Awaiting hosted delivery
-Last activity: 2026-12-16 — Phase 53 local work complete
-
+Phase: Milestone v23.0 complete
+Plan: —
+Status: Delivered and archived
+Last activity: 2026-12-16 — Milestone v23.0 completed and archived
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
@@ -151,9 +150,10 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 ## Session Continuity
 
 Last session: 2026-12-16
-Stopped at: Phase 53 local work complete, awaiting hosted delivery
+Stopped at: v23.0 delivered and archived.
 Resume file: [Continuation](continue.md)
 
 ## Operator Next Steps
 
-- Resume with `$gsd-autonomous` for hosted delivery, audit and archive.
+
+- Start the next milestone with $gsd-new-milestone
