@@ -1,5 +1,20 @@
 # Project Milestones: muhtari
 
+## v22.0 Practice-reset qualification (Shipped: 2026-12-16)
+
+**Closeout type:** `verified_closeout`. Both phases and all five requirements
+passed. Existing acknowledgments carry forward.
+
+- Qualified the exact first-party SuperGame Motion image and the loaded
+  module's writable cartridge-RAM route.
+- Added a native CI test for reset, omission, wrong-image refusal, undo,
+  and save/load. Published the headless reproduction.
+- Delivered through PR #111 with green main CI, Wasm and Release evaluation.
+
+[Audit](milestones/v22.0-MILESTONE-AUDIT.md) · [Roadmap](milestones/v22.0-ROADMAP.md) · [Requirements](milestones/v22.0-REQUIREMENTS.md)
+
+---
+
 ## v21.0 Atari 7800 play-session qualification (Shipped: 2026-12-15)
 
 **Closeout type:** `verified_closeout`. Both phases and all six requirements

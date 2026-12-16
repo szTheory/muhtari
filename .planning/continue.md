@@ -1,12 +1,13 @@
-# Current continuation — v22.0 delivery
+# Current continuation — v22.0 delivered
 
-Both phases passed local verification. The headless host verifies a reversible
-practice reset in first-party SuperGame Motion through the writable cartridge-
-RAM descriptor. Normal hosted delivery remains the next gate.
-[Roadmap](ROADMAP.md) · [Requirements](REQUIREMENTS.md)
+The headless host verifies a reversible practice reset in first-party
+SuperGame Motion through the writable cartridge-RAM descriptor. Main CI
+and Release evaluation passed on the reviewed merge tree.
+[Reproduction](../docs/libretro.md#headless-practice-reset) · [Audit](milestones/v22.0-MILESTONE-AUDIT.md)
 
-The agent owns delivery, main CI and Release receipts, and milestone closeout.
-Existing live host and remote stops apply.
+Context can be cleared. Run `$gsd-new-milestone` when ready to select a
+successor. The [recommendation](research/next-milestone/2026-12-16-v22.0-successor-review.md)
+starts with measured Windows ARM64 work. Existing live host and remote stops apply.
 
 ## Historical continuation — v21.0 delivered
 

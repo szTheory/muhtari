@@ -40,14 +40,13 @@ and [archived phase records](milestones/v12.0-phases/) retain the acceptance
 evidence. The earlier [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md) and
 [phase records](milestones/v11.0-phases/) remain available.
 
-## Current Milestone: v22.0 Practice-reset qualification
+## Completed Milestone: v22.0 Practice-reset qualification
 
-**Goal:** Qualify a reversible practice-position reset for a headless host
-using the loaded Muhtari libretro core and first-party SuperGame Motion.
-
-- Confirm the exact fixture and writable cartridge-RAM route for its position byte.
-- Verify the visible reset, omission, wrong-image refusal, undo and save/load.
-- Publish the reproduction and tested host scope, or document the blocker.
+The loaded libretro core's cartridge-RAM descriptor supports a reversible
+position reset in the exact first-party SuperGame Motion scene. Native CI
+checks the visible reset, omission, different-image refusal, undo, and two
+save/load directions with the headless test host.
+[Reproduction](../docs/libretro.md#headless-practice-reset) · [Audit](milestones/v22.0-MILESTONE-AUDIT.md)
 
 ## Completed Milestone: v21.0 Atari 7800 play-session qualification
 
@@ -470,10 +469,11 @@ Next separate command: $gsd-ship 11; milestone audit/archive follows shipping.
 
 - ✓ Build-only smasteroids fixture, independently qualified input and omission, and native and Wasm runner coverage — v18.0 Phases 42–43.
 
+- ✓ Exact-image practice reset, undo, state restoration and native CI delivery — v22.0 Phases 50–51.
+
 ### Active
 
-- [Practice-reset requirements](REQUIREMENTS.md) cover the tune-up, fixture
-  and descriptor qualification, controlled reset and undo, state, and delivery.
+Successor selection is open. See the [rolling product roadmap](PRODUCT-ROADMAP.md).
 
 The nine unmet v3.0 requirements remain deferred with their original evidence and
 stops; see the [v3.0 audit](milestones/v3.0-MILESTONE-AUDIT.md).
@@ -633,4 +633,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-16 at v22.0 kickoff*
+*Last updated: 2026-12-16 after v22.0 delivery*
