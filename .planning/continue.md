@@ -1,4 +1,16 @@
-# Current continuation — v23.0 delivered
+# Current continuation — v24.0 delivery
+
+Both phases are locally verified. The ProSystem action rescued five.
+Muhtari boarded four and credited zero. The matched controls held altitude
+and credited zero. The first playfield timing difference reproduces with
+a single start tap. The guide records the route and its evidence limits.
+[Guide](../docs/choplifter-rescue.md) · [Roadmap](ROADMAP.md)
+
+The remaining gate is ordinary hosted delivery. Run `$gsd-ship 55` if
+shipping has not started. The agent owns PR, main CI and Release receipts.
+Existing host and manual remote stops stay in force.
+
+## Historical continuation — v23.0 delivered
 
 Both phases and all requirements passed. The existing comparison stays in
 place after publisher lifecycle and attestation accounted for about 49% of
@@ -6,9 +18,8 @@ the Windows ARM64 independent-base step. Main CI and Release evaluation
 passed on the reviewed merge tree.
 [Decision](milestones/v23.0-phases/53-verify-and-deliver-the-cost-decision/53-DECISION.md) · [Delivery](milestones/v23.0-phases/53-verify-and-deliver-the-cost-decision/53-DELIVERY.md) · [Audit](milestones/v23.0-MILESTONE-AUDIT.md)
 
-Context can be cleared. Run `$gsd-new-milestone` to select a successor when
-ready. The agent owns receipt and workspace reconciliation. The exact
-existing live-host and manual remote stops carry forward.
+The v24.0 successor review reconciled the receipts and workspace before
+selection. [Review](research/next-milestone/2026-12-16-v23.0-successor-review.md)
 
 ## Historical continuation — v22.0 delivered
 

@@ -2,6 +2,7 @@
 
 ## Milestones
 
+- [ ] **v24.0 — Choplifter NTSC rescue qualification** — phases 54–55. [Requirements](REQUIREMENTS.md)
 - [x] **v23.0 — Windows ARM64 CI cost attribution** — phases 52–53; delivered 2026-12-16. [Audit](milestones/v23.0-MILESTONE-AUDIT.md) · [Archive](milestones/v23.0-ROADMAP.md) · [Requirements](milestones/v23.0-REQUIREMENTS.md)
 - [x] **v22.0 — Practice-reset qualification** — phases 50–51; delivered 2026-12-16. [Audit](milestones/v22.0-MILESTONE-AUDIT.md) · [Archive](milestones/v22.0-ROADMAP.md) · [Requirements](milestones/v22.0-REQUIREMENTS.md)
 - [x] **v21.0 — Atari 7800 play-session qualification** — phases 48–49; delivered 2026-12-15. [Audit](milestones/v21.0-MILESTONE-AUDIT.md) · [Archive](milestones/v21.0-ROADMAP.md) · [Requirements](milestones/v21.0-REQUIREMENTS.md)
@@ -25,6 +26,66 @@
 - [x] **v3.0 — Playstead-ready play and states** — closed with nine requirements deferred. [Audit](milestones/v3.0-MILESTONE-AUDIT.md) · [Archive](milestones/v3.0-ROADMAP.md)
 - [x] **v2.0 — The whole library** — shipped. [Archive](milestones/v2.0-ROADMAP.md)
 - [x] **v1.0 — 7800 games play with sound in RetroArch** — shipped. [Archive](milestones/v1.0-ROADMAP.md)
+
+## v24.0 — Choplifter NTSC rescue qualification
+
+Qualify one hostage return to base on the pinned Choplifter! (NTSC) linear
+cartridge, then document what Muhtari reproduces or where qualification stops.
+[Successor evidence](research/next-milestone/2026-12-16-v23.0-successor-review.md)
+
+## Phases
+
+- [x] **Phase 54: Tune-up and qualify the reference rescue** - Establish the maintenance baseline and independently observe the bounded rescue.
+- [x] **Phase 55: Verify and deliver the Muhtari rescue result** - Replay the qualified inputs and publish the scope of the evidence.
+
+## Phase Details
+
+### Phase 54: Tune-up and qualify the reference rescue
+
+**Goal**: A developer can reproduce a hostage return to base on the exact
+NTSC image in a released reference emulator, or identify what blocks it.
+**Depends on**: Nothing
+**Requirements**: TUNE-23, RESCUE-01, RESCUE-02
+**Success Criteria**:
+
+1. Current maintenance receipts account for run queue, critical path, job
+   durations and cancellations. The decision retains required coverage and
+   accounts for the scheduled Nightly evidence.
+2. The local image identity, linear cartridge, region, boot and controller
+   settings, and reference binary version and hash are recorded.
+3. Fresh reference processes reproduce the visible rescue with the action
+   sequence and omit the rescue with the matched input control. If the
+   prerequisite or result fails qualification, record the reason and what
+   would allow comparison to proceed.
+
+**Plans**: 1/1 complete
+
+### Phase 55: Verify and deliver the Muhtari rescue result
+
+**Goal**: A player can tell whether Muhtari reproduced the qualified rescue
+under the recorded conditions.
+**Depends on**: Phase 54
+**Requirements**: RESCUE-03, RESCUE-04
+**Success Criteria**:
+
+1. Replay the qualified action and omission in fresh runner processes on
+   pinned Muhtari source. Record the observable outcome for each case or
+   the missing reference evidence that blocks comparison.
+2. Record the first observable divergence and smallest reproducible
+   case if the comparison differs.
+3. Publish the tested conditions, reproduction instructions and outcome or
+   blocker in the compatibility guide. Keep game and capture bytes local.
+   Preserve the ledger status contract and verify required main CI and
+   Release evaluation at delivery.
+
+**Plans**: 1/1 complete
+
+## Progress
+
+| Phase | Plans complete | Status | Completed |
+| --- | --- | --- | --- |
+| 54. Tune-up and qualify the reference rescue | 1/1 | Complete | 2026-12-16 |
+| 55. Verify and deliver the Muhtari rescue result | 1/1 | Complete | 2026-12-16 |
 
 ## Completed phases
 

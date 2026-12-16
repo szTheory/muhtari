@@ -1,36 +1,32 @@
 ---
 gsd_state_version: "1.0"
-milestone: v23.0
-milestone_name: Windows ARM64 CI cost attribution
-status: complete
-stopped_at: v23.0 delivered and archived.
-last_updated: "2026-12-16T17:38:48.446Z"
+milestone: v24.0
+milestone_name: Choplifter NTSC rescue qualification
+status: verifying
+last_updated: "2026-12-16T17:54:36.216Z"
 last_activity: 2026-12-16
-last_activity_desc: Milestone v23.0 completed and archived
-state_head: 9eee8519f96cea59bebe02d34f0d0275e2854596
 progress:
   total_phases: 2
   completed_phases: 2
   total_plans: 2
   completed_plans: 2
   percent: 100
-current_phase: 53
-current_phase_name: Verify and deliver the cost decision
 ---
 
 # Project State
 
 ## Project Reference
-See [PROJECT.md](PROJECT.md), the [v23.0 archive](milestones/v23.0-ROADMAP.md), [archived requirements](milestones/v23.0-REQUIREMENTS.md), and the [rolling product roadmap](PRODUCT-ROADMAP.md).
+See [PROJECT.md](PROJECT.md), the [v23.0 archive](milestones/v23.0-ROADMAP.md), [active requirements](REQUIREMENTS.md), and the [rolling product roadmap](PRODUCT-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** v23.0 delivered and archived. Successor selection is open.
+**Current focus:** v24.0 delivery of the Choplifter! (NTSC) mismatch.
 
 ## Current Position
 
-Phase: Milestone v23.0 complete
-Plan: —
-Status: Delivered and archived
-Last activity: 2026-12-16 — Milestone v23.0 completed and archived
+Phase: 55 — Verify and deliver the Muhtari rescue result
+Plan: 55-01
+Status: Locally verified, hosted delivery pending
+Last activity: 2026-12-16 — Reproduced the reference rescue and Muhtari mismatch
+
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
@@ -45,6 +41,7 @@ The plan durations below are GSD elapsed time, not only test-run time. The local
 
 ## Accumulated Context
 ### Decisions
+- [v24.0]: The owner selected one Choplifter! (NTSC) rescue on the pinned linear cartridge. Use the released headless reference and an omission control to establish the result before comparing Muhtari. Keep commercial game and capture bytes local.
 - [v23.0]: The owner selected Windows ARM64 CI cost attribution. Reuse completed receipts and keep the existing check when measured savings and equivalent coverage cannot be established. Reconcile unfinished work before each successor milestone.
 - [v22.0]: The owner selected one reversible practice reset in first-party SuperGame Motion through the loaded libretro module's existing RAM descriptors. Use the previous qualification and focused local checks. RetroArch remains unqualified pending its own address-route evidence. Compatibility changes or live host checks require separate scope.
 - [v21.0]: The owner selected one BOMB MAN 7800 solo sequence and a runner continuation comparison where feasible. Game and capture bytes stay local. A blocked qualification records the exact missing evidence.
@@ -150,10 +147,10 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 ## Session Continuity
 
 Last session: 2026-12-16
-Stopped at: v23.0 delivered and archived.
+Stopped at: v24.0 roadmap initialized.
 Resume file: [Continuation](continue.md)
 
 ## Operator Next Steps
 
 
-- Start the next milestone with $gsd-new-milestone
+- Deliver the locally verified comparison with `$gsd-ship 55`.
