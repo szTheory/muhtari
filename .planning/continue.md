@@ -1,10 +1,13 @@
-# Current continuation — v19.0 complete
+# Current continuation — v20.0 ready for Phase 46
 
-v19.0 is delivered and archived. [Milestone audit](milestones/v19.0-MILESTONE-AUDIT.md)
+The owner approved v20.0 Input-response baseline and its two-phase roadmap.
+Phase 46 starts with the tune-up and measures input in the owned diagnostic
+and qualified SuperGame Motion replay. [Requirements](REQUIREMENTS.md) ·
+[Roadmap](ROADMAP.md)
 
-Context can be cleared. A new milestone starts with
-`$gsd-new-milestone` when the owner wants to select its scope. The agent
-owns follow-up review of the first calibrated scheduled Nightly.
+Context can be cleared. Run `$gsd-discuss-phase 46` in the canonical
+checkout. The agent owns follow-up review of the first calibrated scheduled
+Nightly.
 
 ## Historical continuation — v15.0 selection
 
