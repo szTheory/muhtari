@@ -40,6 +40,17 @@ and [archived phase records](milestones/v12.0-phases/) retain the acceptance
 evidence. The earlier [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md) and
 [phase records](milestones/v11.0-phases/) remain available.
 
+## Current Milestone: v20.0 Input-response baseline
+
+**Goal:** Give homebrew developers and host integrators a reproducible
+reference for when scripted input reaches the guest and when a known action
+first appears in the core's video output.
+
+- Record the first input-observing guest read in one owned NTSC diagnostic.
+- Record the first visible response frame in the qualified NTSC SuperGame
+  Motion replay and verify the measurements with neutral and delayed controls.
+- Document the measurement method, scope, and evidence for a timing decision.
+
 ## Completed Milestone: v19.0 SuperGame gameplay qualification
 
 The first-party SuperGame Motion scene has an independently confirmed P1
@@ -448,9 +459,8 @@ Next separate command: $gsd-ship 11; milestone audit/archive follows shipping.
 
 ### Active
 
-- Qualify one SuperGame+RAM sample and one independently observable action.
-- Automate and document that outcome after a go decision.
-- Review the scheduled Nightly result independently and retain required CI coverage.
+- [Input-response baseline requirements](REQUIREMENTS.md) cover the tune-up,
+  measurement, validation, and delivery.
 
 The nine unmet v3.0 requirements remain deferred with their original evidence and
 stops; see the [v3.0 audit](milestones/v3.0-MILESTONE-AUDIT.md).
@@ -610,4 +620,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-15 at v19.0 closeout*
+*Last updated: 2026-12-15 at v20.0 kickoff*

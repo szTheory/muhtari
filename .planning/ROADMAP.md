@@ -2,6 +2,7 @@
 
 ## Milestones
 
+- [ ] **v20.0 — Input-response baseline** — phases 46–47. [Requirements](REQUIREMENTS.md)
 - [x] **v19.0 — SuperGame gameplay qualification** — phases 44–45; delivered 2026-12-15. [Audit](milestones/v19.0-MILESTONE-AUDIT.md) · [Archive](milestones/v19.0-ROADMAP.md) · [Requirements](milestones/v19.0-REQUIREMENTS.md)
 - [x] **v18.0 — Gameplay replay** — phases 42–43; delivered 2026-12-15. [Audit](milestones/v18.0-MILESTONE-AUDIT.md) · [Archive](milestones/v18.0-ROADMAP.md) · [Requirements](milestones/v18.0-REQUIREMENTS.md)
 - [x] **v17.0 — Digest minutes and testing-doc budget** — phases 40–41; delivered 2026-12-15. [Audit](milestones/v17.0-MILESTONE-AUDIT.md) · [Archive](milestones/v17.0-ROADMAP.md) · [Requirements](milestones/v17.0-REQUIREMENTS.md)
@@ -21,6 +22,56 @@
 - [x] **v3.0 — Playstead-ready play and states** — closed with nine requirements deferred. [Audit](milestones/v3.0-MILESTONE-AUDIT.md) · [Archive](milestones/v3.0-ROADMAP.md)
 - [x] **v2.0 — The whole library** — shipped. [Archive](milestones/v2.0-ROADMAP.md)
 - [x] **v1.0 — 7800 games play with sound in RetroArch** — shipped. [Archive](milestones/v1.0-ROADMAP.md)
+
+## v20.0 — Input-response baseline
+
+Measure when input reaches an owned diagnostic and when the qualified
+SuperGame Motion action first appears in the output. Review the scheduled
+Nightly independently as it arrives. Local verification is complete. The
+milestone stays open until the main CI and Release receipts arrive.
+
+## Phases
+
+- [x] **Phase 46: Tune-up and measure input response** - Establish the maintenance baseline and measure the two emulated input observations.
+- [x] **Phase 47: Verify and deliver the input-response baseline** - Prove the controls and repeatability, document the findings, and verify main delivery.
+
+## Phase Details
+
+### Phase 46: Tune-up and measure input response
+
+**Goal**: Developers can locate the first guest read and first visible
+response for two known NTSC inputs using reproducible commands.
+**Depends on**: Nothing
+**Requirements**: TUNE-19, INPUTLAT-01, INPUTLAT-02
+**Success Criteria**:
+
+1. The tune-up records CI, release, and known Nightly evidence and a bounded
+   maintenance decision. A pending scheduled run can be reviewed later.
+2. The diagnostic identifies the first input-observing guest read by frame
+   and emulated tick, with its source identity and timing origin recorded.
+3. The qualified SuperGame replay identifies the first output frame with the
+   selected movement, with the submission and output frame numbers explicit.
+
+### Phase 47: Verify and deliver the input-response baseline
+
+**Goal**: Developers and host integrators can reproduce and interpret the
+two observations and judge whether to pursue a core timing investigation.
+**Depends on**: Phase 46
+**Requirements**: INPUTLAT-03, INPUTLAT-04
+**Success Criteria**:
+
+1. Repeat and native/Wasm results agree at the shared emulation boundaries.
+   Neutral controls omit the selected effect. Delayed controls demonstrate
+   sensitivity to a shifted input frame.
+2. The documented method records the results, evidence limits, and timing
+   disposition. Required main CI and Release evaluation pass.
+
+## Progress
+
+| Phase | Plans complete | Status | Completed |
+| --- | --- | --- | --- |
+| 46. Tune-up and measure input response | 1/1 | Complete | 2026-12-15 |
+| 47. Verify and deliver the input-response baseline | 1/1 | Complete | 2026-12-15 |
 
 ## Completed phases
 

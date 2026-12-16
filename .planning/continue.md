@@ -1,10 +1,10 @@
-# Current continuation — v19.0 complete
+# Current continuation — v20.0 awaiting delivery
 
-v19.0 is delivered and archived. [Milestone audit](milestones/v19.0-MILESTONE-AUDIT.md)
-
-Context can be cleared. A new milestone starts with
-`$gsd-new-milestone` when the owner wants to select its scope. The agent
-owns follow-up review of the first calibrated scheduled Nightly.
+Both input-response observations repeat on native and WASI, and their
+neutral and delayed controls pass. [Verification](phases/47-verify-and-deliver-the-input-response-baseline/47-VERIFICATION.md)
+Delivery requires the merged source's main CI and Release evaluation.
+Once both pass, audit and archive v20.0. The agent owns that work and the
+independent scheduled Nightly follow-up.
 
 ## Historical continuation — v15.0 selection
 

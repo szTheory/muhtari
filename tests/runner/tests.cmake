@@ -1676,6 +1676,15 @@ muhtari_add_test(NAME runner.smasteroids_replay
   LABELS runner portable TIMEOUT 3)
 set_tests_properties(runner.smasteroids_replay PROPERTIES FIXTURES_REQUIRED built_smasteroids)
 
+muhtari_add_test(NAME runner.input_response
+  COMMAND ${CMAKE_COMMAND} -DRUNNER=$<TARGET_FILE:muhtari-run>
+    "-DEMULATOR=${runner_emulator}"
+    -DROM=${CMAKE_SOURCE_DIR}/tests/diag/controller-motion.a78
+    -DOUT=${PROJECT_BINARY_DIR}/tests/input-response
+    -P ${CMAKE_CURRENT_LIST_DIR}/input-response.cmake
+  # Provisional headroom for 20 runner launches (native 0.10 s, WASI 1.18 s).
+  LABELS runner portable TIMEOUT 15)
+
 muhtari_add_test(NAME runner.supergame_motion_replay
   COMMAND ${CMAKE_COMMAND} -DRUNNER=$<TARGET_FILE:muhtari-run>
     "-DEMULATOR=${runner_emulator}"
