@@ -36,8 +36,8 @@ rescue landing on the pinned linear NTSC cartridge.
 
 ## Phases
 
-- [ ] **Phase 56: Tune-up and reestablish the startup baseline** - Review applicable receipts and reproduce the short timing comparison.
-- [ ] **Phase 57: Diagnose the rescue divergence and deliver the result** - Test startup alignment, locate remaining differences and document the outcome.
+- [x] **Phase 56: Tune-up and reestablish the startup baseline** - Review applicable receipts and reproduce the short timing comparison.
+- [x] **Phase 57: Diagnose the rescue divergence and deliver the result** - Test startup alignment, locate remaining differences and document the outcome.
 
 ## Phase Details
 
@@ -58,7 +58,7 @@ prerequisite needed to resume the comparison.
    Record the observed playfield transition by call, or the exact missing
    prerequisite and evidence needed to proceed.
 
-**Plans**: 0 plans
+**Plans**: 1/1 complete
 
 ### Phase 57: Diagnose the rescue divergence and deliver the result
 
@@ -81,14 +81,14 @@ about the missed landing and what evidence is still needed.
    the ledger's boot predicate. Verify required main CI and Release evaluation
    at ordinary delivery.
 
-**Plans**: 0 plans
+**Plans**: 1/1 complete
 
 ## Progress
 
 | Phase | Plans complete | Status | Completed |
 | --- | --- | --- | --- |
-| 56. Tune-up and reestablish the startup baseline | 0/0 | Not started | — |
-| 57. Diagnose the rescue divergence and deliver the result | 0/0 | Not started | — |
+| 56. Tune-up and reestablish the startup baseline | 1/1 | Complete | 2026-12-16 |
+| 57. Diagnose the rescue divergence and deliver the result | 1/1 | Complete | 2026-12-16 |
 
 ## Completed phases
 

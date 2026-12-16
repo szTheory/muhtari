@@ -1,13 +1,14 @@
-# Current continuation — v25.0 kickoff complete
+# Current continuation — v25.0 delivery
 
-The owner selected the Choplifter NTSC timing and landing diagnosis.
-Phase 56 reviews current maintenance evidence and reestablishes the short
-startup baseline. Phase 57 tests whether aligning startup explains later
-differences and documents the outcome or missing evidence.
-[Roadmap](ROADMAP.md) · [Requirements](REQUIREMENTS.md)
+Both phases passed local verification. Aligning Muhtari startup by two
+calls leaves the pickup and touchdown differences. On the original
+schedule, ending the final Right press eight calls sooner credits three
+rescues. The matched omission credits zero.
+[Guide](../docs/choplifter-rescue.md) · [Roadmap](ROADMAP.md)
 
-Context can be cleared. Run `$gsd-discuss-phase 56` from the canonical checkout.
-The agent owns receipt and local baseline checks. Existing host and manual
+Resume with `$gsd-autonomous` to reconcile the delivery PR or ship from
+the canonical checkout, verify exact-source main CI and Release
+evaluation, and archive the milestone. Existing live host and manual
 remote stops apply.
 
 ## Historical continuation — v24.0 delivered

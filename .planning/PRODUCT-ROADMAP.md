@@ -295,10 +295,12 @@ playfield transition difference. The ledger keeps the boot predicate.
 
 ## Active — v25.0 Choplifter NTSC timing and landing diagnosis
 
-Anchor the comparison at startup, pickup and touchdown. Use a bounded phase-aligned
-control to test whether the opening lead explains later trajectory drift.
-A commercial replay establishes the player symptom. A core correction
-requires an independent hardware-backed invariant and an owned control.
+A two-call startup shift aligns the first terrain and post-office landmarks.
+The loss, boarding and off-pad touchdown differences persist. Releasing
+Right eight calls sooner on the original Muhtari route credits three rescues,
+with zero on the matched omission. Promote a timing correction only when
+a hardware-backed event distinguishes competing explanations and an owned
+regression can identify the faulty rule.
 The next practice-reset candidate is a named frontend whose integrator can
 supply the use case and the address route. The v22.0 headless test is a
 positive control for that alternative. Further Windows ARM64 changes

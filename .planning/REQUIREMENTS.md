@@ -9,17 +9,17 @@ across platforms, from a small MIT-licensed C library hosts can embed.
 
 ### Milestone tune-up
 
-- [ ] **TUNE-24**: A maintainer can trace the current maintenance decision
+- [x] **TUNE-24**: A maintainer can trace the current maintenance decision
   to source-specific CI, Release and scheduled Nightly receipts, including
   queue, critical path, durations, cancellations and retained coverage.
 
 ### Replay diagnosis
 
-- [ ] **CHOP-01**: A developer can reestablish the short startup baseline on
+- [x] **CHOP-01**: A developer can reestablish the short startup baseline on
   the pinned NTSC linear cartridge with fresh single-tap and neutral runs
   on the Muhtari runner and released ProSystem binary, or identify the exact
   prerequisite that blocks comparison.
-- [ ] **CHOP-02**: A developer can compare the original action and omission
+- [x] **CHOP-02**: A developer can compare the original action and omission
   at startup, pickup and touchdown and use a bounded input alignment control
   to determine whether the later differences persist after startup alignment.
 - [ ] **CHOP-03**: A player can find the diagnosis, its reproduction conditions
@@ -47,7 +47,7 @@ across platforms, from a small MIT-licensed C library hosts can embed.
 
 | Requirement | Phase | Status |
 | --- | --- | --- |
-| TUNE-24 | Phase 56 | Pending |
-| CHOP-01 | Phase 56 | Pending |
-| CHOP-02 | Phase 57 | Pending |
-| CHOP-03 | Phase 57 | Pending |
+| TUNE-24 | Phase 56 | Verified |
+| CHOP-01 | Phase 56 | Verified |
+| CHOP-02 | Phase 57 | Verified |
+| CHOP-03 | Phase 57 | Guide verified; main delivery pending |
