@@ -5,7 +5,7 @@ One solo Foundry sequence reproduced in a released ProSystem core and
 omission run, P1 has walked right and the starting tile is empty. Use the
 standard `bombman7800-v1.0.a78` from the creator's download. This test uses
 NTSC fast boot, two ProLine ports, difficulty B on both switches in Muhtari,
-and the cartridge's built-in TIA sound profile. The standard cartridge has
+and console TIA sound. The standard cartridge has
 128 KiB of SuperGame ROM and 16 KiB of RAM. Keep the ROM, snapshots and
 captures in a local scratch directory. [Creator download](https://loktar.itch.io/bombman7800)
 
