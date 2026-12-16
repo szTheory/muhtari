@@ -1,6 +1,7 @@
 ---
 phase: "53"
 status: passed
+local_checks: passed
 delivery: pending
 covered_files:
   - .planning/phases/52-tune-up-and-attribute-independent-base-cost/52-ATTRIBUTION.md
@@ -22,4 +23,4 @@ source, test, artifact and fault requirements for any future change.
 
 **CICOST-03 delivery pending.** The reviewed decision can ship. Main CI and
 Release evaluation for the merge are the acceptance gate. Record both
-before completing the phase or auditing the milestone.
+before completing CICOST-03 or auditing the milestone. [Delivery](53-DELIVERY.md)
