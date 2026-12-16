@@ -1,18 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v19.0
-milestone_name: SuperGame gameplay qualification
-status: complete
-last_updated: "2026-12-16T00:13:46.724Z"
+milestone: v20.0
+milestone_name: Input-response baseline
+status: planning
+last_updated: "2026-12-16T00:24:01.529Z"
 last_activity: 2026-12-15
-last_activity_desc: Milestone v19.0 completed and archived
-state_head: e25ffbe819aea5751077cf15689cd5aa001d40ec
 progress:
   total_phases: 2
-  completed_phases: 2
-  total_plans: 3
-  completed_plans: 3
-  percent: 100
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -20,12 +18,17 @@ progress:
 ## Project Reference
 See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v19.0 archive](milestones/v19.0-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** v19.0 delivered and archived. No successor milestone selected.
+**Current focus:** v20.0 Input-response baseline. See the [successor review](research/next-milestone/2026-12-15-v19.0-successor-review.md).
 
 ## Current Position
 
-v19.0 complete. Both phases and all acceptance checks passed.
-[Milestone audit](milestones/v19.0-MILESTONE-AUDIT.md)
+Phase: 46 of 47 (Tune-up and measure input response)
+Plan: —
+Status: Ready to discuss
+Last activity: 2026-12-15 — v20.0 requirements and roadmap approved
+
+Progress: [----------] 0%
+
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
@@ -40,6 +43,7 @@ The plan durations below are GSD elapsed time, not only test-run time. The local
 
 ## Accumulated Context
 ### Decisions
+- [v20.0]: The owner selected a bounded input-response baseline using one owned diagnostic and the qualified SuperGame Motion action. Use neutral and delayed inputs to verify the measurement. Core timing changes require a separate decision supported by independent evidence.
 - [v19.0]: Use pinned 7800basic `doublebuffer` to qualify one bounded player action on the NTSC SuperGame+RAM profile. The pinned demo recorded NO-GO. The owner approved a first-party replacement and Phase 44 recorded a [GO](milestones/v19.0-phases/44-tune-up-and-supergame-gameplay-qualification/44-MOTION-QUALIFICATION.md). Review the next scheduled Nightly property result as it arrives while gameplay qualification proceeds.
 - [v18.0]: Use the pinned 7800basic `smasteroids` sample for one finite replay. Phase 43 depends on fixture and independent outcome qualification in Phase 42. Review Nightly independently as results arrive.
 - Owner selected support for explicit absolute Windows drive-letter `\\?\` and extended UNC `\\?\UNC\` paths throughout `muhtari-run`; Unicode, literal suffixes and long-path claims require the complete file-operation chain and real Windows CI evidence.
@@ -82,7 +86,7 @@ The plan durations below are GSD elapsed time, not only test-run time. The local
 ### Pending Todos
 The [Windows path follow-up](todos/completed/2026-11-17-define-extended-windows-output-path-support.md) was completed in Phase 29. Other todos/seeds retain their dispositions. Root remains canonical and older dirty worktrees require content/ancestry reconciliation before import. See [workspace reconciliation](debug/workspace-reconciliation-2026-11-10.md).
 ### Blockers/Concerns
-- Review the first calibrated scheduled Nightly when it arrives. It is independent of v19.0 delivery.
+- Review the first calibrated scheduled Nightly when it arrives. The input-response work can proceed while it is pending.
 - v10.0 is complete and shipped as stable v0.17.0. PR #77 and release PR #78 merged; main CI [44214206424](https://github.com/szTheory/muhtari/actions/runs/44214206424) and Release [44214206354](https://github.com/szTheory/muhtari/actions/runs/44214206354) passed on source `333380b118f62b618cb6df29cdfdd4388efc7b22`. The two newly acknowledged v10.0 items are recorded as deferred; 50 earlier acknowledgments retain their original verdicts. Nine deferred v3.0 requirements remain open: TUNE-06/07, PLAY-01–04 and FRONT-02–04. The denied Phase 12 diagnostic-app request must not be retried; original Phase 12/14 host/remote stops, spent allowances, expired windows and no-retry limits remain binding.
 - GameDrive implementation remains NO-GO pending authoritative timing/framing, a lawful independent exact-profile PCM oracle and finite resource facts. Preserve the [v8.0 qualification](milestones/v8.0-phases/24-qualify-the-gamedrive-audio-contract/24-QUALIFICATION.md); no unlicensed sample/encoder source is permitted.
 - Phase 21's spec-less probe remains unresolved and nonblocking. No retail, physical hardware or owner-device acceptance is inferred. LibFuturo owns browser/host routes; Playstead owns player integration; twentysixhundo owns Atari 2600.
@@ -141,10 +145,10 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 ## Session Continuity
 
 Last session: 2026-12-15
-Stopped at: v19.0 delivered and archived.
+Stopped at: v20.0 requirements and roadmap approved.
 Resume file: [Continuation](continue.md)
 
 ## Operator Next Steps
 
-- Start a successor only on owner selection via `$gsd-new-milestone`.
+- Discuss the Phase 46 measurement approach with `$gsd-discuss-phase 46`.
 - The agent owns follow-up checks for the first calibrated scheduled Nightly.

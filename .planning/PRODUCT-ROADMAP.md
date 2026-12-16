@@ -238,7 +238,19 @@ retains its boot evidence and its player-action NO-GO.
 [Audit](milestones/v19.0-MILESTONE-AUDIT.md) ·
 [Compatibility evidence](../docs/compatibility.md#gameplay-replay)
 
-## Immediate — Delivery feedback
+## Immediate — v20.0 Input-response baseline and delivery feedback
+
+The owner selected **v20.0 Input-response baseline**. After the routine tune-up,
+measure when one owned diagnostic first reads scripted input and when
+SuperGame Motion first shows the qualified move. Use paired neutral controls
+and the existing timing and replay tools. This gives homebrew developers and
+host integrators a reference for locating delay. A repeatable baseline and a
+decision grounded in that result are the deliverables. A timing change needs
+independent evidence of an avoidable core delay and a separate scope decision.
+The strongest alternative is qualifying one reversible host-managed RAM cheat
+on an owned fixture. It has a direct practice use, but its address mapping and
+lifecycle still need qualification.
+[Successor review](research/next-milestone/2026-12-15-v19.0-successor-review.md)
 
 Review property completion and reporting on the first scheduled Nightly
 with the calibrated settings. Keep the existing required CI workflow.
@@ -257,7 +269,7 @@ whitespace record.
 
 ## Next — responsiveness, cheat interoperability and reliability
 
-Start with input-response measurement as the next discovery candidate.
+Keep unselected candidates available for later promotion.
 Use the [sibling evidence review](research/next-milestone/2026-12-15-sibling-quality-candidates.md)
 to choose specific experiments and their acceptance boundaries.
 
@@ -495,6 +507,8 @@ example; reproduce sibling lessons locally before adopting them.
 | 2026-12-15 | Reconciled the v18.0 successor | Archive CI verified the light path. Review scheduled Nightly during routine maintenance and measure the RetroArch dependency before promoting a CI milestone. SuperGame gameplay remains the strongest feature alternative. |
 | 2026-12-15 | Selected v19.0 SuperGame gameplay | Qualify one SuperGame+RAM player action. Keep Nightly follow-up independent and retain future candidates for responsiveness, cheats, and software quality. |
 | 2026-12-15 | Delivered v19.0 | The first-party SuperGame+RAM action qualified and merged with native and Wasm coverage. Keep the scheduled Nightly review independent. The recent RetroArch queues support keeping the current required CI path. |
+| 2026-12-15 | Reconciled the v19.0 archive and ranked v20.0 candidates | Archive CI and Release evaluation passed. Recommend a bounded input-response baseline using the qualified replay and an owned diagnostic. Keep one host-managed cheat as the strongest feature alternative and review scheduled Nightly independently. |
+| 2026-12-15 | Selected v20.0 Input-response baseline | Use a first-party diagnostic and the qualified SuperGame replay to measure the response. Keep host-managed cheats as a later candidate. |
 
 | 2026-11-10 | Completed the offline v4.0 core slice; retain ship and real-browser work as distinct next decisions | All five scoped requirements and integration flows passed locally; measured SDK results are explicitly headless and emulated. |
 
