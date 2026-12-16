@@ -1282,3 +1282,15 @@ compatibility pin-order control. A fresh build under a short physical
 without changing source or limits. Include these cheap path-sensitive checks
 before launching a full suite from a new scratch location.
 [Exit statuses and observations](milestones/v22.0-phases/51-verify-and-deliver-the-practice-reset/51-LOCAL.md)
+
+## Completed workflow and job status can disagree (2026-12-16)
+
+In [PR #113 CI](https://github.com/szTheory/muhtari/actions/runs/49846950007),
+the workflow and required aggregate completed successfully. The classifier
+job's attempt and job APIs still reported `in_progress` alongside its success
+conclusion and completion timestamp. The existing run audit refused that
+receipt with exit 1. Required PR checks and the exact-source main audit
+both passed. Preserve the response contradiction and the separate evidence
+from each gate. A job status anomaly alone provides no reason to alter the
+audit or rerun a successful workflow.
+[Delivery receipt](milestones/v23.0-phases/53-verify-and-deliver-the-cost-decision/53-DELIVERY.md)

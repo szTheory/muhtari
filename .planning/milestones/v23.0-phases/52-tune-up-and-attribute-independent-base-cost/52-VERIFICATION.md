@@ -1,6 +1,13 @@
 ---
 phase: "52"
 status: passed
+covered_files:
+  - .github/workflows/ci.yml
+  - .planning/milestones/v23.0-phases/52-tune-up-and-attribute-independent-base-cost/52-01-PLAN.md
+  - .planning/milestones/v23.0-phases/52-tune-up-and-attribute-independent-base-cost/52-01-SUMMARY.md
+  - .planning/milestones/v23.0-phases/52-tune-up-and-attribute-independent-base-cost/52-ATTRIBUTION.md
+  - tests/cmake/quality_evidence.cmake
+covered_digest: "v4:sha256:8441f31e8afd0bcbc504b0044680877b0b4a9875777f621ea7922744fe853307"
 ---
 
 # Phase 52 verification

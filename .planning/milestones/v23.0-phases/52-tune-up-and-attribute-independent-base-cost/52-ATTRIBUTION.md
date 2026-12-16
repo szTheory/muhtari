@@ -51,13 +51,13 @@ Base normal CTest accounted for about 97% of the comparison. Within it,
 publisher controls took 54% in both comparable jobs. The two named groups
 accounted for 94% of that publisher case and about 49% of the entire
 comparison. The next longest base case, `policy.digest.controls`, took
-120.02 s and 120.59 s. [v17.0](../../milestones/v17.0-phases/40-digest-minutes/40-VERIFICATION.md)
+120.02 s and 120.59 s. [v17.0](../../v17.0-phases/40-digest-minutes/40-VERIFICATION.md)
 expanded its reporting assertions for missing timestamps. The existing
 receipt does not isolate a removable digest operation. All eight release
 tests ran on both sources in each of the three lanes, with three ZIPs built
 for each base. Those tests consumed about 29 s of each comparison.
 
-The [v15.0 publisher profile](../../milestones/v15.0-phases/36-attribute-publisher-control-time/36-PROFILE.md)
+The [v15.0 publisher profile](../../v15.0-phases/36-attribute-publisher-control-time/36-PROFILE.md)
 already measured the same leading groups on PR, main, and serial base.
 The current direct main pair ties those groups to the entire comparison
 step with a matching regional/toolchain baseline. An [earlier main job in
@@ -69,7 +69,7 @@ identical base is a stronger control against a one-off speedup claim.
 
 ## Reproduction and limits
 
-Use the [maintainer procedure](../../../docs/maintaining.md#measuring-windows-arm64-feedback).
+Use the [maintainer procedure](../../../../docs/maintaining.md#measuring-windows-arm64-feedback).
 For each selected full run, `gh run view --json`, `gh run view --job --log`,
 and `gh run download --name quality-windows-arm64` exited 0. Check
 `metrics["tests.native"]` in both JSON files for source URL, SHA and count.
