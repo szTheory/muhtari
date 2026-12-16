@@ -1,13 +1,12 @@
-# Current continuation — v22.0 selected
+# Current continuation — v22.0 delivery
 
-The owner selected a reversible practice reset in the first-party SuperGame
-Motion scene. Phase 50 reviews the maintenance evidence and qualifies the
-exact image and writable cartridge-RAM descriptor. Phase 51 depends on that
-route for behavioral acceptance. [Roadmap](ROADMAP.md) · [Requirements](REQUIREMENTS.md)
+Both phases passed local verification. The headless host verifies a reversible
+practice reset in first-party SuperGame Motion through the writable cartridge-
+RAM descriptor. Normal hosted delivery remains the next gate.
+[Roadmap](ROADMAP.md) · [Requirements](REQUIREMENTS.md)
 
-Context can be cleared. Run `$gsd-discuss-phase 50` from the canonical root
-checkout. The agent owns receipt and fixture checks. Existing live host and
-remote stops apply.
+The agent owns delivery, main CI and Release receipts, and milestone closeout.
+Existing live host and remote stops apply.
 
 ## Historical continuation — v21.0 delivered
 

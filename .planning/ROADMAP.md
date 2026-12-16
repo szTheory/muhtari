@@ -37,7 +37,7 @@ to resume. [Successor review](research/next-milestone/2026-12-15-v21.0-successor
 ## Phases
 
 - [x] **Phase 50: Tune-up and qualify the practice-reset route** - Review the maintenance baseline and establish the exact image, movement and writable cartridge-RAM route. (completed 2026-12-16)
-- [ ] **Phase 51: Verify and deliver the practice reset** - Reproduce the reset, controls and continuation through the qualified route, or publish the specific blocker.
+- [x] **Phase 51: Verify and deliver the practice reset** - Reproduce the reset, controls and continuation through the qualified route, or publish the specific blocker. (completed 2026-12-16)
 
 ## Phase Details
 
@@ -95,7 +95,7 @@ prerequisite blocking qualification.
 | Phase | Plans complete | Status | Completed |
 | --- | --- | --- | --- |
 | 50. Tune-up and qualify the practice-reset route | 0/0 | Complete    | 2026-12-16 |
-| 51. Verify and deliver the practice reset | 0/0 | Not started | - |
+| 51. Verify and deliver the practice reset | 0/0 | Complete    | 2026-12-16 |
 
 ## Completed phases
 

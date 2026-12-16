@@ -1271,3 +1271,14 @@ A fresh configure with the WASI SDK's llvm-ar, llvm-ranlib and ld.lld
 built the runner and passed the focused replay. This applied to the
 local tool discovery path. Hosted WASI uses its own Linux toolchain.
 [Verification](milestones/v19.0-phases/45-automate-and-deliver-the-qualified-supergame-replay/45-VERIFICATION.md)
+
+## Use a short physical path for disposable native builds (2026-12-16)
+
+A build configured under the macOS `/tmp` alias failed the publisher control
+because a lexical WORK path and its physical BUILD path disagreed. The same
+long path also made CMake wrap the literal `differs from` expected by the
+compatibility pin-order control. A fresh build under a short physical
+`/private/tmp` directory passed both controls and the practice-reset test
+without changing source or limits. Include these cheap path-sensitive checks
+before launching a full suite from a new scratch location.
+[Exit statuses and observations](phases/51-verify-and-deliver-the-practice-reset/51-LOCAL.md)

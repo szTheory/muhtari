@@ -22,10 +22,10 @@ across platforms, from a small MIT-licensed C library hosts can embed.
   `$4000` as the writable cartridge-RAM position byte through the loaded
   libretro module's descriptor. Record the first blocking prerequisite if
   the existing route cannot be qualified.
-- [ ] **RESET-02**: On a qualified image, an offline host can write 32 once
+- [x] **RESET-02**: On a qualified image, an offline host can write 32 once
   and observe the square return from 96 to 32. An omission control leaves
   the square at 96. The harness refuses a different image before writing.
-- [ ] **RESET-03**: On the qualified route, an offline host can undo the edit
+- [x] **RESET-03**: On the qualified route, an offline host can undo the edit
   and observe the square at 96 again. Saving and loading the two positions
   reproduces their corresponding visible outcomes without reapplying the
   edit, and repetition produces the same results.
@@ -54,6 +54,6 @@ retail-game claims and live host or device checks remain deferred.
 | --- | --- | --- |
 | TUNE-21 | Phase 50 | Complete |
 | RESET-01 | Phase 50 | Complete |
-| RESET-02 | Phase 51 | Pending |
-| RESET-03 | Phase 51 | Pending |
-| RESET-04 | Phase 51 | Pending |
+| RESET-02 | Phase 51 | Complete |
+| RESET-03 | Phase 51 | Complete |
+| RESET-04 | Phase 51 | Hosted delivery pending |
