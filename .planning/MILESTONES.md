@@ -1,5 +1,20 @@
 # Project Milestones: muhtari
 
+## v21.0 Atari 7800 play-session qualification (Shipped: 2026-12-15)
+
+**Closeout type:** `verified_closeout`. Both phases and all six requirements
+passed. Existing acknowledgments carry forward.
+
+- Qualified the exact standard BOMB MAN 7800 v1.0 image and one Foundry
+  bomb placement against released ProSystem, with an omission control.
+- Verified both runner branches through replay and call-280 snapshot
+  continuation. Published the local reproduction recipe.
+- Delivered through PR #109 with green main CI, Wasm and Release evaluation.
+
+[Audit](milestones/v21.0-MILESTONE-AUDIT.md)
+
+---
+
 ## v20.0 Input-response baseline (Delivered: 2026-12-15)
 
 **Closeout type:** `verified_closeout`. Both phases and all five requirements

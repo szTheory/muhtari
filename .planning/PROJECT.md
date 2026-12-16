@@ -40,20 +40,10 @@ and [archived phase records](milestones/v12.0-phases/) retain the acceptance
 evidence. The earlier [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md) and
 [phase records](milestones/v11.0-phases/) remain available.
 
-## Current Milestone: v21.0 Atari 7800 play-session qualification
+## Completed Milestone: v21.0 Atari 7800 play-session qualification
 
-**Goal:** Give players and integrators reproducible evidence of one meaningful
-solo Atari 7800 play sequence using a creator-distributed title.
-
-- Start with the standard BOMB MAN 7800 v1.0 release. Identify the exact
-  image and supported profile and qualify one gameplay outcome against an
-  independent reference.
-- Use the runner to reproduce the effect with an omission control. Compare
-  resumed and uninterrupted play where continuation is feasible.
-- Publish the tested conditions or the smallest concrete blocker. Keep
-  game and capture bytes local.
-
-[Requirements](REQUIREMENTS.md) · [Rolling roadmap](PRODUCT-ROADMAP.md)
+A scripted bomb placement in BOMB MAN 7800 v1.0 repeats on the runner and a released ProSystem core. Omitting the press leaves the starting tile empty after P1 walks right. A snapshot at call 280 resumes through call 315 with matching pictures and final canonical state in both branches. The result covers one local NTSC fast-boot sequence.
+[Replay guide](../docs/bomb-man-replay.md) · [Audit](milestones/v21.0-MILESTONE-AUDIT.md)
 
 ## Completed Milestone: v20.0 Input-response baseline
 

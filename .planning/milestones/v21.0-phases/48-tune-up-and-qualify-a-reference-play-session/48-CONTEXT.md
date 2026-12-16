@@ -13,4 +13,4 @@ animation or reference-only frame hash can establish the selected outcome.
 Use exact reference video comparisons within ProSystem and inspect the vacated
 tile. Keep Nightly review independent from the play-session result.
 
-[Phase 35 qualification](../../milestones/v14.0-phases/35-qualify-one-finite-gameplay-replay/35-QUALIFICATION.md)
+[Phase 35 qualification](../../v14.0-phases/35-qualify-one-finite-gameplay-replay/35-QUALIFICATION.md)
