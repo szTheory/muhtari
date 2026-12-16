@@ -1,13 +1,9 @@
-# Current continuation — v20.0 delivered
+# Current continuation — v21.0 delivery
 
-The diagnostic and replay measurements passed native and Wasm CI, and
-the exact merged source passed main CI and Release evaluation. The
-milestone is archived. [Audit](milestones/v20.0-MILESTONE-AUDIT.md) · [Delivery](milestones/v20.0-phases/47-verify-and-deliver-the-input-response-baseline/47-DELIVERY.md)
-
-Context can be cleared. Run `$gsd-new-milestone` when ready to choose a
-successor. The [recommendation](research/next-milestone/2026-12-15-v20.0-successor-review.md) is to qualify one reversible
-host-managed practice edit. The agent owns the independent scheduled
-Nightly follow-up.
+The standard BOMB MAN 7800 v1.0 replay and the fixed-call snapshot
+continuation passed locally. The agent owns shipping and the exact-source
+main CI and Release checks before closeout. The first calibrated scheduled
+Nightly remains an independent follow-up.
 
 ## Historical continuation — v15.0 selection
 

@@ -263,6 +263,12 @@ what would justify picking the work. Use sibling evidence with a revision and
 scope. The owner named input latency, cheats and other quality dimensions as
 future milestone ideas alongside the selected SuperGame work.
 
+Keep explicit Immediate, Near, Mid, and Long proposals on that roadmap.
+Reassess the marginal return of another emulator feature against playability,
+safe continuation, and demonstrated developer or host needs. A new diagnostic
+earns milestone scope when it answers a named question. Keep speculative
+features contingent on the evidence that would move them forward.
+
 ## Early publication and cheap preflight — 2026-11-14
 
 Publish at natural delivery points, release early and often, and finish each

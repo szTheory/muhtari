@@ -238,100 +238,85 @@ retains its boot evidence and its player-action NO-GO.
 [Audit](milestones/v19.0-MILESTONE-AUDIT.md) ·
 [Compatibility evidence](../docs/compatibility.md#gameplay-replay)
 
-## Immediate — v20.0 delivery and next scope
+## Where more work pays off
 
-**v20.0 Input-response baseline** is delivered and archived. Both scoped
-effects occur on their submission call, and their first observations
-agree in native and Wasm. Reopen timing only if an independent reference
-establishes an avoidable delay. [Audit](milestones/v20.0-MILESTONE-AUDIT.md) · [Delivery](milestones/v20.0-phases/47-verify-and-deliver-the-input-response-baseline/47-DELIVERY.md)
+Muhtari has a C library, runner and libretro core, with tested first-use paths
+and deterministic evidence for specific hardware profiles and homebrew
+actions. The v20.0 input-response measurements found no avoidable core delay
+in the two scoped scenes. The pinned 204-entry title ledger has no verified
+passes and no observed failures, with 201 unevaluated and three skipped.
+That leaves substantial uncertainty about ordinary play. More synthetic checks
+on already qualified paths have diminishing returns unless they answer a
+specific question about a title, a consumer or a regression.
+[Project status](../docs/status.md) · [Title ledger](../docs/compatibility.md) ·
+[v20.0 audit](milestones/v20.0-MILESTONE-AUDIT.md)
 
-The next candidate is qualifying one reversible, host-managed practice
-edit against the owned SuperGame Motion scene. Verify whether the host
-can reach the cartridge-RAM position byte, and check the effect and
-restoration on the exact scene. The strongest maintenance alternative
-is removing a measured repeating cost from Windows ARM64 independent-base
-CI with equivalent checks and source-bound evidence. [Successor review](research/next-milestone/2026-12-15-v20.0-successor-review.md)
+As of 2026-12-15, the open GitHub issue list contained only the maintenance
+digest. The repository has verified consumer paths and sibling integrations,
+with limited direct evidence about which title or workflow users most want
+next. The ranking below is a product judgment. Re-rank when a player or
+integrator brings a reproducible problem.
+[Open issues](https://github.com/szTheory/muhtari/issues?q=is%3Aissue+is%3Aopen) ·
+[Consumer evidence](research/next-milestone/CONSUMERS.md) ·
+[First-use review](research/next-milestone/2026-11-19-first-use-readiness-review.md)
 
-Review property completion and reporting on the first calibrated
-scheduled Nightly when it arrives. Keep existing coverage and bounds.
-The latest v20.0 PR exposed a long hosted RetroArch queue, which warrants
-comparison with later runs before promoting an earlier start.
+## Immediate — qualify one real play session
 
-## Next — responsiveness, cheat interoperability and reliability
+1. **Selected for v21.0 — one meaningful play sequence.** Start by qualifying
+   the standard BOMB MAN 7800 v1.0 A78 and one solo sequence. Record a
+   concrete blocker if the exact image or reference cannot be qualified. Use
+   the existing replay, image probe and trace. Record boot, profile, reference
+   behavior, the in-play result and the continuation disposition. Reduce any
+   divergence to one actionable reproducer before proposing a core fix.
+   Keep all game and capture bytes local.
+   [Evidence rules](../docs/emulation-tests.md#ledger) ·
+   [Replay and trace](../docs/runner.md) ·
+   [Homebrew candidates and rights](research/homebrew-showcase-candidates-2026-11-20.md)
+2. **Strongest offline alternative — practice reset qualification.** If
+   title qualification stalls and this alternative is selected, use SuperGame Motion to test a
+   reversible reset from position 96 to 32. Prove the loaded libretro
+   module's cartridge-RAM descriptor route, omission, wrong-image refusal,
+   undo, state reload and repeat. A named frontend needs independent address
+   route evidence. A confirmed inaccessible byte is a useful no-go.
+   [Practice reset scope](research/next-milestone/2026-12-15-v20.0-successor-review.md)
+3. **Maintenance in parallel.** Review the first scheduled Nightly on the
+   calibrated property caps when it arrives. Prioritize confirmed save loss,
+   compatibility regressions and broken installs. Treat Windows ARM64
+   independent-base CI as the strongest maintenance alternative when
+   comparable runs identify removable work with equivalent checks.
+   [Delivery comparison](milestones/v20.0-phases/47-verify-and-deliver-the-input-response-baseline/47-DELIVERY.md) ·
+   [Latest pre-calibration Nightly](https://github.com/szTheory/muhtari/actions/runs/49462878335)
 
-Keep unselected candidates available for later promotion.
-Use the [sibling evidence review](research/next-milestone/2026-12-15-sibling-quality-candidates.md)
-to choose specific experiments and their acceptance boundaries.
+## Near — make compatibility evidence and existing tools useful to consumers
 
-- **Input responsiveness:** measure the frame and tick from a scripted input
-  to its first visible effect for one diagnostic and one qualified gameplay
-  action, with neutral controls and explicit boot and video region. Measure
-  host callback-to-presentation delay, frame pacing and audio underruns as
-  separate host signals. Promote a timing change only after repeated
-  measurements locate avoidable delay, and preserve Atari timing and
-  deterministic state continuation. Consider RetroArch run-ahead or
-  preemptive frames only on a qualified host with enough frame-time headroom.
-  [Core timing decision](preparation/DECISIONS.md) ·
-  [RetroArch latency guide](https://docs.libretro.com/guides/latency/) ·
-  [Run-ahead guide](https://docs.libretro.com/guides/runahead/)
-- **Host-managed cheats and practice aids:** qualify one explicit, reversible
-  RAM cheat through a host on a diagnostic fixture. The core exports memory
-  maps, advertises `cheats = "false"`, and the two libretro cheat callbacks
-  are empty. Preparation already tracks the address-to-offset question.
-  Before promoting this work, verify whether the chosen host uses descriptors
-  or a flat memory buffer and demonstrate the requested effect through the
-  existing boundary. Check wrong-ROM identity, enable/disable, state reload,
-  replay determinism, save data and the host's achievement policy. Frontends
-  own cheat lists and UI. RetroHQ's 7800 GameDrive offers cheats, a useful
-  7800 precedent. Exact hardware and code-format compatibility need separate
-  source qualification and consumer demand.
-  [Existing integration research](preparation/HOSTS-AND-INTEGRATION.md#2-retroachievements) ·
-  [RetroArch cheat guide](https://docs.libretro.com/guides/cheat-codes/) ·
-  [RetroHQ 7800 GameDrive](https://www.retrohq.co.uk/products/atari-7800-gamedrive-flash-cartridge)
-- **Further gameplay evidence:** promote another action or profile when a
-  consumer need and a lawful independent oracle identify a useful gap.
-  Treat rights for public gameplay capture as a separate decision.
-  The [2026-11-20 candidate review](research/homebrew-showcase-candidates-2026-11-20.md)
-  identifies free-to-obtain candidates but clears none for ROM redistribution
-  or public GIF use.
-- **Diagnosability:** for a reported stall, silent failure or visual mismatch
-  that current replay and trace cannot explain, capture the first divergent
-  call or frame and determine whether the guest stopped or the host stopped
-  presenting. Use one reproducible report to drive the smallest improvement.
-- **Save and upgrade confidence:** prioritize a reproducible save-loss or
-  continuation regression. When a package or public interface change exposes
-  an install gap, exercise a clean external consumer against the delivered
-  archive, including relocation where the supported contract requires it.
-  Reuse existing compatibility and release checks.
-- **Code craft kaizen:** ongoing across milestones, with a repository-wide
-  quality inventory and bounded fixes in the highest-impact areas. Assess
-  correctness, determinism/bounds, security/provenance, performance, portability,
-  architecture, API/state compatibility, test independence, code readability,
-  documentation, build/release operations and dependency cost. Reuse the
-  existing joy-to-read style contract and weakest-dimension loop; do not add
-  scoring or line-count quotas. Start feedback improvements with focused
-  CTest checks and verify all required cases still run before restructuring
-  a measured bottleneck.
-- **Brand and companion showcase:** once the owner provides the proposed brand
-  book/logo, explore a polished README and a distinct project website for
-  discovery, trust and lawful game showcases. The site should complement rather
-  than repeat technical docs; define its audience, evidence, content rights,
-  upkeep and evaluation signals before implementation. GitHub stars, traffic
-  and users remain hypotheses, not guaranteed outcomes. The candidate review
-  records that commercial game clips need a publisher policy or permission for
-  reliable clearance; fair use is case-specific and YouTube examples are not
-  permission evidence.
-- **Accuracy, new hardware, tools and ports:** keep behind a named player need,
-  lawful independent evidence, a source-qualified hardware contract, a
-  demonstrated developer workflow, or measured target budgets. GameDrive stays
-  NO-GO, BupChip lacks a qualified profile, and browser/player-host work remains
-  with LibFuturo and Playstead.
-
-Case-group timing is available in the publisher job logs.
-Code craft continues in bounded changes and the visual showcase stays
-conditional. Existing limits remain: nine deferred v3.0 requirements,
-the denied Phase 12 request, spent Phase 14 host scope, GameDrive NO-GO,
-and sibling-owned browser and player work.
+- **Help players choose games with known behavior.** Once the first play
+  session yields a repeatable method, propose a small named set selected for
+  actual player or host need and distinct board, region or controller
+  coverage. Publish tested sessions and conditions through the existing
+  compatibility docs. Stop expanding when another title repeats the same
+  evidence without answering a consumer question. The untested ledger is an
+  inventory rather than a work queue.
+  [Title ledger](../docs/compatibility.md)
+- **Help homebrew developers report and reproduce a failure.** Try a short
+  probe → movie → trace recipe on the first unexplained stall, visual
+  mismatch or audio issue from a developer or qualified play session. Use
+  it to identify the first divergent frame or call. Improve the runner
+  or docs only where that case exposes a missing step.
+  [Runner reference](../docs/runner.md) ·
+  [First-use evidence](research/next-milestone/2026-11-19-first-use-readiness-review.md)
+- **Help integrators preserve a player's session.** Take one concrete
+  load, input, save or resume gap from an existing frontend or downstream
+  package. Pin the shipped core and reproduce the smallest failing boundary.
+  Pursue a Muhtari fix for a demonstrated core, libretro adapter or package
+  gap. LibFuturo owns its hosts and Playstead owns player workflows. The
+  older host stops carry forward.
+  [Consumer evidence](research/next-milestone/CONSUMERS.md) ·
+  [Standing gates](#qualification-gates-and-standing-exclusions)
+- **Improve discovery once there is something specific to show.** Add a
+  concise first-play example if a verified session exposes a discovery gap.
+  Consider a small showcase if the proposed brand assets and capture rights
+  are available and the example helps users choose or start a game.
+  [Showcase rights review](research/homebrew-showcase-candidates-2026-11-20.md)
 
 ## Qualification gates and standing exclusions
 
@@ -440,25 +425,41 @@ found LibFuturo developing its own Muhtari macOS reference host and Playstead
 retaining the player and continuity work. Atari 2600 remains in twentysixhundo.
 See the [current successor review](research/next-milestone/2026-12-14-v13.0-successor-review.md).
 
-## Mid — measured accuracy and qualified hardware
+## Mid — fix demonstrated accuracy and interoperability gaps
 
-Broader hardware such as BupChip, composite filtering, or other boards follows
-only after source/license review, a bounded cost model, and a lawful acceptance
-fixture are available. SEED-003 still holds hardware measurement and other
-deferred work; v7.0 promotes only mapper-only Souper. A specific reproduced
-player gap can move forward sooner. Playstead-managed state history and exact
-Continue remain behind a supported host capture/load boundary and recovery
-policy.
+- **Make a named game or homebrew profile work.** Pick a concrete player or
+  developer blocker exposed by the near-term work. Require a lawful
+  discriminating fixture and an independent expected outcome for timing,
+  mapper, audio or controller changes. For additional hardware, require an
+  authoritative profile and bounded resource cost. GameDrive's current
+  disposition is no-go and BupChip still lacks a qualified profile.
+  [Accuracy gates](#qualification-gates-and-standing-exclusions) ·
+  [GameDrive qualification](milestones/v8.0-phases/24-qualify-the-gamedrive-audio-contract/24-QUALIFICATION.md)
+- **Improve continuation and responsiveness where players can feel it.**
+  Use a reproducible save inconsistency, dropped input, frame pacing failure
+  or audio underrun to locate the responsible boundary. The v20.0 core
+  measurements do not measure a display, controller or host latency.
+  Host scheduling, rewind and run-ahead need evidence from their own
+  configured routes before any compatibility promise.
+  [Input-response audit](milestones/v20.0-MILESTONE-AUDIT.md) ·
+  [Host ownership](#sibling-responsibility-boundaries--inspected-2026-11-11)
 
-## Long — tools, emulator family and more devices
+## Long — a dependable 7800 core with an explicit support target
 
-Beyond the shipped trace slice, inspection/debugger expansion,
-Python/AI environments, Lua on demand, full recording, BK2/TAS and speedrun
-tooling follow demonstrated users (SEED-002/004). Handheld ports retain
-SEED-005 and require measured frame-time/power budgets. Atari 2600 emulation
-belongs to the sibling project `twentysixhundo`; SEED-006 is retired by owner
-direction on 2026-11-11. Muhtari remains the current emulator-family
-example; reproduce sibling lessons locally before adopting them.
+- **Define a finite player promise.** If the play-session work demonstrates
+  demand and a sustainable method, agree on a named title/profile set and
+  the meaningful play and continuity evidence required for each claim.
+  Use it to guide releases and decide which unresolved compatibility
+  problems justify continued feature work.
+  [Completion criteria](../docs/status.md#what-counts-as-done)
+- **Expand developer tools or ports when a user can name the need.** Full
+  recording, TAS, scripting and inspection build on the current movie
+  and trace tools when an actual workflow needs more. Handheld targets
+  require a named consumer and measured frame-time and power budgets.
+  Reuse family tooling when a local trial shows the gain. Atari 2600
+  remains with twentysixhundo.
+  [States and movies](seeds/SEED-002-states-and-movies.md) ·
+  [Future tooling and port seeds](seeds/)
 
 ## Decision log
 
@@ -500,6 +501,8 @@ example; reproduce sibling lessons locally before adopting them.
 | 2026-12-15 | Reconciled the v19.0 archive and ranked v20.0 candidates | Archive CI and Release evaluation passed. Recommend a bounded input-response baseline using the qualified replay and an owned diagnostic. Keep one host-managed cheat as the strongest feature alternative and review scheduled Nightly independently. |
 | 2026-12-15 | Selected v20.0 Input-response baseline | Use a first-party diagnostic and the qualified SuperGame replay to measure the response. Keep host-managed cheats as a later candidate. |
 | 2026-12-15 | Delivered v20.0 and ranked the next candidates | Verified input response on two scenes through the native and Wasm paths. Recommend one reversible host-managed practice edit, subject to a proven address route. Keep CI and scheduled Nightly follow-up separate. |
+| 2026-12-15 | Re-ranked the four product horizons | A meaningful play-and-continue session offers more evidence for players than another synthetic feature check. Keep practice reset as the offline fallback and review CI/Nightly independently. |
+| 2026-12-15 | Selected v21.0 play-session qualification | Start with the standard BOMB MAN 7800 release, one solo gameplay sequence and a continuation comparison where feasible. Keep bytes local and report the exact blocker if qualification stops. |
 
 | 2026-11-10 | Completed the offline v4.0 core slice; retain ship and real-browser work as distinct next decisions | All five scoped requirements and integration flows passed locally; measured SDK results are explicitly headless and emulated. |
 

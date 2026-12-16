@@ -117,6 +117,10 @@ released ProSystem core corroborated both outcomes. Native and Wasm
 CI check the corresponding runner frame hashes using the scene built
 from source.
 
+A separate [BOMB MAN 7800 v1.0 play session](bomb-man-replay.md) records
+a local bomb-placement replay, its omission control and snapshot continuation
+using a copy from the creator.
+
 ### Input-response baseline
 
 Run the portable checks with a configured and built `ci` or `wasm32` preset.

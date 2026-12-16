@@ -2,6 +2,7 @@
 
 ## Milestones
 
+- [ ] **v21.0 — Atari 7800 play-session qualification** — phases 48–49. [Requirements](REQUIREMENTS.md)
 - [x] **v20.0 — Input-response baseline** — phases 46–47; delivered 2026-12-15. [Audit](milestones/v20.0-MILESTONE-AUDIT.md) · [Archive](milestones/v20.0-ROADMAP.md) · [Requirements](milestones/v20.0-REQUIREMENTS.md)
 - [x] **v19.0 — SuperGame gameplay qualification** — phases 44–45; delivered 2026-12-15. [Audit](milestones/v19.0-MILESTONE-AUDIT.md) · [Archive](milestones/v19.0-ROADMAP.md) · [Requirements](milestones/v19.0-REQUIREMENTS.md)
 - [x] **v18.0 — Gameplay replay** — phases 42–43; delivered 2026-12-15. [Audit](milestones/v18.0-MILESTONE-AUDIT.md) · [Archive](milestones/v18.0-ROADMAP.md) · [Requirements](milestones/v18.0-REQUIREMENTS.md)
@@ -22,6 +23,56 @@
 - [x] **v3.0 — Playstead-ready play and states** — closed with nine requirements deferred. [Audit](milestones/v3.0-MILESTONE-AUDIT.md) · [Archive](milestones/v3.0-ROADMAP.md)
 - [x] **v2.0 — The whole library** — shipped. [Archive](milestones/v2.0-ROADMAP.md)
 - [x] **v1.0 — 7800 games play with sound in RetroArch** — shipped. [Archive](milestones/v1.0-ROADMAP.md)
+
+## v21.0 — Atari 7800 play-session qualification
+
+Start with the standard BOMB MAN 7800 v1.0 A78. Qualify one meaningful
+gameplay outcome under a specific profile, then document what Muhtari
+reproduces. Review calibrated Nightly evidence independently when available.
+
+## Phases
+
+- [x] **Phase 48: Tune-up and qualify a reference play session** - Establish the baseline, exact image and independent gameplay expectation. (completed 2026-12-15)
+- [x] **Phase 49: Verify replay, continuation and delivery** - Reproduce the qualified gameplay behavior and publish its scope or the specific blocker. (completed 2026-12-15)
+
+## Phase Details
+
+### Phase 48: Tune-up and qualify a reference play session
+
+**Goal**: A developer can identify the exact title and configuration and
+reproduce one independently observed event during play.
+**Depends on**: Nothing
+**Requirements**: TUNE-20, SESSION-01, SESSION-02
+**Success Criteria**:
+
+1. Review current maintenance evidence and record its disposition.
+2. Identify the local image, supported profile, boot route and input settings.
+3. Observe a specific event beyond setup in a released reference and record
+   the input sequence. If qualification fails, report the missing prerequisite
+   and the evidence needed to resume.
+
+### Phase 49: Verify replay, continuation and delivery
+
+**Goal**: A player or integrator can interpret and reproduce the scoped
+compatibility result with their own exact image.
+**Depends on**: Phase 48
+**Requirements**: SESSION-03, SESSION-04, SESSION-05
+**Success Criteria**:
+
+1. On a qualified image, repeat the scripted action and omission with the
+   existing runner. A blocked reference or a Muhtari discrepancy routes to
+   a precise blocker report without a compatibility pass.
+2. Compare resumed and uninterrupted play from a fixed call when feasible.
+   Document any specific continuation blocker or missing prerequisite.
+3. Publish commands and tested limits while keeping game and capture bytes
+   local, and verify the required main CI and Release evaluation at delivery.
+
+## Progress
+
+| Phase | Plans complete | Status | Completed |
+| --- | --- | --- | --- |
+| 48. Tune-up and qualify a reference play session | 1/1 | Complete | 2026-12-15 |
+| 49. Verify replay, continuation and delivery | 1/1 | Complete | 2026-12-15 |
 
 ## Completed phases
 
