@@ -228,25 +228,24 @@ evaluation. Stable v0.18.1 remains the latest package.
 [Audit](milestones/v18.0-MILESTONE-AUDIT.md) ·
 [Archive CI](https://github.com/szTheory/muhtari/actions/runs/49661258820)
 
-## Immediate — v19.0 SuperGame gameplay and delivery feedback
+## Completed — v19.0 SuperGame gameplay
 
-The pinned 7800basic `doublebuffer` SuperGame+RAM demo retained its boot
-evidence and reached a NO-GO for the player-action replay. The P1 Right
-hold and omission yielded identical animated frames in both emulators.
-The approved first-party SuperGame Motion scene has a
-[GO](phases/44-tune-up-and-supergame-gameplay-qualification/44-MOTION-QUALIFICATION.md).
-Phase 45 adds its paired control to native and Wasm CI. A playable
-permissive homebrew remains a candidate if broader gameplay coverage
-becomes necessary.
-[Qualification](phases/44-tune-up-and-supergame-gameplay-qualification/44-QUALIFICATION.md) ·
-[Compatibility evidence](../docs/compatibility.md)
+SuperGame Motion verifies a repeatable P1 Right action through the
+SuperGame RAM profile, with a neutral-input control. ProSystem confirmed
+the visible outcome. Native and Wasm CI cover the exact fixture, and main
+CI and Release evaluation passed. The pinned doublebuffer qualification
+retains its boot evidence and its player-action NO-GO.
+[Audit](milestones/v19.0-MILESTONE-AUDIT.md) ·
+[Compatibility evidence](../docs/compatibility.md#gameplay-replay)
+
+## Immediate — Delivery feedback
 
 Review property completion and reporting on the first scheduled Nightly
-with the calibrated configuration. Earlier runs varied in which lane
-controlled the required CI check. Keep the current workflow until
-comparable evidence supports a change that preserves the source-bound
-artifact and all required checks.
-[Successor review](research/next-milestone/2026-12-15-v18.0-successor-review.md)
+with the calibrated settings. Keep the existing required CI workflow.
+The [v19.0 delivery review](milestones/v19.0-phases/45-automate-and-deliver-the-qualified-supergame-replay/45-DELIVERY.md)
+records queue time and the critical path. Promote an earlier RetroArch
+smoke start only if comparable measurements show a repeatable saving
+with the source-bound archives and every required check preserved.
 
 ### Small v12.0 follow-ups (closed in v16.0)
 
@@ -495,6 +494,7 @@ example; reproduce sibling lessons locally before adopting them.
 | 2026-12-15 | Delivered v18.0 | The CI replay covers the qualified projectile. Review delivery feedback and scheduled Nightly next. |
 | 2026-12-15 | Reconciled the v18.0 successor | Archive CI verified the light path. Review scheduled Nightly during routine maintenance and measure the RetroArch dependency before promoting a CI milestone. SuperGame gameplay remains the strongest feature alternative. |
 | 2026-12-15 | Selected v19.0 SuperGame gameplay | Qualify one SuperGame+RAM player action. Keep Nightly follow-up independent and retain future candidates for responsiveness, cheats, and software quality. |
+| 2026-12-15 | Delivered v19.0 | The first-party SuperGame+RAM action qualified and merged with native and Wasm coverage. Keep the scheduled Nightly review independent. The recent RetroArch queues support keeping the current required CI path. |
 
 | 2026-11-10 | Completed the offline v4.0 core slice; retain ship and real-browser work as distinct next decisions | All five scoped requirements and integration flows passed locally; measured SDK results are explicitly headless and emulated. |
 

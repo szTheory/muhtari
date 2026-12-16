@@ -1260,4 +1260,14 @@ Its sprite velocities are autonomous. Checking for a controller read and
 running action and omission in a released reference exposed the missing
 player action before any new CI test was written. Keep a known responding
 sample as a control for a disposable input harness.
-[Phase 44 commands and results](phases/44-tune-up-and-supergame-gameplay-qualification/44-QUALIFICATION.md)
+[Phase 44 commands and results](milestones/v19.0-phases/44-tune-up-and-supergame-gameplay-qualification/44-QUALIFICATION.md)
+
+## Select the WASI archive tools on fresh macOS builds (2026-12-15)
+
+A fresh local WASI configure found macOS ar and ranlib. The resulting
+archives did not resolve WASI symbols. Passing archive-tool overrides to
+the existing cache left the generated native archive rules in place.
+A fresh configure with the WASI SDK's llvm-ar, llvm-ranlib and ld.lld
+built the runner and passed the focused replay. This applied to the
+local tool discovery path. Hosted WASI uses its own Linux toolchain.
+[Verification](milestones/v19.0-phases/45-automate-and-deliver-the-qualified-supergame-replay/45-VERIFICATION.md)

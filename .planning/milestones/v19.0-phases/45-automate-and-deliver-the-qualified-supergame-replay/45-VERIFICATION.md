@@ -2,7 +2,7 @@
 phase: 45-automate-and-deliver-the-qualified-supergame-replay
 status: passed
 score: 3/3
-delivery: pending
+delivery: passed
 ---
 
 # Phase 45 local verification
@@ -25,4 +25,10 @@ delivery: pending
 Checked both inventories, the fixture dependency, the exact generated
 A78 and the movie's payload binding. The generated source and test
 expectations match the independent action and omission observation.
-Main CI and Release are ship-time checks and remain pending.
+Main CI passed all required checks and WASI. Release evaluation passed
+on the same merge source. [Hosted delivery](45-DELIVERY.md)
+
+A disposable A78 rebuilt without cartridge RAM had the same payload
+hash and a probe reporting 0 bytes of RAM. The replay on that A78
+exited 1 with the action frame-hash diagnostic. This exercises a
+distinct board-profile fault with the same game code.
