@@ -238,34 +238,24 @@ retains its boot evidence and its player-action NO-GO.
 [Audit](milestones/v19.0-MILESTONE-AUDIT.md) ·
 [Compatibility evidence](../docs/compatibility.md#gameplay-replay)
 
-## Immediate — v20.0 Input-response baseline and delivery feedback
+## Immediate — v20.0 delivery and next scope
 
-**v20.0 Input-response baseline** is locally verified. The diagnostic first
-reads the selected button press in frame 3, and SuperGame Motion shows the
-qualified move in output frame 20. Native and Wasm agree, neutral input
-omits both effects, and moving submission by one frame moves each
-observation by one frame. Both effects occur on their submission call.
-Reopen timing only if an independent reference establishes an avoidable
-delay. Main CI and Release evaluation remain the delivery gate.
-The strongest alternative is qualifying one reversible host-managed RAM cheat
-on an owned fixture. It has a direct practice use, but its address mapping and
-lifecycle still need qualification.
-[Successor review](research/next-milestone/2026-12-15-v19.0-successor-review.md)
+**v20.0 Input-response baseline** is delivered and archived. Both scoped
+effects occur on their submission call, and their first observations
+agree in native and Wasm. Reopen timing only if an independent reference
+establishes an avoidable delay. [Audit](milestones/v20.0-MILESTONE-AUDIT.md) · [Delivery](milestones/v20.0-phases/47-verify-and-deliver-the-input-response-baseline/47-DELIVERY.md)
 
-Review property completion and reporting on the first scheduled Nightly
-with the calibrated settings. Keep the existing required CI workflow.
-The [v19.0 delivery review](milestones/v19.0-phases/45-automate-and-deliver-the-qualified-supergame-replay/45-DELIVERY.md)
-records queue time and the critical path. Promote an earlier RetroArch
-smoke start only if comparable measurements show a repeatable saving
-with the source-bound archives and every required check preserved.
+The next candidate is qualifying one reversible, host-managed practice
+edit against the owned SuperGame Motion scene. Verify whether the host
+can reach the cartridge-RAM position byte, and check the effect and
+restoration on the exact scene. The strongest maintenance alternative
+is removing a measured repeating cost from Windows ARM64 independent-base
+CI with equivalent checks and source-bound evidence. [Successor review](research/next-milestone/2026-12-15-v20.0-successor-review.md)
 
-### Small v12.0 follow-ups (closed in v16.0)
-
-The v12.0 audit listed three narrow documentation/coverage follow-ups, now closed
-in v16.0, and one pre-existing whitespace item: compare the extracted `.info` payload with
-generated metadata, assert the libretro 2600-refusal log, add a direct
-source-at-release-tag step to the C quickstart, and preserve the old Phase 30
-whitespace record.
+Review property completion and reporting on the first calibrated
+scheduled Nightly when it arrives. Keep existing coverage and bounds.
+The latest v20.0 PR exposed a long hosted RetroArch queue, which warrants
+comparison with later runs before promoting an earlier start.
 
 ## Next — responsiveness, cheat interoperability and reliability
 
@@ -509,6 +499,7 @@ example; reproduce sibling lessons locally before adopting them.
 | 2026-12-15 | Delivered v19.0 | The first-party SuperGame+RAM action qualified and merged with native and Wasm coverage. Keep the scheduled Nightly review independent. The recent RetroArch queues support keeping the current required CI path. |
 | 2026-12-15 | Reconciled the v19.0 archive and ranked v20.0 candidates | Archive CI and Release evaluation passed. Recommend a bounded input-response baseline using the qualified replay and an owned diagnostic. Keep one host-managed cheat as the strongest feature alternative and review scheduled Nightly independently. |
 | 2026-12-15 | Selected v20.0 Input-response baseline | Use a first-party diagnostic and the qualified SuperGame replay to measure the response. Keep host-managed cheats as a later candidate. |
+| 2026-12-15 | Delivered v20.0 and ranked the next candidates | Verified input response on two scenes through the native and Wasm paths. Recommend one reversible host-managed practice edit, subject to a proven address route. Keep CI and scheduled Nightly follow-up separate. |
 
 | 2026-11-10 | Completed the offline v4.0 core slice; retain ship and real-browser work as distinct next decisions | All five scoped requirements and integration flows passed locally; measured SDK results are explicitly headless and emulated. |
 

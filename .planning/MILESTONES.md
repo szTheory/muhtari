@@ -1,5 +1,22 @@
 # Project Milestones: muhtari
 
+## v20.0 Input-response baseline (Delivered: 2026-12-15)
+
+**Closeout type:** `verified_closeout`. Both phases and all five requirements
+passed. Existing acknowledgments carry forward.
+
+**Phases completed:** 2 phases, 2 plans
+
+- Measured the first guest input read and first moved output in exact
+  first-party NTSC fixtures.
+- Added measured repeat, neutral, and delayed controls to native and
+  WASI CI, with a public reproduction guide.
+- Delivered through PR #107 with green main CI and Release evaluation.
+
+[Audit](milestones/v20.0-MILESTONE-AUDIT.md) · [Roadmap](milestones/v20.0-ROADMAP.md) · [Requirements](milestones/v20.0-REQUIREMENTS.md)
+
+---
+
 ## v19.0 SuperGame gameplay qualification (Delivered: 2026-12-15)
 
 **Closeout type:** `verified_closeout`. Both phases and all five
