@@ -4,7 +4,7 @@
 approved this fixture change on December 15. The pinned doublebuffer
 demo's original [NO-GO](44-QUALIFICATION.md) still applies.
 
-The [scene](../../../tests/runner/supergame-motion.s) is MIT-licensed,
+The [scene](../../../../tests/runner/supergame-motion.s) is MIT-licensed,
 with the build tooling pinned to 7800basic 0.41 as in the first
 qualification. The executable ROM is generated in disposable build
 output. `cmake -DKEEP=… -P tests/diag/assemble.cmake` with the pinned

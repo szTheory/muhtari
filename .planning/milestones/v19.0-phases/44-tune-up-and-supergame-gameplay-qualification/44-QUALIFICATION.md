@@ -23,10 +23,10 @@ no cartridge audio and no attached devices.
 | A78 | `7e539ce2cec96d036b065dbc4bcf5a145e5ff6c9bd5bd24d1fe43f5d4b1821ea` |
 | Payload after the 128-byte header | `452bf198c3b44ebfcf4c6f8e8b357236df70cb341978094b0f39f746e8e19aff` |
 
-Both hashes match [the existing fixture pin](../../../tests/built/expected.txt).
+Both hashes match [the existing fixture pin](../../../../tests/built/expected.txt).
 The pinned package's license distinguishes the compiler, generated assembly
 and an author's own BASIC inputs. The sample has no stated redistribution
-license. [Asset policy §3](../../../ASSET_POLICY.md#3-built-in-ci-hashes-committed)
+license. [Asset policy §3](../../../../ASSET_POLICY.md#3-built-in-ci-hashes-committed)
 covers this existing build-only use in disposable local and CI output.
 Keep ROMs and captures out of committed files, artifacts and releases.
 
@@ -66,7 +66,7 @@ for both branches. The corresponding runner frame hash was
 for both branches. Each hash is compared within its emulator.
 
 As a positive control for input delivery, the same frontend ran the
-[pinned smasteroids fire schedule](../../milestones/v18.0-phases/42-tune-up-and-gameplay-replay-qualification/42-QUALIFICATION.md#movie-and-independent-observation)
+[pinned smasteroids fire schedule](../../v18.0-phases/42-tune-up-and-gameplay-replay-qualification/42-QUALIFICATION.md#movie-and-independent-observation)
 twice per branch. The repeats agreed. Frame 27 differed when fire was
 held versus omitted, consistent with the earlier observed projectile.
 
@@ -100,7 +100,7 @@ comparison found different limiting lanes, including macOS availability
 in other runs. In this main run, starting RetroArch sooner could have
 saved little required-path time. Retain current coverage, topology,
 caches and deadlines pending comparable measurements.
-[Baseline comparison](../../research/next-milestone/2026-12-15-v18.0-successor-review.md#delivery-and-nightly-receipts)
+[Baseline comparison](../../../research/next-milestone/2026-12-15-v18.0-successor-review.md#delivery-and-nightly-receipts)
 
 `gh run list --workflow nightly.yml --event schedule --limit 2`
 exited 0. The latest scheduled run at closeout used the older

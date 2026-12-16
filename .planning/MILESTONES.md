@@ -1,5 +1,24 @@
 # Project Milestones: muhtari
 
+## v19.0 SuperGame gameplay qualification (Delivered: 2026-12-15)
+
+**Closeout type:** `verified_closeout`. Both phases and all five
+requirements passed. Existing acknowledgments carry forward.
+
+**Phases completed:** 2 phases, 3 plans
+
+**Key accomplishments:**
+
+- Preserved the pinned demo's no-go and qualified a first-party
+  SuperGame+RAM scene against released ProSystem.
+- Added the paired Right action and omission to native and Wasm CI,
+  with exact fixture identity and documented scope.
+- Delivered through PR #105 with green main CI and Release evaluation.
+
+[Audit](milestones/v19.0-MILESTONE-AUDIT.md) · [Roadmap](milestones/v19.0-ROADMAP.md) · [Requirements](milestones/v19.0-REQUIREMENTS.md)
+
+---
+
 ## v18.0 Gameplay replay (Delivered: 2026-12-15)
 
 **Closeout type:** `verified_closeout`. Both phases and all five requirements passed.

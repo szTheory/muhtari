@@ -40,16 +40,14 @@ and [archived phase records](milestones/v12.0-phases/) retain the acceptance
 evidence. The earlier [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md) and
 [phase records](milestones/v11.0-phases/) remain available.
 
-## Current Milestone: v19.0 SuperGame gameplay qualification
+## Completed Milestone: v19.0 SuperGame gameplay qualification
 
-**Goal:** Establish independent evidence for one player action on a pinned
-7800basic SuperGame+RAM sample, and automate it if the evidence qualifies.
-
-Start with `doublebuffer`. Verify its exact build identity and permitted use,
-then try one bounded input and its omission against a released independent
-reference. Reuse the native and Wasm runner replay if both outcomes qualify.
-Record the evidence gap and reopening condition if qualification stops.
-[Requirements](REQUIREMENTS.md) · [Execution roadmap](ROADMAP.md)
+The first-party SuperGame Motion scene has an independently confirmed P1
+Right effect. The square changes position through cartridge RAM and
+stays there after release. Native and Wasm CI exercise both the action
+and omission, using a ROM generated from the first-party source.
+[Compatibility evidence](../docs/compatibility.md#gameplay-replay) ·
+[Milestone audit](milestones/v19.0-MILESTONE-AUDIT.md)
 
 ## Completed Milestone: v18.0 Gameplay replay
 
@@ -612,4 +610,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-15 at v19.0 kickoff*
+*Last updated: 2026-12-15 at v19.0 closeout*

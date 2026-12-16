@@ -1,9 +1,10 @@
-# Current continuation — v19.0 delivery
+# Current continuation — v19.0 complete
 
-The owner approved the first-party SuperGame Motion scene. Phase 44
-[qualified it](phases/44-tune-up-and-supergame-gameplay-qualification/44-MOTION-QUALIFICATION.md).
-The agent owns Phase 45 verification, delivery and receipt checks and
-the independent calibrated scheduled Nightly follow-up.
+v19.0 is delivered and archived. [Milestone audit](milestones/v19.0-MILESTONE-AUDIT.md)
+
+Context can be cleared. A new milestone starts with
+`$gsd-new-milestone` when the owner wants to select its scope. The agent
+owns follow-up review of the first calibrated scheduled Nightly.
 
 ## Historical continuation — v15.0 selection
 
