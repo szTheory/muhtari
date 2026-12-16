@@ -9,14 +9,14 @@ across platforms, from a small MIT-licensed C library hosts can embed.
 
 ### Milestone tune-up
 
-- [ ] **TUNE-21**: Review recent exact-source CI, Release and the calibrated
+- [x] **TUNE-21**: Review recent exact-source CI, Release and the calibrated
   scheduled Nightly. Record the largest measured bottleneck and any supported
   maintenance action. Preserve required coverage, fault rejection and test
   limits unless comparable evidence supports a change.
 
 ### Practice reset
 
-- [ ] **RESET-01**: A host integrator can identify the exact generated
+- [x] **RESET-01**: A host integrator can identify the exact generated
   first-party SuperGame Motion image and configuration, and verify that P1
   Right moves the square from 32 to 96. The integrator can identify CPU
   `$4000` as the writable cartridge-RAM position byte through the loaded
@@ -52,8 +52,8 @@ retail-game claims and live host or device checks remain deferred.
 
 | Requirement | Phase | Status |
 | --- | --- | --- |
-| TUNE-21 | Phase 50 | Pending |
-| RESET-01 | Phase 50 | Pending |
+| TUNE-21 | Phase 50 | Complete |
+| RESET-01 | Phase 50 | Complete |
 | RESET-02 | Phase 51 | Pending |
 | RESET-03 | Phase 51 | Pending |
 | RESET-04 | Phase 51 | Pending |
