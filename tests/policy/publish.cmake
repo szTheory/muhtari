@@ -29,6 +29,11 @@ case "$*" in
     exit 0 ;;
   'attestation verify '*)
     case "$3" in
+      "$PUBLISH_WORK"/temp/publish-verify/muhtari-library-linux-arm64.zip)
+        if [ "$PUBLISH_CASE" = correct ] && cmp -s "$PUBLISH_WORK/expected-tampered" "$3"; then
+          printf '%s\n' 'matched the same-size corrupted asset' >> "$PUBLISH_WORK/calls"
+        fi
+        [ "$PUBLISH_CASE" = tampered ] ;;
       "$PUBLISH_WORK"/dist/* | "$PUBLISH_WORK"/temp/publish-verify/download/*) ;;
       *) [ "$PUBLISH_CASE" = tampered ] ;;
     esac
@@ -92,6 +97,8 @@ foreach(component library runner libretro)
     endforeach()
   endforeach()
 endforeach()
+string(ASCII 245 inverted_lf)
+file(WRITE "${WORK}/expected-tampered" "synthetic asset${inverted_lf}")
 
 include("${ROOT}/tests/emscripten/bundle.cmake")
 _muhtari_bundle_synthetic_inputs("${ROOT}" "${WORK}/portable-synthetic"
@@ -681,6 +688,9 @@ foreach(case correct tampered old wrong-signer prefix-signer wrong-ref case-ref 
   if(case MATCHES "^(correct|patch|minor|major)$")
     if(NOT rc STREQUAL "0" OR NOT calls MATCHES "api -X PATCH")
       message(FATAL_ERROR "publish assertion: correct signer/ref must reach publication: ${rc}: ${out}")
+    endif()
+    if(case STREQUAL "correct" AND NOT calls MATCHES "matched the same-size corrupted asset")
+      message(FATAL_ERROR "publish assertion: the corruption control must change only the last byte")
     endif()
   else()
     if(NOT rc STREQUAL "1" OR calls MATCHES "api -X PATCH")

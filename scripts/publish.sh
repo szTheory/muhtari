@@ -113,10 +113,15 @@ attested() {
     gh attestation verify "$1/$n" --repo "$REPO" \
       --signer-workflow "$REPO/.github/workflows/release.yml" --source-ref "$SOURCE_REF" > /dev/null ||
       fail "$n: its attestation does not verify from $SOURCE_REF"
-    cp "$1/$n" "$tmp/$n"
-    size=$(wc -c < "$tmp/$n")
-    last=$(tail -c 1 "$tmp/$n" | od -An -tu1 | tr -d ' ')
-    printf "$(printf '\\%03o' $((last ^ 255)))" | dd of="$tmp/$n" bs=1 seek=$((size - 1)) conv=notrunc 2> /dev/null
+    size=$(wc -c < "$1/$n")
+    [ "$size" -gt 0 ] || fail "$n: cannot change the last byte of an empty archive"
+    last=$(tail -c 1 "$1/$n" | od -An -tu1 | tr -d ' ')
+    {
+      if [ "$size" -gt 1 ]; then
+        head -c "$((size - 1))" "$1/$n"
+      fi
+      printf '%b' "\0$(printf '%03o' "$((last ^ 255))")"
+    } > "$tmp/$n"
     if cmp -s "$1/$n" "$tmp/$n"; then fail "$n: the copy was not changed"; fi
     if gh attestation verify "$tmp/$n" --repo "$REPO" > /dev/null 2>&1; then
       fail "$n: a copy with its last byte flipped verifies"
