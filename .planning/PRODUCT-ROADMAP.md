@@ -281,9 +281,11 @@ cartridge-RAM descriptor, omission and both save/load directions.
 Use the existing comparable delivery receipts to quantify one part of the
 independent-base path by command or test group. Preserve exact-source
 identity, required inventories, artifact checks and fault rejection. A
-specific equivalent change needs repeat measurements. The direct PR and
-main runs also experienced a late hosted macOS queue, which provides no
-basis for a deadline or topology change.
+specific equivalent change needs repeat measurements. The v22.0 archive
+passed CI and Release evaluation through the planning-only route. The full
+delivery comparison took 24m57s, and the final hosted RetroArch job
+started nearly nine minutes after Windows finished. The receipts support
+v23.0 cost attribution. Workflow changes depend on isolating removable work.
 
 The strongest product alternative is to qualify one named frontend's
 practice-reset route when its integrator can provide concrete use and
