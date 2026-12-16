@@ -278,14 +278,12 @@ cartridge-RAM descriptor, omission and both save/load directions.
 
 ## Immediate — v23.0 Windows ARM64 CI cost attribution
 
-Use the existing comparable delivery receipts to quantify one part of the
-independent-base path by command or test group. Preserve exact-source
-identity, required inventories, artifact checks and fault rejection. A
-specific equivalent change needs repeat measurements. The v22.0 archive
-passed CI and Release evaluation through the planning-only route. The full
-delivery comparison took 24m57s, and the final hosted RetroArch job
-started nearly nine minutes after Windows finished. The receipts support
-v23.0 cost attribution. Workflow changes depend on isolating removable work.
+The two comparable Windows ARM64 runs place rehearsal lifecycle and
+attestation at about 49% of the independent-base comparison. Retain the
+existing checks. Further tuning needs a per-case measurement that identifies
+an operation that can change while keeping the same fault verdicts and
+source, inventory and artifact checks.
+[Decision](phases/53-verify-and-deliver-the-cost-decision/53-DECISION.md)
 
 The strongest product alternative is to qualify one named frontend's
 practice-reset route when its integrator can provide concrete use and

@@ -34,8 +34,8 @@ cost and test whether equivalent work can complete sooner.
 
 ## Phases
 
-- [ ] **Phase 52: Tune-up and attribute independent-base cost** - Review the delivery baseline and isolate one recurring cost or identify the missing measurement.
-- [ ] **Phase 53: Verify and deliver the cost decision** - Verify one equivalent improvement or publish the evidence for retaining the check.
+- [x] **Phase 52: Tune-up and attribute independent-base cost** - Review the delivery baseline and isolate one recurring cost or identify the missing measurement. (completed 2026-12-16)
+- [x] **Phase 53: Verify and deliver the cost decision** - Verify one equivalent improvement or publish the evidence for retaining the check. (completed 2026-12-16)
 
 ## Phase Details
 

@@ -9,19 +9,19 @@ across platforms, from a small MIT-licensed C library hosts can embed.
 
 ### Milestone tune-up
 
-- [ ] **TUNE-22**: A maintainer can identify the current CI and Release
+- [x] **TUNE-22**: A maintainer can identify the current CI and Release
   critical paths, runner wait, cancellations and calibrated Nightly status
   from their respective receipts. Record a focused maintenance disposition
   and the cheapest applicable preflight.
 
 ### Independent-base cost
 
-- [ ] **CICOST-01**: A maintainer can attribute one recurring part of the
+- [x] **CICOST-01**: A maintainer can attribute one recurring part of the
   Windows ARM64 independent-base comparison to a named command or test
   group using at least two completed comparable samples. Keep candidate
   and serial base measurements separate. Record the first missing
   measurement if the existing receipts cannot support attribution.
-- [ ] **CICOST-02**: A maintainer can reproduce the decision to retain the
+- [x] **CICOST-02**: A maintainer can reproduce the decision to retain the
   check or adopt one narrow improvement. An improvement must show repeated
   comparable gains and preserve source identity, both inventories, artifact
   checks and representative fault rejection.
@@ -44,7 +44,7 @@ a concrete equivalence case. Existing remote and host stops still apply.
 
 | Requirement | Phase | Status |
 | --- | --- | --- |
-| TUNE-22 | Phase 52 | Pending |
-| CICOST-01 | Phase 52 | Pending |
-| CICOST-02 | Phase 53 | Pending |
-| CICOST-03 | Phase 53 | Pending |
+| TUNE-22 | Phase 52 | Complete |
+| CICOST-01 | Phase 52 | Complete |
+| CICOST-02 | Phase 53 | Complete |
+| CICOST-03 | Phase 53 | Pending main delivery |

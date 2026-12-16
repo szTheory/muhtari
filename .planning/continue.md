@@ -1,15 +1,13 @@
-# Current continuation — v23.0 selected
+# Current continuation — v23.0 delivery
 
-v23.0 attributes one recurring Windows ARM64 independent-base CI cost.
-Phase 52 reviews existing receipts and accounts for the earlier publisher
-profile. Phase 53 verifies an equivalent improvement or documents why the
-current check should be retained. [Roadmap](ROADMAP.md) · [Requirements](REQUIREMENTS.md)
+Phase 52 attributed about 49% of the Windows ARM64 independent-base
+comparison to publisher rehearsal lifecycle and attestation.
+[Attribution](phases/52-tune-up-and-attribute-independent-base-cost/52-ATTRIBUTION.md)
 
-v22.0 is shipped and archived. The [workspace reconciliation](research/next-milestone/2026-12-16-v22.0-successor-review.md#workspace-reconciliation-before-selection)
-records the local config edit, historical worktrees and prior stops.
-
-Context can be cleared. Run `$gsd-discuss-phase 52` from the canonical root.
-The agent owns CI and Nightly receipt checks.
+Phase 53 verified the decision to retain the check and its local gate.
+The agent owns pull request, exact-source main CI and Release evaluation,
+then milestone audit and archive. Resume with `$gsd-autonomous`.
+[Decision](phases/53-verify-and-deliver-the-cost-decision/53-DECISION.md)
 
 ## Historical continuation — v22.0 delivered
 
