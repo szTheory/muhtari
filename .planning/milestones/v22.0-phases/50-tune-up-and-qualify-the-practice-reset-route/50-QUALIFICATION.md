@@ -42,7 +42,7 @@ nonblack pixels.
 This qualifies the current module's cartridge descriptor route for the
 headless test host. The phase used reads only. The next phase exercises
 writes and state callbacks. A frontend needs evidence for its own memory
-route. See the prior [independent scene qualification](../../milestones/v19.0-phases/44-tune-up-and-supergame-gameplay-qualification/44-MOTION-QUALIFICATION.md).
+route. See the prior [independent scene qualification](../../v19.0-phases/44-tune-up-and-supergame-gameplay-qualification/44-MOTION-QUALIFICATION.md).
 
 ## Local receipts
 

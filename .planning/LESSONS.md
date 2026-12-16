@@ -1281,4 +1281,4 @@ compatibility pin-order control. A fresh build under a short physical
 `/private/tmp` directory passed both controls and the practice-reset test
 without changing source or limits. Include these cheap path-sensitive checks
 before launching a full suite from a new scratch location.
-[Exit statuses and observations](phases/51-verify-and-deliver-the-practice-reset/51-LOCAL.md)
+[Exit statuses and observations](milestones/v22.0-phases/51-verify-and-deliver-the-practice-reset/51-LOCAL.md)

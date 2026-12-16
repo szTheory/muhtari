@@ -470,3 +470,16 @@ output paths and measured calibration; aggregate record counts never prove accep
 | v11.0 | 2 | 5 plans, 10 tasks | 6/6 scoped | Windows x64/ARM64 path acceptance; exact-source CI, Release, 20 assets and latest install passed | Shipped v0.18.0; 0 new acknowledgments, 51 carried |
 | v12.0 | 2 | 3 plans, 8 tasks | 5/5 scoped | Local 736 CI + 8 release checks; exact-source CI/Release rehearsal; post-merge CI, v0.18.1 publication and latest install passed | Shipped v0.18.1; override closeout with 1 new acknowledgment and 51 carried |
 | v16.0 | 2 | 3 plans | 6/6 scoped | Local CI plus policy/release checks; hosted property run; main CI and Release passed | Verified closeout; 0 new acknowledgments, 52 carried |
+
+## Milestone: v22.0 — Practice-reset qualification
+
+The existing loaded-module host and first-party fixture made it possible to
+check game identity, the writable cartridge descriptor, and output pixels
+independently. A deliberate missing write and a skipped state load each
+failed the expected picture check. A short physical scratch path avoided
+two unrelated path-sensitive preflight failures. Local native and package
+inventories, PR rehearsal, and main CI and Release evaluation passed.
+The hosted Windows base comparison and macOS runner queues dominated elapsed
+delivery time. Further CI investigation needs commands or case profiles
+that isolate a specific repeated cost.
+[Audit](milestones/v22.0-MILESTONE-AUDIT.md)

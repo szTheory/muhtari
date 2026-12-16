@@ -2,36 +2,34 @@
 gsd_state_version: "1.0"
 milestone: v22.0
 milestone_name: Practice-reset qualification
-current_phase: 51
-status: completed
-stopped_at: Phase 51 local checks passed. Hosted delivery pending.
-last_updated: "2026-12-16T05:25:16.698Z"
+status: complete
+stopped_at: v22.0 delivered and archived.
+last_updated: "2026-12-16T07:09:20.705Z"
 last_activity: 2026-12-16
-last_activity_desc: Phase 51 complete
-state_head: 8363de5f8d7c6e40200ec410c6e5d92ff3b973ac
+last_activity_desc: Milestone v22.0 completed and archived
+state_head: 3a9b46d4f60d9a641391b21e39125719bf0b4823
 progress:
   total_phases: 2
   completed_phases: 2
   total_plans: 2
   completed_plans: 2
   percent: 100
+current_phase: 51
 ---
 
 # Project State
 
 ## Project Reference
-See [PROJECT.md](PROJECT.md), the [v22.0 roadmap](ROADMAP.md), [requirements](REQUIREMENTS.md), and the [rolling product roadmap](PRODUCT-ROADMAP.md).
+See [PROJECT.md](PROJECT.md), the [v22.0 archive](milestones/v22.0-ROADMAP.md), [archived requirements](milestones/v22.0-REQUIREMENTS.md), and the [rolling product roadmap](PRODUCT-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** Deliver the locally verified v22.0 practice reset.
+**Current focus:** v22.0 delivered and archived. Successor selection is open.
 
 ## Current Position
 
-Phase: 51
-Plan: 51-01
-Status: Local phases complete. Hosted delivery pending.
-Last activity: 2026-12-16 — Phase 51 local verification passed
-
-Progress: [██████████] 100%
+Phase: Milestone v22.0 complete
+Plan: —
+Status: Delivered and archived
+Last activity: 2026-12-16 — Milestone v22.0 completed and archived
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
@@ -150,9 +148,9 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 ## Session Continuity
 
 Last session: 2026-12-16
-Stopped at: Phase 51 local checks passed. Hosted delivery pending.
+Stopped at: v22.0 delivered and archived.
 Resume file: [Continuation](continue.md)
 
 ## Operator Next Steps
 
-- The agent owns Phase 51 publication, required CI and Release receipts, and milestone closeout.
+- Context can be cleared. Run `$gsd-new-milestone` when ready to select a successor.
