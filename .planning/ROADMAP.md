@@ -35,8 +35,8 @@ cartridge, then document what Muhtari reproduces or where qualification stops.
 
 ## Phases
 
-- [ ] **Phase 54: Tune-up and qualify the reference rescue** - Establish the maintenance baseline and independently observe the bounded rescue.
-- [ ] **Phase 55: Verify and deliver the Muhtari rescue result** - Replay the qualified inputs and publish the scope of the evidence.
+- [x] **Phase 54: Tune-up and qualify the reference rescue** - Establish the maintenance baseline and independently observe the bounded rescue.
+- [x] **Phase 55: Verify and deliver the Muhtari rescue result** - Replay the qualified inputs and publish the scope of the evidence.
 
 ## Phase Details
 
@@ -58,7 +58,7 @@ NTSC image in a released reference emulator, or identify what blocks it.
    prerequisite or result fails qualification, record the reason and what
    would allow comparison to proceed.
 
-**Plans**: TBD
+**Plans**: 1/1 complete
 
 ### Phase 55: Verify and deliver the Muhtari rescue result
 
@@ -78,14 +78,14 @@ under the recorded conditions.
    Preserve the ledger status contract and verify required main CI and
    Release evaluation at delivery.
 
-**Plans**: TBD
+**Plans**: 1/1 complete
 
 ## Progress
 
 | Phase | Plans complete | Status | Completed |
 | --- | --- | --- | --- |
-| 54. Tune-up and qualify the reference rescue | 0/TBD | Not started | — |
-| 55. Verify and deliver the Muhtari rescue result | 0/TBD | Not started | — |
+| 54. Tune-up and qualify the reference rescue | 1/1 | Verified | 2026-12-16 |
+| 55. Verify and deliver the Muhtari rescue result | 1/1 | Locally verified, delivery pending | 2026-12-16 |
 
 ## Completed phases
 

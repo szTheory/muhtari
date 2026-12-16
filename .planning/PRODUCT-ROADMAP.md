@@ -287,12 +287,13 @@ source, inventory, artifact and fault evidence.
 
 ## Immediate — v24.0 Choplifter NTSC rescue qualification
 
-Selected one local play session on the exact pinned linear cartridge. The
-previously played dump matches the compatibility ledger, whose current
-predicate checks boot. Use a released reference emulator to establish a
-repeatable rescue and an omission control before applying the same input
-to Muhtari. Record the result and its conditions. Keep game and capture bytes
-local. [Successor review](research/next-milestone/2026-12-16-v23.0-successor-review.md)
+The exact local NTSC linear cartridge now has a repeatable ProSystem
+rescue and matched omission. The same inputs pick up four in Muhtari but
+credit zero, with a shorter reproducer for the earlier playfield timing
+difference. Deliver the [comparison](../docs/choplifter-rescue.md) with
+the boot ledger unchanged. A separate accuracy investigation is justified
+by the reproduced outcome. Establish where timing or position diverges
+before selecting a correction.
 
 Prioritize a reproducible save, input or compatibility regression if one
 appears. The strongest integration alternative is a practice reset in one
@@ -303,8 +304,8 @@ ARM64 changes depend on the per-case timing trigger above.
 ## Near — make compatibility evidence and existing tools useful to consumers
 
 - **Help players choose games with known behavior.** BOMB MAN 7800 supplied
-  the first repeatable SuperGame session. Test whether the same method works
-  on the selected linear cartridge before selecting another title. Use the
+  the first repeatable SuperGame session. The same method isolated a
+  Choplifter! linear-cartridge outcome difference for follow-up. Use the
   existing compatibility docs for scoped results and conditions. Select
   later titles for a player or host need and distinct board, region or
   controller coverage.

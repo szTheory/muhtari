@@ -9,22 +9,22 @@ across platforms, from a small MIT-licensed C library hosts can embed.
 
 ### Milestone tune-up
 
-- [ ] **TUNE-23**: A maintainer can identify the applicable CI, Release and
+- [x] **TUNE-23**: A maintainer can identify the applicable CI, Release and
   scheduled Nightly evidence, and see the maintenance decision with its timing
   and coverage rationale.
 
 ### Rescue qualification
 
-- [ ] **RESCUE-01**: A developer can identify the exact lawful local Choplifter!
+- [x] **RESCUE-01**: A developer can identify the exact lawful local Choplifter!
   (NTSC) image and reproduce the tested linear cartridge, region, boot and
   controller profile. If qualification stops at intake, record the missing
   prerequisite and the evidence needed to resume.
-- [ ] **RESCUE-02**: A developer can establish one observable hostage return to
+- [x] **RESCUE-02**: A developer can establish one observable hostage return to
   base in a pinned released reference binary. Repeat the action and matched
   omission in fresh processes. The omission must leave the rescue uncredited
   within the same bounded interval. Record the cause if the reference cannot
   qualify the outcome.
-- [ ] **RESCUE-03**: A developer can replay the qualified action and omission
+- [x] **RESCUE-03**: A developer can replay the qualified action and omission
   inputs on pinned Muhtari runner source in fresh processes and assess the same
   rescue outcome. Record the first observable divergence and smallest
   reproducible case when the outcomes differ. Record missing reference
@@ -52,8 +52,8 @@ across platforms, from a small MIT-licensed C library hosts can embed.
 
 | Requirement | Phase | Status |
 | --- | --- | --- |
-| TUNE-23 | Phase 54 | Pending |
-| RESCUE-01 | Phase 54 | Pending |
-| RESCUE-02 | Phase 54 | Pending |
-| RESCUE-03 | Phase 55 | Pending |
+| TUNE-23 | Phase 54 | Verified |
+| RESCUE-01 | Phase 54 | Verified |
+| RESCUE-02 | Phase 54 | Verified |
+| RESCUE-03 | Phase 55 | Verified |
 | RESCUE-04 | Phase 55 | Pending |

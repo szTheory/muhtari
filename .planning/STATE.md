@@ -2,15 +2,15 @@
 gsd_state_version: "1.0"
 milestone: v24.0
 milestone_name: Choplifter NTSC rescue qualification
-status: planning
+status: verifying
 last_updated: "2026-12-16T17:54:36.216Z"
 last_activity: 2026-12-16
 progress:
   total_phases: 2
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  completed_phases: 2
+  total_plans: 2
+  completed_plans: 2
+  percent: 100
 ---
 
 # Project State
@@ -18,14 +18,14 @@ progress:
 ## Project Reference
 See [PROJECT.md](PROJECT.md), the [v23.0 archive](milestones/v23.0-ROADMAP.md), [active requirements](REQUIREMENTS.md), and the [rolling product roadmap](PRODUCT-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** v24.0 planning for one Choplifter! (NTSC) rescue.
+**Current focus:** v24.0 delivery of the Choplifter! (NTSC) mismatch.
 
 ## Current Position
 
-Phase: 54 — Tune-up and qualify the reference rescue
-Plan: —
-Status: Ready to discuss Phase 54
-Last activity: 2026-12-16 — Milestone v24.0 started
+Phase: 55 — Verify and deliver the Muhtari rescue result
+Plan: 55-01
+Status: Locally verified, hosted delivery pending
+Last activity: 2026-12-16 — Reproduced the reference rescue and Muhtari mismatch
 
 
 ## Performance Metrics
@@ -153,4 +153,4 @@ Resume file: [Continuation](continue.md)
 ## Operator Next Steps
 
 
-- Discuss Phase 54 with `$gsd-discuss-phase 54`.
+- Deliver the locally verified comparison with `$gsd-ship 55`.

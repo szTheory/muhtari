@@ -411,6 +411,9 @@ A separate [BOMB MAN 7800 v1.0 play session](bomb-man-replay.md) records
 a local bomb-placement replay, its omission control and snapshot continuation
 using a copy from the creator.
 
+The [Choplifter! (NTSC) rescue replay](choplifter-rescue.md) documents
+where a successful ProSystem rescue and the Muhtari replay diverge.
+
 ### Input-response baseline
 
 Run the portable checks with a configured and built `ci` or `wasm32` preset.

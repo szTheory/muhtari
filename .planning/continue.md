@@ -1,13 +1,14 @@
-# Current continuation — v24.0 roadmap initialized
+# Current continuation — v24.0 delivery
 
-The owner selected one Choplifter! (NTSC) rescue on the pinned linear
-cartridge. Phase 54 establishes the exact image, profile and independent
-rescue with an input omission control. Phase 55 compares Muhtari and
-records the result or blocker. The rescue is pending qualification.
-[Roadmap](ROADMAP.md) · [Requirements](REQUIREMENTS.md)
+Both phases are locally verified. The ProSystem action rescued five.
+Muhtari boarded four and credited zero. The matched controls held altitude
+and credited zero. The first playfield timing difference reproduces with
+a single start tap. The guide records the route and its evidence limits.
+[Guide](../docs/choplifter-rescue.md) · [Roadmap](ROADMAP.md)
 
-Context can be cleared. Run `$gsd-discuss-phase 54`. The agent handles
-baseline checks. Keep existing live-host and manual remote stops in force.
+The remaining gate is ordinary hosted delivery. Run `$gsd-ship 55` if
+shipping has not started. The agent owns PR, main CI and Release receipts.
+Existing host and manual remote stops stay in force.
 
 ## Historical continuation — v23.0 delivered
 
