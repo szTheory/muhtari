@@ -7,7 +7,7 @@ record. `shasum -a 256`, `tail -c +129` piped into `shasum -a 256` and
 128 KiB ROM, 16 KiB RAM, two ProLine ports, no cartridge sound or devices.
 Use the standard image for TIA sound and fast boot without firmware.
 [Creator download](https://loktar.itch.io/bombman7800) ·
-[Prior hashes and input schedule](../../milestones/v14.0-phases/35-qualify-one-finite-gameplay-replay/35-QUALIFICATION.md)
+[Prior hashes and input schedule](../../v14.0-phases/35-qualify-one-finite-gameplay-replay/35-QUALIFICATION.md)
 
 The released macOS arm64 ProSystem dylib reported `1.3e 8a88014` and hashed
 to `607e42e27c4b69bee4478473c498360ad31bb43edd33a96cd5f226881457e082`.
@@ -38,7 +38,7 @@ supplies the most recent native-lane baseline. Preserve existing gates, job
 limits and cache settings pending comparable evidence of removable work.
 [Main CI](https://github.com/szTheory/muhtari/actions/runs/49701669033) ·
 [Release](https://github.com/szTheory/muhtari/actions/runs/49701669027) ·
-[Full delivery timings](../../milestones/v20.0-phases/47-verify-and-deliver-the-input-response-baseline/47-DELIVERY.md)
+[Full delivery timings](../../v20.0-phases/47-verify-and-deliver-the-input-response-baseline/47-DELIVERY.md)
 
 `gh run list --workflow Nightly --branch main` exited 0. The latest scheduled
 run still used the former property cap. The first scheduled run with the new

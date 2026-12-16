@@ -1,9 +1,10 @@
-# Current continuation — v21.0 delivery
+# Current continuation — v21.0 delivered
 
-The standard BOMB MAN 7800 v1.0 replay and the fixed-call snapshot
-continuation passed locally. The agent owns shipping and the exact-source
-main CI and Release checks before closeout. The first calibrated scheduled
-Nightly remains an independent follow-up.
+The standard BOMB MAN 7800 replay and fixed-call snapshot continuation passed. Main CI and Release evaluation passed on the reviewed merge tree.
+[Replay guide](../docs/bomb-man-replay.md) · [Audit](milestones/v21.0-MILESTONE-AUDIT.md)
+
+Context can be cleared. Run `$gsd-new-milestone` when ready to select a successor. The [recommendation](research/next-milestone/2026-12-15-v21.0-successor-review.md) is to qualify one reversible practice reset. The agent owns the independent
+[scheduled Nightly review](https://github.com/szTheory/muhtari/actions/runs/49717229759).
 
 ## Historical continuation — v15.0 selection
 

@@ -1,7 +1,7 @@
 ---
 phase: "49"
 plan: "01"
-requirements-completed: [SESSION-03, SESSION-04]
+requirements-completed: [SESSION-03, SESSION-04, SESSION-05]
 coverage:
   - id: runner-action
     description: Paired local replays reproduce bomb placement and omission
@@ -24,12 +24,12 @@ coverage:
     requirement: SESSION-05
     verification:
       kind: other
-      ref: 49-VERIFICATION.md
-      status: pending
+      ref: 49-DELIVERY.md
+      status: passed
     human_judgment: false
 ---
 
 The runner reproduces the qualified action and omission. Continuation from
 each branch's saved state matches uninterrupted frames and canonical state.
-The compatibility guide includes the tested commands. Hosted main delivery
-is tracked during shipping.
+The compatibility guide includes the tested commands. Main CI and Release
+evaluation passed on the reviewed merge tree.

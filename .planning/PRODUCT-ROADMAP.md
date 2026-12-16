@@ -238,6 +238,14 @@ retains its boot evidence and its player-action NO-GO.
 [Audit](milestones/v19.0-MILESTONE-AUDIT.md) ·
 [Compatibility evidence](../docs/compatibility.md#gameplay-replay)
 
+## Completed — v21.0 play-session qualification
+
+The standard BOMB MAN 7800 v1.0 replay reproduces one P1 bomb placement
+and its omission, with matching continuation pictures and final state
+after loading the call-280 snapshot on the current runner. The guide
+documents the bounded local check and exact release identity.
+[Replay guide](../docs/bomb-man-replay.md) · [Audit](milestones/v21.0-MILESTONE-AUDIT.md)
+
 ## Where more work pays off
 
 Muhtari has a C library, runner and libretro core, with tested first-use paths
@@ -260,32 +268,18 @@ integrator brings a reproducible problem.
 [Consumer evidence](research/next-milestone/CONSUMERS.md) ·
 [First-use review](research/next-milestone/2026-11-19-first-use-readiness-review.md)
 
-## Immediate — qualify one real play session
+## Immediate — qualify one reversible practice reset
 
-1. **Selected for v21.0 — one meaningful play sequence.** Start by qualifying
-   the standard BOMB MAN 7800 v1.0 A78 and one solo sequence. Record a
-   concrete blocker if the exact image or reference cannot be qualified. Use
-   the existing replay, image probe and trace. Record boot, profile, reference
-   behavior, the in-play result and the continuation disposition. Reduce any
-   divergence to one actionable reproducer before proposing a core fix.
-   Keep all game and capture bytes local.
-   [Evidence rules](../docs/emulation-tests.md#ledger) ·
-   [Replay and trace](../docs/runner.md) ·
-   [Homebrew candidates and rights](research/homebrew-showcase-candidates-2026-11-20.md)
-2. **Strongest offline alternative — practice reset qualification.** If
-   title qualification stalls and this alternative is selected, use SuperGame Motion to test a
-   reversible reset from position 96 to 32. Prove the loaded libretro
-   module's cartridge-RAM descriptor route, omission, wrong-image refusal,
-   undo, state reload and repeat. A named frontend needs independent address
-   route evidence. A confirmed inaccessible byte is a useful no-go.
-   [Practice reset scope](research/next-milestone/2026-12-15-v20.0-successor-review.md)
-3. **Maintenance in parallel.** Review the first scheduled Nightly on the
-   calibrated property caps when it arrives. Prioritize confirmed save loss,
-   compatibility regressions and broken installs. Treat Windows ARM64
-   independent-base CI as the strongest maintenance alternative when
-   comparable runs identify removable work with equivalent checks.
-   [Delivery comparison](milestones/v20.0-phases/47-verify-and-deliver-the-input-response-baseline/47-DELIVERY.md) ·
-   [Latest pre-calibration Nightly](https://github.com/szTheory/muhtari/actions/runs/49462878335)
+Recommend using the first-party SuperGame Motion scene to qualify a reversible
+edit of the cartridge-RAM position from 96 to 32. Prove the loaded libretro
+module’s descriptor route, omission, wrong-image refusal, undo and save/load.
+A named frontend needs independent address-route evidence.
+
+The strongest maintenance alternative is one measured Windows ARM64
+independent-base cost, with equivalent evidence and fault rejection. Keep the
+scheduled Nightly review independent. Promote another local play sequence
+when a consumer supplies a specific title, profile and desired outcome.
+[Successor review](research/next-milestone/2026-12-15-v21.0-successor-review.md)
 
 ## Near — make compatibility evidence and existing tools useful to consumers
 
@@ -505,6 +499,8 @@ See the [current successor review](research/next-milestone/2026-12-14-v13.0-succ
 | 2026-12-15 | Selected v21.0 play-session qualification | Start with the standard BOMB MAN 7800 release, one solo gameplay sequence and a continuation comparison where feasible. Keep bytes local and report the exact blocker if qualification stops. |
 
 | 2026-11-10 | Completed the offline v4.0 core slice; retain ship and real-browser work as distinct next decisions | All five scoped requirements and integration flows passed locally; measured SDK results are explicitly headless and emulated. |
+| 2026-12-15 | Delivered v21.0 and ranked the next candidates | One local play sequence and continuation passed. Recommend a reversible practice reset with the first-party scene. Windows ARM64 independent-base work is the strongest maintenance alternative if comparable timing isolates removable cost. |
+
 
 ## Debt and triggers
 

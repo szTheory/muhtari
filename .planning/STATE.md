@@ -2,34 +2,34 @@
 gsd_state_version: "1.0"
 milestone: v21.0
 milestone_name: Atari 7800 play-session qualification
-current_phase: 49
-status: shipping
-stopped_at: Local verification passed. Main CI and Release evaluation are pending.
-last_updated: "2026-12-16T02:47:05.690Z"
+status: complete
+stopped_at: v21.0 delivered and archived.
+last_updated: "2026-12-16T04:21:19.153Z"
 last_activity: 2026-12-15
-last_activity_desc: Phase 49 complete
-state_head: 7bcbb9535f0740d516111adf5fa76c169ac5bac8
+last_activity_desc: Milestone v21.0 completed and archived
+state_head: 67932bba8bd153e397b74525bf663302da64aaa6
 progress:
   total_phases: 2
   completed_phases: 2
   total_plans: 2
   completed_plans: 2
   percent: 100
+current_phase: 49
 ---
 
 # Project State
 
 ## Project Reference
-See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v20.0 archive](milestones/v20.0-ROADMAP.md).
+See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v21.0 archive](milestones/v21.0-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** v21.0 play-session qualification. Start with the standard BOMB MAN 7800 v1.0 A78 and one solo gameplay outcome.
+**Current focus:** v21.0 delivered and archived. Successor selection is open.
 
 ## Current Position
 
-Phase: 49 — Verify replay, continuation and delivery
+Phase: Milestone v21.0 complete
 Plan: 49-01
-Status: Local verification passed. Shipping.
-Last activity: 2026-12-15 — Phase 49 complete
+Status: Delivered and archived
+Last activity: 2026-12-15 — Milestone v21.0 completed and archived
 
 
 ## Performance Metrics
@@ -148,10 +148,10 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 ## Session Continuity
 
 Last session: 2026-12-15
-Stopped at: Local verification passed. Main CI and Release evaluation are pending.
+Stopped at: v21.0 delivered and archived.
 Resume file: [Continuation](continue.md)
 
 ## Operator Next Steps
 
-- The agent owns delivery and exact-source hosted receipt checks.
-- The agent owns the independent scheduled Nightly property review.
+- Context can be cleared. Run `$gsd-new-milestone` when ready to select a successor.
+- The agent owns review of the first calibrated scheduled Nightly.
