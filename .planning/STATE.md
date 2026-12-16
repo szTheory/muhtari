@@ -6,7 +6,7 @@ status: planning
 last_updated: "2026-12-16T21:46:12.300Z"
 last_activity: 2026-12-16
 progress:
-  total_phases: 0
+  total_phases: 2
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -18,15 +18,14 @@ progress:
 ## Project Reference
 See [PROJECT.md](PROJECT.md), the [v25.0 requirements](REQUIREMENTS.md), the [v24.0 audit](milestones/v24.0-MILESTONE-AUDIT.md), and the [rolling product roadmap](PRODUCT-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** v25.0 Choplifter NTSC timing and landing diagnosis.
+**Current focus:** Phase 56 tune-up and startup baseline for v25.0.
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 56 (Tune-up and reestablish the startup baseline)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-12-16 — Milestone v25.0 started
-
+Status: Ready for phase discussion
+Last activity: 2026-12-16 — v25.0 requirements and roadmap established
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
@@ -148,9 +147,10 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 ## Session Continuity
 
 Last session: 2026-12-16
-Stopped at: v24.0 delivered and archived.
+Stopped at: v25.0 kickoff complete. Phase 56 is ready for discussion.
 Resume file: [Continuation](continue.md)
 
 ## Operator Next Steps
 
-- Start successor discussion with `$gsd-new-milestone`. See the [saved recommendation](research/next-milestone/2026-12-16-v24.0-successor-review.md).
+- Run `$gsd-discuss-phase 56` in the canonical checkout. The agent owns the
+  receipt and local baseline checks. Existing host and manual remote stops apply.

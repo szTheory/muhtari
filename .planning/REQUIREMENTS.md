@@ -47,3 +47,7 @@ across platforms, from a small MIT-licensed C library hosts can embed.
 
 | Requirement | Phase | Status |
 | --- | --- | --- |
+| TUNE-24 | Phase 56 | Pending |
+| CHOP-01 | Phase 56 | Pending |
+| CHOP-02 | Phase 57 | Pending |
+| CHOP-03 | Phase 57 | Pending |

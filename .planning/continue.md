@@ -1,13 +1,24 @@
-# Current continuation — v24.0 delivered
+# Current continuation — v25.0 kickoff complete
+
+The owner selected the Choplifter NTSC timing and landing diagnosis.
+Phase 56 reviews current maintenance evidence and reestablishes the short
+startup baseline. Phase 57 tests whether aligning startup explains later
+differences and documents the outcome or missing evidence.
+[Roadmap](ROADMAP.md) · [Requirements](REQUIREMENTS.md)
+
+Context can be cleared. Run `$gsd-discuss-phase 56` from the canonical checkout.
+The agent owns receipt and local baseline checks. Existing host and manual
+remote stops apply.
+
+## Historical continuation — v24.0 delivered
 
 The Choplifter! NTSC rescue comparison is published and archived. The
 reference credits five rescues and Muhtari credits zero on the same
 route. Both matched controls stay airborne and uncredited.
 [Guide](../docs/choplifter-rescue.md) · [Audit](milestones/v24.0-MILESTONE-AUDIT.md)
 
-Context can be cleared. Run `$gsd-new-milestone` to review the [suggested
-diagnosis and strongest alternative](research/next-milestone/2026-12-16-v24.0-successor-review.md). The agent owns receipt and
-checkout reconciliation. Existing host and manual remote stops carry forward.
+The [successor review](research/next-milestone/2026-12-16-v24.0-successor-review.md)
+records the scope choice and the delivery and workspace reconciliation.
 
 ## Historical continuation — v23.0 delivered
 

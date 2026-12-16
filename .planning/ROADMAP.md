@@ -2,6 +2,7 @@
 
 ## Milestones
 
+- [ ] **v25.0 — Choplifter NTSC timing and landing diagnosis** — phases 56–57. [Requirements](REQUIREMENTS.md)
 - [x] **v24.0 — Choplifter NTSC rescue qualification** — phases 54–55; delivered 2026-12-16. [Audit](milestones/v24.0-MILESTONE-AUDIT.md) · [Archive](milestones/v24.0-ROADMAP.md) · [Requirements](milestones/v24.0-REQUIREMENTS.md)
 - [x] **v23.0 — Windows ARM64 CI cost attribution** — phases 52–53; delivered 2026-12-16. [Audit](milestones/v23.0-MILESTONE-AUDIT.md) · [Archive](milestones/v23.0-ROADMAP.md) · [Requirements](milestones/v23.0-REQUIREMENTS.md)
 - [x] **v22.0 — Practice-reset qualification** — phases 50–51; delivered 2026-12-16. [Audit](milestones/v22.0-MILESTONE-AUDIT.md) · [Archive](milestones/v22.0-ROADMAP.md) · [Requirements](milestones/v22.0-REQUIREMENTS.md)
@@ -26,6 +27,68 @@
 - [x] **v3.0 — Playstead-ready play and states** — closed with nine requirements deferred. [Audit](milestones/v3.0-MILESTONE-AUDIT.md) · [Archive](milestones/v3.0-ROADMAP.md)
 - [x] **v2.0 — The whole library** — shipped. [Archive](milestones/v2.0-ROADMAP.md)
 - [x] **v1.0 — 7800 games play with sound in RetroArch** — shipped. [Archive](milestones/v1.0-ROADMAP.md)
+
+## v25.0 — Choplifter NTSC timing and landing diagnosis
+
+Test whether the early playfield timing difference explains the missed
+rescue landing on the pinned linear NTSC cartridge.
+[Scope evidence](research/next-milestone/2026-12-16-v24.0-successor-review.md)
+
+## Phases
+
+- [ ] **Phase 56: Tune-up and reestablish the startup baseline** - Review applicable receipts and reproduce the short timing comparison.
+- [ ] **Phase 57: Diagnose the rescue divergence and deliver the result** - Test startup alignment, locate remaining differences and document the outcome.
+
+## Phase Details
+
+### Phase 56: Tune-up and reestablish the startup baseline
+
+**Goal**: A developer can reproduce the timing baseline or identify the
+prerequisite needed to resume the comparison.
+**Depends on**: Nothing
+**Requirements**: TUNE-24, CHOP-01
+**Success Criteria**:
+
+1. The tune-up identifies applicable CI, Release and scheduled Nightly
+   receipts, reviews queue and critical path, durations and cancellations,
+   and records the maintenance decision with its coverage rationale.
+2. Pin the local image identity, linear cartridge, NTSC boot and controller
+   settings, Muhtari source and released reference binary identity.
+3. Repeat the single-tap reproducer and neutral input in fresh processes.
+   Record the observed playfield transition by call, or the exact missing
+   prerequisite and evidence needed to proceed.
+
+**Plans**: 0 plans
+
+### Phase 57: Diagnose the rescue divergence and deliver the result
+
+**Goal**: A player or developer can tell what the timing comparison explains
+about the missed landing and what evidence is still needed.
+**Depends on**: Phase 56
+**Requirements**: CHOP-02, CHOP-03
+**Success Criteria**:
+
+1. Repeat the qualified action and omission on pinned builds. Compare
+   startup, pickup and touchdown with a bounded phase-aligned or input-offset
+   control. Record which differences persist and whether credit changes.
+2. Distinguish a landing-only input adjustment from evidence about the
+   startup timing model. Require an independent hardware-backed timing
+   invariant and repeatable owned regression evidence before recommending
+   a core correction. A measured unresolved result identifies the missing
+   evidence needed to distinguish the remaining explanations.
+3. Publish the tested conditions, reproducible method and outcome or precise
+   blocker in the compatibility guide. Keep commercial bytes local and preserve
+   the ledger's boot predicate. Verify required main CI and Release evaluation
+   at ordinary delivery.
+
+**Plans**: 0 plans
+
+## Progress
+
+| Phase | Plans complete | Status | Completed |
+| --- | --- | --- | --- |
+| 56. Tune-up and reestablish the startup baseline | 0/0 | Not started | — |
+| 57. Diagnose the rescue divergence and deliver the result | 0/0 | Not started | — |
 
 ## Completed phases
 

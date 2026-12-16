@@ -293,16 +293,17 @@ altitude and stayed uncredited. The one-tap reproducer isolates an earlier
 playfield transition difference. The ledger keeps the boot predicate.
 [Guide](../docs/choplifter-rescue.md) · [Audit](milestones/v24.0-MILESTONE-AUDIT.md)
 
-## Immediate — decide the next qualified outcome
+## Active — v25.0 Choplifter NTSC timing and landing diagnosis
 
-Recommend a bounded Choplifter timing and landing diagnosis. Anchor the
-comparison at startup, pickup and approach to distinguish a timing
-offset from trajectory drift before proposing a correction. The strongest
-alternative is practice reset in a named frontend once its integrator can
+Anchor the comparison at startup, pickup and touchdown. Use a bounded phase-aligned
+control to test whether the opening lead explains later trajectory drift.
+A commercial replay establishes the player symptom. A core correction
+requires an independent hardware-backed invariant and an owned control.
+The next practice-reset candidate is a named frontend whose integrator can
 supply the use case and the address route. The v22.0 headless test is a
 positive control for that alternative. Further Windows ARM64 changes
 depend on the per-case measurement trigger above.
-[Successor evidence](research/next-milestone/2026-12-16-v24.0-successor-review.md)
+[Milestone roadmap](ROADMAP.md) · [Scope evidence](research/next-milestone/2026-12-16-v24.0-successor-review.md)
 
 ## Near — make compatibility evidence and existing tools useful to consumers
 
@@ -529,6 +530,8 @@ See the [current successor review](research/next-milestone/2026-12-14-v13.0-succ
 | 2026-12-16 | Selected v23.0 Windows ARM64 CI cost attribution | Reviewed v22.0 closeout and worktree state before opening the successor. Use existing measurements to narrow one cost and require repeatable savings and equivalent checks for any change. |
 | 2026-12-16 | Reconciled v23.0 and recommended a Choplifter! rescue qualification | Delivery and archive passed. The previously played NTSC dump matches the pinned linear cartridge and the ledger currently checks only boot. Keep the frontend practice reset conditional on route evidence. |
 | 2026-12-16 | Selected v24.0 Choplifter NTSC rescue qualification | Establish one reference rescue with an omission control, then compare Muhtari and publish the bounded result or blocker. |
+| 2026-12-16 | Reconciled the v24.0 archive and ranked v25.0 candidates | The same NTSC replay credits a rescue in the reference and misses the pad in Muhtari. Prefer a bounded diagnosis with a causal control. Promote frontend practice reset once a named consumer and address route are available. |
+| 2026-12-16 | Opened v25.0 | The owner selected the Choplifter NTSC diagnosis. Start with a short baseline, then test whether aligning the replay at startup changes pickup or touchdown. |
 
 ## Debt and triggers
 
