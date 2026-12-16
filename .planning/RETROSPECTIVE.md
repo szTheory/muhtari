@@ -494,3 +494,17 @@ require per-case timing before proposing a specific change. The local
 native workflow and inventories, required main CI and Release evaluation
 passed. The delivery and archive use the existing CI classification.
 [Audit](milestones/v23.0-MILESTONE-AUDIT.md)
+
+## Milestone: v24.0 — Choplifter NTSC rescue qualification
+
+A repeatable released-reference route and a matched altitude control
+established the visible rescue. The same inputs exposed Muhtari's
+off-pad landing and a shorter playfield timing difference. The replay
+guide, ledger generator and independent audit kept that evidence scoped.
+A publisher control failed on the original main delivery, and the
+corrective head passed the hosted publisher rehearsal and main CI.
+A failed-job-only retry restored the Emscripten lane after a registry
+rate limit while reusing the successful platform jobs. Archive after
+source-specific gates. Check OpenGSD's roadmap record and byte-stable
+fixtures before the first delivery push to avoid repeating hosted work.
+[Audit](milestones/v24.0-MILESTONE-AUDIT.md)

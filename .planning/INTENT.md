@@ -149,6 +149,16 @@ Use GitHub `act` for compatible local preflight when it improves feedback, while
 keeping Docker/local results distinct from hosted platform, permissions, OIDC,
 artifact and release evidence.
 
+Owner direction, 2026-12-16: review CI/CD job and step timings, queue
+delays and failure logs during every run and rerun and after completion.
+Look for critical-path bottlenecks, duplicate setup or assertions,
+low-value tests and cheap checks that surface specific failures sooner.
+Prefer measured reductions in time to actionable feedback. Before
+narrowing or removing a check, account for its unique coverage and
+diagnostics or establish that the behavior is obsolete. Apply low-risk
+improvements within scope and record concrete opportunities that need
+separate authorization.
+
 Owner reaffirmation, 2026-11-11: use upstream scoping to keep milestone and later
 phase work directionally correct and economical. Retain the high-signal result,
 source identity, confidence, alternatives and revisit triggers in the existing

@@ -1,14 +1,13 @@
-# Current continuation — v24.0 delivery
+# Current continuation — v24.0 delivered
 
-Both phases are locally verified. The ProSystem action rescued five.
-Muhtari boarded four and credited zero. The matched controls held altitude
-and credited zero. The first playfield timing difference reproduces with
-a single start tap. The guide records the route and its evidence limits.
-[Guide](../docs/choplifter-rescue.md) · [Roadmap](ROADMAP.md)
+The Choplifter! NTSC rescue comparison is published and archived. The
+reference credits five rescues and Muhtari credits zero on the same
+route. Both matched controls stay airborne and uncredited.
+[Guide](../docs/choplifter-rescue.md) · [Audit](milestones/v24.0-MILESTONE-AUDIT.md)
 
-The remaining gate is ordinary hosted delivery. Run `$gsd-ship 55` if
-shipping has not started. The agent owns PR, main CI and Release receipts.
-Existing host and manual remote stops stay in force.
+Context can be cleared. Run `$gsd-new-milestone` to review the [suggested
+diagnosis and strongest alternative](research/next-milestone/2026-12-16-v24.0-successor-review.md). The agent owns receipt and
+checkout reconciliation. Existing host and manual remote stops carry forward.
 
 ## Historical continuation — v23.0 delivered
 

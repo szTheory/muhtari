@@ -1,5 +1,18 @@
 # Project Milestones: muhtari
 
+## v24.0 Choplifter NTSC rescue qualification (Shipped: 2026-12-16)
+
+**Closeout type:** `verified_closeout`. Both phases and all five requirements
+passed. Existing acknowledgments carry forward.
+
+- Reproduced five reference rescues and zero in the matched control.
+- Recorded Muhtari's off-pad landing and the earlier transition reproducer.
+- Delivered through PR #115 and the publisher-control correction in PR #116.
+
+[Guide](../docs/choplifter-rescue.md) · [Audit](milestones/v24.0-MILESTONE-AUDIT.md)
+
+---
+
 ## v23.0 Windows ARM64 CI cost attribution (Delivered: 2026-12-16)
 
 **Closeout type:** `verified_closeout`. Both phases and all four requirements
