@@ -1,20 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v21.0
-milestone_name: Atari 7800 play-session qualification
-status: complete
-stopped_at: v21.0 delivered and archived.
-last_updated: "2026-12-16T04:21:19.153Z"
-last_activity: 2026-12-15
-last_activity_desc: Milestone v21.0 completed and archived
-state_head: 67932bba8bd153e397b74525bf663302da64aaa6
+milestone: v22.0
+milestone_name: Practice-reset qualification
+status: planning
+last_updated: "2026-12-16T05:07:28.551Z"
+last_activity: 2026-12-16
 progress:
-  total_phases: 2
-  completed_phases: 2
-  total_plans: 2
-  completed_plans: 2
-  percent: 100
-current_phase: 49
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -22,14 +18,14 @@ current_phase: 49
 ## Project Reference
 See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v21.0 archive](milestones/v21.0-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** v21.0 delivered and archived. Successor selection is open.
+**Current focus:** Plan v22.0 Practice-reset qualification.
 
 ## Current Position
 
-Phase: Milestone v21.0 complete
-Plan: 49-01
-Status: Delivered and archived
-Last activity: 2026-12-15 — Milestone v21.0 completed and archived
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-12-16 — Milestone v22.0 started
 
 
 ## Performance Metrics
@@ -45,6 +41,7 @@ The plan durations below are GSD elapsed time, not only test-run time. The local
 
 ## Accumulated Context
 ### Decisions
+- [v22.0]: The owner selected one reversible practice reset in first-party SuperGame Motion through the loaded libretro module's existing RAM descriptors. Use the previous qualification and focused local checks. RetroArch remains unqualified pending its own address-route evidence. Compatibility changes or live host checks require separate scope.
 - [v21.0]: The owner selected one BOMB MAN 7800 solo sequence and a runner continuation comparison where feasible. Game and capture bytes stay local. A blocked qualification records the exact missing evidence.
 - [v20.0]: The owner selected a bounded input-response baseline using one owned diagnostic and the qualified SuperGame Motion action. Use neutral and delayed inputs to verify the measurement. Core timing changes require a separate decision supported by independent evidence.
 - [v19.0]: Use pinned 7800basic `doublebuffer` to qualify one bounded player action on the NTSC SuperGame+RAM profile. The pinned demo recorded NO-GO. The owner approved a first-party replacement and Phase 44 recorded a [GO](milestones/v19.0-phases/44-tune-up-and-supergame-gameplay-qualification/44-MOTION-QUALIFICATION.md). Review the next scheduled Nightly property result as it arrives while gameplay qualification proceeds.
