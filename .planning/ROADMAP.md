@@ -84,8 +84,8 @@ under the recorded conditions.
 
 | Phase | Plans complete | Status | Completed |
 | --- | --- | --- | --- |
-| 54. Tune-up and qualify the reference rescue | 1/1 | Verified | 2026-12-16 |
-| 55. Verify and deliver the Muhtari rescue result | 1/1 | Locally verified, delivery pending | 2026-12-16 |
+| 54. Tune-up and qualify the reference rescue | 1/1 | Complete | 2026-12-16 |
+| 55. Verify and deliver the Muhtari rescue result | 1/1 | Complete | 2026-12-16 |
 
 ## Completed phases
 

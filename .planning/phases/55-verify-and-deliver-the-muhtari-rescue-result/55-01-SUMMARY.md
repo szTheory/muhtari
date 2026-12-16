@@ -23,5 +23,5 @@ coverage:
     human_judgment: false
 ---
 
-Published-ready reproduction records where the headless runner diverges from
+The replay guide records where the headless runner diverges from
 the independent rescue. Shipping owns the hosted part of RESCUE-04.
