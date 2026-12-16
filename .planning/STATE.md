@@ -2,15 +2,15 @@
 gsd_state_version: "1.0"
 milestone: v20.0
 milestone_name: Input-response baseline
-status: planning
+status: waiting_for_delivery
 last_updated: "2026-12-16T00:24:01.529Z"
 last_activity: 2026-12-15
 progress:
   total_phases: 2
-  completed_phases: 1
-  total_plans: 1
-  completed_plans: 1
-  percent: 50
+  completed_phases: 2
+  total_plans: 2
+  completed_plans: 2
+  percent: 100
 ---
 
 # Project State
@@ -23,11 +23,11 @@ See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product ro
 ## Current Position
 
 Phase: 47 of 47 (Verify and deliver the input-response baseline)
-Plan: —
-Status: Ready to verify the measured baseline
+Plan: 47-01 locally verified
+Status: Awaiting main CI and Release evaluation
 Last activity: 2026-12-15 — measured the guest read and first moved output
 
-Progress: [#####-----] 50%
+Progress: [##########] 100% locally verified
 
 
 ## Performance Metrics
@@ -145,10 +145,10 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 ## Session Continuity
 
 Last session: 2026-12-15
-Stopped at: Phase 46 measurements verified.
+Stopped at: Phase 47 local verification passed.
 Resume file: [Continuation](continue.md)
 
 ## Operator Next Steps
 
-- Continue Phase 47 with `$gsd-autonomous`.
+- Finish Phase 47 delivery, then audit and archive v20.0.
 - The agent owns follow-up checks for the first calibrated scheduled Nightly.

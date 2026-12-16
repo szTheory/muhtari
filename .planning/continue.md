@@ -1,12 +1,10 @@
-# Current continuation — v20.0 input-response verification
+# Current continuation — v20.0 awaiting delivery
 
-Phase 46 established both emulated observations. The owned diagnostic reads
-P2 fire in frame 3 at master tick 240561, and SuperGame Motion first shows
-the qualified movement in output 20 after submission on row 20.
-[Measurements](phases/46-tune-up-and-measure-input-response/46-MEASUREMENTS.md)
-
-Resume Phase 47 with `$gsd-autonomous` in the canonical checkout. The agent
-owns follow-up review of the first calibrated scheduled Nightly.
+Both input-response observations repeat on native and WASI, and their
+neutral and delayed controls pass. [Verification](phases/47-verify-and-deliver-the-input-response-baseline/47-VERIFICATION.md)
+Delivery requires the merged source's main CI and Release evaluation.
+Once both pass, audit and archive v20.0. The agent owns that work and the
+independent scheduled Nightly follow-up.
 
 ## Historical continuation — v15.0 selection
 

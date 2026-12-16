@@ -27,12 +27,13 @@
 
 Measure when input reaches an owned diagnostic and when the qualified
 SuperGame Motion action first appears in the output. Review the scheduled
-Nightly independently as it arrives.
+Nightly independently as it arrives. Local verification is complete. The
+milestone stays open until the main CI and Release receipts arrive.
 
 ## Phases
 
 - [x] **Phase 46: Tune-up and measure input response** - Establish the maintenance baseline and measure the two emulated input observations.
-- [ ] **Phase 47: Verify and deliver the input-response baseline** - Prove the controls and repeatability, document the findings, and verify main delivery.
+- [x] **Phase 47: Verify and deliver the input-response baseline** - Prove the controls and repeatability, document the findings, and verify main delivery.
 
 ## Phase Details
 
@@ -70,7 +71,7 @@ two observations and judge whether to pursue a core timing investigation.
 | Phase | Plans complete | Status | Completed |
 | --- | --- | --- | --- |
 | 46. Tune-up and measure input response | 1/1 | Complete | 2026-12-15 |
-| 47. Verify and deliver the input-response baseline | 0/0 | Not started | — |
+| 47. Verify and deliver the input-response baseline | 1/1 | Complete | 2026-12-15 |
 
 ## Completed phases
 

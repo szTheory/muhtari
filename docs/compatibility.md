@@ -117,6 +117,38 @@ released ProSystem core corroborated both outcomes. Native and Wasm
 CI check the corresponding runner frame hashes using the scene built
 from source.
 
+### Input-response baseline
+
+Run the portable checks with a configured and built `ci` or `wasm32` preset.
+The verbose output reports the first guest read and the first moved frame
+for each replay.
+
+```sh
+ctest --test-dir build/ci -V -R '^runner\.(input_response|supergame_motion_replay)$'
+ctest --test-dir build/wasm32 -V -R '^runner\.(input_response|supergame_motion_replay)$'
+```
+
+Both replays use NTSC fast boot. Movie rows and successful runner frame
+calls start at 1 and include the partial first frame. The runner submits
+each row before its matching call.
+
+| Fixture and input | First observation | Input one frame later |
+| --- | --- | --- |
+| Owned `controller-motion.a78`, P2 driving-controller fire on row 3, zero rotation on both ports | CPU reads D7 clear at INPT5 in frame 3, master tick 240561 | Frame 4, tick 357749 |
+| [SuperGame Motion](#gameplay-replay), P1 Right on rows 20–28 | Destination square in output frame 20, held through output 34 | Output frame 21, held through output 34 |
+
+The diagnostic scans complete [CPU traces](runner.md#output) at `$000D`.
+The absolute master tick uses the fast-boot emulation clock. The trace
+also gives position within the current scan. The SuperGame test checks
+the initial and destination image hashes on every output from frame 19
+through 34. Neutral input produces neither effect. Released ProSystem
+corroborated the SuperGame movement and its persistence. The first
+output frame and guest-read tick are Muhtari measurements.
+
+Both effects occur on the call that submits the input. Physical controller,
+host scheduling and display latency are outside the measurement scope.
+These results give no reason to investigate a core delay in either scene.
+
 ## Owned rows
 
 | Id | Title | Board | Region | Peripherals | Predicate kind | Status |

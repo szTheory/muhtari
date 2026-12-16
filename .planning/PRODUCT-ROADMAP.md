@@ -240,13 +240,13 @@ retains its boot evidence and its player-action NO-GO.
 
 ## Immediate — v20.0 Input-response baseline and delivery feedback
 
-The owner selected **v20.0 Input-response baseline**. After the routine tune-up,
-measure when one owned diagnostic first reads scripted input and when
-SuperGame Motion first shows the qualified move. Use paired neutral controls
-and the existing timing and replay tools. This gives homebrew developers and
-host integrators a reference for locating delay. A repeatable baseline and a
-decision grounded in that result are the deliverables. A timing change needs
-independent evidence of an avoidable core delay and a separate scope decision.
+**v20.0 Input-response baseline** is locally verified. The diagnostic first
+reads the selected button press in frame 3, and SuperGame Motion shows the
+qualified move in output frame 20. Native and Wasm agree, neutral input
+omits both effects, and moving submission by one frame moves each
+observation by one frame. Both effects occur on their submission call.
+Reopen timing only if an independent reference establishes an avoidable
+delay. Main CI and Release evaluation remain the delivery gate.
 The strongest alternative is qualifying one reversible host-managed RAM cheat
 on an owned fixture. It has a direct practice use, but its address mapping and
 lifecycle still need qualification.

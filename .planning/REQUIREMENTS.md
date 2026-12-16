@@ -23,7 +23,7 @@ across platforms, from a small MIT-licensed C library hosts can embed.
 - [x] **INPUTLAT-02**: For the qualified NTSC SuperGame Motion replay, identify
   the first output frame that shows the selected movement. Use the known
   visual effect and keep input submission and output frame numbering explicit.
-- [ ] **INPUTLAT-03**: Repeat both measurements with identical results and
+- [x] **INPUTLAT-03**: Repeat both measurements with identical results and
   compare their portable observations in native and Wasm. Neutral input
   must omit the selected effect. A delayed input must shift its observation
   as predicted so the check can detect a frame-numbering error.
@@ -52,5 +52,5 @@ game or hardware compatibility claims require separate evidence and scope.
 | TUNE-19 | Phase 46 | Complete |
 | INPUTLAT-01 | Phase 46 | Complete |
 | INPUTLAT-02 | Phase 46 | Complete |
-| INPUTLAT-03 | Phase 47 | Pending |
-| INPUTLAT-04 | Phase 47 | Pending |
+| INPUTLAT-03 | Phase 47 | Complete |
+| INPUTLAT-04 | Phase 47 | Awaiting main delivery |
