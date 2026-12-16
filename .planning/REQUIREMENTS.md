@@ -52,5 +52,8 @@ retail-game claims and live host or device checks remain deferred.
 
 | Requirement | Phase | Status |
 | --- | --- | --- |
-
-Coverage will be recorded when phases are assigned.
+| TUNE-21 | Phase 50 | Pending |
+| RESET-01 | Phase 50 | Pending |
+| RESET-02 | Phase 51 | Pending |
+| RESET-03 | Phase 51 | Pending |
+| RESET-04 | Phase 51 | Pending |

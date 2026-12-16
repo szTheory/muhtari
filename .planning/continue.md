@@ -1,10 +1,22 @@
-# Current continuation — v21.0 delivered
+# Current continuation — v22.0 selected
+
+The owner selected a reversible practice reset in the first-party SuperGame
+Motion scene. Phase 50 reviews the maintenance evidence and qualifies the
+exact image and writable cartridge-RAM descriptor. Phase 51 depends on that
+route for behavioral acceptance. [Roadmap](ROADMAP.md) · [Requirements](REQUIREMENTS.md)
+
+Context can be cleared. Run `$gsd-discuss-phase 50` from the canonical root
+checkout. The agent owns receipt and fixture checks. Existing live host and
+remote stops apply.
+
+## Historical continuation — v21.0 delivered
 
 The standard BOMB MAN 7800 replay and fixed-call snapshot continuation passed. Main CI and Release evaluation passed on the reviewed merge tree.
 [Replay guide](../docs/bomb-man-replay.md) · [Audit](milestones/v21.0-MILESTONE-AUDIT.md)
 
-Context can be cleared. Run `$gsd-new-milestone` when ready to select a successor. The [recommendation](research/next-milestone/2026-12-15-v21.0-successor-review.md) is to qualify one reversible practice reset. The agent owns the independent
-[scheduled Nightly review](https://github.com/szTheory/muhtari/actions/runs/49717229759).
+The [successor review](research/next-milestone/2026-12-15-v21.0-successor-review.md)
+records the scope choice and the passing calibrated
+[scheduled Nightly](https://github.com/szTheory/muhtari/actions/runs/49717229759).
 
 ## Historical continuation — v15.0 selection
 
