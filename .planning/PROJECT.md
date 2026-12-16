@@ -40,6 +40,21 @@ and [archived phase records](milestones/v12.0-phases/) retain the acceptance
 evidence. The earlier [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md) and
 [phase records](milestones/v11.0-phases/) remain available.
 
+## Current Milestone: v21.0 Atari 7800 play-session qualification
+
+**Goal:** Give players and integrators reproducible evidence of one meaningful
+solo Atari 7800 play sequence using a creator-distributed title.
+
+- Start with the standard BOMB MAN 7800 v1.0 release. Identify the exact
+  image and supported profile and qualify one gameplay outcome against an
+  independent reference.
+- Use the runner to reproduce the effect with an omission control. Compare
+  resumed and uninterrupted play where continuation is feasible.
+- Publish the tested conditions or the smallest concrete blocker. Keep
+  game and capture bytes local.
+
+[Requirements](REQUIREMENTS.md) · [Rolling roadmap](PRODUCT-ROADMAP.md)
+
 ## Completed Milestone: v20.0 Input-response baseline
 
 The owned NTSC diagnostic first reads the selected input in frame 3 at
@@ -458,8 +473,8 @@ Next separate command: $gsd-ship 11; milestone audit/archive follows shipping.
 
 ### Active
 
-- [Input-response baseline requirements](REQUIREMENTS.md) cover the tune-up,
-  measurement, validation, and delivery.
+- [Play-session requirements](REQUIREMENTS.md) cover the tune-up, candidate
+  qualification, replay, continuation, and scoped publication.
 
 The nine unmet v3.0 requirements remain deferred with their original evidence and
 stops; see the [v3.0 audit](milestones/v3.0-MILESTONE-AUDIT.md).
@@ -619,4 +634,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-15 at v20.0 closeout*
+*Last updated: 2026-12-15 at v21.0 kickoff*

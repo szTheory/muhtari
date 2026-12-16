@@ -1,13 +1,11 @@
-# Current continuation — v20.0 delivered
+# Current continuation — v21.0 milestone initialized
 
-The diagnostic and replay measurements passed native and Wasm CI, and
-the exact merged source passed main CI and Release evaluation. The
-milestone is archived. [Audit](milestones/v20.0-MILESTONE-AUDIT.md) · [Delivery](milestones/v20.0-phases/47-verify-and-deliver-the-input-response-baseline/47-DELIVERY.md)
-
-Context can be cleared. Run `$gsd-new-milestone` when ready to choose a
-successor. The [recommendation](research/next-milestone/2026-12-15-v20.0-successor-review.md) is to qualify one reversible
-host-managed practice edit. The agent owns the independent scheduled
-Nightly follow-up.
+The owner selected one BOMB MAN 7800 solo play sequence, starting with the
+standard creator release, plus a continuation check where feasible. Game and
+capture bytes stay local. The [requirements](REQUIREMENTS.md) and
+[two-phase roadmap](ROADMAP.md) are approved. Context can be cleared. Run
+`$gsd-discuss-phase 48` to discuss reference and fixture qualification.
+The agent owns the independent scheduled Nightly follow-up.
 
 ## Historical continuation — v15.0 selection
 
