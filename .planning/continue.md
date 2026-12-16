@@ -1,4 +1,15 @@
-# Current continuation — v23.0 delivered
+# Current continuation — v24.0 roadmap initialized
+
+The owner selected one Choplifter! (NTSC) rescue on the pinned linear
+cartridge. Phase 54 establishes the exact image, profile and independent
+rescue with an input omission control. Phase 55 compares Muhtari and
+records the result or blocker. The rescue is pending qualification.
+[Roadmap](ROADMAP.md) · [Requirements](REQUIREMENTS.md)
+
+Context can be cleared. Run `$gsd-discuss-phase 54`. The agent handles
+baseline checks. Keep existing live-host and manual remote stops in force.
+
+## Historical continuation — v23.0 delivered
 
 Both phases and all requirements passed. The existing comparison stays in
 place after publisher lifecycle and attestation accounted for about 49% of
@@ -6,9 +17,8 @@ the Windows ARM64 independent-base step. Main CI and Release evaluation
 passed on the reviewed merge tree.
 [Decision](milestones/v23.0-phases/53-verify-and-deliver-the-cost-decision/53-DECISION.md) · [Delivery](milestones/v23.0-phases/53-verify-and-deliver-the-cost-decision/53-DELIVERY.md) · [Audit](milestones/v23.0-MILESTONE-AUDIT.md)
 
-Context can be cleared. Run `$gsd-new-milestone` to select a successor when
-ready. The agent owns receipt and workspace reconciliation. The exact
-existing live-host and manual remote stops carry forward.
+The v24.0 successor review reconciled the receipts and workspace before
+selection. [Review](research/next-milestone/2026-12-16-v23.0-successor-review.md)
 
 ## Historical continuation — v22.0 delivered
 
