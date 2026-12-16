@@ -15,7 +15,7 @@ Keep the required jobs, coverage and current budgets. Read-only
 | [Property calibration dispatch](https://github.com/szTheory/muhtari/actions/runs/49471579094) | `410e9d7a` | Property completed in 18m53s, behind a 32m28s equality job. Report passed. |
 
 There were no cancellations in the reviewed delivery runs. Prior full
-[v19.0 receipts](../../milestones/v19.0-phases/45-automate-and-deliver-the-qualified-supergame-replay/45-DELIVERY.md)
+[v19.0 receipts](../../v19.0-phases/45-automate-and-deliver-the-qualified-supergame-replay/45-DELIVERY.md)
 also place Windows ARM64 on the critical path. Archive runs exercise the
 light path, so their durations cannot establish an improvement to full CI.
 The first calibrated scheduled Nightly is pending and remains a follow-up.
@@ -57,6 +57,6 @@ exited 0. Frame 19 matches the known initial square, and **frame 20**
 matches the destination. Every output through frame 34 keeps that
 destination hash. Row 20 submitted Right before the output-20 call.
 
-The [independent ProSystem observation](../../milestones/v19.0-phases/44-tune-up-and-supergame-gameplay-qualification/44-MOTION-QUALIFICATION.md)
+The [independent ProSystem observation](../../v19.0-phases/44-tune-up-and-supergame-gameplay-qualification/44-MOTION-QUALIFICATION.md)
 supports the direction and persistence of the movement. This runner trace and
 hash sweep establish the two precise Muhtari timings.

@@ -2,9 +2,12 @@
 gsd_state_version: "1.0"
 milestone: v20.0
 milestone_name: Input-response baseline
-status: waiting_for_delivery
-last_updated: "2026-12-16T00:24:01.529Z"
+status: complete
+stopped_at: v20.0 delivered and archived.
+last_updated: "2026-12-16T02:23:28.079Z"
 last_activity: 2026-12-15
+last_activity_desc: Milestone v20.0 completed and archived
+state_head: daf9d149133c0fb3c237946f9a27372c0fc5f9f6
 progress:
   total_phases: 2
   completed_phases: 2
@@ -16,18 +19,16 @@ progress:
 # Project State
 
 ## Project Reference
-See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v19.0 archive](milestones/v19.0-ROADMAP.md).
+See [PROJECT.md](PROJECT.md), the [roadmap](ROADMAP.md), the [rolling product roadmap](PRODUCT-ROADMAP.md), and the [v20.0 archive](milestones/v20.0-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** v20.0 Input-response baseline. See the [successor review](research/next-milestone/2026-12-15-v19.0-successor-review.md).
+**Current focus:** v20.0 delivered and archived. No successor milestone selected.
 
 ## Current Position
 
-Phase: 47 of 47 (Verify and deliver the input-response baseline)
-Plan: 47-01 locally verified
-Status: Awaiting main CI and Release evaluation
-Last activity: 2026-12-15 — measured the guest read and first moved output
-
-Progress: [##########] 100% locally verified
+Phase: Milestone v20.0 complete
+Plan: 47-01
+Status: Delivered and archived
+Last activity: 2026-12-15 — Milestone v20.0 completed and archived
 
 
 ## Performance Metrics
@@ -145,10 +146,11 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 ## Session Continuity
 
 Last session: 2026-12-15
-Stopped at: Phase 47 local verification passed.
+Stopped at: v20.0 delivered and archived.
 Resume file: [Continuation](continue.md)
 
 ## Operator Next Steps
 
-- Finish Phase 47 delivery, then audit and archive v20.0.
-- The agent owns follow-up checks for the first calibrated scheduled Nightly.
+- Context can be cleared. Review the [successor recommendation](research/next-milestone/2026-12-15-v20.0-successor-review.md)
+  and run `$gsd-new-milestone` when ready to select scope.
+- The agent owns the independent scheduled Nightly property review.

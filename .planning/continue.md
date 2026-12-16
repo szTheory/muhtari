@@ -1,10 +1,13 @@
-# Current continuation — v20.0 awaiting delivery
+# Current continuation — v20.0 delivered
 
-Both input-response observations repeat on native and WASI, and their
-neutral and delayed controls pass. [Verification](phases/47-verify-and-deliver-the-input-response-baseline/47-VERIFICATION.md)
-Delivery requires the merged source's main CI and Release evaluation.
-Once both pass, audit and archive v20.0. The agent owns that work and the
-independent scheduled Nightly follow-up.
+The diagnostic and replay measurements passed native and Wasm CI, and
+the exact merged source passed main CI and Release evaluation. The
+milestone is archived. [Audit](milestones/v20.0-MILESTONE-AUDIT.md) · [Delivery](milestones/v20.0-phases/47-verify-and-deliver-the-input-response-baseline/47-DELIVERY.md)
+
+Context can be cleared. Run `$gsd-new-milestone` when ready to choose a
+successor. The [recommendation](research/next-milestone/2026-12-15-v20.0-successor-review.md) is to qualify one reversible
+host-managed practice edit. The agent owns the independent scheduled
+Nightly follow-up.
 
 ## Historical continuation — v15.0 selection
 

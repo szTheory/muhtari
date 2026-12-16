@@ -2,7 +2,7 @@
 phase: 47-verify-and-deliver-the-input-response-baseline
 status: passed
 local_checks: passed
-delivery: pending
+delivery: passed
 ---
 
 # Phase 47 verification
@@ -27,10 +27,15 @@ JUnit receipt without rerunning the suite.
 exited 0. The package inventory check confirmed the expected release tests ran.
 
 The test scripts reject the disposable omitted pressing, wrong tick, and
-late movement controls. The generated [compatibility guide](../../../docs/compatibility.md#input-response-baseline)
+late movement controls. The generated [compatibility guide](../../../../docs/compatibility.md#input-response-baseline)
 documents reproduction and evidence limits. Both effects occur on the
 submission call. There is no evidence warranting a timing change or a
 separately scoped timing investigation.
 
-Local verification is the PR gate. Main CI and Release evaluation are
-still required for INPUTLAT-04 and milestone acceptance.
+Main CI and Release evaluation passed on the merged tree.
+[Hosted delivery and timing evidence](47-DELIVERY.md)
+
+| Requirement | Plan | Status | Evidence |
+| --- | --- | --- | --- |
+| INPUTLAT-03 | 47-01 | Passed | Native and WASI repeat, neutral and delayed controls |
+| INPUTLAT-04 | 47-01 | Passed | [Reproduction guide](../../../../docs/compatibility.md#input-response-baseline) and [merged tree receipts](47-DELIVERY.md) |

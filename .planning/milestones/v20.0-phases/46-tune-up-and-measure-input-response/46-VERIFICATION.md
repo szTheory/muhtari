@@ -15,3 +15,9 @@ outputs and remain at the destination through release. Repeatability and
 shift controls are Phase 47 acceptance work.
 
 [Commands and exact observations](46-MEASUREMENTS.md)
+
+| Requirement | Plan | Status | Evidence |
+| --- | --- | --- | --- |
+| TUNE-19 | 46-01 | Passed | [Source-specific tune-up](46-MEASUREMENTS.md#maintenance-decision) |
+| INPUTLAT-01 | 46-01 | Passed | [Complete CPU bus trace](46-MEASUREMENTS.md#guest-input-read) |
+| INPUTLAT-02 | 46-01 | Passed | [Qualified image hash sweep](46-MEASUREMENTS.md#first-visible-movement) |
