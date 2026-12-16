@@ -2,6 +2,7 @@
 
 ## Milestones
 
+- [ ] **v23.0 — Windows ARM64 CI cost attribution** — phases 52–53. [Requirements](REQUIREMENTS.md)
 - [x] **v22.0 — Practice-reset qualification** — phases 50–51; delivered 2026-12-16. [Audit](milestones/v22.0-MILESTONE-AUDIT.md) · [Archive](milestones/v22.0-ROADMAP.md) · [Requirements](milestones/v22.0-REQUIREMENTS.md)
 - [x] **v21.0 — Atari 7800 play-session qualification** — phases 48–49; delivered 2026-12-15. [Audit](milestones/v21.0-MILESTONE-AUDIT.md) · [Archive](milestones/v21.0-ROADMAP.md) · [Requirements](milestones/v21.0-REQUIREMENTS.md)
 - [x] **v20.0 — Input-response baseline** — phases 46–47; delivered 2026-12-15. [Audit](milestones/v20.0-MILESTONE-AUDIT.md) · [Archive](milestones/v20.0-ROADMAP.md) · [Requirements](milestones/v20.0-REQUIREMENTS.md)
@@ -24,6 +25,46 @@
 - [x] **v3.0 — Playstead-ready play and states** — closed with nine requirements deferred. [Audit](milestones/v3.0-MILESTONE-AUDIT.md) · [Archive](milestones/v3.0-ROADMAP.md)
 - [x] **v2.0 — The whole library** — shipped. [Archive](milestones/v2.0-ROADMAP.md)
 - [x] **v1.0 — 7800 games play with sound in RetroArch** — shipped. [Archive](milestones/v1.0-ROADMAP.md)
+
+## v23.0 — Windows ARM64 CI cost attribution
+
+Use the [successor evidence](research/next-milestone/2026-12-16-v22.0-successor-review.md)
+and the previous publisher-control measurements to identify one recurring
+cost and test whether equivalent work can complete sooner.
+
+## Phases
+
+- [ ] **Phase 52: Tune-up and attribute independent-base cost** - Review the delivery baseline and isolate one recurring cost or identify the missing measurement.
+- [ ] **Phase 53: Verify and deliver the cost decision** - Verify one equivalent improvement or publish the evidence for retaining the check.
+
+## Phase Details
+
+### Phase 52: Tune-up and attribute independent-base cost
+
+**Goal**: Attribute a recurring part of Windows ARM64 feedback time using completed receipts.
+**Depends on**: Nothing
+**Requirements**: TUNE-22, CICOST-01
+**Success Criteria**:
+
+1. CI, Release and Nightly receipts identify their relevant source, critical path,
+   wait and cancellations. The tune-up names a concrete maintenance action or
+   records why current evidence supports retaining the workflow.
+2. Comparable base runs identify a named command or test group and its observed
+   share of time, or the report identifies the first missing measurement.
+   Earlier publisher findings and runner variation are accounted for.
+
+### Phase 53: Verify and deliver the cost decision
+
+**Goal**: Deliver a measured decision maintainers can reproduce.
+**Depends on**: Phase 52
+**Requirements**: CICOST-02, CICOST-03
+**Success Criteria**:
+
+1. The evidence supports retaining the check, or one change shows repeatable
+   savings under comparable conditions and equivalent source, inventory,
+   artifact and fault checks.
+2. Main CI and Release evaluation are verified on delivery, and the receipt
+   gives the evidence needed to revisit the decision.
 
 ## Completed phases
 

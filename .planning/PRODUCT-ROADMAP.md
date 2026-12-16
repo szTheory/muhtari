@@ -276,7 +276,7 @@ libretro module. Native CI exercises the fixture identity, the writable
 cartridge-RAM descriptor, omission and both save/load directions.
 [Reproduction](../docs/libretro.md#headless-practice-reset) · [Audit](milestones/v22.0-MILESTONE-AUDIT.md)
 
-## Immediate — attribute one repeatable Windows ARM64 CI cost
+## Immediate — v23.0 Windows ARM64 CI cost attribution
 
 Use the existing comparable delivery receipts to quantify one part of the
 independent-base path by command or test group. Preserve exact-source
@@ -291,7 +291,7 @@ The strongest product alternative is to qualify one named frontend's
 practice-reset route when its integrator can provide concrete use and
 address-route evidence. Promote a player or developer issue ahead of either
 option if a reproducible save, input or compatibility regression appears.
-Keep successor scope open. [Successor review](research/next-milestone/2026-12-16-v22.0-successor-review.md)
+The owner selected cost attribution for v23.0. [Successor review](research/next-milestone/2026-12-16-v22.0-successor-review.md)
 
 ## Near — make compatibility evidence and existing tools useful to consumers
 
@@ -516,6 +516,7 @@ See the [current successor review](research/next-milestone/2026-12-14-v13.0-succ
 | 2026-12-16 | Selected v22.0 practice reset | The first-party scene and existing libretro descriptor make a bounded offline qualification possible. Windows ARM64 CI profiling remains conditional on a specific measurable cost. |
 | 2026-12-16 | Delivered v22.0 and refreshed the successor choice | The headless practice reset and state checks passed. Recommend one bounded Windows ARM64 timing investigation. A named frontend route is the strongest product alternative when there is an integrator need and exact address evidence. |
 
+| 2026-12-16 | Selected v23.0 Windows ARM64 CI cost attribution | Reviewed v22.0 closeout and worktree state before opening the successor. Use existing measurements to narrow one cost and require repeatable savings and equivalent checks for any change. |
 
 ## Debt and triggers
 

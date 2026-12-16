@@ -1,13 +1,25 @@
-# Current continuation — v22.0 delivered
+# Current continuation — v23.0 selected
+
+v23.0 attributes one recurring Windows ARM64 independent-base CI cost.
+Phase 52 reviews existing receipts and accounts for the earlier publisher
+profile. Phase 53 verifies an equivalent improvement or documents why the
+current check should be retained. [Roadmap](ROADMAP.md) · [Requirements](REQUIREMENTS.md)
+
+v22.0 is shipped and archived. The [workspace reconciliation](research/next-milestone/2026-12-16-v22.0-successor-review.md#workspace-reconciliation-before-selection)
+records the local config edit, historical worktrees and prior stops.
+
+Context can be cleared. Run `$gsd-discuss-phase 52` from the canonical root.
+The agent owns CI and Nightly receipt checks.
+
+## Historical continuation — v22.0 delivered
 
 The headless host verifies a reversible practice reset in first-party
 SuperGame Motion through the writable cartridge-RAM descriptor. Main CI
 and Release evaluation passed on the reviewed merge tree.
 [Reproduction](../docs/libretro.md#headless-practice-reset) · [Audit](milestones/v22.0-MILESTONE-AUDIT.md)
 
-Context can be cleared. Run `$gsd-new-milestone` when ready to select a
-successor. The [recommendation](research/next-milestone/2026-12-16-v22.0-successor-review.md)
-starts with measured Windows ARM64 work. Existing live host and remote stops apply.
+The [successor review](research/next-milestone/2026-12-16-v22.0-successor-review.md)
+records the Windows ARM64 recommendation. Existing live host and remote stops apply.
 
 ## Historical continuation — v21.0 delivered
 
