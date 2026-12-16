@@ -1,13 +1,10 @@
 ---
 gsd_state_version: "1.0"
-milestone: v24.0
-milestone_name: Choplifter NTSC rescue qualification
-status: complete
-stopped_at: v24.0 delivered and archived.
-last_updated: "2026-12-16T21:33:41.480Z"
+milestone: v25.0
+milestone_name: Choplifter NTSC timing and landing diagnosis
+status: verifying
+last_updated: "2026-12-16T21:46:12.300Z"
 last_activity: 2026-12-16
-last_activity_desc: Milestone v24.0 completed and archived
-state_head: a84d228b84d122cfd31a7481850dd77d7ff19f96
 progress:
   total_phases: 2
   completed_phases: 2
@@ -19,16 +16,16 @@ progress:
 # Project State
 
 ## Project Reference
-See [PROJECT.md](PROJECT.md), the [v24.0 audit](milestones/v24.0-MILESTONE-AUDIT.md), [archived requirements](milestones/v24.0-REQUIREMENTS.md), and the [rolling product roadmap](PRODUCT-ROADMAP.md).
+See [PROJECT.md](PROJECT.md), the [v25.0 requirements](REQUIREMENTS.md), the [v24.0 audit](milestones/v24.0-MILESTONE-AUDIT.md), and the [rolling product roadmap](PRODUCT-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** v24.0 delivered and archived. Successor selection is open.
+**Current focus:** v25.0 delivery and exact-source main receipts.
 
 ## Current Position
 
-Phase: Milestone v24.0 complete
-Plan: —
-Status: Delivered and archived
-Last activity: 2026-12-16 — Milestone v24.0 completed and archived
+Phase: 57 (Diagnose the rescue divergence and deliver the result)
+Plan: 57-01 complete
+Status: Local verification passed. Main CI and Release evaluation pending.
+Last activity: 2026-12-16 — verified startup alignment and landing controls
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
@@ -43,6 +40,7 @@ The plan durations below are GSD elapsed time, not only test-run time. The local
 
 ## Accumulated Context
 ### Decisions
+- [v25.0]: The owner selected the timing and landing diagnosis. Test whether startup alignment explains later differences. A measured inconclusive result is valid. Any proposed core correction needs an independent hardware-backed timing invariant and a repeatable owned regression test.
 - [v24.0]: The owner selected one Choplifter! (NTSC) rescue on the pinned linear cartridge. Use the released headless reference and an omission control to establish the result before comparing Muhtari. Keep commercial game and capture bytes local.
 - [v23.0]: The owner selected Windows ARM64 CI cost attribution. Reuse completed receipts and keep the existing check when measured savings and equivalent coverage cannot be established. Reconcile unfinished work before each successor milestone.
 - [v22.0]: The owner selected one reversible practice reset in first-party SuperGame Motion through the loaded libretro module's existing RAM descriptors. Use the previous qualification and focused local checks. RetroArch remains unqualified pending its own address-route evidence. Compatibility changes or live host checks require separate scope.
@@ -149,9 +147,10 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 ## Session Continuity
 
 Last session: 2026-12-16
-Stopped at: v24.0 delivered and archived.
+Stopped at: both v25.0 phases verified locally.
 Resume file: [Continuation](continue.md)
 
 ## Operator Next Steps
 
-- Start successor discussion with `$gsd-new-milestone`. See the [saved recommendation](research/next-milestone/2026-12-16-v24.0-successor-review.md).
+- Run `$gsd-ship 57` in the canonical checkout if delivery has not started.
+  The agent owns hosted receipt checks. Existing host and manual remote stops apply.

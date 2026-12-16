@@ -1,13 +1,25 @@
-# Current continuation — v24.0 delivered
+# Current continuation — v25.0 delivery
+
+Both phases passed local verification. Aligning Muhtari startup by two
+calls leaves the pickup and touchdown differences. On the original
+schedule, ending the final Right press eight calls sooner credits three
+rescues. The matched omission credits zero.
+[Guide](../docs/choplifter-rescue.md) · [Roadmap](ROADMAP.md)
+
+Resume with `$gsd-autonomous` to reconcile the delivery PR or ship from
+the canonical checkout, verify exact-source main CI and Release
+evaluation, and archive the milestone. Existing live host and manual
+remote stops apply.
+
+## Historical continuation — v24.0 delivered
 
 The Choplifter! NTSC rescue comparison is published and archived. The
 reference credits five rescues and Muhtari credits zero on the same
 route. Both matched controls stay airborne and uncredited.
 [Guide](../docs/choplifter-rescue.md) · [Audit](milestones/v24.0-MILESTONE-AUDIT.md)
 
-Context can be cleared. Run `$gsd-new-milestone` to review the [suggested
-diagnosis and strongest alternative](research/next-milestone/2026-12-16-v24.0-successor-review.md). The agent owns receipt and
-checkout reconciliation. Existing host and manual remote stops carry forward.
+The [successor review](research/next-milestone/2026-12-16-v24.0-successor-review.md)
+records the scope choice and the delivery and workspace reconciliation.
 
 ## Historical continuation — v23.0 delivered
 
