@@ -183,6 +183,13 @@ if(TARGET muhtari_libretro)
       ${PROJECT_SOURCE_DIR}/tests/diag/battery.a78
       ${PROJECT_SOURCE_DIR}/tests/diag/linear16.a78
     LABELS libretro portable TIMEOUT 10)
+  # A lost cartridge RAM mapping or an incomplete state restore breaks the visible reset.
+  muhtari_add_test(NAME libretro.host.practice_reset
+    COMMAND muhtari-test-libretro-host $<TARGET_FILE:muhtari_libretro> practice_reset
+      ${PROJECT_BINARY_DIR}/built/supergame-motion/supergame-motion.a78
+      ${PROJECT_SOURCE_DIR}/tests/diag/linear16.a78
+    LABELS libretro portable TIMEOUT 5)
+  set_tests_properties(libretro.host.practice_reset PROPERTIES FIXTURES_REQUIRED built_supergame_motion)
   # Fault prevented: the core RetroArch loads shows a frame, timing or
   # geometry other than the library's, or needs content to start.
   muhtari_add_test(NAME libretro.host.xrgb8888

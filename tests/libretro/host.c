@@ -2019,13 +2019,11 @@ typedef struct want_span {
         {0x0480u, 0x0500u, RIOT, 0u, 0u}, {0x1800u, 0x2800u, RAM, 0u, RETRO_MEMDESC_SYSTEM_RAM},   \
         {0x2800u, 0x3000u, RAM, 0x0800u, 0u}
 
-/* The byte the map gives for CPU address addr, or NULL; *flags gets its
-   descriptor's flags. Exactly one descriptor must cover each address. */
-static const uint8_t *resolve(uint32_t addr, uint64_t *flags)
+/* Find the unique descriptor covering a byte in this contiguous map. */
+static const struct retro_memory_descriptor *descriptor_at(uint32_t addr)
 {
     const struct retro_memory_descriptor *hit = NULL;
     unsigned i, n = 0;
-    *flags = 0u;
     for (i = 0; i < memory_map->num_descriptors; i++) {
         const struct retro_memory_descriptor *d = &memory_map->descriptors[i];
         if (addr >= d->start && addr - d->start < d->len) {
@@ -2038,8 +2036,136 @@ static const uint8_t *resolve(uint32_t addr, uint64_t *flags)
         check_failures++;
         return NULL;
     }
-    *flags = hit->flags;
-    return hit->ptr != NULL ? (const uint8_t *)hit->ptr + hit->offset + (addr - hit->start) : NULL;
+    return hit;
+}
+
+static const uint8_t *resolve(uint32_t addr, uint64_t *flags)
+{
+    const struct retro_memory_descriptor *hit = descriptor_at(addr);
+    *flags = hit != NULL ? hit->flags : 0u;
+    if (hit == NULL || hit->ptr == NULL)
+        return NULL;
+    return (const uint8_t *)hit->ptr + hit->offset + (addr - hit->start);
+}
+
+static uint8_t *practice_position(void)
+{
+    CHECK(memory_map != NULL && memory_map->descriptors != NULL);
+    if (memory_map == NULL || memory_map->descriptors == NULL)
+        return NULL;
+    const struct retro_memory_descriptor *d = descriptor_at(0x4000u);
+    if (d == NULL || d->ptr == NULL || d->start != 0x4000u || d->len != 0x4000u ||
+        d->offset != 0u || d->select != 0u || d->disconnect != 0u || d->flags != 0u) {
+        fprintf(stderr, "SuperGame Motion needs writable cartridge RAM at CPU $4000\n");
+        check_failures++;
+        return NULL;
+    }
+    return d->ptr;
+}
+
+static bool practice_pixels(unsigned left)
+{
+    /* The scene draws one 8x8 square and a black background. */
+    for (unsigned y = 0u; y < 242u; y++) {
+        for (unsigned x = 0u; x < W; x++) {
+            uint32_t pixel;
+            memcpy(&pixel, frame + (y * W + x) * sizeof pixel, sizeof pixel);
+            bool foreground = x >= left && x < left + 8u && y >= 82u && y < 90u;
+            if (((pixel & 0xFFFFFFu) != 0u) != foreground)
+                return false;
+        }
+    }
+    return true;
+}
+
+static void check_practice_position(unsigned position, unsigned left)
+{
+    video_calls = video_null = 0;
+    p_run();
+    CHECK_EQ_U64(video_calls, 1u);
+    CHECK_EQ_U64(video_null, 0u);
+    CHECK_EQ_U64(pixel_format, RETRO_PIXEL_FORMAT_XRGB8888);
+    CHECK_EQ_U64(video_width, W);
+    CHECK_EQ_U64(video_height, 242u);
+    CHECK(video_pitch >= (size_t)W * 4u);
+    CHECK(practice_pixels(left));
+    const uint8_t *byte = practice_position();
+    if (byte != NULL)
+        CHECK_EQ_U64(*byte, position);
+}
+
+static void practice_edit_and_restore(void)
+{
+    uint8_t *position = practice_position();
+    size_t bytes = p_serialize_size();
+    CHECK(bytes > 0u && bytes <= TEST_STATE_MAX_BYTES);
+    if (position == NULL || bytes == 0u || bytes > TEST_STATE_MAX_BYTES)
+        return;
+    uint8_t *right_state = malloc(bytes * 2u);
+    CHECK(right_state != NULL);
+    if (right_state == NULL)
+        return;
+    uint8_t *left_state = right_state + bytes;
+    uint8_t previous = *position;
+    bool saved_right = p_serialize(right_state, bytes);
+    CHECK(saved_right);
+
+    *position = 32u;
+    check_practice_position(32u, 64u);
+    check_practice_position(32u, 64u);
+    bool saved_left = p_serialize(left_state, bytes);
+    CHECK(saved_left);
+
+    position = practice_position();
+    if (position != NULL) {
+        *position = previous;
+        check_practice_position(96u, 192u);
+    }
+    if (saved_left && saved_right) {
+        CHECK(p_unserialize(left_state, bytes));
+        check_practice_position(32u, 64u);
+        CHECK(p_unserialize(right_state, bytes));
+        check_practice_position(96u, 192u);
+    }
+    free(right_state);
+}
+
+static bool run_practice_reset(int slot)
+{
+    static const char expected[] =
+        "3ca708bbb9768e67ec8d00007845e16070fecfe16eaccae64f544f5f4301e773";
+    muhtari__sha256 sha;
+    uint8_t digest[32];
+    char hex[65];
+    muhtari__sha256_init(&sha);
+    muhtari__sha256_update(&sha, files[slot], file_sizes[slot]);
+    muhtari__sha256_final(&sha, digest);
+    muhtari__sha256_hex(digest, hex);
+    if (strcmp(hex, expected) != 0)
+        return false;
+
+    memory_map = NULL;
+    start(slot);
+    run_frames(18u);
+    check_practice_position(32u, 64u);
+    unsigned right_queries = pad_queries[0][RETRO_DEVICE_ID_JOYPAD_RIGHT];
+    pad[0] = (uint16_t)(1u << RETRO_DEVICE_ID_JOYPAD_RIGHT);
+    check_practice_position(96u, 192u);
+    CHECK(pad_queries[0][RETRO_DEVICE_ID_JOYPAD_RIGHT] > right_queries);
+    pad[0] = 0u;
+    check_practice_position(96u, 192u);
+    check_practice_position(96u, 192u);
+    practice_edit_and_restore();
+    stop();
+    return true;
+}
+
+static void case_practice_reset(void)
+{
+    CHECK(!run_practice_reset(1));
+    CHECK(memory_map == NULL && video_calls == 0);
+    CHECK(run_practice_reset(0));
+    CHECK(run_practice_reset(0));
 }
 
 /* Checks every descriptor's shape and every address of the CPU bus against
@@ -3590,6 +3716,7 @@ int main(int argc, char **argv)
         {"reset", case_reset, 1},
         {"options", case_options, 1},
         {"memory_map", case_memory_map, 3},
+        {"practice_reset", case_practice_reset, 2},
         {"souper_trace", case_souper_trace, 1},
         {"battery", case_battery, 0},
         {"battery_order", case_battery_order, 0},

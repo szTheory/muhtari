@@ -349,6 +349,32 @@ empty while PCM sample count and bytes are still compared. These checks
 establish selected board semantics and partial descriptor visibility, not
 retail playability or complete achievement support.
 
+## Headless practice reset
+
+The native test host exercises a one-time position reset in the first-party
+SuperGame Motion scene. With the [test prerequisites](testing.md) installed,
+run from the source checkout:
+
+```sh
+cmake --preset ci
+cmake --build --preset ci
+ctest --test-dir build/ci --output-on-failure -R '^libretro\.host\.practice_reset$'
+```
+
+CTest generates the A78 from the [scene source](../tests/runner/supergame-motion.s)
+and [NTSC SuperGame configuration](../tests/runner/supergame-motion.cfg), then
+loads the built libretro module. The host requires the A78 SHA-256
+`3ca708bbb9768e67ec8d00007845e16070fecfe16eaccae64f544f5f4301e773`
+and uses the writable cartridge-RAM descriptor in
+[`SET_MEMORY_MAPS`](#achievements) to reach CPU `$4000`. P1 Right moves the
+square to position 96. After release, it stays there until the host writes 32.
+Undo restores 96, and loading each of the two saved states restores its
+position and picture. The host repeats the sequence with fresh content and
+refuses a different A78 before loading it for this check.
+
+This recipe exercises Muhtari's native test host. RetroArch and other
+frontends need their own address-route qualification for this position byte.
+
 ## Portable Emscripten bundle
 
 The architecture-independent libretro ZIP accompanies the native release archives. Its

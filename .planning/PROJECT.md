@@ -40,6 +40,15 @@ and [archived phase records](milestones/v12.0-phases/) retain the acceptance
 evidence. The earlier [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md) and
 [phase records](milestones/v11.0-phases/) remain available.
 
+## Current Milestone: v22.0 Practice-reset qualification
+
+**Goal:** Qualify a reversible practice-position reset for a headless host
+using the loaded Muhtari libretro core and first-party SuperGame Motion.
+
+- Confirm the exact fixture and writable cartridge-RAM route for its position byte.
+- Verify the visible reset, omission, wrong-image refusal, undo and save/load.
+- Publish the reproduction and tested host scope, or document the blocker.
+
 ## Completed Milestone: v21.0 Atari 7800 play-session qualification
 
 A scripted bomb placement in BOMB MAN 7800 v1.0 repeats on the runner and a released ProSystem core. Omitting the press leaves the starting tile empty after P1 walks right. A snapshot at call 280 resumes through call 315 with matching pictures and final canonical state in both branches. The result covers one local NTSC fast-boot sequence.
@@ -463,8 +472,8 @@ Next separate command: $gsd-ship 11; milestone audit/archive follows shipping.
 
 ### Active
 
-- [Play-session requirements](REQUIREMENTS.md) cover the tune-up, candidate
-  qualification, replay, continuation, and scoped publication.
+- [Practice-reset requirements](REQUIREMENTS.md) cover the tune-up, fixture
+  and descriptor qualification, controlled reset and undo, state, and delivery.
 
 The nine unmet v3.0 requirements remain deferred with their original evidence and
 stops; see the [v3.0 audit](milestones/v3.0-MILESTONE-AUDIT.md).
@@ -624,4 +633,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-15 at v21.0 kickoff*
+*Last updated: 2026-12-16 at v22.0 kickoff*

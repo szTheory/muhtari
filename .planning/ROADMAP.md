@@ -2,6 +2,7 @@
 
 ## Milestones
 
+- [ ] **v22.0 — Practice-reset qualification** — phases 50–51. [Requirements](REQUIREMENTS.md)
 - [x] **v21.0 — Atari 7800 play-session qualification** — phases 48–49; delivered 2026-12-15. [Audit](milestones/v21.0-MILESTONE-AUDIT.md) · [Archive](milestones/v21.0-ROADMAP.md) · [Requirements](milestones/v21.0-REQUIREMENTS.md)
 - [x] **v20.0 — Input-response baseline** — phases 46–47; delivered 2026-12-15. [Audit](milestones/v20.0-MILESTONE-AUDIT.md) · [Archive](milestones/v20.0-ROADMAP.md) · [Requirements](milestones/v20.0-REQUIREMENTS.md)
 - [x] **v19.0 — SuperGame gameplay qualification** — phases 44–45; delivered 2026-12-15. [Audit](milestones/v19.0-MILESTONE-AUDIT.md) · [Archive](milestones/v19.0-ROADMAP.md) · [Requirements](milestones/v19.0-REQUIREMENTS.md)
@@ -23,6 +24,78 @@
 - [x] **v3.0 — Playstead-ready play and states** — closed with nine requirements deferred. [Audit](milestones/v3.0-MILESTONE-AUDIT.md) · [Archive](milestones/v3.0-ROADMAP.md)
 - [x] **v2.0 — The whole library** — shipped. [Archive](milestones/v2.0-ROADMAP.md)
 - [x] **v1.0 — 7800 games play with sound in RetroArch** — shipped. [Archive](milestones/v1.0-ROADMAP.md)
+
+## v22.0 — Practice-reset qualification
+
+Qualify one reversible position reset in the generated first-party
+SuperGame Motion scene using an offline host that loads Muhtari's
+libretro core. The reset depends on qualifying the existing writable
+cartridge-RAM descriptor for CPU `$4000`. A blocked route produces a
+report identifying the missing prerequisite and the evidence needed
+to resume. [Successor review](research/next-milestone/2026-12-15-v21.0-successor-review.md)
+
+## Phases
+
+- [x] **Phase 50: Tune-up and qualify the practice-reset route** - Review the maintenance baseline and establish the exact image, movement and writable cartridge-RAM route. (completed 2026-12-16)
+- [x] **Phase 51: Verify and deliver the practice reset** - Reproduce the reset, controls and continuation through the qualified route, or publish the specific blocker. (completed 2026-12-16)
+
+## Phase Details
+
+### Phase 50: Tune-up and qualify the practice-reset route
+
+**Goal**: A host integrator can identify the exact scene and determine
+whether the loaded core exposes its position byte through the existing
+writable cartridge-RAM descriptor.
+**Depends on**: Nothing
+**Requirements**: TUNE-21, RESET-01
+**Success Criteria**:
+
+1. A maintainer can trace the largest measured bottleneck and any supported
+   maintenance action to recent exact-source CI and Release receipts and the
+   calibrated scheduled Nightly. The disposition preserves required coverage
+   and fault rejection and cites comparable evidence for any test-limit change.
+2. An integrator can identify the exact generated SuperGame Motion image
+   and configuration and reproduce the square moving from 32 to 96 after
+   P1 Right.
+3. An offline host can resolve CPU `$4000` to a writable cartridge-RAM
+   descriptor from the loaded core and confirm the byte matches the scene's
+   position. If qualification fails, the integrator can identify the first
+   blocking prerequisite and the evidence needed to proceed.
+
+**Plans**: TBD
+
+### Phase 51: Verify and deliver the practice reset
+
+**Goal**: An integrator can reproduce a reversible position reset in the
+qualified scene with a built core and offline host, or locate the exact
+prerequisite blocking qualification.
+**Depends on**: Phase 50
+**Requirements**: RESET-02, RESET-03, RESET-04
+**Success Criteria**:
+
+1. On the qualified image and route, one write of 32 returns the square
+   from 96 to 32. Omitting the write leaves the square at 96, and the
+   harness refuses a different image before writing.
+2. Undo restores the square to 96. Saving and loading positions 32 and 96
+   reproduces each visible result without reapplying the edit, and repeated
+   runs agree.
+3. An integrator can reproduce the result with a built core and generated
+   fixture and identify the tested host scope. A regression test for the
+   qualified result runs through the ordinary CI workflow.
+4. If qualification fails, the delivery report identifies the first
+   blocker and the evidence needed to resume. The practice-reset
+   behavior remains unverified.
+5. The delivery record for either outcome shows passing required main CI
+   and Release evaluation on the delivered source.
+
+**Plans**: TBD
+
+## Progress
+
+| Phase | Plans complete | Status | Completed |
+| --- | --- | --- | --- |
+| 50. Tune-up and qualify the practice-reset route | 0/0 | Complete    | 2026-12-16 |
+| 51. Verify and deliver the practice reset | 0/0 | Complete    | 2026-12-16 |
 
 ## Completed phases
 

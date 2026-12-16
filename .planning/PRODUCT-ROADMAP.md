@@ -2,7 +2,7 @@
 title: "Product roadmap (rolling)"
 summary: "Completed / Immediate / Next / Mid / Long direction for muhtari with evidence and promotion triggers."
 read_when: "At every new-milestone and complete-milestone step, and when a finding changes priorities."
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # Product roadmap (rolling)
@@ -268,17 +268,22 @@ integrator brings a reproducible problem.
 [Consumer evidence](research/next-milestone/CONSUMERS.md) ·
 [First-use review](research/next-milestone/2026-11-19-first-use-readiness-review.md)
 
-## Immediate — qualify one reversible practice reset
+## Immediate — v22.0 Practice-reset qualification
 
-Recommend using the first-party SuperGame Motion scene to qualify a reversible
-edit of the cartridge-RAM position from 96 to 32. Prove the loaded libretro
-module’s descriptor route, omission, wrong-image refusal, undo and save/load.
-A named frontend needs independent address-route evidence.
+The owner selected the first-party SuperGame Motion scene to qualify a
+reversible edit of the cartridge-RAM position from 96 to 32. Phase 50
+qualifies the loaded libretro module’s descriptor route. Phase 51 verifies
+the reset, omission, wrong-image refusal, undo and save/load when the route
+qualifies. A host integrator can use the result to evaluate a practice reset
+without restarting the session. A named frontend needs independent
+address-route evidence. [Execution roadmap](ROADMAP.md#v220--practice-reset-qualification)
 
 The strongest maintenance alternative is one measured Windows ARM64
 independent-base cost, with equivalent evidence and fault rejection. Keep the
-scheduled Nightly review independent. Promote another local play sequence
-when a consumer supplies a specific title, profile and desired outcome.
+scheduled Nightly review independent. The first scheduled property job under
+the calibrated cap passed, and the report passed after the equality job.
+Promote another local play sequence when a consumer supplies a specific title,
+profile and desired outcome.
 [Successor review](research/next-milestone/2026-12-15-v21.0-successor-review.md)
 
 ## Near — make compatibility evidence and existing tools useful to consumers
@@ -500,6 +505,8 @@ See the [current successor review](research/next-milestone/2026-12-14-v13.0-succ
 
 | 2026-11-10 | Completed the offline v4.0 core slice; retain ship and real-browser work as distinct next decisions | All five scoped requirements and integration flows passed locally; measured SDK results are explicitly headless and emulated. |
 | 2026-12-15 | Delivered v21.0 and ranked the next candidates | One local play sequence and continuation passed. Recommend a reversible practice reset with the first-party scene. Windows ARM64 independent-base work is the strongest maintenance alternative if comparable timing isolates removable cost. |
+| 2026-12-15 | Rechecked priorities at the next milestone boundary | Archive CI and Release evaluation passed. The calibrated scheduled Nightly passed, and current sibling work supplied no Atari 7800 address-route evidence. Keep the practice-reset recommendation pending owner selection. |
+| 2026-12-16 | Selected v22.0 practice reset | The first-party scene and existing libretro descriptor make a bounded offline qualification possible. Windows ARM64 CI profiling remains conditional on a specific measurable cost. |
 
 
 ## Debt and triggers

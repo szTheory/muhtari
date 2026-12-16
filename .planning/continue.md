@@ -1,10 +1,21 @@
-# Current continuation — v21.0 delivered
+# Current continuation — v22.0 delivery
+
+Both phases passed local verification. The headless host verifies a reversible
+practice reset in first-party SuperGame Motion through the writable cartridge-
+RAM descriptor. Normal hosted delivery remains the next gate.
+[Roadmap](ROADMAP.md) · [Requirements](REQUIREMENTS.md)
+
+The agent owns delivery, main CI and Release receipts, and milestone closeout.
+Existing live host and remote stops apply.
+
+## Historical continuation — v21.0 delivered
 
 The standard BOMB MAN 7800 replay and fixed-call snapshot continuation passed. Main CI and Release evaluation passed on the reviewed merge tree.
 [Replay guide](../docs/bomb-man-replay.md) · [Audit](milestones/v21.0-MILESTONE-AUDIT.md)
 
-Context can be cleared. Run `$gsd-new-milestone` when ready to select a successor. The [recommendation](research/next-milestone/2026-12-15-v21.0-successor-review.md) is to qualify one reversible practice reset. The agent owns the independent
-[scheduled Nightly review](https://github.com/szTheory/muhtari/actions/runs/49717229759).
+The [successor review](research/next-milestone/2026-12-15-v21.0-successor-review.md)
+records the scope choice and the passing calibrated
+[scheduled Nightly](https://github.com/szTheory/muhtari/actions/runs/49717229759).
 
 ## Historical continuation — v15.0 selection
 
