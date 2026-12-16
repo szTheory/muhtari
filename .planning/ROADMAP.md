@@ -32,8 +32,8 @@ reproduces. Review calibrated Nightly evidence independently when available.
 
 ## Phases
 
-- [ ] **Phase 48: Tune-up and qualify a reference play session** - Establish the baseline, exact image and independent gameplay expectation.
-- [ ] **Phase 49: Verify replay, continuation and delivery** - Reproduce the qualified gameplay behavior and publish its scope or the specific blocker.
+- [x] **Phase 48: Tune-up and qualify a reference play session** - Establish the baseline, exact image and independent gameplay expectation. (completed 2026-12-15)
+- [x] **Phase 49: Verify replay, continuation and delivery** - Reproduce the qualified gameplay behavior and publish its scope or the specific blocker. (completed 2026-12-15)
 
 ## Phase Details
 
@@ -71,8 +71,8 @@ compatibility result with their own exact image.
 
 | Phase | Plans complete | Status | Completed |
 | --- | --- | --- | --- |
-| 48. Tune-up and qualify a reference play session | 0/TBD | Not started | - |
-| 49. Verify replay, continuation and delivery | 0/TBD | Not started | - |
+| 48. Tune-up and qualify a reference play session | 1/1 | Complete | 2026-12-15 |
+| 49. Verify replay, continuation and delivery | 1/1 | Complete | 2026-12-15 |
 
 ## Completed phases
 

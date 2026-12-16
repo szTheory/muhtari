@@ -1,11 +1,9 @@
-# Current continuation — v21.0 milestone initialized
+# Current continuation — v21.0 delivery
 
-The owner selected one BOMB MAN 7800 solo play sequence, starting with the
-standard creator release, plus a continuation check where feasible. Game and
-capture bytes stay local. The [requirements](REQUIREMENTS.md) and
-[two-phase roadmap](ROADMAP.md) are approved. Context can be cleared. Run
-`$gsd-discuss-phase 48` to discuss reference and fixture qualification.
-The agent owns the independent scheduled Nightly follow-up.
+The standard BOMB MAN 7800 v1.0 replay and the fixed-call snapshot
+continuation passed locally. The agent owns shipping and the exact-source
+main CI and Release checks before closeout. The first calibrated scheduled
+Nightly remains an independent follow-up.
 
 ## Historical continuation — v15.0 selection
 

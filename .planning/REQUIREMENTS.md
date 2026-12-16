@@ -9,27 +9,27 @@ across platforms, from a small MIT-licensed C library hosts can embed.
 
 ### Milestone tune-up
 
-- [ ] **TUNE-20**: Review exact-source delivery, CI timing and relevant
+- [x] **TUNE-20**: Review exact-source delivery, CI timing and relevant
   quality risks. Record the maintenance decision and review the calibrated
   scheduled Nightly independently when it runs. Preserve required coverage
   and limits pending comparable evidence.
 
 ### Play session
 
-- [ ] **SESSION-01**: An integrator can identify the creator's standard
+- [x] **SESSION-01**: An integrator can identify the creator's standard
   BOMB MAN 7800 v1.0 A78 by hash and reproduce the tested board, boot,
   region, and control settings using a lawfully obtained local copy.
   Record the blocking prerequisite if the exact image or profile cannot
   be qualified.
-- [ ] **SESSION-02**: A developer can reproduce one bounded solo gameplay
+- [x] **SESSION-02**: A developer can reproduce one bounded solo gameplay
   event beyond setup with a repeatable input sequence and a versioned
   independent reference observation. Record where qualification stops if
   a repeatable reference observation is unavailable.
-- [ ] **SESSION-03**: A developer can reproduce the qualified outcome
+- [x] **SESSION-03**: A developer can reproduce the qualified outcome
   through the runner on repeat and verify that an input omission control
   distinguishes the selected action. For a discrepancy, record the first
   observable divergence and smallest reproducible case.
-- [ ] **SESSION-04**: An integrator can compare uninterrupted play with
+- [x] **SESSION-04**: An integrator can compare uninterrupted play with
   runner snapshot save/load at a fixed call, including the observable
   suffix after reload. Record the concrete reason if continuation cannot
   be assessed for the selected sequence.
@@ -54,9 +54,9 @@ hosted CI for this qualification. Existing live host and remote stops apply.
 
 | Requirement | Phase | Status |
 | --- | --- | --- |
-| TUNE-20 | Phase 48 | Pending |
-| SESSION-01 | Phase 48 | Pending |
-| SESSION-02 | Phase 48 | Pending |
-| SESSION-03 | Phase 49 | Pending |
-| SESSION-04 | Phase 49 | Pending |
-| SESSION-05 | Phase 49 | Pending |
+| TUNE-20 | Phase 48 | Complete |
+| SESSION-01 | Phase 48 | Complete |
+| SESSION-02 | Phase 48 | Complete |
+| SESSION-03 | Phase 49 | Complete |
+| SESSION-04 | Phase 49 | Complete |
+| SESSION-05 | Phase 49 | Awaiting main CI and Release |
