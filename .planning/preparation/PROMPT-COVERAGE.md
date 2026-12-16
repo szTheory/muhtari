@@ -2,7 +2,7 @@
 title: "Prompt coverage: every owner ask and where it lives"
 summary: "Maps the owner's asks to the file section, rule, seed or milestone that carries each one, with its status and what remains."
 read_when: "At kickoff review and at every milestone close; also before calling an owner ask done, deferred or out of scope."
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # Prompt coverage
@@ -109,6 +109,7 @@ at the root; LESSONS, PRODUCT-ROADMAP, SEED-NNN under `.planning/`. "v1.0 ph2" =
 | 72 | Keep cheat interoperability, lower input latency, and other practical quality improvements visible as future milestones | PRODUCT-ROADMAP; HOSTS 2–3; v20.0 and v22.0 archives | Partial | v20.0 delivered an input-response baseline. v22.0 verified a reversible offline practice reset through the existing libretro memory map. Timing changes and named frontend cheat support need their own evidence. |
 | 71 | Follow the recommended successor scope and prepare this milestone for an explicit `$gsd-autonomous` run; provide the exact post-context command | AGENTS owner direction; INTENT; PRODUCT-ROADMAP; v12.0 scope review and roadmap | Documented | Added 2026-11-19. The command is provided after v12.0 requirements and phases are committed; autonomous execution remains the owner's next invocation. |
 | 72 | Keep sequential GSD work in the canonical root checkout; close milestones with main current and clean, reconciling and removing temporary worktrees before handoff | AGENTS owner direction; INTENT; v12.0 root reconciliation | Documented | Added 2026-11-19 after the owner identified repeated worktree handoff confusion. Root now contains the v12 scope on its milestone branch; the duplicate v12 checkout was removed. |
+| 73 | Reconcile dirty work and finish authorized outstanding work before starting a successor | AGENTS owner direction; v23.0 workspace reconciliation | Documented | The v22.0 archive and hosted receipts were verified before opening v23.0. Local settings and historical evidence retain their documented dispositions. |
 
 Totals: Documented 66, Partial 3, Later 3, Inapplicable 0.
 

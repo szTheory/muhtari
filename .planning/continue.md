@@ -1,13 +1,23 @@
-# Current continuation — v22.0 delivered
+# Current continuation — v23.0 delivery
+
+Phase 52 attributed about 49% of the Windows ARM64 independent-base
+comparison to publisher rehearsal lifecycle and attestation.
+[Attribution](phases/52-tune-up-and-attribute-independent-base-cost/52-ATTRIBUTION.md)
+
+Phase 53 verified the decision to retain the check and its local gate.
+The agent owns pull request, exact-source main CI and Release evaluation,
+then milestone audit and archive. Resume with `$gsd-autonomous`.
+[Decision](phases/53-verify-and-deliver-the-cost-decision/53-DECISION.md)
+
+## Historical continuation — v22.0 delivered
 
 The headless host verifies a reversible practice reset in first-party
 SuperGame Motion through the writable cartridge-RAM descriptor. Main CI
 and Release evaluation passed on the reviewed merge tree.
 [Reproduction](../docs/libretro.md#headless-practice-reset) · [Audit](milestones/v22.0-MILESTONE-AUDIT.md)
 
-Context can be cleared. Run `$gsd-new-milestone` when ready to select a
-successor. The [recommendation](research/next-milestone/2026-12-16-v22.0-successor-review.md)
-starts with measured Windows ARM64 work. Existing live host and remote stops apply.
+The [successor review](research/next-milestone/2026-12-16-v22.0-successor-review.md)
+records the Windows ARM64 recommendation. Existing live host and remote stops apply.
 
 ## Historical continuation — v21.0 delivered
 

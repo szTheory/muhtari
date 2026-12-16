@@ -1,35 +1,37 @@
 ---
 gsd_state_version: "1.0"
-milestone: v22.0
-milestone_name: Practice-reset qualification
-status: complete
-stopped_at: v22.0 delivered and archived.
-last_updated: "2026-12-16T07:09:20.705Z"
+milestone: v23.0
+milestone_name: Windows ARM64 CI cost attribution
+current_phase: 53
+current_phase_name: Verify and deliver the cost decision
+status: verifying
+stopped_at: Phase 53 local work complete, awaiting hosted delivery
+last_updated: "2026-12-16T16:28:13.658Z"
 last_activity: 2026-12-16
-last_activity_desc: Milestone v22.0 completed and archived
-state_head: 3a9b46d4f60d9a641391b21e39125719bf0b4823
+last_activity_desc: Phase 53 local work complete
+state_head: ba87cc03db05272fc724403751415e57e97efcbf
 progress:
   total_phases: 2
   completed_phases: 2
   total_plans: 2
   completed_plans: 2
   percent: 100
-current_phase: 51
 ---
 
 # Project State
 
 ## Project Reference
-See [PROJECT.md](PROJECT.md), the [v22.0 archive](milestones/v22.0-ROADMAP.md), [archived requirements](milestones/v22.0-REQUIREMENTS.md), and the [rolling product roadmap](PRODUCT-ROADMAP.md).
+See [PROJECT.md](PROJECT.md), the [active roadmap](ROADMAP.md), [requirements](REQUIREMENTS.md), and the [rolling product roadmap](PRODUCT-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** v22.0 delivered and archived. Successor selection is open.
+**Current focus:** Phase 53 — Deliver the Windows ARM64 CI cost decision.
 
 ## Current Position
 
-Phase: Milestone v22.0 complete
-Plan: —
-Status: Delivered and archived
-Last activity: 2026-12-16 — Milestone v22.0 completed and archived
+Phase: 53 of 53 (Verify and deliver the cost decision)
+Plan: 53-01
+Status: Awaiting hosted delivery
+Last activity: 2026-12-16 — Phase 53 local work complete
+
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
@@ -44,6 +46,7 @@ The plan durations below are GSD elapsed time, not only test-run time. The local
 
 ## Accumulated Context
 ### Decisions
+- [v23.0]: The owner selected Windows ARM64 CI cost attribution. Reuse completed receipts and keep the existing check when measured savings and equivalent coverage cannot be established. Reconcile unfinished work before each successor milestone.
 - [v22.0]: The owner selected one reversible practice reset in first-party SuperGame Motion through the loaded libretro module's existing RAM descriptors. Use the previous qualification and focused local checks. RetroArch remains unqualified pending its own address-route evidence. Compatibility changes or live host checks require separate scope.
 - [v21.0]: The owner selected one BOMB MAN 7800 solo sequence and a runner continuation comparison where feasible. Game and capture bytes stay local. A blocked qualification records the exact missing evidence.
 - [v20.0]: The owner selected a bounded input-response baseline using one owned diagnostic and the qualified SuperGame Motion action. Use neutral and delayed inputs to verify the measurement. Core timing changes require a separate decision supported by independent evidence.
@@ -148,9 +151,9 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 ## Session Continuity
 
 Last session: 2026-12-16
-Stopped at: v22.0 delivered and archived.
+Stopped at: Phase 53 local work complete, awaiting hosted delivery
 Resume file: [Continuation](continue.md)
 
 ## Operator Next Steps
 
-- Context can be cleared. Run `$gsd-new-milestone` when ready to select a successor.
+- Resume with `$gsd-autonomous` for hosted delivery, audit and archive.
