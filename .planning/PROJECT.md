@@ -40,6 +40,19 @@ and [archived phase records](milestones/v12.0-phases/) retain the acceptance
 evidence. The earlier [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md) and
 [phase records](milestones/v11.0-phases/) remain available.
 
+## Current Milestone: v24.0 Choplifter NTSC rescue qualification
+
+**Goal:** Establish whether Muhtari can reproduce one independently observed
+Choplifter! (NTSC) rescue in which a hostage returns to base.
+
+**Target features:**
+- Verify the exact lawful local image, boot and input profile, and a released
+  reference binary. Establish a repeatable rescue with an input omission control.
+- Replay the qualified inputs through the pinned Muhtari runner and document
+  the result or the first observable blocker in the compatibility guide.
+
+[Scope and baseline](research/next-milestone/2026-12-16-v23.0-successor-review.md)
+
 ## Completed Milestone: v23.0 Windows ARM64 CI cost attribution
 
 Rehearsal lifecycle and attestation took about 49% of the full independent-base
@@ -483,7 +496,7 @@ Next separate command: $gsd-ship 11; milestone audit/archive follows shipping.
 
 ### Active
 
-See the [v23.0 requirements](REQUIREMENTS.md) for the selected maintenance scope.
+See the [v24.0 requirements](REQUIREMENTS.md) for the selected rescue qualification.
 
 The nine unmet v3.0 requirements remain deferred with their original evidence and
 stops; see the [v3.0 audit](milestones/v3.0-MILESTONE-AUDIT.md).
@@ -643,4 +656,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-16 after v23.0 selection*
+*Last updated: 2026-12-16 after v24.0 selection*

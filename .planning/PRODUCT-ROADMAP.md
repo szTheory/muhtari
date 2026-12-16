@@ -285,24 +285,29 @@ identifies a specific shared operation that can change with equivalent
 source, inventory, artifact and fault evidence.
 [Decision](milestones/v23.0-phases/53-verify-and-deliver-the-cost-decision/53-DECISION.md) · [Audit](milestones/v23.0-MILESTONE-AUDIT.md)
 
-## Immediate — qualify a demonstrated consumer need
+## Immediate — v24.0 Choplifter NTSC rescue qualification
+
+Selected one local play session on the exact pinned linear cartridge. The
+previously played dump matches the compatibility ledger, whose current
+predicate checks boot. Use a released reference emulator to establish a
+repeatable rescue and an omission control before applying the same input
+to Muhtari. Record the result and its conditions. Keep game and capture bytes
+local. [Successor review](research/next-milestone/2026-12-16-v23.0-successor-review.md)
 
 Prioritize a reproducible save, input or compatibility regression if one
-appears. The strongest scoped integration candidate is a practice reset in
-one named frontend once an integrator supplies the use case and exact
-address-route evidence. The v22.0 headless test provides a known positive
-control. Use the Windows ARM64 per-case timing trigger above before
-opening another comparable maintenance change.
+appears. The strongest integration alternative is a practice reset in one
+named frontend when its integrator can supply the use case and exact address
+route. The v22.0 headless test supplies a positive control. Further Windows
+ARM64 changes depend on the per-case timing trigger above.
 
 ## Near — make compatibility evidence and existing tools useful to consumers
 
-- **Help players choose games with known behavior.** Once the first play
-  session yields a repeatable method, propose a small named set selected for
-  actual player or host need and distinct board, region or controller
-  coverage. Publish tested sessions and conditions through the existing
-  compatibility docs. Stop expanding when another title repeats the same
-  evidence without answering a consumer question. The untested ledger is an
-  inventory rather than a work queue.
+- **Help players choose games with known behavior.** BOMB MAN 7800 supplied
+  the first repeatable SuperGame session. Test whether the same method works
+  on the selected linear cartridge before selecting another title. Use the
+  existing compatibility docs for scoped results and conditions. Select
+  later titles for a player or host need and distinct board, region or
+  controller coverage.
   [Title ledger](../docs/compatibility.md)
 - **Help homebrew developers report and reproduce a failure.** Try a short
   probe → movie → trace recipe on the first unexplained stall, visual
@@ -518,6 +523,8 @@ See the [current successor review](research/next-milestone/2026-12-14-v13.0-succ
 | 2026-12-16 | Delivered v22.0 and refreshed the successor choice | The headless practice reset and state checks passed. Recommend one bounded Windows ARM64 timing investigation. A named frontend route is the strongest product alternative when there is an integrator need and exact address evidence. |
 
 | 2026-12-16 | Selected v23.0 Windows ARM64 CI cost attribution | Reviewed v22.0 closeout and worktree state before opening the successor. Use existing measurements to narrow one cost and require repeatable savings and equivalent checks for any change. |
+| 2026-12-16 | Reconciled v23.0 and recommended a Choplifter! rescue qualification | Delivery and archive passed. The previously played NTSC dump matches the pinned linear cartridge and the ledger currently checks only boot. Keep the frontend practice reset conditional on route evidence. |
+| 2026-12-16 | Selected v24.0 Choplifter NTSC rescue qualification | Establish one reference rescue with an omission control, then compare Muhtari and publish the bounded result or blocker. |
 
 ## Debt and triggers
 
