@@ -285,21 +285,24 @@ identifies a specific shared operation that can change with equivalent
 source, inventory, artifact and fault evidence.
 [Decision](milestones/v23.0-phases/53-verify-and-deliver-the-cost-decision/53-DECISION.md) · [Audit](milestones/v23.0-MILESTONE-AUDIT.md)
 
-## Immediate — v24.0 Choplifter NTSC rescue qualification
+## Completed — v24.0 Choplifter NTSC rescue qualification
 
-The exact local NTSC linear cartridge now has a repeatable ProSystem
-rescue and matched omission. The same inputs pick up four in Muhtari but
-credit zero, with a shorter reproducer for the earlier playfield timing
-difference. Deliver the [comparison](../docs/choplifter-rescue.md) with
-the boot ledger unchanged. A separate accuracy investigation is justified
-by the reproduced outcome. Establish where timing or position diverges
-before selecting a correction.
+The released reference credited five rescues on the pinned linear NTSC
+image. Muhtari boarded four and credited none. Both omission cases held
+altitude and stayed uncredited. The one-tap reproducer isolates an earlier
+playfield transition difference. The ledger keeps the boot predicate.
+[Guide](../docs/choplifter-rescue.md) · [Audit](milestones/v24.0-MILESTONE-AUDIT.md)
 
-Prioritize a reproducible save, input or compatibility regression if one
-appears. The strongest integration alternative is a practice reset in one
-named frontend when its integrator can supply the use case and exact address
-route. The v22.0 headless test supplies a positive control. Further Windows
-ARM64 changes depend on the per-case timing trigger above.
+## Immediate — decide the next qualified outcome
+
+Recommend a bounded Choplifter timing and landing diagnosis. Anchor the
+comparison at startup, pickup and approach to distinguish a timing
+offset from trajectory drift before proposing a correction. The strongest
+alternative is practice reset in a named frontend once its integrator can
+supply the use case and the address route. The v22.0 headless test is a
+positive control for that alternative. Further Windows ARM64 changes
+depend on the per-case measurement trigger above.
+[Successor evidence](research/next-milestone/2026-12-16-v24.0-successor-review.md)
 
 ## Near — make compatibility evidence and existing tools useful to consumers
 

@@ -1294,3 +1294,49 @@ both passed. Preserve the response contradiction and the separate evidence
 from each gate. A job status anomaly alone provides no reason to alter the
 audit or rerun a successful workflow.
 [Delivery receipt](milestones/v23.0-phases/53-verify-and-deliver-the-cost-decision/53-DELIVERY.md)
+
+## Byte-specific publisher controls need byte-stable fixtures (2026-12-16)
+
+The [v24.0 initial main CI](https://github.com/szTheory/muhtari/actions/runs/49878633150/job/153708114714)
+failed in the Windows ARM64 publisher control before quality collection.
+A copied synthetic ZIP was unchanged after the attempted mutation. A
+local no-op write injected into the former pipeline reproduced its
+failure message. Directly writing the original prefix and complemented
+final byte preserves file size and avoids that failure mode. The
+platform cause of the original unchanged write was not established.
+
+The [first correction](https://github.com/szTheory/muhtari/actions/runs/49882546597)
+exposed another fixture fault. CMake writes text files in text mode, so
+a fixture with a newline can acquire a CR byte before LF on Windows. The
+expected corrupted fixture had no newline and therefore no CR. A local
+CRLF fault control failed at the exact-byte assertion. Removing the
+newline from the fixture made the expectation platform-independent.
+Run `cmake -DROOT=ROOT -DWORK=CANONICAL_TEMP -P tests/policy/publish.cmake`
+before submitting changes to the publisher control. It passed on macOS,
+and an injected extra prefix byte exercised the new failure. The
+[corrected PR candidate suites](https://github.com/szTheory/muhtari/actions/runs/49884910558)
+passed the publisher control on both Windows architectures. A local run
+with the default LF fixture did not screen for the Windows CRLF case.
+[CMake text-mode implementation](https://github.com/Kitware/CMake/blob/v4.2.3/Source/cmFileCommand.cxx#L113-L134)
+
+OpenGSD 1.24.0 distinguishes an on-disk verification verdict from the
+roadmap's progress-row status. A checked phase with status text
+`Verified` left `roadmap_record` false. Changing the progress rows to
+`Complete` and rechecking the report made them true. Query
+`roadmap.analyze` for both checklist and progress-row completion before
+the first shipping push. Recheck verification after the last summary or
+source edit. The late metadata change caused a second CI run and
+duplicated the advisory Nightly work.
+[Superseded run](https://github.com/szTheory/muhtari/actions/runs/49869204101)
+
+The corrective Release run's first job started 15m29s after creation,
+behind the predecessor's equality job. The previous candidate's Windows
+jobs had already failed. The same corrective head also ran the native
+matrix in standalone CI. A future optimization can measure deduplicating
+exact-head build setup or shortening the wait behind a terminal
+prerequisite failure. Keep every artifact origin, source SHA, inventory,
+equality result, attestation and cleanup verdict equivalent before
+changing the workflow. Neither this queue sample nor overlapping jobs
+alone establish an equivalent replacement.
+[Earlier rehearsal](https://github.com/szTheory/muhtari/actions/runs/49882546597) ·
+[Current rehearsal](https://github.com/szTheory/muhtari/actions/runs/49884910714)
