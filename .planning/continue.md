@@ -1,13 +1,12 @@
-# Current continuation — v20.0 ready for Phase 46
+# Current continuation — v20.0 input-response verification
 
-The owner approved v20.0 Input-response baseline and its two-phase roadmap.
-Phase 46 starts with the tune-up and measures input in the owned diagnostic
-and qualified SuperGame Motion replay. [Requirements](REQUIREMENTS.md) ·
-[Roadmap](ROADMAP.md)
+Phase 46 established both emulated observations. The owned diagnostic reads
+P2 fire in frame 3 at master tick 240561, and SuperGame Motion first shows
+the qualified movement in output 20 after submission on row 20.
+[Measurements](phases/46-tune-up-and-measure-input-response/46-MEASUREMENTS.md)
 
-Context can be cleared. Run `$gsd-discuss-phase 46` in the canonical
-checkout. The agent owns follow-up review of the first calibrated scheduled
-Nightly.
+Resume Phase 47 with `$gsd-autonomous` in the canonical checkout. The agent
+owns follow-up review of the first calibrated scheduled Nightly.
 
 ## Historical continuation — v15.0 selection
 

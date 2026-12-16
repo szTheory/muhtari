@@ -31,7 +31,7 @@ Nightly independently as it arrives.
 
 ## Phases
 
-- [ ] **Phase 46: Tune-up and measure input response** - Establish the maintenance baseline and measure the two emulated input observations.
+- [x] **Phase 46: Tune-up and measure input response** - Establish the maintenance baseline and measure the two emulated input observations.
 - [ ] **Phase 47: Verify and deliver the input-response baseline** - Prove the controls and repeatability, document the findings, and verify main delivery.
 
 ## Phase Details
@@ -69,7 +69,7 @@ two observations and judge whether to pursue a core timing investigation.
 
 | Phase | Plans complete | Status | Completed |
 | --- | --- | --- | --- |
-| 46. Tune-up and measure input response | 0/0 | Not started | — |
+| 46. Tune-up and measure input response | 1/1 | Complete | 2026-12-15 |
 | 47. Verify and deliver the input-response baseline | 0/0 | Not started | — |
 
 ## Completed phases

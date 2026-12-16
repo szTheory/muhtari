@@ -9,18 +9,18 @@ across platforms, from a small MIT-licensed C library hosts can embed.
 
 ### Milestone tune-up
 
-- [ ] **TUNE-19**: Review exact-source delivery, CI timing and the most relevant
+- [x] **TUNE-19**: Review exact-source delivery, CI timing and the most relevant
   quality risk. Record the narrow maintenance decision and its evidence.
   Review the calibrated scheduled Nightly when a result exists. Preserve
   required coverage and bounds unless comparable completed runs justify a change.
 
 ### Input-response baseline
 
-- [ ] **INPUTLAT-01**: With an owned NTSC diagnostic and a known input
+- [x] **INPUTLAT-01**: With an owned NTSC diagnostic and a known input
   submission point, identify the emulated frame and tick of the first guest
   read that observes the input. Record fixture identity, boot path, frame and
   tick origin, and how the read is identified.
-- [ ] **INPUTLAT-02**: For the qualified NTSC SuperGame Motion replay, identify
+- [x] **INPUTLAT-02**: For the qualified NTSC SuperGame Motion replay, identify
   the first output frame that shows the selected movement. Use the known
   visual effect and keep input submission and output frame numbering explicit.
 - [ ] **INPUTLAT-03**: Repeat both measurements with identical results and
@@ -49,8 +49,8 @@ game or hardware compatibility claims require separate evidence and scope.
 
 | Requirement | Phase | Status |
 | --- | --- | --- |
-| TUNE-19 | Phase 46 | Pending |
-| INPUTLAT-01 | Phase 46 | Pending |
-| INPUTLAT-02 | Phase 46 | Pending |
+| TUNE-19 | Phase 46 | Complete |
+| INPUTLAT-01 | Phase 46 | Complete |
+| INPUTLAT-02 | Phase 46 | Complete |
 | INPUTLAT-03 | Phase 47 | Pending |
 | INPUTLAT-04 | Phase 47 | Pending |
