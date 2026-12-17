@@ -38,7 +38,7 @@ verified and what evidence is missing.
 
 ## Phases
 
-- [ ] **Phase 58: Tune-up and compare titles** - Review applicable receipts, compare a few titles with the reference and select one case or none.
+- [x] **Phase 58: Tune-up and compare titles** - Review applicable receipts, compare a few titles with the reference and select one case or none. (completed 2026-12-16)
 - [ ] **Phase 59: Correct the qualified case and record the result** - Deliver a tested correction or a no-change result, and publish what was verified.
 
 ## Phase Details
@@ -67,7 +67,7 @@ the reference, and which one difference, if any, qualifies for correction.
    a source independent of both emulators can decide the right behavior. The
    ranking ends with one selected case or with none, and states why.
 
-**Plans**: 1/1 plans executed
+**Plans**: 1/1 plans complete
 
 Plans:
 - [x] 58-01-PLAN.md — Compare five titles with the reference, record receipts and select one case or none
@@ -97,7 +97,7 @@ accurate account of what was verified and what evidence is still missing.
 
 | Phase | Plans complete | Status | Completed |
 | --- | --- | --- | --- |
-| 58. Tune-up and compare titles | 0/TBD | In Progress | - |
+| 58. Tune-up and compare titles | 1/1 | Complete | 2026-12-16 |
 | 59. Correct the qualified case and record the result | 0/TBD | Not started | - |
 
 ## Completed phases
