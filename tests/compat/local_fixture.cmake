@@ -3,14 +3,15 @@
 #     -DBIOS=<openbios.bin> -DBUILT=<built dir> -DPROBE=<muhtari-test-images dir>
 #     -DWORK=<scratch dir> -DROOT=<source tree> [-DEMULATOR=<wrapper>]
 #     -P local_fixture.cmake
+# Every drive reaches the predicate through local_inject.cmake, which adds the
+# crashes and canned results no owned image produces.
 # Faults this prevents: a private run that counts a row present that is not,
-# or the reverse, that reports a refused image or a failing predicate as a
-# harness fault, that passes on a bad BIOS, a malformed predicate or an
-# unwritable output (beneath a file, holding a semicolon or naming a directory),
-# that treats a name CMake lists cannot carry as a file, that lets a relative
-# OUT, or one holding a semicolon, delete a directory it did not create, that
-# replaces a scratch tree it did not make, or that prints a path, a file name or
-# an image hash.
+# or the reverse, that stops at a file that crashes, hangs or fails to load
+# where it should record it and go on, that names the wrong reason, that
+# passes on a bad BIOS, a malformed predicate or an unwritable output (beneath
+# a file, holding a semicolon or naming a directory), that treats a name CMake
+# lists cannot carry as a file, or that prints a path, a file name or an image
+# hash.
 # The files are the test list's stripped sample (twice, with and without a
 # header, one under a name with balanced brackets), an image the list
 # identifies and the core refuses, a file above the image maximum, a text
@@ -24,7 +25,8 @@ foreach(var PREDICATE LOCAL BIOS BUILT PROBE WORK ROOT)
   endif()
 endforeach()
 get_filename_component(compat_dir ${LOCAL} DIRECTORY)
-
+set(wrapped ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_LIST_DIR}/local_inject.cmake --)
+set(ENV{MUHTARI_INJECT_EMULATOR} "${EMULATOR}")
 file(REMOVE_RECURSE ${WORK})
 file(MAKE_DIRECTORY ${WORK}/dir)
 file(SHA1 ${BUILT}/simple/simple.bas.bin simple_sha)
@@ -63,63 +65,121 @@ endif()
 file(WRITE ${WORK}/bios3 "abc")
 file(WRITE ${WORK}/afile "")
 
+
+# The rows' keys, as the program under test names the files.
+execute_process(COMMAND ${EMULATOR} ${PREDICATE} --identify ${BUILT}/simple/simple.bas.a78
+    ${PROBE}/mirrored-32k
+  OUTPUT_VARIABLE keys RESULT_VARIABLE keys_rc)
+string(STRIP "${keys}" keys)
+string(REGEX REPLACE "\r?\n" ";" keys "${keys}")
+list(LENGTH keys key_count)
+if(NOT keys_rc STREQUAL "0" OR NOT key_count EQUAL 2 OR "-" IN_LIST keys)
+  message(FATAL_ERROR "local fixture: the probe files are not identified")
+endif()
+list(GET keys 0 simple_key)
+list(GET keys 1 mirrored_key)
+
 # The committed simple row must never run here: a softlist run leaves every
 # id with a "/" alone.
 file(STRINGS ${ROOT}/tests/compat/ledger.csv ledger_header LIMIT_COUNT 1)
 file(STRINGS ${ROOT}/tests/compat/ledger.csv owned REGEX "^7800basic-0[.]41/simple,")
 
-# Writes the fixture ledger: the present row keyed to sha with predicate.
-function(write_ledger name sha predicate)
-  file(WRITE ${WORK}/${name}.csv "${ledger_header}\n${owned}\n"
-    "fixtureabsent,Fixture absent,-,-,-,-,linear,NTSC,-,boots@120,unknown,local,-,-,-,-\n"
-    "fixturepresent,Fixture present,${sha},-,-,-,linear,NTSC,-,${predicate},unknown,local,-,-,-,-\n")
+# Writes a fixture ledger of rows "id|sha|predicate" after the absent row.
+function(write_rows name)
+  set(text "${ledger_header}\n${owned}\n")
+  string(APPEND text
+    "fixtureabsent,Fixture absent,-,-,-,-,linear,NTSC,-,boots@120,unknown,local,-,-,-,-\n")
+  foreach(row IN LISTS ARGN)
+    string(REPLACE "|" ";" row "${row}")
+    list(GET row 0 id)
+    list(GET row 1 sha)
+    list(GET row 2 predicate)
+    string(APPEND text
+      "${id},Fixture,${sha},-,-,-,linear,NTSC,-,${predicate},unknown,local,-,-,-,-\n")
+  endforeach()
+  file(WRITE ${WORK}/${name}.csv "${text}")
 endfunction()
 
-# Runs the driver once, from WORK, on drive_dir (a case may set it); sets out
-# and rc in the caller.
-set(drive_dir ${WORK}/dir)
-function(drive name ledger bios outfile)
-  execute_process(COMMAND ${CMAKE_COMMAND} -DLEDGER=${WORK}/${ledger}.csv -DPREDICATE=${PREDICATE}
-      -DBIOS=${bios} "-DDIR=${drive_dir}" "-DOUT=${outfile}" -DROOT=${ROOT} "-DEMULATOR=${EMULATOR}"
-      -P ${LOCAL}
-    WORKING_DIRECTORY ${WORK}
-    OUTPUT_VARIABLE o ERROR_VARIABLE o RESULT_VARIABLE r)
-  # Nothing private reaches the log: no file name, no path, no image hash.
-  foreach(secret simple.bas not-a-cartridge gone.a78 alias.a78 locked.a78 "[!]"
-      ${WORK} ${PROBE} ${simple_sha} ${refused_sha})
-    string(FIND "${o}" "${secret}" at)
+# Nothing private may appear in the text: no file name, path or image hash.
+function(expect_private name text)
+  foreach(secret simple.bas not-a-cartridge mirrored-32k gone.a78 alias.a78 locked.a78 big.rom
+      notes.txt "[!]" ${WORK} ${PROBE} ${BUILT} ${simple_sha} ${refused_sha} ${simple_key}
+      ${mirrored_key})
+    string(FIND "${text}" "${secret}" at)
     if(NOT at EQUAL -1)
-      message(FATAL_ERROR "local fixture: ${name}: the output names a file, a path or a hash")
+      message(FATAL_ERROR "local fixture: ${name}: a file name, a path or a hash is shown")
     endif()
   endforeach()
-  # Every "local:" line is a counts line, the unread line or one of the named
-  # faults.
+endfunction()
+
+# Canned "ladder done", for drives that assert nothing about rungs.
+set(stub "--ladder|line|done|0")
+
+# Runs the driver once, from WORK, on drive_dir with the injection rules and,
+# when bound is set, that per-process bound; sets out, rc and csv in the
+# caller.
+set(drive_dir ${WORK}/dir)
+set(rules "${stub}")
+set(bound "")
+function(drive name ledger bios outfile)
+  set(ENV{MUHTARI_INJECT_RULES} "${rules}")
+  set(bound_arg "")
+  if(NOT bound STREQUAL "")
+    set(bound_arg -DBOUND=${bound})
+  endif()
+  execute_process(COMMAND ${CMAKE_COMMAND} -DLEDGER=${WORK}/${ledger}.csv -DPREDICATE=${PREDICATE}
+      -DBIOS=${bios} "-DDIR=${drive_dir}" "-DOUT=${outfile}" -DROOT=${ROOT} "-DEMULATOR=${wrapped}"
+      ${bound_arg} -P ${LOCAL}
+    WORKING_DIRECTORY ${WORK}
+    OUTPUT_VARIABLE o ERROR_VARIABLE o RESULT_VARIABLE r)
+  expect_private(${name} "${o}")
+  # Every "local:" line is a counts line or one of the named faults.
   string(REPLACE "\n" ";" o_lines "${o}")
   foreach(line IN LISTS o_lines)
     if(line MATCHES "local:" AND NOT line MATCHES
-        "^(-- )?local: [0-9]+ of 2 present, [0-9]+ pass, [0-9]+ fail, [0-9]+ absent, commit=[0-9a-f]+ tree=(clean|dirty)$"
+        "^(-- )?local: [0-9]+ of [0-9]+ present, [0-9]+ pass, [0-9]+ fail, [0-9]+ absent, commit=[0-9a-f]+ tree=(clean|dirty)$"
         AND NOT line MATCHES "^(-- )?local: [0-9]+ files unread \\(links or unreadable\\)$"
         AND NOT line MATCHES
-        "^ *local: (the BIOS is unreadable or invalid|cannot write the counts file|fixturepresent: evaluation ended without a result|a file name holds an unmatched bracket or a semicolon|the directory name holds a bracket, wildcard or semicolon|the scratch directory beside OUT was not made by this pass)$")
+        "^(-- )?local: rungs loads=[0-9]+ draws=[0-9]+ changes=[0-9]+ sound=[0-9]+ responds=[0-9]+$"
+        AND NOT line MATCHES "^(-- )?local: reason [a-z0-9-]+: [0-9]+$"
+        AND NOT line MATCHES
+        "^ *local: (the BIOS is unreadable or invalid|cannot write the counts file|fixturepresent: the predicate is malformed|a file name holds an unmatched bracket or a semicolon|the directory name holds a bracket, wildcard or semicolon)$")
       message(FATAL_ERROR "local fixture: ${name}: unexpected line: ${line}")
     endif()
   endforeach()
+  set(written "")
+  if(EXISTS "${WORK}/${name}.out.csv")
+    file(READ "${WORK}/${name}.out.csv" written)
+    expect_private(${name} "${written}")
+  endif()
   set(out "${o}" PARENT_SCOPE)
   set(rc "${r}" PARENT_SCOPE)
+  set(csv "${written}" PARENT_SCOPE)
 endfunction()
 
-function(expect_counts name pass fail status)
+function(expect_line name line)
+  if(NOT out MATCHES "(^|\n)-- ${line}\n")
+    message(FATAL_ERROR "local fixture: ${name}: no line \"${line}\"\n${out}")
+  endif()
+endfunction()
+
+function(expect_no_line name pattern)
+  if(out MATCHES "${pattern}")
+    message(FATAL_ERROR "local fixture: ${name}: a line matches \"${pattern}\"\n${out}")
+  endif()
+endfunction()
+
+# The run finished, with these counts, and the counts file holds these rows.
+function(expect_counts name present total pass fail)
   if(NOT rc STREQUAL "0")
     message(FATAL_ERROR "local fixture: ${name}: exit ${rc}, not 0\n${out}")
   endif()
-  if(NOT out MATCHES "local: 1 of 2 present, ${pass} pass, ${fail} fail, 1 absent, commit=[0-9a-f]+ tree=(clean|dirty)\n")
-    message(FATAL_ERROR "local fixture: ${name}: no counts line for ${pass} pass, ${fail} fail\n${out}")
-  endif()
-  if(NOT out MATCHES "local: ${unread_want} files unread \\(links or unreadable\\)\n")
-    message(FATAL_ERROR "local fixture: ${name}: no unread line for ${unread_want}\n${out}")
-  endif()
-  file(READ ${WORK}/${name}.out.csv csv)
-  set(want "id,predicate,status\nfixtureabsent,boots@120,absent\nfixturepresent,${status}\n")
+  math(EXPR absent "${total} - ${present}")
+  expect_line(${name}
+    "local: ${present} of ${total} present, ${pass} pass, ${fail} fail, ${absent} absent, commit=[0-9a-f]+ tree=(clean|dirty)")
+  expect_line(${name} "local: ${unread_want} files unread \\(links or unreadable\\)")
+  list(JOIN ARGN "\n" rows)
+  set(want "id,predicate,status,stage,reason\n${rows}\n")
   if(NOT csv STREQUAL want)
     message(FATAL_ERROR "local fixture: ${name}: the counts file differs\n${csv}")
   endif()
@@ -134,48 +194,79 @@ function(expect_fault name message_text)
   endif()
 endfunction()
 
+set(absent_row "fixtureabsent,boots@120,absent,-,-")
+
 # 1. One present row that passes, one absent; the files above the maximum,
-#    of no cartridge and of a second name for one image change nothing.
-write_ledger(base ${simple_sha} boots@120)
+#    of no cartridge and of a second name for one image change no row. The
+#    ladder runs for real.
+write_rows(base "fixturepresent|${simple_key}|boots@120")
+set(rules "")
 drive(base base ${BIOS} ${WORK}/base.out.csv)
-expect_counts(base 1 0 "boots@120,pass")
+set(rules "${stub}")
+expect_counts(base 1 2 1 0 "${absent_row}"
+  "fixturepresent,boots@120,pass,loads+draws+changes+responds,-")
+expect_line(base "local: rungs loads=1 draws=1 changes=1 sound=0 responds=1")
+expect_no_line(base "local: reason ")
 # The line itself, so the log shows what the base run counted as unread.
 string(REGEX MATCH "local: [0-9]+ files unread \\(links or unreadable\\)" unread_line "${out}")
 message(STATUS "${unread_line}")
 
 # 2. The present row's predicate fails: a verdict, not a fault.
 set(zeros 0000000000000000000000000000000000000000000000000000000000000000)
-write_ledger(failing ${simple_sha} "title@120=${zeros}")
+write_rows(failing "fixturepresent|${simple_key}|title@120=${zeros}")
 drive(failing failing ${BIOS} ${WORK}/failing.out.csv)
-expect_counts(failing 0 1 "title@120=${zeros},fail")
+expect_counts(failing 1 2 0 1 "${absent_row}"
+  "fixturepresent,title@120=${zeros},fail,-,title-mismatch")
+expect_line(failing "local: reason title-mismatch: 1")
 
 # 3. The row is keyed to an image the list identifies and the loader
-#    refuses: the verdict on that file, a fail, not a fault.
-write_ledger(refused ${refused_sha} boots@120)
+#    refuses: the verdict on that file.
+execute_process(COMMAND ${EMULATOR} ${PREDICATE} --identify ${PROBE}/not-a-cartridge-4k
+  OUTPUT_VARIABLE refused_key OUTPUT_STRIP_TRAILING_WHITESPACE)
+write_rows(refused "fixturepresent|${refused_key}|boots@120")
 drive(refused refused ${BIOS} ${WORK}/refused.out.csv)
-expect_counts(refused 0 1 "boots@120,fail")
+expect_counts(refused 1 2 0 1 "${absent_row}" "fixturepresent,boots@120,fail,-,invalid-image")
+expect_line(refused "local: reason invalid-image: 1")
 
-# 4. A BIOS the core cannot use is named before any evaluation.
+# 4. A row whose evaluation crashes is named by its code, and the next row is
+#    still judged and laddered.
+file(MAKE_DIRECTORY ${WORK}/two)
+file(COPY ${BUILT}/simple/simple.bas.a78 ${PROBE}/mirrored-32k DESTINATION ${WORK}/two)
+write_rows(continue "fixturecrash|${mirrored_key}|boots@120"
+  "fixturepresent|${simple_key}|boots@120")
+set(drive_dir ${WORK}/two)
+set(rules "mirrored-32k,boots@120|crash" "mirrored-32k,--ladder|crash")
+drive(continue continue ${BIOS} ${WORK}/continue.out.csv)
+set(rules "${stub}")
+set(drive_dir ${WORK}/dir)
+set(unread_saved ${unread_want})
+set(unread_want 0)
+expect_counts(continue 2 3 1 1 "${absent_row}" "fixturecrash,boots@120,fail,-,crash"
+  "fixturepresent,boots@120,pass,loads+draws+changes+responds,-")
+set(unread_want ${unread_saved})
+expect_line(continue "local: reason crash: 1")
+
+# 5. A BIOS the core cannot use is named before any evaluation.
 drive(bios base ${WORK}/bios3 ${WORK}/bios.out.csv)
 expect_fault(bios "the BIOS is unreadable or invalid")
 
-# 5. A predicate the program does not accept is a harness fault naming the id.
-write_ledger(malformed ${simple_sha} boots@0)
+# 6. A predicate outside the accepted grammar stops the run, naming the id.
+write_rows(malformed "fixturepresent|${simple_key}|boots@0")
 drive(malformed malformed ${BIOS} ${WORK}/malformed.out.csv)
-expect_fault(malformed "fixturepresent: evaluation ended without a result")
+expect_fault(malformed "fixturepresent: the predicate is malformed")
 
-# 6. An output beneath a regular file is a harness fault.
+# 7. An output beneath a regular file is a harness fault.
 drive(output base ${BIOS} ${WORK}/afile/local.csv)
 expect_fault(output "cannot write the counts file")
 
-# 7. A file name with a ';' is a name CMake lists cannot carry.
+# 8. A file name with a ';' is a name CMake lists cannot carry.
 file(MAKE_DIRECTORY ${WORK}/semi)
 file(WRITE "${WORK}/semi/a;b.bin" "x")
 set(drive_dir ${WORK}/semi)
 drive(semi base ${BIOS} ${WORK}/semi.out.csv)
 expect_fault(semi "a file name holds an unmatched bracket or a semicolon")
 
-# 8. An unmatched '[' merges the names that follow it.
+# 9. An unmatched '[' merges the names that follow it.
 file(MAKE_DIRECTORY ${WORK}/bracket)
 file(WRITE "${WORK}/bracket/b [x.bin" "x")
 file(WRITE "${WORK}/bracket/c.bin" "x")
@@ -183,7 +274,7 @@ set(drive_dir ${WORK}/bracket)
 drive(bracket base ${BIOS} ${WORK}/bracket.out.csv)
 expect_fault(bracket "a file name holds an unmatched bracket or a semicolon")
 
-# 9. A directory name with a bracket stops the scan before any glob.
+# 10. A directory name with a bracket stops the scan before any glob.
 file(MAKE_DIRECTORY "${WORK}/dir[x")
 set(drive_dir "${WORK}/dir[x")
 drive(dirname base ${BIOS} ${WORK}/dirname.out.csv)
@@ -197,46 +288,20 @@ foreach(wild "dir*x" "dir?x")
 endforeach()
 set(drive_dir ${WORK}/dir)
 
-# 10. A relative OUT is taken from the working directory; the old scratch tree
-#     beside OUT, a directory named local, is not the pass's to delete.
-file(MAKE_DIRECTORY ${WORK}/sub/local)
-file(WRITE ${WORK}/sub/local/keep "keep")
+# 11. A relative OUT is taken from the working directory.
+file(MAKE_DIRECTORY ${WORK}/sub)
 drive(sub/relative base ${BIOS} sub/relative.out.csv)
-expect_counts(sub/relative 1 0 "boots@120,pass")
-if(NOT EXISTS ${WORK}/sub/local/keep)
-  message(FATAL_ERROR "local fixture: relative: the run deleted a directory beside OUT")
-endif()
+expect_counts(sub/relative 1 2 1 0 "${absent_row}" "fixturepresent,boots@120,pass,-,-")
 
-# 11. A scratch tree of OUT's name that the pass did not make is left alone;
-#     the tree the pass made itself is replaced on a re-run.
-file(MAKE_DIRECTORY ${WORK}/foreign.out.csv.rows)
-file(WRITE ${WORK}/foreign.out.csv.rows/keep "keep")
-drive(foreign base ${BIOS} ${WORK}/foreign.out.csv)
-expect_fault(foreign "the scratch directory beside OUT was not made by this pass")
-if(NOT EXISTS ${WORK}/foreign.out.csv.rows/keep)
-  message(FATAL_ERROR "local fixture: foreign: the run deleted a directory it did not make")
-endif()
-drive(base base ${BIOS} ${WORK}/base.out.csv)
-expect_counts(base 1 0 "boots@120,pass")
-
-# 12. A ';' in OUT would split the scratch tree's path into a second path; the
-#     run stops before any step, and the directory the first piece names stays.
-file(MAKE_DIRECTORY ${WORK}/victim)
-file(WRITE ${WORK}/victim/keep "keep")
+# 12. A ';' in OUT would split the string-joined steps into a second path.
 drive(semiout base ${BIOS} "${WORK}/victim;x/out.csv")
 expect_fault(semiout "cannot write the counts file")
-if(NOT EXISTS ${WORK}/victim/keep)
-  message(FATAL_ERROR "local fixture: semiout: the run deleted a directory a split OUT named")
-endif()
 
 # 13. An OUT that is a directory is refused before any row is judged.
 file(MAKE_DIRECTORY ${WORK}/outdir)
 drive(outdir base ${BIOS} ${WORK}/outdir)
 expect_fault(outdir "cannot write the counts file")
-if(EXISTS ${WORK}/outdir.rows)
-  message(FATAL_ERROR "local fixture: outdir: the run made a scratch tree for a directory OUT")
-endif()
-message(STATUS "local fixture: thirteen runs as expected")
+message(STATUS "local fixture: the driver runs as expected")
 
 # The shared rule under the library prefix, through files.cmake's -P entry; the
 # fixture runs it from the source tree, so a fault's call stack names only

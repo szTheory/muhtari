@@ -3,27 +3,41 @@
 # every row, so nothing is silently skipped. Run with -P:
 #   cmake -DLEDGER=<ledger.csv> -DPREDICATE=<muhtari-test-predicate>
 #     -DBIOS=<bios> -DDIR=<directory of files> -DOUT=<local.csv>
-#     -DROOT=<source tree> [-DEMULATOR=<wrapper command>] -P local.cmake
-# A relative OUT is taken from the working directory. The run keeps its
-# per-row results in <OUT>.rows, replaces only a tree it made itself, marked
-# by .local-pass, and stops on any other entry of that name.
+#     -DROOT=<source tree> [-DBOUND=<seconds, default 30>]
+#     [-DEMULATOR=<wrapper command>] -P local.cmake
+# A relative OUT is taken from the working directory.
 # A file is matched to a row only through the core's own identification
 # (muhtari-test-predicate --identify), whose printed chip SHA-1 is the row's
 # first sha1_raw field. Every present row that is not skipped is judged on the
-# fast boot and through the BIOS; a file the core identifies and then refuses
-# to load is a fail, since that is the verdict on the file. Links and
-# unreadable entries of DIR are counted, never read or named.
+# fast boot and, when that passes, through the BIOS, and then laddered
+# (--ladder) unless the core refused it. Each judgement is its own process
+# with its own bound, so a crash, a timeout or a failed load is a reason on
+# that row and the run goes on (docs/local-sweep.md). A setup fault stops it:
+# a bad BIOS, a malformed ledger predicate, an unwritable output, a reason
+# outside the closed list. Links and unreadable entries of DIR are counted,
+# never read or named.
 # Faults this prevents: a private run that silently skips a row, miscounts,
-# leaks a path, a file name or an image hash into a log, or reports a
-# harness fault (a bad BIOS, a usage error, a crash, a timeout, an unwritable
-# output) as data. Every predicate and git stream is captured and never
-# printed; the only output is the "local:" lines, ids and counts only.
+# stops at one bad file, or leaks a path, a file name or an image hash into a
+# log. Every predicate and git stream is captured and never printed; the only
+# output is the "local:" lines, ids and counts only.
 foreach(var LEDGER PREDICATE BIOS DIR OUT ROOT)
   if(NOT DEFINED ${var})
     message(FATAL_ERROR "local: -D${var} is required")
   endif()
 endforeach()
 include(${CMAKE_CURRENT_LIST_DIR}/files.cmake)
+if(NOT DEFINED BOUND)
+  set(BOUND 30)
+endif()
+
+# The reasons, in the order the summary counts them: the core's refusals of an
+# image, the predicate program's failures, then what only this script sees.
+set(refusals invalid-image truncated-image unsupported-size unsupported-2600 unsupported-board
+  unsupported-region unsupported-device)
+set(failures no-handoff handoff-window frame-error title-unpinned title-mismatch no-dma one-frame
+  jammed)
+set(reasons ${refusals} ${failures} load-error crash timeout)
+set(rungs loads draws changes sound responds)
 
 # A BIOS is 4 KiB or 16 KiB mapped to end at $FFFF, and its reset vector,
 # the last bytes but two, must point inside it (A7800-SYSTEM section 7); the
@@ -51,37 +65,22 @@ endif()
 
 # The output is probed before any evaluation. file(WRITE) runs only after
 # this passes, so CMake's own error text, which names the path, never
-# reaches the log. A relative OUT is taken from the working directory; the
-# per-row scratch tree is OUT's name plus ".rows", so it never shares a name
-# with a directory the pass did not make, and it is replaced only when it is
-# absent or holds this pass's marker.
-# A ';' in OUT would split the string-joined steps below into extra paths,
-# one of them a directory the pass did not make, so it is refused first.
+# reaches the log. A relative OUT is taken from the working directory. A ';'
+# in OUT would split it into two paths, so it is refused first, and touch
+# succeeds on a directory, so a directory OUT is refused too.
 if("${OUT}" MATCHES ";")
   message(FATAL_ERROR "local: cannot write the counts file")
 endif()
 cmake_path(ABSOLUTE_PATH OUT NORMALIZE)
 cmake_path(GET OUT FILENAME out_name)
-if(out_name STREQUAL "")
+if(out_name STREQUAL "" OR IS_DIRECTORY "${OUT}")
   message(FATAL_ERROR "local: cannot write the counts file")
 endif()
-set(out_rows "${OUT}.rows")
-# touch succeeds on a directory, so a directory OUT is refused here, before the
-# file(WRITE) at the end would fail with CMake's own text naming the path.
-if(IS_DIRECTORY "${OUT}")
+execute_process(COMMAND ${CMAKE_COMMAND} -E touch "${OUT}" RESULT_VARIABLE out_rc
+  OUTPUT_QUIET ERROR_QUIET)
+if(NOT out_rc STREQUAL "0")
   message(FATAL_ERROR "local: cannot write the counts file")
 endif()
-if(IS_SYMLINK "${out_rows}" OR (EXISTS "${out_rows}" AND NOT EXISTS "${out_rows}/.local-pass"))
-  message(FATAL_ERROR "local: the scratch directory beside OUT was not made by this pass")
-endif()
-foreach(step "rm;-rf;${out_rows}" "make_directory;${out_rows}" "touch;${out_rows}/.local-pass"
-    "touch;${OUT}")
-  execute_process(COMMAND ${CMAKE_COMMAND} -E ${step} RESULT_VARIABLE out_rc
-    OUTPUT_QUIET ERROR_QUIET)
-  if(NOT out_rc STREQUAL "0")
-    message(FATAL_ERROR "local: cannot write the counts file")
-  endif()
-endforeach()
 
 # The population: every row whose id has no "/". The ledger's fields hold no
 # comma, quote or newline; a predicate's ";why=" is kept from list splitting
@@ -105,6 +104,27 @@ foreach(line IN LISTS lines)
   set(row_predicate_${id} "${predicate}")
   set(row_status_${id} absent)
   set(row_key_${id} "")
+  set(row_stage_${id} -)
+  set(row_reason_${id} -)
+  # The grammar predicate.c accepts, checked here so that a ledger fault stops
+  # the run rather than reading as one file's load error.
+  set(valid FALSE)
+  if(predicate MATCHES "^(title|boots)@0*([1-9][0-9]*)(=[0-9a-f-]+)?(<semicolon>why=.*)?$")
+    set(kind ${CMAKE_MATCH_1})
+    set(frames ${CMAKE_MATCH_2})
+    string(REGEX REPLACE "^=" "" hash "${CMAKE_MATCH_3}")
+    string(LENGTH "${frames}" digits)
+    string(LENGTH "${hash}" hash_length)
+    if(digits LESS_EQUAL 6 AND frames LESS_EQUAL 100000 AND
+        ((kind STREQUAL "boots" AND hash STREQUAL "") OR
+         (kind STREQUAL "title" AND (hash STREQUAL "-" OR
+          (hash_length EQUAL 64 AND hash MATCHES "^[0-9a-f]+$")))))
+      set(valid TRUE)
+    endif()
+  endif()
+  if(NOT valid)
+    message(FATAL_ERROR "local: ${id}: the predicate is malformed")
+  endif()
   string(REGEX MATCH "^[^+]*" key "${raw}")
   if(NOT status STREQUAL "skipped" AND key MATCHES "^[0-9a-f]+$")
     string(LENGTH "${key}" key_length)
@@ -150,33 +170,89 @@ while(at LESS file_count)
   math(EXPR at "${at} + ${left}")
 endwhile()
 
-# Judge each present row: it passes only when the fast boot and the BIOS
-# path both pass. The predicate exits 3 when the core refuses an image it
-# identified, which is a fail; every other end without a result line is a
-# harness fault.
+# One bounded predicate process; sets run_rc and run_out in the caller.
+# Its streams are never printed.
+function(run)
+  execute_process(COMMAND ${EMULATOR} ${PREDICATE} ${ARGN}
+    OUTPUT_VARIABLE o ERROR_VARIABLE e RESULT_VARIABLE r TIMEOUT ${BOUND})
+  set(run_rc "${r}" PARENT_SCOPE)
+  set(run_out "${o}" PARENT_SCOPE)
+endfunction()
+
+# Sets verdict in the caller from how run ended: ok when it exited 0 with its
+# ok line, otherwise a reason. Exit 0 or 1 without its line is a crash (a
+# sanitizer exits 1).
+function(classify ok)
+  string(REPLACE "\r" "" text "\n${run_out}\n")
+  set(code "")
+  set(known "")
+  if(run_rc STREQUAL "0" AND text MATCHES "\n${ok}\n")
+    set(verdict ok PARENT_SCOPE)
+    return()
+  elseif(run_rc STREQUAL "1" AND text MATCHES "\nfail ([^ \n]+)")
+    set(code "${CMAKE_MATCH_1}")
+    set(known ${failures})
+  elseif(run_rc STREQUAL "3" AND text MATCHES "\nrefused ([^ \n]+)")
+    set(code "${CMAKE_MATCH_1}")
+    set(known ${refusals})
+  elseif(run_rc STREQUAL "2")
+    set(verdict load-error PARENT_SCOPE)
+    return()
+  elseif(run_rc MATCHES "timeout")
+    set(verdict timeout PARENT_SCOPE)
+    return()
+  else()
+    set(verdict crash PARENT_SCOPE)
+    return()
+  endif()
+  if(NOT code IN_LIST known)
+    message(FATAL_ERROR "local: the predicate program reported an unknown reason")
+  endif()
+  set(verdict ${code} PARENT_SCOPE)
+endfunction()
+
+# Judge each present row: it passes only when the fast boot and the BIOS path
+# both pass. Its reason is the first failure of the fast boot, the BIOS path
+# and the ladder, so a passing row may carry a ladder reason.
 set(present 0)
 foreach(id IN LISTS ids)
-  set(key ${row_key_${id}})
+  set(key "${row_key_${id}}")
   if(key STREQUAL "" OR NOT DEFINED key_file_${key})
     continue()
   endif()
   math(EXPR present "${present} + 1")
-  set(predicate "${row_predicate_${id}}")
-  string(REPLACE "<semicolon>" ";" predicate "${predicate}")
-  execute_process(COMMAND ${EMULATOR} ${PREDICATE} ${key_file_${key}} "${predicate}"
-      --bios ${BIOS} --id ${id} --result ${out_rows}/${id}.csv
-    OUTPUT_VARIABLE eval_out ERROR_VARIABLE eval_error RESULT_VARIABLE eval_rc TIMEOUT 60)
-  if(eval_rc STREQUAL "3")
-    set(row_status_${id} fail)
-  elseif(eval_rc STREQUAL "0" AND EXISTS ${out_rows}/${id}.csv)
-    file(READ ${out_rows}/${id}.csv result)
-    if(result MATCHES ",(pass|fail),[^,]*\n$")
-      set(row_status_${id} ${CMAKE_MATCH_1})
-    else()
-      message(FATAL_ERROR "local: ${id}: evaluation ended without a result")
+  string(REPLACE "<semicolon>" "\;" predicate "${row_predicate_${id}}")
+  set(row_status_${id} fail)
+  run("${key_file_${key}}" "${predicate}")
+  classify("pass( frame [0-9]+)?")
+  set(fast ${verdict})
+  if(fast STREQUAL "ok")
+    run("${key_file_${key}}" "${predicate}" --bios "${BIOS}")
+    classify("pass( frame [0-9]+)?")
+    if(verdict STREQUAL "ok")
+      set(row_status_${id} pass)
     endif()
-  else()
-    message(FATAL_ERROR "local: ${id}: evaluation ended without a result")
+  endif()
+  if(NOT verdict STREQUAL "ok")
+    set(row_reason_${id} ${verdict})
+  endif()
+  if(fast IN_LIST refusals)
+    continue()
+  endif()
+  run(--ladder "${key_file_${key}}")
+  string(REPLACE "\r" "" text "\n${run_out}\n")
+  classify(done)
+  if(NOT verdict STREQUAL "ok" AND row_reason_${id} STREQUAL "-")
+    set(row_reason_${id} ${verdict})
+  endif()
+  set(stage "")
+  foreach(rung IN LISTS rungs)
+    if(text MATCHES "\nrung ${rung}\n")
+      list(APPEND stage ${rung})
+    endif()
+  endforeach()
+  if(NOT stage STREQUAL "")
+    list(JOIN stage "+" row_stage_${id})
   endif()
 endforeach()
 
@@ -184,13 +260,29 @@ endforeach()
 set(rows "")
 set(pass 0)
 set(fail 0)
+foreach(rung IN LISTS rungs)
+  set(rung_count_${rung} 0)
+endforeach()
+foreach(reason IN LISTS reasons)
+  set(reason_count_${reason} 0)
+endforeach()
 foreach(id IN LISTS ids)
   if(row_status_${id} STREQUAL "pass")
     math(EXPR pass "${pass} + 1")
   elseif(row_status_${id} STREQUAL "fail")
     math(EXPR fail "${fail} + 1")
   endif()
-  list(APPEND rows "${id} ${row_predicate_${id}}\t${id},${row_predicate_${id}},${row_status_${id}}")
+  if(NOT row_stage_${id} STREQUAL "-")
+    string(REPLACE "+" ";" stage "${row_stage_${id}}")
+    foreach(rung IN LISTS stage)
+      math(EXPR rung_count_${rung} "${rung_count_${rung}} + 1")
+    endforeach()
+  endif()
+  set(reason ${row_reason_${id}})
+  if(NOT reason STREQUAL "-")
+    math(EXPR reason_count_${reason} "${reason_count_${reason}} + 1")
+  endif()
+  list(APPEND rows "${id} ${row_predicate_${id}}\t${id},${row_predicate_${id}},${row_status_${id}},${row_stage_${id}},${reason}")
 endforeach()
 list(SORT rows)
 list(TRANSFORM rows REPLACE "^[^\t]*\t" "")
@@ -199,7 +291,7 @@ if(NOT row_count EQUAL total)
   message(FATAL_ERROR "local: wrote ${row_count} rows, not ${total}")
 endif()
 list(JOIN rows "\n" body)
-string(REPLACE "<semicolon>" ";" body "id,predicate,status\n${body}\n")
+string(REPLACE "<semicolon>" ";" body "id,predicate,status,stage,reason\n${body}\n")
 file(WRITE ${OUT} "${body}")
 file(READ ${OUT} written)
 if(NOT written STREQUAL body)
@@ -220,4 +312,14 @@ if(NOT status_rc STREQUAL "0" OR NOT changes STREQUAL "")
 endif()
 math(EXPR absent "${total} - ${present}")
 message(STATUS "local: ${unread} files unread (links or unreadable)")
+set(line "local: rungs")
+foreach(rung IN LISTS rungs)
+  string(APPEND line " ${rung}=${rung_count_${rung}}")
+endforeach()
+message(STATUS "${line}")
+foreach(reason IN LISTS reasons)
+  if(reason_count_${reason} GREATER 0)
+    message(STATUS "local: reason ${reason}: ${reason_count_${reason}}")
+  endif()
+endforeach()
 message(STATUS "local: ${present} of ${total} present, ${pass} pass, ${fail} fail, ${absent} absent, commit=${commit} tree=${tree}")
