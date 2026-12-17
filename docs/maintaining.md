@@ -211,9 +211,22 @@ Keep `junit.xml` and `junit-release.xml` for complete inventory checks.
 The presets explicitly set `jobs: ""`; `CTEST_PARALLEL_LEVEL` does not override
 that choice. Use explicit `ctest --parallel N` when measuring worker limits.
 
-For a local package check, run `tests/cmake/quality_evidence.cmake` with the
-actual event base and a fresh output path. Require exit 0, a current inventory
-and all three ZIPs. No base is built.
+For a local package check, run the producer on a committed `HEAD` after
+`cmake --workflow --preset ci`. It takes the base commit from an event file, so
+write one that names the base and pass it the way a push would:
+
+```sh
+printf '{"before":"%s"}\n' "$(git merge-base origin/main HEAD)" > build/ci/event.json
+GITHUB_EVENT_NAME=push GITHUB_EVENT_PATH="$PWD/build/ci/event.json" \
+  cmake -DROOT=. -DBUILD=build/ci -DOUT=build/ci/quality-current.json \
+  -DSHA="$(git rev-parse HEAD)" -DCONFIG=ci -P tests/cmake/quality_evidence.cmake
+```
+
+Require exit 0, which covers the inventory, all three ZIPs and the manifest and
+sample comparisons against that base. No base is built, and `quality.json` bounds
+are not judged: CI's join does that. Without both variables the producer also
+exits 0 but compares nothing with a base, and leaves any `quality-base-*` files
+from an earlier run in place.
 
 ## Release archives
 
