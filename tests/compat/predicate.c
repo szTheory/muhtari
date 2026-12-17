@@ -255,7 +255,8 @@ static uint64_t run_to_handoff(muhtari *m, int bios)
         return 0u;
     }
     if (bios && (k < K_MIN || k > K_MAX)) {
-        printf("fail handoff-window frame %llu outside [%u, %u]\n", (unsigned long long)k, K_MIN, K_MAX);
+        printf("fail handoff-window frame %llu outside [%u, %u]\n", (unsigned long long)k, K_MIN,
+               K_MAX);
         return 0u;
     }
     return k;
