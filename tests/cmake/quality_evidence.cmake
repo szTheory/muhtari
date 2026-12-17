@@ -1,75 +1,6 @@
 # Fault prevented: missing, failed or unrelated producer outputs becoming numeric passes.
 # ROOT/BUILD/OUT/SHA/CONFIG adapt completed workflow outputs; SOURCE identifies its run.
 cmake_minimum_required(VERSION 4.3)
-# Windows has no CTest jobserver integration. Isolate the genuine baseline's
-# tests to distinguish contention from the copied-tool context; all preset
-# definitions, deadlines, lane scales and product options remain authoritative.
-function(quality_base_workflow tree config)
-  if(NOT config STREQUAL "ci-msvc")
-    execute_process(COMMAND "${CMAKE_COMMAND}" --workflow --preset "${config}"
-      WORKING_DIRECTORY "${tree}" COMMAND_ERROR_IS_FATAL ANY)
-    return()
-  endif()
-  file(READ "${tree}/CMakePresets.json" presets)
-  string(JSON count LENGTH "${presets}" workflowPresets)
-  math(EXPR last "${count}-1")
-  set(matches 0)
-  foreach(i RANGE 0 ${last})
-    string(JSON name GET "${presets}" workflowPresets ${i} name)
-    if(name STREQUAL config)
-      math(EXPR matches "${matches}+1")
-      string(JSON fields LENGTH "${presets}" workflowPresets ${i})
-      if(NOT fields EQUAL 2)
-        message(FATAL_ERROR "quality_evidence: Windows baseline workflow profile changed")
-      endif()
-      string(JSON steps GET "${presets}" workflowPresets ${i} steps)
-    endif()
-  endforeach()
-  if(NOT matches EQUAL 1)
-    message(FATAL_ERROR "quality_evidence: Windows baseline workflow must be unique")
-  endif()
-  string(JSON count LENGTH "${steps}")
-  if(NOT count EQUAL 5)
-    message(FATAL_ERROR "quality_evidence: Windows baseline workflow must retain all five preset steps")
-  endif()
-  set(types configure build test package test)
-  set(names "${config}" "${config}" "${config}" "${config}" "${config}-release")
-  foreach(i RANGE 0 4)
-    string(JSON fields LENGTH "${steps}" ${i})
-    string(JSON type GET "${steps}" ${i} type)
-    string(JSON name GET "${steps}" ${i} name)
-    list(GET types ${i} expected_type)
-    list(GET names ${i} expected_name)
-    if(NOT fields EQUAL 2 OR NOT type STREQUAL expected_type OR NOT name STREQUAL expected_name)
-      message(FATAL_ERROR "quality_evidence: Windows baseline workflow step ${i} changed")
-    endif()
-  endforeach()
-  get_filename_component(tool_dir "${CMAKE_COMMAND}" DIRECTORY)
-  find_program(quality_ctest NAMES ctest HINTS "${tool_dir}" NO_DEFAULT_PATH REQUIRED)
-  find_program(quality_cpack NAMES cpack HINTS "${tool_dir}" NO_DEFAULT_PATH REQUIRED)
-  message(STATUS "quality_evidence: Windows baseline uses the five original preset steps; tests serialized")
-  execute_process(COMMAND "${CMAKE_COMMAND}" --preset "${config}"
-    WORKING_DIRECTORY "${tree}" COMMAND_ERROR_IS_FATAL ANY)
-  execute_process(COMMAND "${CMAKE_COMMAND}" --build --preset "${config}"
-    WORKING_DIRECTORY "${tree}" COMMAND_ERROR_IS_FATAL ANY)
-  execute_process(COMMAND "${quality_ctest}" --preset "${config}" --parallel 1
-    WORKING_DIRECTORY "${tree}" COMMAND_ERROR_IS_FATAL ANY)
-  execute_process(COMMAND "${quality_cpack}" --preset "${config}"
-    WORKING_DIRECTORY "${tree}" COMMAND_ERROR_IS_FATAL ANY)
-  execute_process(COMMAND "${quality_ctest}" --preset "${config}-release" --parallel 1
-    WORKING_DIRECTORY "${tree}" COMMAND_ERROR_IS_FATAL ANY)
-endfunction()
-function(quality_base_tree_path result)
-  if(CONFIG STREQUAL "ci-msvc" AND DEFINED ENV{RUNNER_TEMP} AND NOT "$ENV{RUNNER_TEMP}" STREQUAL "")
-    set(tree "$ENV{RUNNER_TEMP}/muhtari-quality-base")
-  else()
-    set(tree "${BUILD}/quality-base")
-  endif()
-  set(${result} "${tree}" PARENT_SCOPE)
-endfunction()
-if(QUALITY_BASE_WORKFLOW_ONLY)
-  return()
-endif()
 if(NOT EXISTS "${BUILD}/junit.xml")
   message(FATAL_ERROR "quality_evidence: missing junit")
 endif()
@@ -91,9 +22,9 @@ endif()
 set(report "{\"metrics\":{}}")
 set(QUALITY_FUNCTIONS_ONLY ON)
 include("${CMAKE_CURRENT_LIST_DIR}/quality.cmake")
-# Resolve before producing either side. The recursive current-script invocation
-# reads the same event and Git object; no candidate-supplied digest is accepted.
-if(BUILD_BASE OR EXISTS "$ENV{GITHUB_EVENT_PATH}")
+# The trusted manifest, samples and policy come from Git at the event base; no
+# candidate-supplied digest is accepted.
+if(EXISTS "$ENV{GITHUB_EVENT_PATH}")
   if("$ENV{GITHUB_EVENT_NAME}" MATCHES "^(workflow_dispatch|schedule)$")
     # Reusable workflows may check out an explicit target while GITHUB_SHA
     # still names the dispatch caller. The checked-out target is authoritative.
@@ -108,8 +39,7 @@ if(BUILD_BASE OR EXISTS "$ENV{GITHUB_EVENT_PATH}")
     endif()
   endif()
   string(LENGTH "${base}" length)
-  if(absent OR NOT length EQUAL 40 OR NOT base MATCHES "^[0-9a-f]+$" OR
-      (BUILD_BASE AND base STREQUAL SHA))
+  if(absent OR NOT length EQUAL 40 OR NOT base MATCHES "^[0-9a-f]+$" OR base STREQUAL SHA)
     message(FATAL_ERROR "quality_evidence: independent trusted event base required")
   endif()
   execute_process(COMMAND git -C "${ROOT}" cat-file -e "${base}^{commit}" COMMAND_ERROR_IS_FATAL ANY)
@@ -210,10 +140,7 @@ if(lane STREQUAL "native" AND "policy.publish.controls" IN_LIST ran)
     file(STRINGS "${publish_profile}" groups)
     string(JOIN "," publish_groups ${groups})
   endif()
-  if(NOT DEFINED PUBLISH_PROFILE_ROLE)
-    set(PUBLISH_PROFILE_ROLE candidate)
-  endif()
-  message(STATUS "publish profile: role=${PUBLISH_PROFILE_ROLE} sha=${SHA}"
+  message(STATUS "publish profile: sha=${SHA}"
     " ctest_s=${publish_seconds} group_ms=${publish_groups} cmake=${CMAKE_VERSION}"
     " compiler=${CMAKE_C_COMPILER_ID}-${CMAKE_C_COMPILER_VERSION}")
 endif()
@@ -263,24 +190,7 @@ foreach(gap coverage open_crashes backlog duration ir_per_frame library wasm32 p
   observe("gap.${gap}" unavailable unavailable "no fresh comparable producer in this invocation")
 endforeach()
 file(WRITE "${OUT}" "${report}\n")
-if(BUILD_BASE)
-  quality_base_tree_path(tree)
-  execute_process(COMMAND git -C "${ROOT}" worktree add --detach "${tree}" "${base}" COMMAND_ERROR_IS_FATAL ANY)
-  file(COPY "${ROOT}/build/pins" DESTINATION "${tree}/build")
-  quality_base_workflow("${tree}" "${CONFIG}")
-  # Measure the baseline tree on its own bytes. Reusing the caller's dispatch
-  # event here would make the baseline resolve its parent as another input ref.
-  execute_process(COMMAND "${CMAKE_COMMAND}" -E env --unset=GITHUB_EVENT_PATH --unset=GITHUB_EVENT_NAME
-    "${CMAKE_COMMAND}" -DROOT=${tree} -DBUILD=${tree}/build/${CONFIG}
-    -DOUT=${BUILD}/quality-base.json -DSHA=${base} -DCONFIG=${CONFIG} -DSOURCE=${SOURCE}
-    -DPUBLISH_PROFILE_ROLE=independent-base
-    -P "${CMAKE_CURRENT_LIST_FILE}" COMMAND_ERROR_IS_FATAL ANY)
-  file(READ "${BUILD}/quality-base.json" independent)
-  string(JSON previous GET "${independent}" environment)
-  if(NOT previous STREQUAL environment)
-    message(FATAL_ERROR
-      "quality_evidence: incomparable base toolchain or fixtures; current='${environment}', base='${previous}'")
-  endif()
+if(EXISTS "$ENV{GITHUB_EVENT_PATH}")
   execute_process(COMMAND git -C "${ROOT}" ls-tree --name-only "${base}" quality.json
     OUTPUT_VARIABLE present COMMAND_ERROR_IS_FATAL ANY)
   if(present STREQUAL "")
