@@ -4,7 +4,9 @@
 # which sets <files_var> to the regular files under the roots that a scan may
 # read (size above 0, at most the image maximum; sorted within a root, the roots
 # in the order given, a repeated file at its first place) and <unread_var> to
-# the count of links and unreadable entries it skipped. A link, dangling or not,
+# the count of links and unreadable entries it skipped. It also sets
+# <files_var>_oversize and <files_var>_empty to the counts of readable files left
+# out for their size. A link, dangling or not,
 # is never followed, and nothing skipped is named. A root whose own name holds
 # '[', ']', '*', '?' or ';' stops the scan (compat_name_check does that alone).
 # Faults this prevents: a scan that hands a link, an unreadable entry or a name
@@ -54,6 +56,8 @@ function(compat_files prefix files_var unread_var)
   list(REMOVE_DUPLICATES found)
   set(kept "")
   set(unread 0)
+  set(oversize 0)
+  set(empty 0)
   foreach(file IN LISTS found)
     if(IS_SYMLINK "${file}")
       math(EXPR unread "${unread} + 1")
@@ -71,12 +75,18 @@ function(compat_files prefix files_var unread_var)
       continue()
     endif()
     file(SIZE "${file}" size)
-    if(size GREATER 0 AND size LESS_EQUAL 1048704)
+    if(size EQUAL 0)
+      math(EXPR empty "${empty} + 1")
+    elseif(size GREATER 1048704)
+      math(EXPR oversize "${oversize} + 1")
+    else()
       list(APPEND kept "${file}")
     endif()
   endforeach()
   set(${files_var} "${kept}" PARENT_SCOPE)
   set(${unread_var} "${unread}" PARENT_SCOPE)
+  set(${files_var}_oversize "${oversize}" PARENT_SCOPE)
+  set(${files_var}_empty "${empty}" PARENT_SCOPE)
 endfunction()
 
 if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)

@@ -13,9 +13,12 @@
 # (--ladder) unless the core refused it. Each judgement is its own process
 # with its own bound, so a crash, a timeout or a failed load is a reason on
 # that row and the run goes on (docs/local-sweep.md). A setup fault stops it:
-# a bad BIOS, a malformed ledger predicate, an unwritable output, a reason
-# outside the closed list. Links and unreadable entries of DIR are counted,
-# never read or named.
+# a bad BIOS, a predicate program that cannot run, a malformed ledger
+# predicate, an unwritable output, a reason outside the closed list, or file
+# counts that do not add up. Identification that crashes, hangs or fails is
+# data too. Files outside the rows are only counted: identified, unlisted or
+# refused with a reason, and duplicate, oversize and empty ones besides. Links
+# and unreadable entries of DIR are counted, never read or named.
 # Faults this prevents: a private run that silently skips a row, miscounts,
 # stops at one bad file, or leaks a path, a file name or an image hash into a
 # log. Every predicate and git stream is captured and never printed; the only
@@ -139,36 +142,12 @@ foreach(line IN LISTS lines)
 endforeach()
 list(LENGTH ids total)
 
-# The regular files of DIR that the core can read, in sorted order. Links and
-# unreadable entries are counted, never read or named (files.cmake).
-compat_files(local files unread "${DIR}")
-
-# Identify them in batches; the first file of a key is the row's file.
-list(LENGTH files file_count)
-set(at 0)
-while(at LESS file_count)
-  math(EXPR left "${file_count} - ${at}")
-  if(left GREATER 64)
-    set(left 64)
-  endif()
-  list(SUBLIST files ${at} ${left} batch)
-  execute_process(COMMAND ${EMULATOR} ${PREDICATE} --identify ${batch}
-    OUTPUT_VARIABLE keys ERROR_VARIABLE keys_error RESULT_VARIABLE keys_rc TIMEOUT 60)
-  string(STRIP "${keys}" keys)
-  string(REPLACE "\n" ";" keys "${keys}")
-  list(LENGTH keys key_count)
-  if(NOT keys_rc STREQUAL "0" OR NOT key_count EQUAL left)
-    message(FATAL_ERROR "local: identification failed for a batch of ${left} files")
-  endif()
-  set(i 0)
-  foreach(key IN LISTS keys)
-    if(DEFINED key_id_${key} AND NOT DEFINED key_file_${key})
-      list(GET batch ${i} key_file_${key})
-    endif()
-    math(EXPR i "${i} + 1")
-  endforeach()
-  math(EXPR at "${at} + ${left}")
-endwhile()
+# The program has to run at all: without files --identify is a usage error.
+execute_process(COMMAND ${EMULATOR} ${PREDICATE} --identify
+  OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE preflight_rc TIMEOUT ${BOUND})
+if(NOT preflight_rc STREQUAL "2")
+  message(FATAL_ERROR "local: the predicate program cannot run")
+endif()
 
 # One bounded predicate process; sets run_rc and run_out in the caller.
 # Its streams are never printed.
@@ -210,6 +189,109 @@ function(classify ok)
   endif()
   set(verdict ${code} PARENT_SCOPE)
 endfunction()
+
+# Identifies the files of ARGN in one process; sets keys (one per file) and
+# failed (empty, or the reason the process gave no usable answer) in the
+# caller.
+function(identify)
+  run(--identify ${ARGN})
+  string(REPLACE "\r" "" text "${run_out}")
+  string(STRIP "${text}" text)
+  string(REPLACE "\n" ";" text "${text}")
+  list(LENGTH text key_count)
+  set(reason "")
+  if(run_rc STREQUAL "2")
+    set(reason load-error)
+  elseif(run_rc MATCHES "timeout")
+    set(reason timeout)
+  elseif(NOT run_rc STREQUAL "0" OR NOT key_count EQUAL ARGC)
+    set(reason crash)
+  else()
+    foreach(key IN LISTS text)
+      string(LENGTH "${key}" key_length)
+      if(NOT key STREQUAL "-" AND NOT (key_length EQUAL 40 AND key MATCHES "^[0-9a-f]+$"))
+        set(reason crash)
+      endif()
+    endforeach()
+  endif()
+  set(keys "${text}" PARENT_SCOPE)
+  set(failed "${reason}" PARENT_SCOPE)
+endfunction()
+
+# The regular files of DIR that the core can read, in sorted order. Links and
+# unreadable entries are counted, never read or named (files.cmake).
+compat_files(local files unread "${DIR}")
+
+# Identify them in batches. A batch that fails is taken one file at a time, so
+# the faulty file gets a reason and the others keep their keys.
+list(LENGTH files file_count)
+set(file_keys "")
+set(at 0)
+while(at LESS file_count)
+  math(EXPR left "${file_count} - ${at}")
+  if(left GREATER 64)
+    set(left 64)
+  endif()
+  list(SUBLIST files ${at} ${left} batch)
+  identify(${batch})
+  if(failed STREQUAL "")
+    list(APPEND file_keys ${keys})
+  else()
+    foreach(file IN LISTS batch)
+      identify("${file}")
+      if(failed STREQUAL "")
+        list(APPEND file_keys ${keys})
+      else()
+        list(APPEND file_keys ${failed})
+      endif()
+    endforeach()
+  endif()
+  math(EXPR at "${at} + ${left}")
+endwhile()
+
+# The first file of a row's key is the row's file and later ones are
+# duplicates. Every other file is outside the rows and is counted once: as
+# refused when identification or a one-frame load check could not load it,
+# otherwise as identified (a cartridge-list match) or unlisted.
+set(row_files 0)
+set(duplicates 0)
+set(identified 0)
+set(unlisted 0)
+set(refused 0)
+set(outside_reasons ${refusals} load-error crash timeout)
+foreach(reason IN LISTS outside_reasons)
+  set(outside_count_${reason} 0)
+endforeach()
+foreach(pair IN ZIP_LISTS files file_keys)
+  set(key "${pair_1}")
+  if(DEFINED key_id_${key})
+    if(DEFINED key_file_${key})
+      math(EXPR duplicates "${duplicates} + 1")
+    else()
+      set(key_file_${key} "${pair_0}")
+      math(EXPR row_files "${row_files} + 1")
+    endif()
+    continue()
+  endif()
+  if(key IN_LIST outside_reasons)
+    set(verdict ${key})
+  else()
+    run("${pair_0}" boots@1)
+    classify("pass( frame [0-9]+)?")
+  endif()
+  if(verdict IN_LIST outside_reasons)
+    math(EXPR refused "${refused} + 1")
+    math(EXPR outside_count_${verdict} "${outside_count_${verdict}} + 1")
+  elseif(key STREQUAL "-")
+    math(EXPR unlisted "${unlisted} + 1")
+  else()
+    math(EXPR identified "${identified} + 1")
+  endif()
+endforeach()
+math(EXPR counted "${row_files} + ${duplicates} + ${identified} + ${unlisted} + ${refused}")
+if(NOT counted EQUAL file_count)
+  message(FATAL_ERROR "local: file counts do not add up")
+endif()
 
 # Judge each present row: it passes only when the fast boot and the BIOS path
 # both pass. Its reason is the first failure of the fast boot, the BIOS path
@@ -312,6 +394,12 @@ if(NOT status_rc STREQUAL "0" OR NOT changes STREQUAL "")
 endif()
 math(EXPR absent "${total} - ${present}")
 message(STATUS "local: ${unread} files unread (links or unreadable)")
+message(STATUS "local: outside rows: ${identified} identified, ${unlisted} unlisted, ${refused} refused, ${duplicates} duplicate, ${files_oversize} oversize, ${files_empty} empty")
+foreach(reason IN LISTS outside_reasons)
+  if(outside_count_${reason} GREATER 0)
+    message(STATUS "local: outside refused ${reason}: ${outside_count_${reason}}")
+  endif()
+endforeach()
 set(line "local: rungs")
 foreach(rung IN LISTS rungs)
   string(APPEND line " ${rung}=${rung_count_${rung}}")

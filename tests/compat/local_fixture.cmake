@@ -1,8 +1,9 @@
 # The local driver (local.cmake) on public bytes only. Run with -P:
 #   cmake -DPREDICATE=<muhtari-test-predicate-testdb> -DLOCAL=<local.cmake>
 #     -DBIOS=<openbios.bin> -DBUILT=<built dir> -DPROBE=<muhtari-test-images dir>
-#     -DWORK=<scratch dir> -DROOT=<source tree> [-DEMULATOR=<wrapper>]
-#     -P local_fixture.cmake
+#     -DWORK=<scratch dir> -DROOT=<source tree> -DBOUND=<seconds>
+#     [-DEMULATOR=<wrapper>] -P local_fixture.cmake
+# BOUND is the per-process bound of the drives that inject a hang.
 # Every drive reaches the predicate through local_inject.cmake, which adds the
 # crashes and canned results no owned image produces.
 # Faults this prevents: a private run that counts a row present that is not,
@@ -15,11 +16,13 @@
 # The files are the test list's stripped sample (twice, with and without a
 # header, one under a name with balanced brackets), an image the list
 # identifies and the core refuses, a file above the image maximum, a text
-# file, a dangling link, a valid link and a file the running user cannot read.
+# file, a dangling link, a valid link and a file the running user cannot read;
+# the loader's owned seed images for each refusal the files can show, one
+# listed and one unlisted image outside the rows, and an empty file.
 # The same rule runs under the "library" prefix on three of those directories
 # (the library preset's configure-time scans use it), and library.cmake's own
 # source is checked for the two scans that must go through it.
-foreach(var PREDICATE LOCAL BIOS BUILT PROBE WORK ROOT)
+foreach(var PREDICATE LOCAL BIOS BUILT PROBE WORK ROOT BOUND)
   if(NOT DEFINED ${var})
     message(FATAL_ERROR "local fixture: -D${var} is required")
   endif()
@@ -66,18 +69,32 @@ file(WRITE ${WORK}/bios3 "abc")
 file(WRITE ${WORK}/afile "")
 
 
+# A BIOS the core accepts (its reset vector, $F0F0, points inside it) that
+# never hands off to the cartridge.
+string(ASCII 240 filler)
+string(REPEAT "${filler}" 4096 stuck_bios)
+file(WRITE ${WORK}/stuck.bios "${stuck_bios}")
+file(SIZE ${WORK}/stuck.bios stuck_size)
+if(NOT stuck_size EQUAL 4096)
+  message(FATAL_ERROR "local fixture: the stuck BIOS is ${stuck_size} bytes, not 4096")
+endif()
+
 # The rows' keys, as the program under test names the files.
 execute_process(COMMAND ${EMULATOR} ${PREDICATE} --identify ${BUILT}/simple/simple.bas.a78
-    ${PROBE}/mirrored-32k
+    ${PROBE}/mirrored-32k ${PROBE}/two-chip-48k ${PROBE}/activision-om
+    ${PROBE}/not-a-cartridge-4k
   OUTPUT_VARIABLE keys RESULT_VARIABLE keys_rc)
 string(STRIP "${keys}" keys)
 string(REGEX REPLACE "\r?\n" ";" keys "${keys}")
 list(LENGTH keys key_count)
-if(NOT keys_rc STREQUAL "0" OR NOT key_count EQUAL 2 OR "-" IN_LIST keys)
+if(NOT keys_rc STREQUAL "0" OR NOT key_count EQUAL 5 OR "-" IN_LIST keys)
   message(FATAL_ERROR "local fixture: the probe files are not identified")
 endif()
 list(GET keys 0 simple_key)
 list(GET keys 1 mirrored_key)
+list(GET keys 2 two_chip_key)
+list(GET keys 3 activision_key)
+list(GET keys 4 refused_key)
 
 # The committed simple row must never run here: a softlist run leaves every
 # id with a "/" alone.
@@ -102,15 +119,20 @@ endfunction()
 
 # Nothing private may appear in the text: no file name, path or image hash.
 function(expect_private name text)
-  foreach(secret simple.bas not-a-cartridge mirrored-32k gone.a78 alias.a78 locked.a78 big.rom
-      notes.txt "[!]" ${WORK} ${PROBE} ${BUILT} ${simple_sha} ${refused_sha} ${simple_key}
-      ${mirrored_key})
+  foreach(secret simple.bas not-a-cartridge mirrored-32k two-chip activision-om linear-v3
+      bad-magic header-only 2600-4k bankset-a8 audio-ym gone.a78 alias.a78 locked.a78 big.rom
+      empty.bin notes.txt stuck.bios "[!]" ${WORK} ${PROBE} ${BUILT} ${simple_sha}
+      ${refused_sha} ${simple_key} ${mirrored_key} ${two_chip_key} ${activision_key}
+      ${refused_key})
     string(FIND "${text}" "${secret}" at)
     if(NOT at EQUAL -1)
       message(FATAL_ERROR "local fixture: ${name}: a file name, a path or a hash is shown")
     endif()
   endforeach()
 endfunction()
+
+# A hang outlasts the bound by a few seconds and then ends by itself.
+math(EXPR hang_seconds "${BOUND} + 3")
 
 # Canned "ladder done", for drives that assert nothing about rungs.
 set(stub "--ladder|line|done|0")
@@ -142,8 +164,11 @@ function(drive name ledger bios outfile)
         AND NOT line MATCHES
         "^(-- )?local: rungs loads=[0-9]+ draws=[0-9]+ changes=[0-9]+ sound=[0-9]+ responds=[0-9]+$"
         AND NOT line MATCHES "^(-- )?local: reason [a-z0-9-]+: [0-9]+$"
+        AND NOT line MATCHES "^(-- )?local: outside refused [a-z0-9-]+: [0-9]+$"
         AND NOT line MATCHES
-        "^ *local: (the BIOS is unreadable or invalid|cannot write the counts file|fixturepresent: the predicate is malformed|a file name holds an unmatched bracket or a semicolon|the directory name holds a bracket, wildcard or semicolon)$")
+        "^(-- )?local: outside rows: [0-9]+ identified, [0-9]+ unlisted, [0-9]+ refused, [0-9]+ duplicate, [0-9]+ oversize, [0-9]+ empty$"
+        AND NOT line MATCHES
+        "^ *local: (the BIOS is unreadable or invalid|cannot write the counts file|fixturepresent: the predicate is malformed|the predicate program cannot run|the predicate program reported an unknown reason|a file name holds an unmatched bracket or a semicolon|the directory name holds a bracket, wildcard or semicolon)$")
       message(FATAL_ERROR "local fixture: ${name}: unexpected line: ${line}")
     endif()
   endforeach()
@@ -166,6 +191,18 @@ endfunction()
 function(expect_no_line name pattern)
   if(out MATCHES "${pattern}")
     message(FATAL_ERROR "local fixture: ${name}: a line matches \"${pattern}\"\n${out}")
+  endif()
+endfunction()
+
+# The outside-rows line, then "CODE: N" for each refusal code of ARGN and no
+# other.
+function(expect_outside name identified unlisted refused duplicate oversize empty)
+  expect_line(${name}
+    "local: outside rows: ${identified} identified, ${unlisted} unlisted, ${refused} refused, ${duplicate} duplicate, ${oversize} oversize, ${empty} empty")
+  string(REGEX MATCHALL "local: outside refused [a-z0-9-]+: [0-9]+" got "${out}")
+  list(TRANSFORM got REPLACE "^local: outside refused " "")
+  if(NOT got STREQUAL "${ARGN}")
+    message(FATAL_ERROR "local fixture: ${name}: outside refusals are \"${got}\", not \"${ARGN}\"")
   endif()
 endfunction()
 
@@ -206,6 +243,11 @@ set(rules "${stub}")
 expect_counts(base 1 2 1 0 "${absent_row}"
   "fixturepresent,boots@120,pass,loads+draws+changes+responds,-")
 expect_line(base "local: rungs loads=1 draws=1 changes=1 sound=0 responds=1")
+set(base_refused 2)
+if(NOT locked_note STREQUAL "")
+  math(EXPR base_refused "${base_refused} + 1")
+endif()
+expect_outside(base 0 0 ${base_refused} 2 1 0 "invalid-image: ${base_refused}")
 expect_no_line(base "local: reason ")
 # The line itself, so the log shows what the base run counted as unread.
 string(REGEX MATCH "local: [0-9]+ files unread \\(links or unreadable\\)" unread_line "${out}")
@@ -221,8 +263,6 @@ expect_line(failing "local: reason title-mismatch: 1")
 
 # 3. The row is keyed to an image the list identifies and the loader
 #    refuses: the verdict on that file.
-execute_process(COMMAND ${EMULATOR} ${PREDICATE} --identify ${PROBE}/not-a-cartridge-4k
-  OUTPUT_VARIABLE refused_key OUTPUT_STRIP_TRAILING_WHITESPACE)
 write_rows(refused "fixturepresent|${refused_key}|boots@120")
 drive(refused refused ${BIOS} ${WORK}/refused.out.csv)
 expect_counts(refused 1 2 0 1 "${absent_row}" "fixturepresent,boots@120,fail,-,invalid-image")
@@ -301,6 +341,177 @@ expect_fault(semiout "cannot write the counts file")
 file(MAKE_DIRECTORY ${WORK}/outdir)
 drive(outdir base ${BIOS} ${WORK}/outdir)
 expect_fault(outdir "cannot write the counts file")
+
+# 14. Every failure the owned images produce, on real output: each row is
+#     keyed to its own image, and the passing one comes last.
+file(MAKE_DIRECTORY ${WORK}/rows)
+file(COPY ${BUILT}/simple/simple.bas.a78 ${PROBE}/mirrored-32k ${PROBE}/two-chip-48k
+  ${PROBE}/activision-om ${PROBE}/not-a-cartridge-4k DESTINATION ${WORK}/rows)
+set(drive_dir ${WORK}/rows)
+set(unread_want 0)
+write_rows(real
+  "a-no-dma|${mirrored_key}|boots@120"
+  "b-unpinned|${two_chip_key}|title@120=-"
+  "c-mismatch|${activision_key}|title@120=${zeros}"
+  "d-refused|${refused_key}|boots@120"
+  "e-one-frame|${simple_key}|boots@6")
+drive(real real ${BIOS} ${WORK}/real.out.csv)
+expect_counts(real 5 6 0 5 "a-no-dma,boots@120,fail,-,no-dma"
+  "b-unpinned,title@120=-,fail,-,title-unpinned"
+  "c-mismatch,title@120=${zeros},fail,-,title-mismatch"
+  "d-refused,boots@120,fail,-,invalid-image"
+  "e-one-frame,boots@6,fail,-,one-frame" "${absent_row}")
+foreach(code no-dma title-unpinned title-mismatch invalid-image one-frame)
+  expect_line(real "local: reason ${code}: 1")
+endforeach()
+expect_outside(real 0 0 0 0 0 0)
+
+# 15. A BIOS that never hands off: the fast boot passes and the BIOS path
+#     fails.
+set(drive_dir ${WORK}/dir)
+set(unread_want ${unread_saved})
+drive(stuck base ${WORK}/stuck.bios ${WORK}/stuck.out.csv)
+expect_counts(stuck 1 2 0 1 "${absent_row}" "fixturepresent,boots@120,fail,-,no-handoff")
+expect_line(stuck "local: reason no-handoff: 1")
+
+# The program itself, on an image a BIOS takes for a 2600 one.
+execute_process(COMMAND ${EMULATOR} ${PREDICATE} ${PROBE}/absolute boots@120 --bios ${BIOS}
+  OUTPUT_VARIABLE o ERROR_VARIABLE e RESULT_VARIABLE r)
+if(NOT r STREQUAL "1" OR NOT o MATCHES "^fail frame-error ")
+  message(FATAL_ERROR "local fixture: frame-error: the program did not report it (${r}: ${o})")
+endif()
+
+# 16. The reasons no owned image produces, injected, with the passing row
+#     last.
+set(drive_dir ${WORK}/rows)
+set(unread_want 0)
+set(mixed_rows
+  "a-row|${mirrored_key}|boots@120"
+  "b-row|${two_chip_key}|boots@120"
+  "c-row|${activision_key}|boots@120"
+  "d-row|${refused_key}|boots@120"
+  "e-row|${simple_key}|boots@120")
+write_rows(mixed ${mixed_rows})
+set(rules "mirrored-32k,--bios|line|fail handoff-window frame 9 outside|1"
+  "mirrored-32k,boots@120|line|pass|0"
+  "two-chip-48k,boots@120|line|fail jammed by frame 120|1"
+  "activision-om,boots@120|line|fail frame-error frame 2 status 10|1"
+  "not-a-cartridge-4k,boots@120|line|refused unsupported-size|3"
+  "${stub}")
+drive(mixed mixed ${BIOS} ${WORK}/mixed.out.csv)
+expect_counts(mixed 5 6 1 4 "a-row,boots@120,fail,-,handoff-window"
+  "b-row,boots@120,fail,-,jammed" "c-row,boots@120,fail,-,frame-error"
+  "d-row,boots@120,fail,-,unsupported-size" "e-row,boots@120,pass,-,-" "${absent_row}")
+foreach(code handoff-window jammed frame-error unsupported-size)
+  expect_line(mixed "local: reason ${code}: 1")
+endforeach()
+
+# A judgement that hangs, a load error, a refusal no image gives, and a ladder
+# that crashes or hangs on a passing row, which stays a pass.
+write_rows(faults ${mixed_rows})
+set(rules "mirrored-32k,boots@120|hang|${hang_seconds}"
+  "mirrored-32k,--ladder|line|done|0"
+  "two-chip-48k,boots@120|line|x|2"
+  "activision-om,boots@120|line|pass|0"
+  "activision-om,--ladder|crash"
+  "not-a-cartridge-4k,boots@120|line|refused unsupported-region|3"
+  "simple.bas.a78,--ladder|hang|${hang_seconds}"
+  "${stub}")
+set(bound ${BOUND})
+drive(faults faults ${BIOS} ${WORK}/faults.out.csv)
+set(bound "")
+expect_counts(faults 5 6 2 3 "a-row,boots@120,fail,-,timeout"
+  "b-row,boots@120,fail,-,load-error" "c-row,boots@120,pass,-,crash"
+  "d-row,boots@120,fail,-,unsupported-region" "e-row,boots@120,pass,-,timeout" "${absent_row}")
+expect_line(faults "local: reason timeout: 2")
+foreach(code load-error crash unsupported-region)
+  expect_line(faults "local: reason ${code}: 1")
+endforeach()
+
+# 17. Held files outside the rows, each counted once, with the row's file
+#     sorting last.
+file(MAKE_DIRECTORY ${WORK}/outside)
+file(COPY ${PROBE}/bad-magic-1000 ${PROBE}/header-only ${PROBE}/2600-4k ${PROBE}/bankset-a8
+  ${PROBE}/audio-ym ${PROBE}/not-a-cartridge-4k ${PROBE}/two-chip-48k ${PROBE}/linear-v3-16k
+  DESTINATION ${WORK}/outside)
+file(COPY_FILE ${BUILT}/simple/simple.bas.a78 ${WORK}/outside/x.a78)
+file(COPY_FILE ${BUILT}/simple/simple.bas.bin ${WORK}/outside/y.bin)
+file(WRITE ${WORK}/outside/big.rom "${big}")
+file(WRITE ${WORK}/outside/empty.bin "")
+set(drive_dir ${WORK}/outside)
+drive(outside base ${BIOS} ${WORK}/outside.out.csv)
+expect_counts(outside 1 2 1 0 "${absent_row}" "fixturepresent,boots@120,pass,-,-")
+expect_outside(outside 1 1 6 1 1 1 "invalid-image: 2" "truncated-image: 1" "unsupported-2600: 1"
+  "unsupported-board: 1" "unsupported-device: 1")
+
+# 18. A load check that crashes, hangs or cannot load, and later files are
+#     still counted.
+set(rules "bad-magic-1000,boots@1|crash" "header-only,boots@1|hang|${hang_seconds}"
+  "2600-4k,boots@1|line|x|2" "${stub}")
+set(bound ${BOUND})
+drive(load base ${BIOS} ${WORK}/load.out.csv)
+set(bound "")
+expect_counts(load 1 2 1 0 "${absent_row}" "fixturepresent,boots@120,pass,-,-")
+expect_outside(load 1 1 6 1 1 1 "invalid-image: 1" "unsupported-board: 1"
+  "unsupported-device: 1" "load-error: 1" "crash: 1" "timeout: 1")
+
+# 19. Identification that crashes or hangs on one file: the batch is taken one
+#     file at a time, and every other file is identified and judged.
+foreach(how "crash|crash" "hang|${hang_seconds}|timeout")
+  string(REPLACE "|" ";" how "${how}")
+  list(POP_BACK how code)
+  if(code STREQUAL "crash")
+    set(action crash)
+  else()
+    list(JOIN how "|" action)
+  endif()
+  set(rules "bad-magic-1000,--identify|${action}" "${stub}")
+  set(bound ${BOUND})
+  drive(identify-${code} base ${BIOS} ${WORK}/identify-${code}.out.csv)
+  set(bound "")
+  expect_counts(identify-${code} 1 2 1 0 "${absent_row}" "fixturepresent,boots@120,pass,-,-")
+  set(codes "invalid-image: 1" "truncated-image: 1" "unsupported-2600: 1" "unsupported-board: 1"
+    "unsupported-device: 1" "${code}: 1")
+  expect_outside(identify-${code} 1 1 6 1 1 1 ${codes})
+endforeach()
+
+# 20. A predicate program that cannot run, and a reason outside the closed
+#     list, stop the run.
+set(drive_dir ${WORK}/two)
+set(rules "--identify|crash")
+drive(preflight base ${BIOS} ${WORK}/preflight.out.csv)
+expect_fault(preflight "the predicate program cannot run")
+set(rules "simple.bas.a78,boots@120|line|fail bogus|1" "${stub}")
+drive(unknown base ${BIOS} ${WORK}/unknown.out.csv)
+expect_fault(unknown "the predicate program reported an unknown reason")
+set(rules "${stub}")
+set(drive_dir ${WORK}/dir)
+set(unread_want ${unread_saved})
+
+# 21. The real ladder on three samples. helloworld draws and changes but does
+#     not respond, so a changing screen alone is not a response; spacephysics
+#     makes sound and responds; simple responds and is silent.
+function(expect_ladder sample)
+  execute_process(COMMAND ${EMULATOR} ${PREDICATE} --ladder ${BUILT}/${sample}/${sample}.bas.a78
+    OUTPUT_VARIABLE o ERROR_VARIABLE e RESULT_VARIABLE r)
+  string(REGEX MATCHALL "rung [a-z]+" got "${o}")
+  list(TRANSFORM got REPLACE "^rung " "")
+  set(seen "")
+  foreach(rung loads draws changes sound responds)
+    if(rung IN_LIST got)
+      list(APPEND seen ${rung})
+    endif()
+  endforeach()
+  list(LENGTH got printed)
+  list(LENGTH seen known)
+  if(NOT r STREQUAL "0" OR NOT o MATCHES "done\r?\n$" OR NOT seen STREQUAL "${ARGN}"
+      OR NOT printed EQUAL known)
+    message(FATAL_ERROR "local fixture: ladder ${sample}: ${r}, \"${got}\", not \"${ARGN}\"")
+  endif()
+endfunction()
+expect_ladder(simple loads draws changes responds)
+expect_ladder(spacephysics loads draws changes sound responds)
+expect_ladder(helloworld loads draws changes)
 message(STATUS "local fixture: the driver runs as expected")
 
 # The shared rule under the library prefix, through files.cmake's -P entry; the
