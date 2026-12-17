@@ -5,6 +5,9 @@ settings, the release App and Dependabot are kept. Tests and CI are in `docs/tes
 
 ## How a release happens
 
+Paths under `.planning/` cited in these docs are in the maintainer's private planning repository, cloned by
+`scripts/planning.sh init`. Building, testing and CI do not need it.
+
 Nobody tags or uploads by hand. `.github/workflows/release.yml` does every step:
 
 1. A pull request is squash-merged into `main`. Its title becomes the commit subject, and release-please reads

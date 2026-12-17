@@ -60,7 +60,7 @@ power cycle clear light. Repeated same-device packets preserve history.
 Extended packets use native coordinates, primary button1 for the trigger
 and an explicit off-screen flag; omitted aim tails default off-screen.
 No public calibration API or title-specific correction is provided.
-These parameters derive from the [controller preparation, section3.4](../../.planning/preparation/A7800-CARTRIDGES-AND-PERIPHERALS.md),
+These parameters derive from the controller notes, `.planning/preparation/A7800-CARTRIDGES-AND-PERIPHERALS.md` section 3.4,
 with brightness and aperture policy made explicit here; they establish
 deterministic diagnostic behavior, not hardware-calibrated retail accuracy.
 

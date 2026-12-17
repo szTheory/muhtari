@@ -52,6 +52,10 @@ in_manifest() { [ -f "$MANIFEST" ] && awk -v p="$1" '$1 == p { f = 1 } END { exi
 # content cannot be read is a finding, so the scan fails closed.
 check_file() {
   [ "$1" = "$SELF" ] && return 0
+  # Planning records belong to their private repository.
+  case $1 in
+    .planning | .planning/*) found 'planning record in the public repository' "$1" ;;
+  esac
   if ! $2 "$1" >/dev/null 2>&1; then
     found 'cannot read file' "$1"
     return 0

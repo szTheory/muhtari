@@ -30,3 +30,12 @@ if sh "$hygiene" --history HEAD~1..HEAD 2> err; then
   exit 1
 fi
 grep -q 'binary file not in manifest' err
+git reset -q --hard HEAD~1
+mkdir .planning
+echo note > .planning/STATE.md
+git add -f .planning/STATE.md
+if sh "$hygiene" --staged 2> err; then
+  echo "history_control: a planning record was accepted" >&2
+  exit 1
+fi
+grep -q 'planning record in the public repository' err

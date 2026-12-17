@@ -1,5 +1,19 @@
 # Working preferences
 
+## Private planning and owner-local data
+
+This repository is public. `.planning/` is its own private repository (`szTheory/muhtari-planning`), ignored here and
+cloned with `scripts/planning.sh init`; `commit_docs` is false, so GSD writes planning files without committing
+them here.
+
+- Commit and push planning changes with `scripts/planning.sh sync "message"` at the end of each GSD step. The hooks
+  also do it on public commits and pushes. Use `git -C .planning` for planning history, moves and removals.
+- Never add a `.planning/` file to this repository. Do not switch this checkout to a branch from before the move:
+  git would overwrite the private files with the old tracked ones.
+- Anything about the owner's library or machine (ROM or game inventory, private paths, logs, captures, results
+  from owned media) goes in the ignored `.local/` directory or outside the repository, never in a tracked file.
+  Publish only evidence chosen for publication, without that data.
+
 ## Communication and workflow preferences
 
 - Owner direction (2026-12-16): use Claude Code for OpenGSD until the owner switches runtimes again (replaces the 2026-12-14 Codex direction). Use the adaptive tier settings in `.planning/config.json` and keep the Codex install available.
