@@ -67,7 +67,10 @@ the reference, and which one difference, if any, qualifies for correction.
    a source independent of both emulators can decide the right behavior. The
    ranking ends with one selected case or with none, and states why.
 
-**Plans**: TBD
+**Plans**: 1 plan
+
+Plans:
+- [ ] 58-01-PLAN.md — Compare five titles with the reference, record receipts and select one case or none
 
 ### Phase 59: Correct the qualified case and record the result
 
