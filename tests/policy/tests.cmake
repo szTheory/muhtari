@@ -8,6 +8,7 @@ muhtari_add_test(NAME policy.ci_run.controls
 
 muhtari_add_test(NAME policy.nightly.controls
   COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR}
+    -DWORK=${CMAKE_BINARY_DIR}/policy/nightly_controls
     -P ${CMAKE_CURRENT_LIST_DIR}/nightly.cmake
   LABELS policy TIMEOUT 10)
 
