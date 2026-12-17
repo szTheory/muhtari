@@ -2,6 +2,8 @@
 # Sorted; configure fails when this differs from what is registered.
 ci.classify	hygiene
 ci.classify.workflow_guard.self_test	hygiene
+docs.budgets	hygiene,policy
+docs.budgets.controls	hygiene,policy
 hygiene.analyzer	hygiene
 hygiene.firmware_scan	hygiene
 hygiene.firmware_scan.self_test	hygiene
@@ -9,6 +11,7 @@ hygiene.format	hygiene
 hygiene.history.self_test	hygiene
 hygiene.no_float	hygiene
 hygiene.no_float.self_test	hygiene
+hygiene.planning_check.self_test	hygiene
 hygiene.timeout_comments	hygiene
 hygiene.timeout_comments.self_test	hygiene
 hygiene.tree	hygiene
@@ -16,6 +19,8 @@ policy.cartdb_generated	hygiene,policy
 policy.cartdb_generated.self_test	hygiene,policy
 policy.ci_required	hygiene,policy
 policy.ci_required.self_test	hygiene,policy
+policy.compat_doc_fresh	hygiene,policy
+policy.compat_doc_fresh.self_test	hygiene,policy
 policy.dependabot	hygiene,policy
 policy.dependabot.self_test	hygiene,policy
 policy.pins	hygiene,policy

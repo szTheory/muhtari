@@ -281,7 +281,7 @@ MUHTARI_ROM_DIR=build/ci/built cmake --workflow --preset library
 - `library.results` joins the lines into `build/library/results.csv`, sorted by id, then predicate. It fails unless
   every row wrote one.
 - `library.ratchet` (`tests/cmake/compat_ratchet.cmake`) fails when the results and the ledger's `pr` rows differ in
-  either direction, by status or evidence.
+  either direction, by status or evidence. A ledger with no rows also fails.
 - With `MUHTARI_LEDGER_BASE` set to a commit at configure time, a row (id, predicate) that was `pass` in that
   commit's ledger must still be `pass`, and `pr` if it was. A changed predicate or a removed row counts as a fall. The exception is a
   line `<id> <predicate> <expiry YYYY-MM-DD> <reason>` in `tests/compat/allow.txt` whose expiry is between today and
@@ -293,7 +293,7 @@ MUHTARI_ROM_DIR=build/ci/built cmake --workflow --preset library
 
 **In CI.** The `library` job (`docs/testing.md`, CI) builds the samples and OpenBIOS, then runs the preset with the
 pull request's base commit, and is part of `CI required`. `policy.compat_doc_fresh` also checks the page on every
-`ci` and `wasm32` lane. After a ledger change, regenerate the page:
+`ci`, `wasm32` and `hygiene` run. After a ledger change, regenerate the page:
 
 ```sh
 cmake -DLEDGER=tests/compat/ledger.csv -DEXPECTED=tests/diag/expected.csv \

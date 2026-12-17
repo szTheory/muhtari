@@ -2,6 +2,10 @@
 # pull-request runner time after required CI already runs the default 100 cases.
 cmake_minimum_required(VERSION 4.3)
 
+if("${WORK}" STREQUAL "")
+  message(FATAL_ERROR "nightly: -DWORK is required")
+endif()
+
 file(READ "${ROOT}/.github/workflows/nightly.yml" workflow)
 file(READ "${ROOT}/tests/prop.h" properties)
 
@@ -80,6 +84,91 @@ string(REPLACE "changed, platforms, " "" unreported "${workflow}")
 nightly_platforms_reported_valid("${unreported}" fault_detected)
 if(fault_detected)
   message(FATAL_ERROR "nightly: control failed to reject a report that omits the platform builds")
+endif()
+
+# Fault prevented: a cancelled property run reported as a good night. Runs the
+# report step's own jq program on synthetic results of the jobs it needs.
+find_program(NIGHTLY_JQ jq REQUIRED)
+
+# The report job runs after any result of its needs, and its jq program alone
+# picks the success path. Sets result to that program, or to "" otherwise.
+function(nightly_report_verdict content result)
+  string(REGEX MATCH "\n  report:\n((    [^\n]*\n|\n)*)" report_job "${content}")
+  set(program "")
+  if(report_job MATCHES "\n    if: always\\(\\) && github.event_name != 'pull_request'\n" AND
+      report_job MATCHES "\n +if jq -e '([^']*)' <<< \"\\$NEEDS\" > /dev/null; then\n")
+    set(program "${CMAKE_MATCH_1}")
+  endif()
+  set(${result} "${program}" PARENT_SCOPE)
+endfunction()
+
+nightly_report_verdict("${workflow}" verdict)
+if(verdict STREQUAL "")
+  message(FATAL_ERROR "nightly: the report must always run and be decided by its jq verdict alone")
+endif()
+
+string(REPLACE "> /dev/null; then" "> /dev/null || true; then" overridden "${workflow}")
+nightly_report_verdict("${overridden}" fault_detected)
+if(NOT fault_detected STREQUAL "")
+  message(FATAL_ERROR "nightly: control failed to reject an overridden verdict")
+endif()
+
+string(REPLACE "if: always() && " "if: " unrun "${workflow}")
+nightly_report_verdict("${unrun}" fault_detected)
+if(NOT fault_detected STREQUAL "")
+  message(FATAL_ERROR "nightly: control failed to reject a report skipped after a failed need")
+endif()
+
+string(REGEX MATCH "\n  report:\n((    [^\n]*\n|\n)*)" report_job "${workflow}")
+if(NOT report_job MATCHES "\n    needs: \\[([^]\n]*)\\]\n")
+  message(FATAL_ERROR "nightly: the report job names no needs")
+endif()
+string(REPLACE " " "" needs "${CMAKE_MATCH_1}")
+string(REPLACE "," ";" needs "${needs}")
+
+# Runs program with every needed job a success except <job>, which has <state>.
+function(nightly_verdict name program job state result)
+  set(entries "")
+  foreach(need IN LISTS needs)
+    set(value success)
+    if(need STREQUAL job)
+      set(value "${state}")
+    endif()
+    list(APPEND entries "\"${need}\":{\"result\":\"${value}\"}")
+  endforeach()
+  list(JOIN entries "," entries)
+  file(WRITE "${WORK}/${name}.jq" "${program}\n")
+  file(WRITE "${WORK}/${name}.json" "{${entries}}\n")
+  execute_process(COMMAND ${NIGHTLY_JQ} -e -f "${WORK}/${name}.jq" "${WORK}/${name}.json"
+    RESULT_VARIABLE code OUTPUT_QUIET)
+  set(${result} "${code}" PARENT_SCOPE)
+endfunction()
+
+nightly_verdict(all_success "${verdict}" - - code)
+if(NOT code STREQUAL "0")
+  message(FATAL_ERROR "nightly: an all-success night was refused: ${code}")
+endif()
+# Only skipped platform builds (an unchanged commit) leave a night good.
+foreach(need IN LISTS needs)
+  foreach(state IN ITEMS failure cancelled skipped)
+    set(want 1)
+    if(need STREQUAL "platforms" AND state STREQUAL "skipped")
+      set(want 0)
+    endif()
+    nightly_verdict("${need}_${state}" "${verdict}" "${need}" ${state} code)
+    if(NOT code STREQUAL want)
+      message(FATAL_ERROR "nightly: ${need} ${state}: want jq exit ${want}, got ${code}")
+    endif()
+  endforeach()
+endforeach()
+
+string(REPLACE ".value.result == \"success\"" ".value.result != \"failure\"" weakened "${verdict}")
+if(weakened STREQUAL verdict)
+  message(FATAL_ERROR "nightly: control failed to weaken the verdict")
+endif()
+nightly_verdict(weakened "${weakened}" prop cancelled code)
+if(NOT code STREQUAL "0")
+  message(FATAL_ERROR "nightly: control failed to see a weakened verdict accept a cancelled prop: ${code}")
 endif()
 
 # Fault prevented: a pull request queueing for a shared macOS runner.

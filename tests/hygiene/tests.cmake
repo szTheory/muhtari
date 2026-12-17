@@ -13,6 +13,13 @@ muhtari_add_test(NAME hygiene.history.self_test
     ${CMAKE_SOURCE_DIR}/scripts/hygiene.sh ${CMAKE_BINARY_DIR}/hygiene/history_fixture
   LABELS hygiene TIMEOUT 30)
 
+# scripts/planning.sh check refuses a planning clone that is missing, dirty,
+# holding a stash or ahead of origin/main, over throwaway repositories.
+muhtari_add_test(NAME hygiene.planning_check.self_test
+  COMMAND ${MUHTARI_SH} ${CMAKE_CURRENT_LIST_DIR}/planning_control.sh
+    ${CMAKE_SOURCE_DIR}/scripts/planning.sh ${CMAKE_BINARY_DIR}/hygiene/planning_fixture
+  LABELS hygiene TIMEOUT 30)
+
 # Every tracked C file but the vendored libretro.h is formatted as
 # .clang-format says.
 muhtari_add_test(NAME hygiene.format
@@ -645,3 +652,7 @@ muhtari_add_test(NAME hygiene.firmware_scan.self_test
     "-DREGEX=synthetic.a78: matches synthetic \\(header stripped\\)"
     -P ${hygiene_scripts}/expect_fail.cmake
   LABELS hygiene TIMEOUT 30)  # provisional, 9 samples
+
+# A stale compatibility page or an oversized document fails here, without
+# waiting for a native build.
+include(${CMAKE_CURRENT_LIST_DIR}/../policy/docs.cmake)
