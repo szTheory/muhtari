@@ -254,18 +254,23 @@ expect_no_line(base "local: reason ")
 string(REGEX MATCH "local: [0-9]+ files unread \\(links or unreadable\\)" unread_line "${out}")
 message(STATUS "${unread_line}")
 
-# 2. The present row's predicate fails: a verdict, not a fault.
+# 2. The present row's predicate fails: a verdict, not a fault, and the row is
+#    still laddered, for real.
 set(zeros 0000000000000000000000000000000000000000000000000000000000000000)
 write_rows(failing "fixturepresent|${simple_key}|title@120=${zeros}")
+set(rules "")
 drive(failing failing ${BIOS} ${WORK}/failing.out.csv)
+set(rules "${stub}")
 expect_counts(failing 1 2 0 1 "${absent_row}"
-  "fixturepresent,title@120=${zeros},fail,-,title-mismatch")
+  "fixturepresent,title@120=${zeros},fail,loads+draws+changes+responds,title-mismatch")
 expect_line(failing "local: reason title-mismatch: 1")
 
 # 3. The row is keyed to an image the list identifies and the loader
-#    refuses: the verdict on that file.
+#    refuses: the verdict on that file, which is not laddered.
 write_rows(refused "fixturepresent|${refused_key}|boots@120")
+set(rules "not-a-cartridge-4k,--ladder|line|rung loads|0" "${stub}")
 drive(refused refused ${BIOS} ${WORK}/refused.out.csv)
+set(rules "${stub}")
 expect_counts(refused 1 2 0 1 "${absent_row}" "fixturepresent,boots@120,fail,-,invalid-image")
 expect_line(refused "local: reason invalid-image: 1")
 
