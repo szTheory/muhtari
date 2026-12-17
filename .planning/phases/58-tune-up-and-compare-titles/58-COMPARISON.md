@@ -41,6 +41,21 @@
   314400 samples per channel were all zero, and the runner's PCM hash equalled that of 479591 zero
   samples. On Ms. Pac-Man gameplay all three channels read non-zero.
 
+## Titles
+
+| Row | Title | Board | Raw SHA-1 | Ports (wrapped) | Offset k | Result |
+| --- | --- | --- | --- | --- | ---: | --- |
+| mspacmanu | Ms. Pac-Man (NTSC) | linear | `ff22e21fc953a288453c40eb6fc5378d42b871f6` | ProLine, ProLine | -2 | compared |
+| commandou | Commando (NTSC) | SuperGame, POKEY at $4000 | `f8ae7da650ad38675b81675b77096794a9cd52e8` | ProLine, ProLine | -10 (range edge) | compared |
+| impmissu | Impossible Mission (NTSC) | SuperGame, RAM | `5437c0efb63a349953ec047efe6ec24144ed6914` | ProLine, ProLine | -1 | compared |
+| alienbrgu | Alien Brigade (NTSC), joystick dump | SuperGame, ROM at $4000 | `a8629fac962cc20b263a60bb2d2386d605713387` | ProLine, ProLine | 0 | compared |
+| f18u | F-18 Hornet (NTSC) | Absolute | `13a18a6b85db6222b01d37800e5e57db616a85a6` | ProLine, ProLine | 0 | compared |
+
+No title was blocked. No Activision-board dump matching a pinned row is held, so that board is not
+covered. Choplifter is excluded because its difference is already recorded. Alien Brigade was played
+with ProLine input; its bare payload probes port 1 as `lightgun`, the wrapped file as `proline`, and
+no light gun was needed. Fixing the schedules took about 8 minutes of the 60-minute limit.
+
 ## Schedules
 
 Calls are inclusive and one-based. All other calls are neutral. Both difficulty switches B.
@@ -60,7 +75,71 @@ Calls are inclusive and one-based. All other calls are neutral. Both difficulty 
 | 940-1060 | Right |
 | 1080-1200 | Up |
 
+### Commando (1800 calls)
+
+| Calls | Input |
+| --- | --- |
+| 1100-1106 | Left button (starts the game) |
+| 1350-1450 | Up |
+| 1400-1406, 1460-1466, 1520-1526 | Left button |
+| 1470-1560 | Right |
+| 1570-1660 | Up |
+| 1600-1606 | Right button |
+| 1670-1760 | Left |
+| 1700-1706 | Left button |
+
+### Impossible Mission (1800 calls)
+
+| Calls | Input |
+| --- | --- |
+| 300-306 | Reset (starts the game) |
+| 500-640, 700-760 | Right |
+| 800-806 | Left button |
+| 860-940 | Right |
+| 1000-1006 | Left button |
+| 1060-1140 | Left |
+| 1200-1206 | Left button |
+| 1300-1420 | Right |
+| 1500-1506 | Left button |
+| 1560-1680 | Left |
+
+### Alien Brigade (1800 calls)
+
+| Calls | Input |
+| --- | --- |
+| 420-426 | Left button |
+| 800-860 | Left; 820-826 also Left button (the game starts) |
+| 880-940 | Right; 900-906 also Left button |
+| 960-1000 | Up; 980-986 also Left button |
+| 1020-1060 | Down |
+| 1100-1160 | Left button |
+| 1200-1300 | Right and Left button |
+| 1320-1420 | Left and Left button |
+| 1500-1506 | Right button |
+| 1600-1700 | Left; 1640-1700 also Left button |
+
+### F-18 Hornet (1800 calls)
+
+| Calls | Input |
+| --- | --- |
+| 300-306 | Reset (mission selection) |
+| 500-506, 700-706 | Left button (select and pass the briefing) |
+| 900-906, 1100-1106 | Left button |
+| 1200-1300 | Up |
+| 1350-1356 | Left button |
+| 1400-1480 | Down |
+| 1500-1560 | Left |
+| 1580-1586 | Right button |
+| 1600-1660 | Right |
+| 1700-1706 | Left button |
+
 ## Results
+
+For every title below, the runner and reference commands exit 0 (two runs each), `diff -r` of each
+pair exits 0, `python3 -I compare.py "$WORK/<row>"` exits 0, the shifted control
+`run.py <row> shift k` plus `compare.py "$WORK/<row>" shift-runner k` exits 0, and sound is present
+on the runner and on both reference channels. Calls are runner calls unless marked. Where k is 0 the
+shifted control is the same run again.
 
 ### Ms. Pac-Man (mspacmanu)
 
@@ -84,3 +163,55 @@ Commands, all exit 0: two runs of `muhtari-run --movie M --frames 1200 --info --
 - Shifted control (`run.py mspacmanu shift -2`, then `compare.py "$WORK/mspacmanu" shift-runner -2`,
   both exit 0): the title and start-of-play differences persist (mismatch ranges 7-82 and 322-1200).
 - Sound: present on the runner and on both reference channels.
+
+### Commando (commandou)
+
+`run.py commandou prepare` probes of payload and wrapped file (exit 0): `supergame`, `pokey_4000`,
+board as in the ledger.
+
+- Offset: no constant offset fits. The legal text types faster on the reference (a change every 3 to
+  4 calls against every 4), and its title screen appears at reference call 760 against runner call
+  905. -10, the edge of the range, was selected.
+- First differing call: 11 (24 pixels, typing progress).
+- Title screen: the reference draws a yellow dashed line over the lower half of `NOVICE` and
+  `ONE PLAYER`; the runner draws the text without it.
+- Gameplay: both start at about call 1105 from the same input. The reference switches from the
+  status bar to the playfield background one scanline earlier (runner row 49 against 50). Enemy and
+  rotor positions differ; both lose one life at the same point and end with 2 lives and 5 grenades.
+- Shifted control (k = -10): differences persist (ranges 15-35 through 1050-1800).
+
+### Impossible Mission (impmissu)
+
+Probes (exit 0): `supergame`, 8192 bytes of RAM; the wrapped file also warns `header_corrected`.
+
+- First differing call: 263 (title text part-way through drawing, 166 pixels).
+- Room load: the runner is black from call 308, where the game writes `CTRL = $60` (DMA off,
+  confirmed with `--trace-range 0x3C:0x3C`); the reference keeps showing the previous picture until
+  the next screen at 323.
+- Rooms: robot animation phase and three short marks near the bottom differ; screen transitions are
+  within one call, and the two pictures at call 1800 match.
+- Shifted control (k = -1): differences persist.
+
+### Alien Brigade (alienbrgu)
+
+Probes (exit 0): `supergame`, `rom_at_4000`.
+
+- First differing call: 420, the response to the first input (the marks above the title, 658 pixels).
+- At about call 820 the reference draws the copyright lines incompletely and then removes them; at
+  850 the runner still shows them.
+- Fade: from call 824 the runner steps every 4 calls and the reference every 5, so play appears 13
+  calls later on the reference (runner 973 against reference 986). Later panning, crosshair and enemy
+  positions differ. Ammunition and lives match at call 1800.
+- Shifted control (k = 0): same run, differences persist.
+
+### F-18 Hornet (f18u)
+
+Probes (exit 0): `absolute`.
+
+- First differing call: 301. The runner is black after the game writes `CTRL = $60` (DMA off,
+  traced) on that call; the reference keeps the title picture until the mission screen at about 320.
+- Cockpit: small instrument and runway-marking differences; fuel reads 4997 on the runner and 4994
+  on the reference at the end.
+- Runway: from about call 1254 the reference draws less of the runway than the runner; by 1310 it
+  draws none, and it returns by 1425. The runner draws it throughout.
+- Shifted control (k = 0): same run, differences persist.
