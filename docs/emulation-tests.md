@@ -293,7 +293,7 @@ MUHTARI_ROM_DIR=build/ci/built cmake --workflow --preset library
 
 **In CI.** The `library` job (`docs/testing.md`, CI) builds the samples and OpenBIOS, then runs the preset with the
 pull request's base commit, and is part of `CI required`. `policy.compat_doc_fresh` also checks the page on every
-`ci` and `wasm32` lane. After a ledger change, regenerate the page:
+`ci`, `wasm32` and `hygiene` run. After a ledger change, regenerate the page:
 
 ```sh
 cmake -DLEDGER=tests/compat/ledger.csv -DEXPECTED=tests/diag/expected.csv \

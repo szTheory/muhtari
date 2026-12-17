@@ -652,3 +652,7 @@ muhtari_add_test(NAME hygiene.firmware_scan.self_test
     "-DREGEX=synthetic.a78: matches synthetic \\(header stripped\\)"
     -P ${hygiene_scripts}/expect_fail.cmake
   LABELS hygiene TIMEOUT 30)  # provisional, 9 samples
+
+# A stale compatibility page or an oversized document fails here, without
+# waiting for a native build.
+include(${CMAKE_CURRENT_LIST_DIR}/../policy/docs.cmake)
