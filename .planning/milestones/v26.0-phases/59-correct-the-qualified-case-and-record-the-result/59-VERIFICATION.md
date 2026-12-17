@@ -1,6 +1,6 @@
 ---
 phase: 59-correct-the-qualified-case-and-record-the-result
-verified: 2026-12-17T02:57:28Z
+verified: 2026-12-17T03:50:41Z
 status: passed
 score: 3/3 applicable must-haves verified
 covered_files:
@@ -9,7 +9,7 @@ covered_files:
   - "docs/compatibility.md"
   - "docs/title-comparison.md"
   - "tools/compat_doc.cmake"
-covered_digest: "v4:sha256:8502c49345125a7093bfed0d32296c66ca109a04a3a34b022c6ccc2550612545"
+covered_digest: "v4:sha256:cde2459598a849676618f6727bb7fae66e4c94e4ebad2a3f894137d522dd05e1"
 behavior_unverified: 0
 overrides_applied: 0
 ---
@@ -18,7 +18,7 @@ overrides_applied: 0
 
 **Phase Goal:** A player gets a tested correction for the selected case, or an accurate account of what was verified and what evidence is still missing.
 **Status:** passed
-**Re-verification:** Initial verification, refreshed after `8aff087b` added the comparison-method limits. That hunk was checked, and the doc tests and hygiene check were rerun; the earlier warning about missing limits is closed.
+**Re-verification:** Initial verification, refreshed after `8aff087b` added the comparison-method limits. That hunk was checked, and the doc tests and hygiene check were rerun; the earlier warning about missing limits is closed. Refreshed again after `f02092db` added the Activision-board limit on `milestone/v26.0-archive`, with the same two checks rerun.
 
 ## Observable Truths
 
@@ -43,6 +43,7 @@ overrides_applied: 0
 | DMA off, background colour, matches runner | Supported by the source record and the Phase 58 trace. |
 | Console evidence | Worded "on record"; does not say none exists. |
 | Limits: colours not compared, 223 rows against 242, constant startup offset that did not fit Commando | Matches the Reference and Commando sections of 58-COMPARISON.md (added in `8aff087b`). |
+| Activision board not covered | Supported: the guide now uses the source's "matching a pinned row" qualification. |
 | No pass, compatibility or console claim | Stated in the guide; the compatibility subsection claims none. |
 
 No overclaim found. `docs/title-comparison.md` carries no planning IDs, phase numbers, `.planning` links or personal paths.
@@ -51,7 +52,7 @@ No overclaim found. `docs/title-comparison.md` carries no planning IDs, phase nu
 
 | Item | Status |
 | --- | --- |
-| `docs/title-comparison.md` (163 lines, 6824 bytes) | VERIFIED |
+| `docs/title-comparison.md` (164 lines, 6898 bytes) | VERIFIED |
 | `tools/compat_doc.cmake` to `docs/compatibility.md` | WIRED |
 | `docs/compatibility.md` to `title-comparison.md` | WIRED |
 
@@ -81,6 +82,16 @@ The full `ci` workflow was not rerun; the executor's successful run is taken as 
 ## Ship-time check
 
 After merge, confirm that the required main CI run and the Release evaluation on the merged commit succeed, then mark TITLE-05 complete.
+
+State at 2026-12-17T03:50:41Z:
+
+| Item | State |
+| --- | --- |
+| PR 120 | Merged as `fe7c9473` |
+| Release run 49970255829 on `fe7c9473` | success |
+| Main CI run 49970255499 on `fe7c9473` | in progress |
+
+TITLE-05 stays pending until the main CI run succeeds. The Activision line and its wording fix are not part of PR 120.
 
 ## Human Verification Required
 

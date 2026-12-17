@@ -154,7 +154,7 @@ before designing or building a subsystem. Settled choices are in
    completed CI/release run, inspect its queue, critical path, job durations and cancelled work for low-effort
    efficiency gains. Run cheap relevant consistency checks before long work. Use GitHub `act` when a compatible
    local preflight shortens feedback, and keep its evidence distinct from hosted platform, permission, OIDC,
-   artifact and release checks; see `docs/maintaining.md`. Preserve test/fault coverage and release evidence;
+   artifact and release checks; see `docs/maintaining.md`. Also look for redundant or low-value tests and ways to fail earlier in the run, and record each takeaway by fixing it or planting a seed or todo. Preserve test/fault coverage and release evidence;
    require measured, multi-run evidence for structural, timeout or cache changes, and record when the run supports
    no safe improvement.
 10. **Evidence is a command, an exit status and a run URL**, never a committed log.

@@ -246,7 +246,7 @@ after loading the call-280 snapshot on the current runner. The guide
 documents the bounded local check and exact release identity.
 [Replay guide](../docs/bomb-man-replay.md) · [Audit](milestones/v21.0-MILESTONE-AUDIT.md)
 
-## Active — v26.0 title blocker search
+## Completed — v26.0 title blocker search
 
 Selected by the owner, 2026-12-16. Run short scripted play checks
 on a few locally held titles from distinct board types, on the runner and the
@@ -265,11 +265,28 @@ Choplifter landing resolved first.
 
 Phase 58 outcome, 2026-12-16: five titles across five board types ran on both engines and none was
 blocked. No difference blocks play, and the selected case is none: no independent source shows the
-runner wrong ([comparison](phases/58-tune-up-and-compare-titles/58-COMPARISON.md)). The largest
+runner wrong ([comparison](milestones/v26.0-phases/58-tune-up-and-compare-titles/58-COMPARISON.md)). The largest
 difference is Ms. Pac-Man starting play 13 calls later on the runner. The Choplifter startup-timing
 alternative keeps its place as strongest alternative. Promote it, together with the pacing
 differences, when a console recording or an attributed cycle count with an owned diagnostic can
 separate the timing models.
+
+## Recommended next — sweep the held pinned titles for a blocker
+
+Proposed 2026-12-16; not selected. Five titles found no blocker, and most
+pinned rows are still unevaluated. Run every locally held pinned title once on
+the runner with a bounded script and class each by how far it gets: loads,
+draws, changes, makes sound, responds to input. Compare the failures with the
+released reference, then correct the largest group an independent source can
+decide. The player outcome is a named fault fixed, or counts that show where
+the gaps are. Media stays local, and ledger rows keep the existing rule.
+
+Strongest alternative: shorten CI. Each native job builds and tests the
+candidate and then the base commit, and the Windows ARM64 job took 45 minutes
+in the v26.0 delivery run. Prefer it if waiting on CI is the larger cost.
+It starts with measuring how often a base result from `main` could be reused
+([seed](seeds/SEED-015-docs-only-ci-lane.md)). The Choplifter timing question
+still waits for a console recording or an attributed cycle count.
 
 ## Where more work pays off
 
