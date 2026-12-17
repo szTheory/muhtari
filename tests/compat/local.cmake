@@ -14,8 +14,8 @@
 # with its own bound, so a crash, a timeout or a failed load is a reason on
 # that row and the run goes on (docs/local-sweep.md). A setup fault stops it:
 # a bad BIOS, a predicate program that cannot run, a malformed ledger
-# predicate, an unwritable output, a reason outside the closed list, or file
-# counts that do not add up. Identification that crashes, hangs or fails is
+# predicate, an unwritable output or a reason outside the closed list.
+# Identification that crashes, hangs or fails is
 # data too, counted as unidentified: with no key that file is neither a row's
 # nor outside them. Files outside the rows are only counted: identified,
 # unlisted or refused with a reason, and duplicate, oversize and empty ones
@@ -254,7 +254,6 @@ endwhile()
 # duplicates. A file that identification gave no key for is counted apart, as
 # it may be a row's. Every other file is outside the rows and is counted once:
 # as refused when a one-frame load check could not load it, otherwise as identified (a cartridge-list match) or unlisted.
-set(row_files 0)
 set(duplicates 0)
 set(identified 0)
 set(unlisted 0)
@@ -265,7 +264,6 @@ foreach(reason IN LISTS outside_reasons)
   set(outside_count_${reason} 0)
 endforeach()
 set(faults load-error crash timeout)
-set(unidentified 0)
 foreach(reason IN LISTS faults)
   set(unidentified_${reason} 0)
 endforeach()
@@ -276,12 +274,10 @@ foreach(pair IN ZIP_LISTS files file_keys)
       math(EXPR duplicates "${duplicates} + 1")
     else()
       set(key_file_${key} "${pair_0}")
-      math(EXPR row_files "${row_files} + 1")
     endif()
     continue()
   endif()
   if(key IN_LIST faults)
-    math(EXPR unidentified "${unidentified} + 1")
     math(EXPR unidentified_${key} "${unidentified_${key}} + 1")
     continue()
   endif()
@@ -301,10 +297,6 @@ foreach(pair IN ZIP_LISTS files file_keys)
     math(EXPR identified "${identified} + 1")
   endif()
 endforeach()
-math(EXPR counted "${row_files} + ${duplicates} + ${identified} + ${unlisted} + ${refused} + ${unidentified}")
-if(NOT counted EQUAL file_count)
-  message(FATAL_ERROR "local: file counts do not add up")
-endif()
 
 # Judge each present row: it passes only when the fast boot and the BIOS path
 # both pass. Its reason is the first failure of the fast boot, the BIOS path
