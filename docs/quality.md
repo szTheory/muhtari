@@ -62,10 +62,13 @@ none. An unequal bound is refused as `quality: new metric`; a bound the value
 already violates is refused first as `quality: measured regression`.
 
 A new metric's bound is self-referential: it is compared only with the
-candidate's own measurement. A pull request also measures a subset of lanes
-(Linux only, as does a push to `main`). A new bound taken from those values can
-therefore fail after merge in a full run (release or dispatch) where another
-platform measures worse.
+candidate's own measurement. A new metric must therefore measure the same on
+every lane. A pull request and a push to `main` measure a subset of lanes
+(Linux only), while release, rehearsal and dispatch runs measure all of them. If
+another platform measures worse than every Linux lane, no bound passes both:
+the Linux value fails the full run as a measured regression, and the worse value
+fails the Linux-only run as `quality: new metric`. A pull request that only runs
+the Linux lanes can merge the Linux value and fail afterwards in a full run.
 
 Archive bytes are required observations, without a numeric acceptance cutoff.
 The historical compressed minimum did not establish a present platform capacity.
