@@ -57,6 +57,10 @@ rm .planning/note.md
 echo two >> .planning/STATE.md
 unchanged 'modified file' 'uncommitted changes'
 
+git -C .planning stash -q
+unchanged 'stashed change' 'stashed changes'
+git -C .planning stash pop -q
+
 git -C .planning commit -q -a -m two
 unchanged 'unpushed commit' 'not on origin/main'
 git -C .planning push -q origin HEAD:main

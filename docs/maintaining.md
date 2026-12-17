@@ -181,7 +181,7 @@ Before a phase or milestone is called done:
 - the latest release is the expected version with 20 assets:
   `gh release view --json tagName,assets --jq '.tagName, (.assets | length)'`;
 - after a milestone close has written its archive, `scripts/planning.sh sync` has run and then
-  `scripts/planning.sh check` exits 0, so no planning record is left uncommitted or unpushed.
+  `scripts/planning.sh check` exits 0, so no planning record is left uncommitted, stashed or unpushed.
 
 Run local workflows in the background by default. An outer command deadline must cover the
 whole workflow, including its longest permitted test; a 60s wrapper cannot cover

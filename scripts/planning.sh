@@ -6,8 +6,9 @@
 #   scripts/planning.sh init             clone it, or fast-forward the clone
 #   scripts/planning.sh sync [message]   commit and push planning changes
 #   scripts/planning.sh commit [message] commit them without pushing
-#   scripts/planning.sh check            fail unless all is committed and on
-#                                        origin/main, as last pushed or fetched
+#   scripts/planning.sh check            fail unless all is committed (nothing
+#                                        stashed) and on origin/main, as last
+#                                        pushed or fetched
 set -eu
 
 cd "$(git rev-parse --show-toplevel)"
@@ -55,6 +56,11 @@ case ${1:-} in
     dirty=$(plan status --porcelain --untracked-files=all)
     [ -z "$dirty" ] || {
       echo "planning: uncommitted changes in .planning; run scripts/planning.sh sync" >&2
+      exit 1
+    }
+    stashed=$(plan stash list)
+    [ -z "$stashed" ] || {
+      echo "planning: stashed changes in .planning; apply or drop them" >&2
       exit 1
     }
     ahead=$(plan rev-list --count HEAD --branches --not origin/main)
