@@ -204,7 +204,7 @@ console Ctrl+Break requests one. Requests coalesce and are consumed before file 
 during a save remains pending for the next completed frame. Handlers only record requests; all core access
 and file I/O happen in the frame loop. Forced termination has no final-flush guarantee. No IPC endpoint is added.
 
-Without supplied HSC firmware, the runner warns that the signature-only stub supplies no firmware routines.
+Without supplied HSC firmware, the runner warns that the HSC stub has no working firmware routines and scores may be wrong.
 This permits direct SRAM callers and does not implement HSC formatting, screens, routines or full OpenHSC.
 Supplied firmware prints `hsc_sha1 <40 lowercase hex digits>` and separate unknown-identity or missing-C6/FE
 signature warnings as applicable. Unknown exact-sized firmware remains accepted. See
@@ -585,7 +585,7 @@ audio_synthesis exact-q23-16x64-dc20
 ```
 
 The revision line reports the library's latest supported behaviour revision
-(currently 8), including for runs without YM. A revision-6 movie therefore
+(currently 9), including for runs without YM. A revision-6 movie therefore
 keeps the existing “replaying anyway” warning; the revision number is metadata,
 separate from unchanged no-YM frame and audio hashes.
 

@@ -634,7 +634,7 @@ jobs:
               "build/frames/battery-runner-$count.bmp" "build/frames/battery-shot-$count.bmp"
           done
           grep -q 'HSC firmware unknown identity' build/ra-battery-1/retroarch.log
-          grep -q 'signature-only stub' build/ra-battery-2/retroarch.log
+          grep -q 'HSC stub, no working firmware' build/ra-battery-2/retroarch.log
           test ! -e build/ra-battery-2/system/highscre.bin
       # Fault prevented: a compare that cannot fail. One byte of pixel (7,3)
       # in a copy of the runner's BMP is inverted, at an offset read from

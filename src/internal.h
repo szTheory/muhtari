@@ -453,6 +453,10 @@ struct muhtari__ports {
 /* The largest BIOS image: 16 KiB at $C000-$FFFF (A7800-SYSTEM section 7). */
 #define MUHTARI__BIOS_SIZE_MAX 16384u
 
+/* The offset in the High Score Cartridge ROM of the first of its seven 3-byte
+   entry points, $3FEB (cartridge preparation section 4.1). */
+#define MUHTARI__HSC_ENTRY_FIRST 0xFEBu
+
 /* The boot (docs/embedding.md, Booting with a BIOS). handoff_frame is the
    frame, counted from 1 after a load or power cycle, of the first opcode
    fetch from cartridge space after INPTCTRL's EXT went from 0 to 1, and 0

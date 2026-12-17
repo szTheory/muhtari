@@ -10,7 +10,7 @@
    absent; the behaviour revision changes when a frame, audio or state hash
    changes for the same inputs. */
 #define MUHTARI__ABI 1u
-#define MUHTARI__BEHAVIOUR_REVISION 8u
+#define MUHTARI__BEHAVIOUR_REVISION 9u
 
 /* The largest size tag accepted, far above any struct's planned growth. A tag
    promises that many readable bytes; the cap bounds how far a wrong tag can
@@ -286,11 +286,17 @@ static muhtari_status battery_prepare(struct battery_candidate *b, uint8_t rom[4
     b->bytes = (b->hsc_attached != 0u ? 2048u : 0u) + (b->eeprom_port != 0u ? 32768u : 0u);
     if (b->hsc_attached != 0u) {
         if (media->hsc_rom == NULL) {
-            /* Signature-only compatibility stub: no firmware routines
-               (cartridge preparation section 4.1). */
+            /* Compatibility stub: the detection bytes at $3900 and $3904,
+               and a return (RTS) at each of the seven entry points from
+               $3FEB, so software that calls them gets control back
+               (cartridge preparation section 4.1). The returns are not the
+               firmware's behaviour: no routine does any work. */
             memset(rom, 0xFF, 4096u);
             rom[0x900] = 0xC6u;
             rom[0x904] = 0xFEu;
+            for (uint32_t at = MUHTARI__HSC_ENTRY_FIRST; at < 4096u; at += 3u) {
+                rom[at] = 0x60u;
+            }
             b->firmware_flags = MUHTARI_HSC_FIRMWARE_STUB;
         } else {
             /* Canonical identity: cartridge preparation CART.06/18/40;

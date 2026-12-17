@@ -188,11 +188,12 @@ set_tests_properties(library.compat_doc PROPERTIES DEPENDS library.ratchet)
 # how each fares on the fast boot and through the BIOS, every row counted as
 # pass, fail or absent. It detects files at test time, so configure is the
 # same whatever the directory holds; the bound scales with the files it can
-# read. Fault: a private run that silently skips or miscounts a row.
-math(EXPR library_local_timeout "60 + 8 * ${library_candidates}")
+# read, allowing each four predicate processes at local.cmake's default 30 s
+# bound. Fault: a private run that silently skips or miscounts a row.
+math(EXPR library_local_timeout "60 + 120 * ${library_candidates}")
 muhtari_add_test(NAME library.local
   COMMAND ${CMAKE_COMMAND} -DLEDGER=${compat_ledger}
     -DPREDICATE=$<TARGET_FILE:muhtari-test-predicate> -DBIOS=${library_bios}
     -DDIR=${library_dir} -DOUT=${PROJECT_BINARY_DIR}/local.csv -DROOT=${CMAKE_SOURCE_DIR}
     -P ${CMAKE_CURRENT_LIST_DIR}/local.cmake
-  LABELS library TIMEOUT ${library_local_timeout})  # provisional: 60 s plus 8 s per candidate file
+  LABELS library TIMEOUT ${library_local_timeout})  # provisional: 60 s plus 120 s per candidate file

@@ -135,18 +135,21 @@ muhtari_add_test(NAME title.pin.recipe
 set_tests_properties(title.pin.recipe PROPERTIES FIXTURES_REQUIRED built_openbios)
 
 # The local driver (local.cmake, the library preset's local pass) on public
-# bytes: the test list's sample identifies a present row, a failing predicate
-# and a loader refusal are verdicts, and a bad BIOS, a malformed predicate or
-# an unwritable output are named faults, with nothing private in the log.
-# Fault: a private run that miscounts, leaks a path, or passes on a harness
-# fault. The emulator wrapper reaches every predicate spawn.
-# provisional: 20 s kept, ceil(2 x 2.15 s) is 5 s; macOS arm64 local, slowest of 10 runs alone (1.53 s) and one full ci run (2.15 s)
+# bytes: owned images and injected faults give a pass, every reason code and
+# continuation after each, the ladder separates a changing screen from a
+# response, setup faults stop the run, and nothing private reaches the log.
+# Fault: a private run that stops at a bad file, miscounts, names the wrong
+# reason or leaks a path. The bound of the drives that inject a hang scales
+# with the lane.
+math(EXPR compat_local_bound "5 * ${MUHTARI_TIMEOUT_SCALE}")
+# provisional: 91 s = ceil(2 x 45.18 s); macOS arm64 local, slowest of 10 runs alone on a heavily loaded
+# machine. About 25 s of it is the injected hangs waiting out the bound.
 muhtari_add_test(NAME title.local.fixture
   COMMAND ${CMAKE_COMMAND} -DPREDICATE=$<TARGET_FILE:muhtari-test-predicate-testdb>
     -DLOCAL=${CMAKE_CURRENT_LIST_DIR}/local.cmake -DBIOS=${compat_bios}
     -DBUILT=${MUHTARI_BUILT_DIR} -DPROBE=${CMAKE_BINARY_DIR}/runner-probe
-    -DWORK=${compat_pin_dir}/local_fixture -DROOT=${PROJECT_SOURCE_DIR}
+    -DWORK=${compat_pin_dir}/local_fixture -DROOT=${PROJECT_SOURCE_DIR} -DBOUND=${compat_local_bound}
     "-DEMULATOR=${compat_emulator}" -P ${CMAKE_CURRENT_LIST_DIR}/local_fixture.cmake
-  LABELS portable title TIMEOUT 20)
+  LABELS portable title TIMEOUT 91)
 set_tests_properties(title.local.fixture PROPERTIES
-  FIXTURES_REQUIRED "built_simple;built_openbios;probe_images")
+  FIXTURES_REQUIRED "built_simple;built_spacephysics;built_helloworld;built_openbios;probe_images")

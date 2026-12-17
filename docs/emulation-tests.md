@@ -201,8 +201,8 @@ is 0; `runner.bios.invalid` exits 1 on a 1,000-byte BIOS; `runner.movie.boot_bio
 `tests/compat/ledger.csv` is the compatibility ledger: one header line, then one row per ROM with the columns of
 `.planning/preparation/CONFORMANCE.md` section 5, sorted by `id`, then `predicate`. No field holds a comma, quote or
 newline. The oracle columns are `-`. `muhtari-test-predicate ROM PREDICATE [--bios FILE]` (`tests/compat/predicate.c`)
-evaluates a row's predicate, prints `pass` or `fail <reason>`, and exits 0, 1, or 2 on a usage or load error. A
-frame's hash is the SHA-256 of its colour bytes, 320 x 242 (NTSC) or 320 x 292 (PAL), as `muhtari-run --hash-frame`
+evaluates a row's predicate, prints `pass`, `fail <code> <detail>` or `refused <code>`, and exits 0, 1, 2 on a
+usage or load error, or 3 when the core refuses the image ([codes](local-sweep.md#reasons)). A frame's hash is the SHA-256 of its colour bytes, 320 x 242 (NTSC) or 320 x 292 (PAL), as `muhtari-run --hash-frame`
 prints it.
 
 - `title@F=H`, on the fast boot: frame F hashes to H, the title the sample shows by then.
@@ -300,18 +300,7 @@ cmake -DLEDGER=tests/compat/ledger.csv -DEXPECTED=tests/diag/expected.csv \
   -DINVENTORY=tests/inventory/ci.txt -DOUT=docs/compatibility.md -P tools/compat_doc.cmake
 ```
 
-**Your own dumps.** Optional. First build the samples and OpenBIOS under
-`build/ci/built` with `cmake --preset ci && cmake --build --preset ci && ctest --preset ci -L '^built$'`, then:
-
-```sh
-MUHTARI_ROM_DIR=<dump dir> [MUHTARI_BIOS=<file>] cmake --workflow --preset library
-ctest --test-dir build/library -R '^library[.]local$' -V | grep -E 'local: [0-9]+ of [0-9]+ present'
-```
-
-`library.local` identifies each file through the core's cartridge list, judges each present softlist row on both
-boot paths, and prints `local: P of N present, X pass, Y fail, Z absent, commit=... tree=...` and
-`local: U files unread (links or unreadable)`. The preset's file and name rules apply.
-`build/library/local.csv` never enters `results.csv` or the ledger; a fail there is data, not a test failure.
+**Your own dumps.** Optional: [sweeping your own dumps](local-sweep.md).
 
 ## boot to play
 

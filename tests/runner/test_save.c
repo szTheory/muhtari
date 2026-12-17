@@ -97,7 +97,7 @@ static int test_print(FILE *f, const char *format, ...)
         if (f == stderr)
             trace_stderr_reports++;
     }
-    if (strstr(format, "signature-only stub") != NULL)
+    if (strstr(format, "HSC stub;") != NULL)
         notice_stub++;
     if (strstr(format, "unknown HSC firmware") != NULL)
         notice_unknown++;

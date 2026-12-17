@@ -275,7 +275,7 @@ committed battery bytes/token while clearing volatile XM state; the console
 Reset switch does not clear it. Standalone HSC remains always decoded.
 Gating both HSC windows is a physical inference with medium confidence: the
 reference implementation's always-on SRAM is explicitly a persistence
-workaround, which this profile does not reproduce. The signature-only stub
+workaround, which this profile does not reproduce. The HSC stub
 and supplied-firmware validation retain their documented limits.
 
 This is an implementation-backed compatibility profile with medium confidence
@@ -496,7 +496,7 @@ policies are not new cartridge measurements. Console RESET input remains a
 switch read by software; it does not power-cycle the board.
 
 Behaviour revision 3 first made this board executable. The current public API
-is 8, ABI 1 and latest behaviour revision 8. The disposable Absolute
+is 8, ABI 1 and latest behaviour revision 9. The disposable Absolute
 tracer copies a version-1 numeric mailbox from fixed ROM and replaces its
 record with a real $4000 read: the independently selected bank-zero tag $5A
 must report value 90. The library, runner and actual libretro module validate
@@ -551,12 +551,16 @@ Optional user firmware is copied only at exactly 4,096 bytes. SHA-1
 accepted with a warning; missing detection bytes warn independently. It has
 no BIOS vector validation. No Atari firmware is distributed.
 
-Without firmware, the installed ROM is FF except the two C6/FE signatures.
-This limited stub supports compatible direct-SRAM software. It supplies none
-of the seven firmware entry routines, screens, formatting or full OpenHSC
-semantics. Calling its vector area executes ordinary FF-filled memory; there
-are no firmware traps or simulated success returns. Supplied ROM and this
-stub are visible through the same read-only query and hardware windows.
+Without firmware, the installed ROM is FF except the two C6/FE signatures and
+an RTS ($60) at each of the seven entry points, $3FEB to $3FFD in steps of
+three (cartridge preparation §4.1). Software that finds the signatures calls
+those entry points as subroutines and gets control back. The bare return is
+muhtari's own choice, not the firmware's or any documented hardware's
+behaviour: registers and flags are left as they were, and no routine formats
+SRAM, records a score or shows a screen, so software that expects those
+results can show wrong high scores. Software that writes the SRAM itself can
+save. There are no firmware traps. Supplied ROM and this stub are visible
+through the same read-only query and hardware windows.
 See [embedding](../embedding.md#battery-storage-and-hsc-firmware) for ownership,
 load-time controls, stable raw layout and clean host import.
 

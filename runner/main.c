@@ -2427,7 +2427,9 @@ static int load(muhtari *m, const char *path, uint32_t region, const char *movie
             return MUHTARI__EXIT_FAILURE;
         if (b.hsc_attached) {
             if (b.firmware_flags & MUHTARI_HSC_FIRMWARE_STUB) {
-                fprintf(stderr, "muhtari-run: HSC signature-only stub; no firmware routines\n");
+                fprintf(
+                    stderr,
+                    "muhtari-run: HSC stub; no working firmware routines, scores may be wrong\n");
             } else {
                 char hex[41];
                 to_hex(b.hsc_sha1, 20u, hex);

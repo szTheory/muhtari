@@ -201,7 +201,7 @@ if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
       message(FATAL_ERROR "hashes: expected 3180 retained/state/YM and 25 fixed Souper rows, got ${count}")
     endif()
     # Retain the independent accepted digests, normalizing only the exact
-    # causal slow-HALT audio changes and revision 8 metadata back to old rows.
+    # causal slow-HALT audio changes and revision 9 metadata back to old rows.
     # The differential build restores these four rows; the other952 rows agree
     # (hardware/bus.md, HALT); arbitrary values still fail the old aggregates.
     set(historical "${rows}")
@@ -224,7 +224,7 @@ if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
       list(REMOVE_AT historical ${position})
       list(INSERT historical ${position} "${field} ${previous}")
     endforeach()
-    list(TRANSFORM historical REPLACE "([.]audio_behaviour_revision) 8$" "\\1 5")
+    list(TRANSFORM historical REPLACE "([.]audio_behaviour_revision) 9$" "\\1 5")
     # Independent accepted source 54485d6, CI run 40104749040; the seven
     # earlier revision4-to-5 annotations remain part of this historical pin.
     list(SUBLIST historical 0 69 retained)
@@ -329,7 +329,7 @@ if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
       elseif(fault STREQUAL "short_digest")
         string(REGEX REPLACE "audio_pcm_sha256 [^\n]+" "audio_pcm_sha256 a" bad "${bad}")
       elseif(fault STREQUAL "version")
-        string(REPLACE "audio_behaviour_revision 8" "audio_behaviour_revision 6" bad "${bad}")
+        string(REPLACE "audio_behaviour_revision 9" "audio_behaviour_revision 6" bad "${bad}")
       elseif(fault MATCHES "^(crc|numeric)$")
         set(which 4)
         if(fault STREQUAL "numeric")
@@ -370,7 +370,7 @@ if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
       elseif(fault STREQUAL "leading_blank")
         set(bad "\n${bad}")
       elseif(fault STREQUAL "revision")
-        string(REPLACE "audio_behaviour_revision 8" "audio_behaviour_revision 6" bad "${bad}")
+        string(REPLACE "audio_behaviour_revision 9" "audio_behaviour_revision 6" bad "${bad}")
       elseif(fault STREQUAL "mailbox")
         string(REPLACE "diagnostic 4d374447" "diagnostic 00000000" bad "${bad}")
       endif()
@@ -1370,11 +1370,11 @@ endfunction()
   elseif(CASE STREQUAL "movie.behaviour_warning")
     # Fault prevented: a movie recorded on another behaviour revision
     # replays without notice, or is refused although it may still match.
-    write_movie(rev9.txt "${prolines}behaviour 9\n" "2:${released}")
+    write_movie(rev10.txt "${prolines}behaviour 10\n" "2:${released}")
     execute_process(COMMAND ${EMULATOR} "${RUN}" --movie "${movie}" "${DIR}/input.a78"
       OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE rc)
     if(NOT rc STREQUAL "0" OR NOT out STREQUAL "lag_frames 1\n" OR NOT err MATCHES
-        "^muhtari-run: [^\n]*/rev9.txt: behaviour 9, this core's is [1-9][0-9]*; replaying anyway\n$")
+        "^muhtari-run: [^\n]*/rev10.txt: behaviour 10, this core's is [1-9][0-9]*; replaying anyway\n$")
       message(FATAL_ERROR "expected exit 0, lag_frames 1 and one warning, got exit ${rc}\n"
         "${out}${err}")
     endif()

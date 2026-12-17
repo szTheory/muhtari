@@ -643,7 +643,8 @@ static void check_cart(const char *path)
                 CHECK_EQ_U64(hsc.data[n], supplied      ? (uint8_t)(n * 13u + (n >> 8))
                                           : n == 0x900u ? 0xC6u
                                           : n == 0x904u ? 0xFEu
-                                                        : 0xFFu);
+                                          : n >= 0xFEBu && (n - 0xFEBu) % 3u == 0u ? 0x60u
+                                                                                   : 0xFFu);
             CHECK_EQ_U64(check_regions(m, seen_map, 1), 0u);
             for (unsigned d = 0u; d < seen_map->num_descriptors; d++) {
                 const struct retro_memory_descriptor *desc = &seen_map->descriptors[d];

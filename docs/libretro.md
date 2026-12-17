@@ -254,12 +254,14 @@ the core boots fast and says so on screen and in the log. An allocation failure 
 load. Fast boot starts the cartridge where the console's BIOS hands over to it, without a console BIOS.
 
 When HSC is attached, optional `highscre.bin` in the system directory supplies its 4,096-byte ROM. Only
-absence selects the signature-only stub; a present unreadable, non-regular, short or oversized file refuses
+absence selects the HSC stub; a present unreadable, non-regular, short or oversized file refuses
 the load. Path/allocation failure also refuses. The core copies the ROM before host staging is freed,
 including when BIOS candidates are retried. The log records its SHA-1. Unknown firmware and missing
 signatures are accepted with distinct visible warnings. No BIOS reset-vector rule applies to the HSC ROM.
-No firmware is bundled. The stub exposes C6/FE signatures at $3900/$3904 and FF elsewhere; it contains no
-routines, formatting or high-score screens and does not provide full OpenHSC functionality.
+No firmware is bundled. The stub exposes C6/FE signatures at $3900/$3904, a bare return at each of the seven
+entry points from $3FEB, and FF elsewhere. The returns are muhtari's own, not documented hardware: a game that
+asks the cartridge to keep or show scores gets control back but nothing is done, and it may show wrong scores.
+The stub has no routines, formatting or high-score screens and does not provide full OpenHSC functionality.
 
 Loaded-module tests cover persistence and firmware failures. A separate automated RetroArch roundtrip
 starts two fresh frontend processes, checks independently drawn HSC and EEPROM counters from 1 to 2,

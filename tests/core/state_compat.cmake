@@ -101,7 +101,7 @@ execute_process(COMMAND "${CMAKE_COMMAND}" -S "${ROOT}/tests/state-compat" -B "$
   "-DROOT=${ROOT}" "-Dold_SOURCE=${OLD_SOURCE}" "-Dold_INCLUDE=${OLD_INCLUDE}" "-Dold_LIBRARY=${OLD_LIBRARY}"
   -Dold_BEHAVIOUR=6 "-Dpre_SOURCE=${PRE_SOURCE}" "-Dpre_INCLUDE=${PRE_INCLUDE}" "-Dpre_LIBRARY=${PRE_LIBRARY}"
   -Dpre_BEHAVIOUR=7 "-Dnew_SOURCE=${ROOT}" "-Dnew_INCLUDE=${ROOT}/include" "-Dnew_LIBRARY=${NEW_BUILD}/${library}"
-  -Dnew_BEHAVIOUR=8 -DCMAKE_BUILD_TYPE=Release
+  -Dnew_BEHAVIOUR=9 -DCMAKE_BUILD_TYPE=Release
   RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
 if(NOT rc STREQUAL "0")
   message(FATAL_ERROR "state_compat: driver configure: ${out}${err}")

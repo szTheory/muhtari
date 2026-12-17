@@ -842,7 +842,7 @@ static void test_info(void)
     CHECK_EQ_U64(v.api, MUHTARI_API_VERSION);
     CHECK_EQ_U64(v.api, 8);
     CHECK_EQ_U64(v.abi, 1);
-    CHECK_EQ_U64(v.behaviour_revision, 8u);
+    CHECK_EQ_U64(v.behaviour_revision, 9u);
     muhtari_destroy(m);
 }
 
@@ -1492,7 +1492,10 @@ static void test_hsc_decode(void)
     uint64_t changed = battery_of(m).generation;
     for (uint32_t i = 0; i < 4096u; i++) {
         uint16_t addr = (uint16_t)(0x3000u + i);
-        uint8_t want = i == 0x900u ? 0xC6u : i == 0x904u ? 0xFEu : 0xFFu;
+        uint8_t want = i == 0x900u                              ? 0xC6u
+                       : i == 0x904u                            ? 0xFEu
+                       : i >= 0xFEBu && (i - 0xFEBu) % 3u == 0u ? 0x60u
+                                                                : 0xFFu;
         CHECK_EQ_HEX(muhtari__bus_read(m, addr), want);
         CHECK_EQ_HEX(muhtari__peek(m, addr), want);
         CHECK_EQ_HEX(muhtari__bus_peek(m, addr), want);
@@ -1625,6 +1628,51 @@ static void test_hsc_firmware(void)
     muhtari_destroy(control);
     muhtari_destroy(m);
     CHECK_EQ_U64(counts.frees + 1u, counts.allocs); /* one failed allocation */
+}
+
+/* Software that finds the High Score Cartridge's detection bytes calls its
+   seven entry points as subroutines, so each must return (cartridge preparation
+   section 4.1). The returns are this core's stub, not the cartridge's firmware.
+   An erased entry runs on into the next one, so a later return would hide it:
+   its FF FF FF is ISC $FFFF,X, which with X at $FF writes $00FE.
+   The identity is the one the stub gave before the returns were added, so states
+   saved then still load. */
+static void test_hsc_stub_entries(void)
+{
+    uint8_t program[74] = {
+        0xA2, 0xFF, 0x9A,                         /* stack at $01FF */
+        0xA9, 0x00, 0x8D, 0x00, 0x18,             /* $1800 = 0 */
+        0x85, 0xFE,                               /* $FE = 0 */
+        0xAD, 0x00, 0x39, 0xC9, 0xC6, 0xD0, 0x36, /* $3900 is $C6 */
+        0xAD, 0x04, 0x39, 0xC9, 0xFE, 0xD0, 0x2F  /* $3904 is $FE */
+    };
+    size_t n = 24u;
+    for (unsigned entry = 0x3FEBu; entry <= 0x3FFDu; entry += 3u) {
+        const uint8_t call[] = {0x20, (uint8_t)entry, (uint8_t)(entry >> 8), /* JSR */
+                                0xEE, 0x00,           0x18};                 /* INC $1800 */
+        memcpy(program + n, call, sizeof call);
+        n += sizeof call;
+    }
+    const uint8_t report[] = {0xA5, 0xFE, 0x8D, 0x01, 0x18}; /* $1801 = $FE */
+    memcpy(program + n, report, sizeof report);
+    n += sizeof report;
+    program[n++] = 0x4C; /* JMP self */
+    program[n++] = 0x47;
+    program[n++] = 0xF0;
+    make_cart(cart, program, n, 0u);
+    cart[58] = 1u;
+    muhtari *m = make();
+    muhtari_media media = media_for(cart, sizeof cart);
+    CHECK_EQ_U64(muhtari_load(m, &media), MUHTARI_STATUS_OK);
+    static const uint8_t identity[32] = {0xce, 0x3f, 0xaf, 0x5f, 0xd2, 0x8a, 0x8e, 0xc5,
+                                         0xeb, 0xbe, 0x7c, 0x83, 0x14, 0xed, 0x93, 0xc8,
+                                         0x71, 0xfe, 0x71, 0x1e, 0xe1, 0x63, 0x5b, 0x58,
+                                         0x75, 0xfa, 0x3b, 0xf0, 0x73, 0x24, 0x46, 0xa4};
+    CHECK(memcmp(m->state_identity, identity, sizeof identity) == 0);
+    run(m, NULL);
+    CHECK_EQ_U64(m->ram[0], 7u);
+    CHECK_EQ_U64(m->ram[1], 0u);
+    muhtari_destroy(m);
 }
 
 static void test_hsc_topology(void)
@@ -3890,6 +3938,7 @@ static const struct {
     {"hsc.tracer", hsc_tracer},
     {"hsc.decode", test_hsc_decode},
     {"hsc.firmware", test_hsc_firmware},
+    {"hsc.stub_entries", test_hsc_stub_entries},
     {"hsc.topology", test_hsc_topology},
     {"hsc.sizes", test_hsc_sizes},
     {"battery.deadline", test_battery_deadline},

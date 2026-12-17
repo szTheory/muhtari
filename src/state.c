@@ -201,6 +201,20 @@ static void state_identity_bytes(muhtari__sha256 *hash, uint32_t tag, const void
     muhtari__sha256_update(hash, bytes, size);
 }
 
+/* The signature stub is identified as if its entry points were still erased,
+   so states saved before they returned still load. */
+static void state_identity_stub(muhtari__sha256 *hash, uint32_t tag, const uint8_t *rom)
+{
+    uint8_t header[8];
+    uint8_t erased[4096u - MUHTARI__HSC_ENTRY_FIRST];
+    memset(erased, 0xFF, sizeof erased);
+    state_put_u32(header, tag);
+    state_put_u32(header + 4u, 4096u);
+    muhtari__sha256_update(hash, header, sizeof header);
+    muhtari__sha256_update(hash, rom, MUHTARI__HSC_ENTRY_FIRST);
+    muhtari__sha256_update(hash, erased, sizeof erased);
+}
+
 void muhtari__state_bind_identity(muhtari *m)
 {
     static const uint8_t domain[] = "MUHTARI-STATE-IDENTITY";
@@ -244,7 +258,12 @@ void muhtari__state_bind_identity(muhtari *m)
     state_identity_u32(&hash, 16u, boot_mode);
     state_identity_bytes(&hash, 17u, m->bios, boot_mode == 0u ? 0u : m->bios_size);
     state_identity_u32(&hash, 18u, hsc_mode);
-    state_identity_bytes(&hash, 19u, m->battery.rom, hsc_mode == 0u ? 0u : sizeof m->battery.rom);
+    if (hsc_mode == 1u) {
+        state_identity_stub(&hash, 19u, m->battery.rom);
+    } else {
+        state_identity_bytes(&hash, 19u, m->battery.rom,
+                             hsc_mode == 0u ? 0u : sizeof m->battery.rom);
+    }
     state_identity_bytes(&hash, 20u, profile, sizeof profile);
     state_identity_u32(&hash, 21u, m->synth.pokeys);
     state_identity_u32(&hash, 22u, m->synth.secondary);

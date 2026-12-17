@@ -1,10 +1,8 @@
-/* muhtari-test-predicate ROM PREDICATE [--bios FILE] [--pin]
-     [--id ID --result FILE]: evaluates one compatibility-ledger predicate
-   on ROM (docs/emulation-tests.md, title).
-   muhtari-test-predicate --identify FILE...: prints, for each file, the
-   40 hex digits of the part-0 chip SHA-1 of the cartridge-list entry the
-   core's own identification matches the file to, or "-" when it matches
-   none or the file cannot be read; never a path or a name.
+/* muhtari-test-predicate, three forms (docs/emulation-tests.md, title, and
+   docs/local-sweep.md).
+
+   ROM PREDICATE [--bios FILE] [--pin] [--id ID --result FILE]: evaluates one
+   compatibility-ledger predicate on ROM.
 
      title@F=H  fast boot: frame F's SHA-256 equals H. With --bios: the
                 hand-off frame K comes by frame 600, lies in [300, 340],
@@ -15,13 +13,13 @@
 
    A ";why=<reason>" suffix is the ledger's note and is not evaluated. A
    frame's hash is the SHA-256 of the selected region's native colour bytes,
-   320 x 242 for NTSC and 320 x 292 for PAL (docs/emulation-tests.md, title).
+   320 x 242 for NTSC and 320 x 292 for PAL.
    --pin prints title@F=<hex> for the fast boot's frame F, and fails with
    "single colour" when every byte of that frame is the same, so no blank
-   screen is ever pinned. Prints "pass" or "fail <reason>"; exits 0 on a
-   pass, 1 on a fail, 2 on a usage error, a file that cannot be read, or a
-   BIOS or instance the core cannot use, and 3 when the core refuses the
-   image.
+   screen is ever pinned. Prints "pass", "fail CODE <detail>" or, when the
+   core refuses the image, "refused CODE"; exits 0 on a pass, 1 on a fail, 2
+   on a usage error, a file that cannot be read, or a BIOS or instance the
+   core cannot use, and 3 on a refusal.
 
    With --result the library preset's form runs: the fast boot, then, with
    --bios, the BIOS path too, and FILE gets the one line
@@ -29,8 +27,21 @@
    EVIDENCE the first 16 hex digits of the fast boot's frame F for a title
    predicate and - otherwise. FILE is removed first, so a run that stops
    early leaves none. It exits 0 once FILE is written, pass or fail, since
-   the ratchet judges the line. The program includes src/internal.h to
-   read K and the CPU's jam flag and MARIA's line statistics. */
+   the ratchet judges the line.
+
+   --identify FILE...: prints, for each file, the 40 hex digits of the part-0
+   chip SHA-1 of the cartridge-list entry the core's own identification
+   matches the file to, or "-" when it matches none or the file cannot be
+   read; never a path or a name.
+
+   --ladder FILE: 600 fast-boot frames of a fixed script on port 1 against a
+   second instance with no input. Prints "rung NAME" once, when each of
+   loads, draws, changes, sound and responds is first reached, then "done";
+   "refused CODE" or "fail frame-error <detail>" end it early, with the exit
+   statuses above.
+
+   The program includes src/internal.h to read K and the CPU's jam flag and
+   MARIA's line statistics. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -49,6 +60,25 @@
 #define K_MAX 340u
 #define K_LIMIT 600u
 #define TITLE_WINDOW 300u
+
+/* The ladder's length, and the first frame on which its script presses
+   anything. Pause is not scripted: it freezes a title, so every later input
+   would read as no response. */
+#define LADDER_FRAMES 600u
+#define LADDER_FIRST_INPUT 121u
+
+static const struct {
+    uint32_t first, last, buttons, switches;
+} ladder_script[] = {
+    {LADDER_FIRST_INPUT, 130u, 0u, MUHTARI_SWITCH_SELECT},
+    {181u, 190u, 0u, MUHTARI_SWITCH_RESET},
+    {241u, 250u, MUHTARI_BUTTON_1, 0u},
+    {301u, 310u, MUHTARI_BUTTON_2, 0u},
+    {361u, 420u, MUHTARI_BUTTON_RIGHT, 0u},
+    {421u, 480u, MUHTARI_BUTTON_LEFT, 0u},
+    {481u, 540u, MUHTARI_BUTTON_UP, 0u},
+    {541u, 600u, MUHTARI_BUTTON_DOWN, 0u},
+};
 
 /* The largest F a predicate may name. */
 #define F_MAX 100000u
@@ -151,17 +181,33 @@ static int parse_predicate(const char *text, struct predicate *pr)
     return *p == '\0' || strncmp(p, ";why=", 5u) == 0;
 }
 
-/* Runs one frame into video; returns its status. */
-static muhtari_status frame(muhtari *m)
+/* Runs one frame into the given buffers, *samples (when not NULL) getting
+   the audio sample count; returns its status. */
+static muhtari_status frame_into(muhtari *m, uint8_t *v, int16_t *a, uint32_t *samples)
 {
     muhtari_frame io;
     memset(&io, 0, sizeof io);
     io.size = (uint32_t)sizeof io;
-    io.video = video;
+    io.video = v;
     io.video_pitch = MUHTARI__WIDTH;
-    io.audio = audio;
+    io.audio = a;
     io.audio_capacity = AUDIO_CAPACITY;
-    return muhtari_run_frame(m, &io);
+    muhtari_status st = muhtari_run_frame(m, &io);
+    if (samples != NULL) {
+        *samples = io.audio_count;
+    }
+    return st;
+}
+
+static muhtari_status frame(muhtari *m)
+{
+    return frame_into(m, video, audio, NULL);
+}
+
+static void print_frame_error(const muhtari *m, muhtari_status st)
+{
+    printf("fail frame-error frame %llu status %lu\n", (unsigned long long)m->frames + 1u,
+           (unsigned long)st);
 }
 
 static void frame_hash(char hex[65])
@@ -199,18 +245,18 @@ static uint64_t run_to_handoff(muhtari *m, int bios)
     while (muhtari__boot_handoff_frame(m) == 0u && m->frames < K_LIMIT) {
         muhtari_status st = frame(m);
         if (st != MUHTARI_STATUS_OK) {
-            printf("fail frame %llu status %lu\n", (unsigned long long)m->frames + 1u,
-                   (unsigned long)st);
+            print_frame_error(m, st);
             return 0u;
         }
     }
     uint64_t k = muhtari__boot_handoff_frame(m);
     if (k == 0u) {
-        printf("fail no hand-off by frame %u\n", K_LIMIT);
+        printf("fail no-handoff by frame %u\n", K_LIMIT);
         return 0u;
     }
     if (bios && (k < K_MIN || k > K_MAX)) {
-        printf("fail hand-off frame %llu outside [%u, %u]\n", (unsigned long long)k, K_MIN, K_MAX);
+        printf("fail handoff-window frame %llu outside [%u, %u]\n", (unsigned long long)k, K_MIN,
+               K_MAX);
         return 0u;
     }
     return k;
@@ -228,8 +274,7 @@ static int run_window(muhtari *m, uint64_t first, uint64_t last, int (*test)(muh
     while (m->frames < last) {
         muhtari_status st = frame(m);
         if (st != MUHTARI_STATUS_OK) {
-            printf("fail frame %llu status %lu\n", (unsigned long long)m->frames + 1u,
-                   (unsigned long)st);
+            print_frame_error(m, st);
             return 0;
         }
         if (m->frames >= first && test(m, m->frames == last)) {
@@ -297,7 +342,7 @@ static int evaluate(muhtari *m, const struct predicate *pr, int bios, int pin)
     }
     if (pr->title) {
         if (pr->hash[0] == '\0') {
-            printf("fail title@%lu is not pinned\n", (unsigned long)pr->f);
+            printf("fail title-unpinned title@%lu\n", (unsigned long)pr->f);
             return 1;
         }
         want = pr->hash;
@@ -309,7 +354,7 @@ static int evaluate(muhtari *m, const struct predicate *pr, int bios, int pin)
             return 0;
         }
         if (r == -1) {
-            printf("fail title not in frames %llu-%llu\n", (unsigned long long)first,
+            printf("fail title-mismatch frames %llu-%llu\n", (unsigned long long)first,
                    (unsigned long long)last);
         }
         return 1;
@@ -320,9 +365,9 @@ static int evaluate(muhtari *m, const struct predicate *pr, int bios, int pin)
     if (run_window(m, k, k + pr->f - 1u, boots_test) == 0) {
         return 1;
     }
-    const char *why = !saw_dma        ? "no DMA"
-                      : !saw_two      ? "one distinct frame"
-                      : m->cpu.jammed ? "CPU jammed"
+    const char *why = !saw_dma        ? "no-dma"
+                      : !saw_two      ? "one-frame"
+                      : m->cpu.jammed ? "jammed"
                                       : NULL;
     if (why != NULL) {
         printf("fail %s by frame %llu\n", why, (unsigned long long)m->frames);
@@ -332,22 +377,35 @@ static int evaluate(muhtari *m, const struct predicate *pr, int bios, int pin)
     return 0;
 }
 
-/* Whether st is a refusal of the image itself, as opposed to a fault of the
+/* The code for a refusal of the image itself, or NULL for a fault of the
    arguments, the BIOS or the instance. */
-static int image_refused(muhtari_status st)
+static const char *refusal_code(muhtari_status st)
 {
-    return st == MUHTARI_STATUS_ERR_INVALID_IMAGE || st == MUHTARI_STATUS_ERR_TRUNCATED_IMAGE ||
-           st == MUHTARI_STATUS_ERR_UNSUPPORTED_SIZE || st == MUHTARI_STATUS_ERR_UNSUPPORTED_2600 ||
-           st == MUHTARI_STATUS_ERR_UNSUPPORTED_BOARD ||
-           st == MUHTARI_STATUS_ERR_UNSUPPORTED_REGION ||
-           st == MUHTARI_STATUS_ERR_UNSUPPORTED_DEVICE;
+    switch (st) {
+    case MUHTARI_STATUS_ERR_INVALID_IMAGE:
+        return "invalid-image";
+    case MUHTARI_STATUS_ERR_TRUNCATED_IMAGE:
+        return "truncated-image";
+    case MUHTARI_STATUS_ERR_UNSUPPORTED_SIZE:
+        return "unsupported-size";
+    case MUHTARI_STATUS_ERR_UNSUPPORTED_2600:
+        return "unsupported-2600";
+    case MUHTARI_STATUS_ERR_UNSUPPORTED_BOARD:
+        return "unsupported-board";
+    case MUHTARI_STATUS_ERR_UNSUPPORTED_REGION:
+        return "unsupported-region";
+    case MUHTARI_STATUS_ERR_UNSUPPORTED_DEVICE:
+        return "unsupported-device";
+    default:
+        return NULL;
+    }
 }
 
-/* Loads rom, with bios when it is not NULL, and evaluates pr; returns
-   evaluate's status, 3 after a message when the core refuses the image, or
-   2 after a message when create or any other step fails. */
-static int run_path(const char *name, const uint8_t *rom, size_t rom_n, const uint8_t *bios,
-                    size_t bios_n, const struct predicate *pr, int pin)
+/* Creates an instance in *out and loads rom, with bios when it is not NULL,
+   setting frame_bytes. Returns 0, 3 after "refused CODE" when the core
+   refuses the image, or 2; the caller destroys *out in every case. */
+static int open_instance(const char *name, const uint8_t *rom, size_t rom_n, const uint8_t *bios,
+                         size_t bios_n, muhtari **out)
 {
     muhtari_config cfg;
     memset(&cfg, 0, sizeof cfg);
@@ -361,28 +419,165 @@ static int run_path(const char *name, const uint8_t *rom, size_t rom_n, const ui
     media.image_size = rom_n;
     media.bios = bios;
     media.bios_size = bios_n;
-    muhtari *m = NULL;
-    int status = 2;
-    muhtari_status st = muhtari_create(&cfg, &m);
+    *out = NULL;
+    muhtari_status st = muhtari_create(&cfg, out);
     int created = st == MUHTARI_STATUS_OK;
     if (st == MUHTARI_STATUS_OK) {
-        st = muhtari_load(m, &media);
+        st = muhtari_load(*out, &media);
     }
     muhtari_info info;
     memset(&info, 0, sizeof info);
     info.size = (uint32_t)sizeof info;
     if (st == MUHTARI_STATUS_OK) {
-        st = muhtari_get_info(m, &info);
+        st = muhtari_get_info(*out, &info);
     }
     if (st == MUHTARI_STATUS_OK) {
         frame_bytes = (size_t)info.width * info.height;
+        return 0;
+    }
+    fprintf(stderr, "muhtari-test-predicate: %s: create or load failed with status %lu\n", name,
+            (unsigned long)st);
+    const char *code = created ? refusal_code(st) : NULL;
+    if (code == NULL) {
+        return 2;
+    }
+    printf("refused %s\n", code);
+    return 3;
+}
+
+/* Loads rom and evaluates pr; returns evaluate's status, or open_instance's
+   when it fails. */
+static int run_path(const char *name, const uint8_t *rom, size_t rom_n, const uint8_t *bios,
+                    size_t bios_n, const struct predicate *pr, int pin)
+{
+    muhtari *m = NULL;
+    int status = open_instance(name, rom, rom_n, bios, bios_n, &m);
+    if (status == 0) {
         status = evaluate(m, pr, bios != NULL, pin);
-    } else {
-        status = created && image_refused(st) ? 3 : 2;
-        fprintf(stderr, "muhtari-test-predicate: %s: create or load failed with status %lu\n", name,
-                (unsigned long)st);
     }
     muhtari_destroy(m);
+    return status;
+}
+
+/* The ladder's rungs, in the order docs/local-sweep.md lists them. */
+enum { RUNG_LOADS, RUNG_DRAWS, RUNG_CHANGES, RUNG_SOUND, RUNG_RESPONDS, RUNG_COUNT };
+
+/* Prints a rung the first time it is reached, flushed so that a crash or a
+   timeout later in the run keeps it. */
+static void reach(int *reached, int rung)
+{
+    static const char *const names[RUNG_COUNT] = {"loads", "draws", "changes", "sound", "responds"};
+    if (!reached[rung]) {
+        reached[rung] = 1;
+        printf("rung %s\n", names[rung]);
+        (void)fflush(stdout);
+    }
+}
+
+/* Sets port 1 and the switches as the script holds them on frame f, or all
+   released when scripted is 0. */
+static muhtari_status ladder_input(muhtari *m, uint32_t f, int scripted)
+{
+    muhtari_input in;
+    memset(&in, 0, sizeof in);
+    in.size = (uint32_t)sizeof in;
+    for (size_t i = 0u; scripted && i < sizeof ladder_script / sizeof ladder_script[0]; i++) {
+        if (f >= ladder_script[i].first && f <= ladder_script[i].last) {
+            in.buttons[0] = ladder_script[i].buttons;
+            in.switches = ladder_script[i].switches;
+        }
+    }
+    return muhtari_set_input(m, &in);
+}
+
+/* One side of the ladder: an instance and the frame it last produced. */
+struct side {
+    muhtari *m;
+    uint8_t *video;
+    int16_t *audio;
+    uint32_t samples;
+};
+
+/* Runs both sides in lockstep, side 0 scripted and side 1 released, keeping
+   frame 1 of side 0 in first. Returns 0 after "done", 1 after a failure
+   line, or 2. */
+static int climb(struct side side[2], uint8_t *first)
+{
+    int reached[RUNG_COUNT] = {0};
+    int heard = 0;
+    int16_t first_sample = 0;
+    for (uint32_t f = 1u; f <= LADDER_FRAMES; f++) {
+        for (int i = 0; i < 2; i++) {
+            if (ladder_input(side[i].m, f, i == 0) != MUHTARI_STATUS_OK) {
+                return 2;
+            }
+            muhtari_status st =
+                frame_into(side[i].m, side[i].video, side[i].audio, &side[i].samples);
+            if (st != MUHTARI_STATUS_OK) {
+                print_frame_error(side[i].m, st);
+                return 1;
+            }
+        }
+        reach(reached, RUNG_LOADS);
+        const uint8_t *v = side[0].video;
+        for (size_t i = 1u; i < frame_bytes; i++) {
+            if (v[i] != v[0]) {
+                reach(reached, RUNG_DRAWS);
+                break;
+            }
+        }
+        if (f == 1u) {
+            memcpy(first, v, frame_bytes);
+        } else if (memcmp(first, v, frame_bytes) != 0) {
+            reach(reached, RUNG_CHANGES);
+        }
+        for (uint32_t i = 0u; i < side[0].samples; i++) {
+            if (!heard) {
+                heard = 1;
+                first_sample = side[0].audio[i];
+            } else if (side[0].audio[i] != first_sample) {
+                reach(reached, RUNG_SOUND);
+                break;
+            }
+        }
+        if (f >= LADDER_FIRST_INPUT &&
+            (side[0].samples != side[1].samples || memcmp(v, side[1].video, frame_bytes) != 0 ||
+             memcmp(side[0].audio, side[1].audio, side[0].samples * sizeof *side[0].audio) != 0)) {
+            reach(reached, RUNG_RESPONDS);
+        }
+    }
+    printf("done\n");
+    return 0;
+}
+
+/* The --ladder form. */
+static int run_ladder(const char *path)
+{
+    size_t rom_n = 0u;
+    uint8_t *rom = read_file(path, MUHTARI_IMAGE_SIZE_MAX, &rom_n);
+    size_t video_size =
+        (size_t)MUHTARI__WIDTH * muhtari__timing_for_region(MUHTARI_REGION_PAL).height;
+    uint8_t *first = (uint8_t *)malloc(video_size);
+    struct side side[2];
+    memset(side, 0, sizeof side);
+    int status = rom != NULL && first != NULL ? 0 : 2;
+    for (int i = 0; i < 2 && status == 0; i++) {
+        side[i].video = (uint8_t *)malloc(video_size);
+        side[i].audio = (int16_t *)malloc(AUDIO_CAPACITY * sizeof *side[i].audio);
+        status = side[i].video != NULL && side[i].audio != NULL
+                     ? open_instance(path, rom, rom_n, NULL, 0u, &side[i].m)
+                     : 2;
+    }
+    if (status == 0) {
+        status = climb(side, first);
+    }
+    for (int i = 0; i < 2; i++) {
+        muhtari_destroy(side[i].m);
+        free(side[i].video);
+        free(side[i].audio);
+    }
+    free(first);
+    free(rom);
     return status;
 }
 
@@ -462,6 +657,9 @@ int main(int argc, char **argv)
         fprintf(stderr, "usage: muhtari-test-predicate --identify FILE...\n");
         return 2;
     }
+    if (argc == 3 && strcmp(argv[1], "--ladder") == 0) {
+        return run_ladder(argv[2]);
+    }
     const char *bios_path = NULL;
     const char *id = NULL;
     const char *result = NULL;
@@ -487,7 +685,8 @@ int main(int argc, char **argv)
                         "         [--id ID --result FILE]\n"
                         "  PREDICATE: title@F=H, title@F=- with --pin, or boots@F, F >= 1;\n"
                         "  --pin takes no --bios and no --result\n"
-                        "       muhtari-test-predicate --identify FILE...\n");
+                        "       muhtari-test-predicate --identify FILE...\n"
+                        "       muhtari-test-predicate --ladder FILE\n");
         return 2;
     }
     if (result != NULL) {
