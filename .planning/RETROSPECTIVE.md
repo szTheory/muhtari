@@ -508,3 +508,12 @@ rate limit while reusing the successful platform jobs. Archive after
 source-specific gates. Check OpenGSD's roadmap record and byte-stable
 fixtures before the first delivery push to avoid repeating hosted work.
 [Audit](milestones/v24.0-MILESTONE-AUDIT.md)
+
+## Milestone: v25.0 — Choplifter NTSC timing and landing diagnosis
+
+A startup-alignment control separated the playfield lead from the pickup and
+landing differences, and a landing-only branch showed the touchdown depends on
+the release call. Neither identifies the faulty rule, so no core change
+followed. Codex reached its weekly limit after the delivery merge; the
+archive was completed in Claude Code from the merged tree and saved receipts.
+[Audit](milestones/v25.0-MILESTONE-AUDIT.md)

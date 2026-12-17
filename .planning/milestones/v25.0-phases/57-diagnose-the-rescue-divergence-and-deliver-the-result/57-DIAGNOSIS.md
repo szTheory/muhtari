@@ -5,7 +5,7 @@ The original action and matched omission ran twice per engine, with
 startup, pickup, return, touchdown and terminal captures. Each run
 started with fresh state and empty save and system directories.
 The baseline movie uses Left button at 160–166 and the prior
-[qualified route](../../../docs/choplifter-rescue.md).
+[qualified route](../../../../docs/choplifter-rescue.md).
 
 `bash run.sh diagnosis` exited 0. `diff -qr` matched repeats and
 `cmp` matched action/omission frames through the branch point
@@ -39,5 +39,5 @@ console timing. A hardware-backed input read / visible transition
 measurement, or a hardware-backed CPU/MARIA event difference before the
 counter mismatch, should select a specific invariant. The proposed rule
 requires an independently owned discriminating regression before any
-core change. See the existing [bus timing reference](../../../docs/hardware/bus.md).
+core change. See the existing [bus timing reference](../../../../docs/hardware/bus.md).
 No prohibited emulator source or persistent commercial bytes were used.

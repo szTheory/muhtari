@@ -2,9 +2,12 @@
 gsd_state_version: "1.0"
 milestone: v25.0
 milestone_name: Choplifter NTSC timing and landing diagnosis
-status: verifying
-last_updated: "2026-12-16T21:46:12.300Z"
+status: Awaiting next milestone
+stopped_at: v25.0 archived; successor not selected.
+last_updated: "2026-12-17T01:10:26.744Z"
 last_activity: 2026-12-16
+last_activity_desc: Milestone v25.0 completed and archived
+state_head: 0e761d424b25cde7c9f1bdc55a49cc8429cd8710
 progress:
   total_phases: 2
   completed_phases: 2
@@ -16,16 +19,16 @@ progress:
 # Project State
 
 ## Project Reference
-See [PROJECT.md](PROJECT.md), the [v25.0 requirements](REQUIREMENTS.md), the [v24.0 audit](milestones/v24.0-MILESTONE-AUDIT.md), and the [rolling product roadmap](PRODUCT-ROADMAP.md).
+See [PROJECT.md](PROJECT.md), the [v25.0 audit](milestones/v25.0-MILESTONE-AUDIT.md), and the [rolling product roadmap](PRODUCT-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** v25.0 delivery and exact-source main receipts.
+**Current focus:** Selecting the next milestone.
 
 ## Current Position
 
-Phase: 57 (Diagnose the rescue divergence and deliver the result)
-Plan: 57-01 complete
-Status: Local verification passed. Main CI and Release evaluation pending.
-Last activity: 2026-12-16 — verified startup alignment and landing controls
+Phase: Milestone v25.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-16 — Milestone v25.0 completed and archived
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
@@ -94,7 +97,7 @@ The [Windows path follow-up](todos/completed/2026-11-17-define-extended-windows-
 - Phase 21's spec-less probe remains unresolved and nonblocking. No retail, physical hardware or owner-device acceptance is inferred. LibFuturo owns browser/host routes; Playstead owns player integration; twentysixhundo owns Atari 2600.
 - The original Phase 27 PR 77 one-push observation cap is spent; it authorizes no further update or retry. The historical source-authorization claim on `2160cfd` remains unverified. Subsequent PR 77 merge and v0.17.0 release evidence do not reopen that scope; see the [v10.0 records](milestones/v10.0-phases/27-headless-developer-trace/).
 - v11.0 shipped as stable v0.18.0. PR #84 merged; final main CI [44627149615](https://github.com/szTheory/muhtari/actions/runs/44627149615) and Release [44627149696](https://github.com/szTheory/muhtari/actions/runs/44627149696) passed, with all 20 assets and the latest-install check. No owner-device or real-host run was required or claimed.
-- v12.0 shipped as stable v0.18.1. PR #85 merged as `3686819b`; release PR #86 merged as `a051a3b3`. Main CI [44726104022](https://github.com/szTheory/muhtari/actions/runs/44726104022), Release [44726103946](https://github.com/szTheory/muhtari/actions/runs/44726103946) and its latest-install check passed. The [v12.0 audit](v12.0-MILESTONE-AUDIT.md) retains the evidence and four non-blocking follow-ups; no owner-device or real-host run was required or claimed.
+- v12.0 shipped as stable v0.18.1. PR #85 merged as `3686819b`; release PR #86 merged as `a051a3b3`. Main CI [44726104022](https://github.com/szTheory/muhtari/actions/runs/44726104022), Release [44726103946](https://github.com/szTheory/muhtari/actions/runs/44726103946) and its latest-install check passed. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md) retains the evidence and four non-blocking follow-ups; no owner-device or real-host run was required or claimed.
 - v13.0 measured Windows ARM64 independent-base cost at about 25–27 minutes and isolated publisher fault controls as the largest case. Phase 36 attributed the publisher control costs to rehearsal lifecycle and attestation. See the [v13.0 audit](milestones/v13.0-MILESTONE-AUDIT.md).
 
 ## Deferred Items
@@ -147,10 +150,10 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 ## Session Continuity
 
 Last session: 2026-12-16
-Stopped at: both v25.0 phases verified locally.
+Stopped at: v25.0 archived; successor not selected.
 Resume file: [Continuation](continue.md)
 
 ## Operator Next Steps
 
-- Run `$gsd-ship 57` in the canonical checkout if delivery has not started.
-  The agent owns hosted receipt checks. Existing host and manual remote stops apply.
+
+- Start the next milestone with /gsd-new-milestone

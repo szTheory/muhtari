@@ -1,15 +1,13 @@
-# Current continuation — v25.0 delivery
+# Current continuation — v25.0 archived
 
-Both phases passed local verification. Aligning Muhtari startup by two
-calls leaves the pickup and touchdown differences. On the original
-schedule, ending the final Right press eight calls sooner credits three
-rescues. The matched omission credits zero.
-[Guide](../docs/choplifter-rescue.md) · [Roadmap](ROADMAP.md)
+The diagnosis shipped in PR #118 with passing main CI and Release
+evaluation. No milestone is selected. The
+[roadmap](PRODUCT-ROADMAP.md#recommended-next--find-one-title-blocker-with-a-fixable-cause)
+records the recommendation and its alternative.
+[Audit](milestones/v25.0-MILESTONE-AUDIT.md)
 
-Resume with `$gsd-autonomous` to reconcile the delivery PR or ship from
-the canonical checkout, verify exact-source main CI and Release
-evaluation, and archive the milestone. Existing live host and manual
-remote stops apply.
+Resume with `/gsd-new-milestone`. Existing live host and manual remote
+stops apply.
 
 ## Historical continuation — v24.0 delivered
 
