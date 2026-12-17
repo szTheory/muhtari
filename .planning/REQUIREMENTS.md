@@ -9,20 +9,20 @@ across platforms, from a small MIT-licensed C library hosts can embed.
 
 ### Milestone tune-up
 
-- [ ] **TUNE-25**: A maintainer can trace the current maintenance decision
+- [x] **TUNE-25**: A maintainer can trace the current maintenance decision
   to source-specific CI, Release and scheduled Nightly receipts, including
   queue, critical path, durations, cancellations and retained coverage.
 
 ### Title comparison
 
-- [ ] **TITLE-01**: A developer can see which locally held titles were chosen,
+- [x] **TITLE-01**: A developer can see which locally held titles were chosen,
   identified by their pinned-list hashes and covering distinct board types,
   with a fixed scripted input for each. If no suitable set is held, the exact
   gap is recorded.
-- [ ] **TITLE-02**: A developer can reproduce each title's run on the runner and
+- [x] **TITLE-02**: A developer can reproduce each title's run on the runner and
   the released ProSystem reference in fresh processes, with any visible
   difference located by call.
-- [ ] **TITLE-03**: A developer can see the differences ranked by player impact
+- [x] **TITLE-03**: A developer can see the differences ranked by player impact
   and by whether a source independent of both emulators can decide the right
   behavior, with one case selected or none.
 
@@ -54,10 +54,10 @@ across platforms, from a small MIT-licensed C library hosts can embed.
 
 | Requirement | Phase | Status |
 | --- | --- | --- |
-| TUNE-25 | Phase 58 | Pending |
-| TITLE-01 | Phase 58 | Pending |
-| TITLE-02 | Phase 58 | Pending |
-| TITLE-03 | Phase 58 | Pending |
+| TUNE-25 | Phase 58 | Complete |
+| TITLE-01 | Phase 58 | Complete |
+| TITLE-02 | Phase 58 | Complete |
+| TITLE-03 | Phase 58 | Complete |
 | TITLE-04 | Phase 59 | Pending |
 | TITLE-05 | Phase 59 | Pending |
 

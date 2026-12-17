@@ -4,17 +4,17 @@ milestone: v26.0
 milestone_name: Title blocker search
 current_phase: 58
 current_phase_name: Tune-up and compare titles
-status: executing
-stopped_at: v26.0 roadmap created; Phase 58 not started.
-last_updated: "2026-12-17T01:49:45.014Z"
+status: verifying
+stopped_at: Completed 58-01-PLAN.md
+last_updated: "2026-12-17T02:30:14.272Z"
 last_activity: 2026-12-16
-last_activity_desc: v26.0 roadmap created
-state_head: ca7e548cb49bcfb3af2eca0acc513c0fd79165ca
+last_activity_desc: Phase 58 execution started
+state_head: 2460f44681350afc00f82a50dff90eb7efdc8672
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 1
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -23,14 +23,14 @@ progress:
 ## Project Reference
 See [PROJECT.md](PROJECT.md), the [v25.0 audit](milestones/v25.0-MILESTONE-AUDIT.md), and the [rolling product roadmap](PRODUCT-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** Phase 58, tune-up and title comparison.
+**Current focus:** Phase 58 — Tune-up and compare titles
 
 ## Current Position
 
-Phase: 58 (Tune-up and compare titles) — READY TO EXECUTE
-Plan: —
-Status: Ready to execute
-Last activity: 2026-12-16 — v26.0 roadmap created
+Phase: 58 (Tune-up and compare titles) — EXECUTING
+Plan: 1 of 1
+Status: Phase complete — ready for verification
+Last activity: 2026-12-16 — Phase 58 execution started
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -44,6 +44,7 @@ The plan durations below are GSD elapsed time, not only test-run time. The local
 | Phase 31 P01 | 33min | 3 tasks | 9 files |
 | Phase 31 P02 | 12min | 2 tasks | 3 files |
 | Phase 39 P01 | 6min | 3 tasks | 7 files |
+| Phase 58 P01 | 40min | 3 tasks | 2 files |
 
 ## Accumulated Context
 ### Decisions
@@ -92,6 +93,8 @@ The plan durations below are GSD elapsed time, not only test-run time. The local
 - [v16.0]: After calibration, add `prop` to `report.needs` and drop `continue-on-error`, replacing the ten-successes rule. `prop` stays out of the required merge check.
 - [v16.0]: A branch dispatch also runs `report`, which may write the rolling Nightly issue.
 - [v16.0]: Phase 39 does not depend on Phase 38.
+- [Phase 58]: No title case selected: no observed difference has an independent source showing the runner is wrong; the core stays unchanged.
+- [Phase 58]: No CI change: the longer main run is Windows ARM64 job time with no isolated removable cost.
 
 ### Pending Todos
 The [Windows path follow-up](todos/completed/2026-11-17-define-extended-windows-output-path-support.md) was completed in Phase 29. Other todos/seeds retain their dispositions. Root remains canonical and older dirty worktrees require content/ancestry reconciliation before import. See [workspace reconciliation](debug/workspace-reconciliation-2026-11-10.md).
@@ -155,9 +158,9 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 
 ## Session Continuity
 
-Last session: 2026-12-16
-Stopped at: v26.0 roadmap created; Phase 58 not started.
-Resume file: [Roadmap](ROADMAP.md)
+Last session: 2026-12-17T02:30:14.255Z
+Stopped at: Completed 58-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 

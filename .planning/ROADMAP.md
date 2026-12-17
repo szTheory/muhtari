@@ -67,10 +67,10 @@ the reference, and which one difference, if any, qualifies for correction.
    a source independent of both emulators can decide the right behavior. The
    ranking ends with one selected case or with none, and states why.
 
-**Plans**: 1 plan
+**Plans**: 1/1 plans executed
 
 Plans:
-- [ ] 58-01-PLAN.md — Compare five titles with the reference, record receipts and select one case or none
+- [x] 58-01-PLAN.md — Compare five titles with the reference, record receipts and select one case or none
 
 ### Phase 59: Correct the qualified case and record the result
 
@@ -97,7 +97,7 @@ accurate account of what was verified and what evidence is still missing.
 
 | Phase | Plans complete | Status | Completed |
 | --- | --- | --- | --- |
-| 58. Tune-up and compare titles | 0/TBD | Not started | - |
+| 58. Tune-up and compare titles | 0/TBD | In Progress | - |
 | 59. Correct the qualified case and record the result | 0/TBD | Not started | - |
 
 ## Completed phases
