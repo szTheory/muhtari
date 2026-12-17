@@ -78,7 +78,8 @@ git -C .planning checkout -q main
 git -C .planning config status.showUntrackedFiles no
 echo note > .planning/note.md
 unchanged 'untracked file hidden by config' 'uncommitted changes'
-rm .planning/note.md
+sh "$planning" sync 2> ../err || fail 'sync of a hidden untracked file: sync failed'
+passes 'sync of a hidden untracked file'
 git -C .planning config --unset status.showUntrackedFiles
 
 git -C .planning checkout -q -b side

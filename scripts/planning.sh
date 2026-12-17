@@ -27,7 +27,7 @@ require() {
 }
 
 commit() {
-  [ -n "$(plan status --porcelain)" ] || return 0
+  [ -n "$(plan status --porcelain --untracked-files=all)" ] || return 0
   plan add -A
   plan commit -q -m "${1:-planning: sync}"
 }
