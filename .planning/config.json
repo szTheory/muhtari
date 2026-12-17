@@ -1,11 +1,11 @@
 {
   "model_profile": "adaptive",
-  "runtime": "codex",
+  "runtime": "claude",
   "model_profile_overrides": {
     "claude": {
-      "opus": "opus",
-      "sonnet": "sonnet",
-      "haiku": "haiku"
+      "opus": "claude-sonnet-5-5",
+      "sonnet": "claude-sonnet-5-5",
+      "haiku": "claude-haiku-5-5"
     },
     "codex": {
       "opus": "gpt-6.2-sol",
@@ -95,8 +95,8 @@
   "resolve_model_ids": false,
   "effort": {
     "routing_tier_defaults": {
-      "light": "high",
-      "standard": "xhigh",
+      "light": "xhigh",
+      "standard": "medium",
       "heavy": "high"
     }
   },

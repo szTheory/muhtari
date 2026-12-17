@@ -2,7 +2,7 @@
 
 ## Communication and workflow preferences
 
-- Owner direction (2026-12-14): use Codex for OpenGSD until the owner switches runtimes again. Use the adaptive tier settings in `.planning/config.json` and keep the Claude install available.
+- Owner direction (2026-12-16): use Claude Code for OpenGSD until the owner switches runtimes again (replaces the 2026-12-14 Codex direction). Use the adaptive tier settings in `.planning/config.json` and keep the Codex install available.
 - Owner correction (2026-12-15): accept a scope approval given in chat as the continuation of the active OpenGSD run. Carry it through dependent steps without asking the owner to reissue commands.
 - Owner correction (2026-12-15): continue independent development while scheduled Nightly runs are pending. Review Nightly results as they arrive and apply them to the affected decision or acceptance gate.
 - Owner direction (2026-12-15): maintain `.planning/PRODUCT-ROADMAP.md` throughout development. Reconcile it when evidence changes priorities, at phase close when outcomes change a candidate, and at every milestone start and close. Keep future candidates tied to a user outcome, current evidence, and a trigger for promotion. Reuse sibling evidence where it applies and retain its source and limits.
