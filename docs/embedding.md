@@ -550,15 +550,12 @@ machine-affecting configuration, not a filename or header CRC. Clock values are
 checked against current hardware producers and their cross-field timing
 relationships; the format does not impose an arbitrary absolute tick ceiling.
 
-With the HSC stub attached, identity is computed as if its entry points still
-held FF, so states saved before the stub routines returned still load. Earlier
-releases also accept states from this one, but their stub routines do not
-return, so a game can jam or stay blank at its next cartridge call.
+HSC stub identity counts its entry points as FF, so older states load. Older
+releases load newer states, but their stubs do not return.
 
-Pre-YM source confirms legacy bytes and both continuation directions across ten
-NTSC/PAL cases. Separate pre-Souper source confirms legacy and YM bytes and
-continuation in both directions; pre-YM safely refuses YM. Length may precede
-version refusal. See the [compatibility check](../tests/core/state_compat.cmake).
+The [compatibility check](../tests/core/state_compat.cmake) runs legacy states
+both ways against pre-YM source, and legacy and YM states against pre-Souper
+source. Pre-YM refuses YM, possibly on length before version.
 
 Both functions return `MUHTARI_STATUS_ERR_ARGUMENT` for a NULL instance or
 buffer. A non-NULL instance without content returns
