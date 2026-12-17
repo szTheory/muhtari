@@ -81,3 +81,25 @@ nightly_platforms_reported_valid("${unreported}" fault_detected)
 if(fault_detected)
   message(FATAL_ERROR "nightly: control failed to reject a report that omits the platform builds")
 endif()
+
+# Fault prevented: a pull request queueing for a shared macOS runner.
+function(nightly_bench_scope_valid content result)
+  string(REGEX MATCH "\n  bench:\n((    [^\n]*\n|\n)*)" bench_job "${content}")
+  set(valid FALSE)
+  if(bench_job MATCHES "runner: \\$\\{\\{ fromJSON\\(github.event_name == 'pull_request' && '\\[\"ubuntu[^']*\\]' \\|\\|" AND
+      NOT bench_job MATCHES "'pull_request' && '[^']*macos")
+    set(valid TRUE)
+  endif()
+  set(${result} "${valid}" PARENT_SCOPE)
+endfunction()
+
+nightly_bench_scope_valid("${workflow}" bench)
+if(NOT bench)
+  message(FATAL_ERROR "nightly: pull-request bench must use Linux runners only")
+endif()
+
+string(REPLACE "&& '[\"ubuntu-26.04\"," "&& '[\"macos-15\"," mac_on_pr "${workflow}")
+nightly_bench_scope_valid("${mac_on_pr}" fault_detected)
+if(fault_detected)
+  message(FATAL_ERROR "nightly: control failed to reject a macOS bench on pull requests")
+endif()

@@ -127,6 +127,8 @@ jobs:
         run: |
           scripts/fetch-pin.sh mame-a7800-xml build/pins/mame
           scripts/fetch-pin.sh mame-a2600-xml build/pins/mame
+      # The frontend harness stays small; checked here so every pull request sees it.
+      - run: test "$(cat tests/retroarch/* | wc -l | tr -d ' ')" -le 300
       - run: cmake --workflow --preset hygiene
       - name: Every test ran
         run: cmake -DJUNIT=build/hygiene/junit.xml -DINVENTORY=tests/inventory/hygiene.txt -P tests/cmake/check_junit.cmake
@@ -634,7 +636,6 @@ jobs:
           grep -q 'HSC firmware unknown identity' build/ra-battery-1/retroarch.log
           grep -q 'signature-only stub' build/ra-battery-2/retroarch.log
           test ! -e build/ra-battery-2/system/highscre.bin
-          test "$(cat tests/retroarch/* | wc -l | tr -d ' ')" -le 300
       # Fault prevented: a compare that cannot fail. One byte of pixel (7,3)
       # in a copy of the runner's BMP is inverted, at an offset read from
       # the BMP header; the tool must exit 1 naming exactly that pixel.

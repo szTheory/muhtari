@@ -61,7 +61,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-26.04, ubuntu-26.04-arm, macos-15]
+        # No macOS runner on a pull request: they are shared across the account.
+        runner: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-26.04","ubuntu-26.04-arm"]' || '["ubuntu-26.04","ubuntu-26.04-arm","macos-15"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
