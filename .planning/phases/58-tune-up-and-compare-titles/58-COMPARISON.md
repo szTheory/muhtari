@@ -24,6 +24,9 @@
   then reads `0x3F` on both.
 - Media: each payload (SHA-1 equal to the ledger `sha1_raw`) is wrapped in a new A78 v3 header
   (size, cart type, ports 1 and 1, NTSC, no save device). Both engines get the same wrapped file.
+- Driver: `run.py` (disposable) writes each movie from its schedule table and runs
+  `muhtari-run --movie M --frames N --info --hash-audio --dump-frame C:FILE ... MEDIA` and the host;
+  `run.py <row> shift k` moves the runner inputs by k calls.
 - Captures: the runner every 5th call, the reference every call. Each engine runs twice in fresh
   processes and `diff -r` of each pair exits 0.
 - Comparison (`compare.py TITLEDIR`, exit 0 when it gives a result): the reference picture is the
@@ -64,7 +67,7 @@ Windows ARM64 job time over recent runs, seconds:
 [49846950007](https://github.com/szTheory/muhtari/actions/runs/49846950007) 1808, [49853714713](https://github.com/szTheory/muhtari/actions/runs/49853714713) 1905,
 [49869326335](https://github.com/szTheory/muhtari/actions/runs/49869326335) 2566, [49884910558](https://github.com/szTheory/muhtari/actions/runs/49884910558) 1981,
 [49898859386](https://github.com/szTheory/muhtari/actions/runs/49898859386) 2642 (attempt 2), [49914755166](https://github.com/szTheory/muhtari/actions/runs/49914755166) 1873,
-[49923081856](https://github.com/szTheory/muhtari/actions/runs/49923081856) 2808, [49948479515](https://github.com/szTheory/muhtari/actions/runs/49948479515) not run.
+[49923081856](https://github.com/szTheory/muhtari/actions/runs/49923081856) 2808.
 The slow runs slow both main steps by about the same factor, which suggests hosted runner speed;
 that is an inference, not a measurement of the runner. The longest is inside the 68-minute job limit.
 
@@ -196,7 +199,7 @@ Commands, all exit 0: two runs of `muhtari-run --movie M --frames 1200 --info --
 
 ### Commando (commandou)
 
-`run.py commandou prepare` probes of payload and wrapped file (exit 0): `supergame`, `pokey_4000`,
+Probes (exit 0): `supergame`, `pokey_4000`,
 board as in the ledger.
 
 - Offset: no constant offset fits. The legal text types faster on the reference (a change every 3 to
