@@ -1,9 +1,37 @@
 # Local sweep results
 
-One run of the [local sweep](local-sweep.md) on 2026-12-17, core commit
-[`4a78d456`](https://github.com/szTheory/muhtari/tree/4a78d456), tree clean, on macOS arm64. The input set was
-909 `.a78` and `.bin` files. The counts below are not a compatibility claim, and pinned rows in the
-[compatibility page](compatibility.md) stay not evaluated.
+Two runs of the [local sweep](local-sweep.md) on 2026-12-17, on macOS arm64, over the same 909 `.a78` and
+`.bin` files: one before and one after a correction the first run led to. The counts are not a compatibility
+claim, and pinned rows in the [compatibility page](compatibility.md) stay not evaluated.
+
+**What changes for a player:** games that declare the High Score Cartridge, run without its `highscre.bin`
+firmware, no longer stay blank or jam. Six failing rows now pass, and two rows that passed while staying blank
+with input now draw.
+
+## After the correction
+
+Core commit `28e100cc`, tree clean. 141 of the 204 pinned titles were held: 138 pass and 3 fail.
+
+```text
+local: 0 files unread (links or unreadable)
+local: outside rows: 0 identified, 594 unlisted, 139 refused, 34 duplicate, 1 oversize, 0 empty
+local: outside refused invalid-image: 30
+local: outside refused unsupported-2600: 65
+local: outside refused unsupported-device: 44
+local: rungs loads=141 draws=140 changes=140 sound=133 responds=138
+local: reason no-dma: 1
+local: reason one-frame: 2
+local: 141 of 204 present, 138 pass, 3 fail, 63 absent, commit=28e100cc1fd5 tree=clean
+```
+
+| Still failing | Files | Against the released ProSystem core |
+| --- | ---: | --- |
+| `no-dma` | 1 | it does not draw this one either |
+| `one-frame` | 2 | both draw only after frame 120, past what the check looks at |
+
+## Before the correction
+
+Core commit [`4a78d456`](https://github.com/szTheory/muhtari/tree/4a78d456), tree clean: 132 pass and 9 fail.
 
 ```text
 local: 0 files unread (links or unreadable)
@@ -18,27 +46,26 @@ local: reason jammed: 1
 local: 141 of 204 present, 132 pass, 9 fail, 63 absent, commit=4a78d4562ac8 tree=clean
 ```
 
-## The nine failing rows
-
-Compared with a released ProSystem core (`ProSystem 1.3e 8a88014`), same 600-call input script.
-
 | First reason | Fault in Muhtari | Neither engine draws | Draws after frame 120 |
 | --- | ---: | ---: | ---: |
 | `no-dma` | 5 | 1 | 0 |
 | `one-frame` | 0 | 0 | 2 |
 | `jammed` | 1 | 0 | 0 |
 
-## Known fault: High Score Cartridge without firmware
+The comparison used `ProSystem 1.3e 8a88014` and the sweep's 600-call input script.
 
-All six faults in Muhtari have one cause. A game that declares the High Score Cartridge, run without its
-firmware file, sees the detection bytes of the built-in stub and calls routines that are not there. At least two
-of the passing rows stay blank for the same reason. This is not yet corrected.
+## The High Score Cartridge correction
 
-Until it is, turn the cartridge off: `--hsc off` in [`muhtari-run`](runner.md), or the core option High Score
-Cartridge set to Off ([libretro](libretro.md)). High scores kept on that cartridge are then not saved. Supplying
-your own `highscre.bin` provides the missing routines, but no firmware was held, so that was not tested.
+Without firmware, the core supplies a stand-in with the cartridge's detection bytes. Games that found them
+called routines that were not there. Each of the seven entry points now just returns. That return is
+Muhtari's own behaviour, not documented hardware or the firmware's: no routine does any work, so some games
+show wrong high scores. `--hsc off` in [`muhtari-run`](runner.md), or the core option High Score Cartridge
+set to Off ([libretro](libretro.md)), avoids that, and high scores kept on the cartridge are then not saved.
+No firmware was held, so running with `highscre.bin` was not tested.
 
 ## Refused files
+
+The same in both runs.
 
 | Code | Files | What it means here |
 | --- | ---: | --- |
@@ -51,9 +78,9 @@ loading and running 120 frames only, and it leaves out the XM's RAM, POKEY and H
 
 ## Limits
 
-- `boots@120`, the predicate of most rows, is weak, and a pass can hide a fault, as above.
+- `boots@120`, the predicate of most rows, is weak, and a pass can hide a fault, as this one did.
 - A rung is not evidence that a title is playable.
 - The ladder runs on the fast boot and port 1 only.
 - The outside counts are files, not titles.
 - Zipped files were counted privately and not swept; 7z files were not opened.
-- One run on one machine against one reference version. Sound was checked for presence only.
+- One machine and one reference version. Sound was checked for presence only.
