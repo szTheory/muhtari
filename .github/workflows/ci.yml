@@ -135,7 +135,7 @@ jobs:
       - name: Quality observations and independent base
         run: |
           quality_evidence() {
-            if [[ "$GITHUB_EVENT_NAME" == @(workflow_dispatch|schedule) ]]; then
+            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$GITHUB_EVENT_NAME" = schedule ]; then
               printf '{}\n' > "$RUNNER_TEMP/quality-event.json"
               GITHUB_EVENT_PATH="$RUNNER_TEMP/quality-event.json" GITHUB_SHA="$(git rev-parse HEAD)" cmake "$@"
             else
@@ -289,7 +289,7 @@ jobs:
       - name: Quality observations and independent base
         run: |
           quality_evidence() {
-            if [[ "$GITHUB_EVENT_NAME" == @(workflow_dispatch|schedule) ]]; then
+            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$GITHUB_EVENT_NAME" = schedule ]; then
               printf '{}\n' > "$RUNNER_TEMP/quality-event.json"
               GITHUB_EVENT_PATH="$RUNNER_TEMP/quality-event.json" GITHUB_SHA="$(git rev-parse HEAD)" cmake "$@"
             else
@@ -363,7 +363,7 @@ jobs:
       - name: Quality observations and independent base
         run: |
           quality_evidence() {
-            if [[ "$GITHUB_EVENT_NAME" == @(workflow_dispatch|schedule) ]]; then
+            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$GITHUB_EVENT_NAME" = schedule ]; then
               printf '{}\n' > "$RUNNER_TEMP/quality-event.json"
               GITHUB_EVENT_PATH="$RUNNER_TEMP/quality-event.json" GITHUB_SHA="$(git rev-parse HEAD)" cmake "$@"
             else
@@ -877,7 +877,7 @@ jobs:
         env:
           PERF_REQUIRED: ${{ !inputs.ref && github.event_name == 'pull_request' }}
         run: |
-          if [[ "$GITHUB_EVENT_NAME" == @(workflow_dispatch|schedule) ]]; then
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$GITHUB_EVENT_NAME" = schedule ]; then
             base=$(git rev-parse HEAD^1)
           else
             base=$(jq -r '.pull_request.base.sha // .before // empty' "$GITHUB_EVENT_PATH")

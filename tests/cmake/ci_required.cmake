@@ -34,6 +34,11 @@ if(NOT args STREQUAL "--arg event;--arg heavy;--arg called;--arg full")
 endif()
 
 set(bad "")
+# macOS runners run steps with bash 3.2, which cannot parse extended patterns
+# such as @(a|b); a Linux-only run would not notice.
+if(yml MATCHES "[[][[][^\n]*[=!]=[^\n]*[@!+*?][(]")
+  list(APPEND bad "a step uses an extended pattern that macOS bash cannot parse")
+endif()
 string(REGEX MATCHALL "\n  [a-z0-9-]+:\n" names "${jobs}")
 foreach(name IN LISTS names)
   string(STRIP "${name}" name)
