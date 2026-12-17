@@ -253,8 +253,9 @@ on a few locally held titles from distinct board types, on the runner and the
 released reference. Rank the differences by player impact and whether an
 independent source can say which side is right. Scope a correction only for a
 case that has one. The player outcome is a game that works where it did not,
-or a ledger with its first verified passes (0 of 204 today). Commercial media
-stays local.
+or a documented account of what was verified. Pinned-list rows cannot be
+marked passing under the existing ledger rule, so that count stays at 0 of 204.
+Commercial media stays local.
 
 Strongest alternative: research a source-backed timing rule for the two-call
 Choplifter startup lead and test it with an owned diagnostic. It targets a
@@ -550,7 +551,7 @@ See the [current successor review](research/next-milestone/2026-12-14-v13.0-succ
 | 2026-12-16 | Selected v24.0 Choplifter NTSC rescue qualification | Establish one reference rescue with an omission control, then compare Muhtari and publish the bounded result or blocker. |
 | 2026-12-16 | Reconciled the v24.0 archive and ranked v25.0 candidates | The same NTSC replay credits a rescue in the reference and misses the pad in Muhtari. Prefer a bounded diagnosis with a causal control. Promote frontend practice reset once a named consumer and address route are available. |
 | 2026-12-16 | Closed v25.0 and recommended a title-blocker search | The startup shift does not explain the Choplifter landing, and no hardware-backed rule selects a correction. Reconsider the Choplifter rule when a source or measurement distinguishes the two models. |
-| 2026-12-16 | Selected v26.0 title blocker search | 201 of 204 pinned rows are unevaluated and no player-blocking defect is named. A short comparison across board types can produce either a fixable case or verified rows. The Choplifter timing rule stays the alternative until a source or measurement distinguishes the models. |
+| 2026-12-16 | Selected v26.0 title blocker search | 201 of 204 pinned rows are unevaluated and no player-blocking defect is named. A short comparison across board types can produce either a fixable case or documented results. The Choplifter timing rule stays the alternative until a source or measurement distinguishes the models. |
 | 2026-12-16 | Opened v25.0 | The owner selected the Choplifter NTSC diagnosis. Start with a short baseline, then test whether aligning the replay at startup changes pickup or touchdown. |
 
 ## Debt and triggers

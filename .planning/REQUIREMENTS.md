@@ -31,10 +31,10 @@ across platforms, from a small MIT-licensed C library hosts can embed.
 - [ ] **TITLE-04**: A player gets a tested correction for the selected case,
   backed by the independent source and an owned regression. If no case
   qualifies, the core is unchanged and the missing evidence is recorded.
-- [ ] **TITLE-05**: A player can find what was verified in the compatibility
-  docs. A ledger row is marked as passing only when its predicate was evaluated
-  on the exact-hash image on both boot paths, and a boot-only result is
-  labeled as such. Required main CI and Release evaluation pass at delivery.
+- [ ] **TITLE-05**: A player can find what was verified, with its inputs and
+  limits, in the compatibility docs. Pinned-list rows stay not evaluated, as
+  the existing ledger rule requires. Required main CI and Release evaluation
+  pass at delivery.
 
 ## Future requirements
 
@@ -54,3 +54,11 @@ across platforms, from a small MIT-licensed C library hosts can embed.
 
 | Requirement | Phase | Status |
 | --- | --- | --- |
+| TUNE-25 | Phase 58 | Pending |
+| TITLE-01 | Phase 58 | Pending |
+| TITLE-02 | Phase 58 | Pending |
+| TITLE-03 | Phase 58 | Pending |
+| TITLE-04 | Phase 59 | Pending |
+| TITLE-05 | Phase 59 | Pending |
+
+Coverage: 6 of 6 v26.0 requirements mapped, none twice.

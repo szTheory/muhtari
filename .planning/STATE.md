@@ -6,7 +6,7 @@ status: planning
 last_updated: "2026-12-17T01:30:31.247Z"
 last_activity: 2026-12-16
 progress:
-  total_phases: 0
+  total_phases: 2
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -18,15 +18,16 @@ progress:
 ## Project Reference
 See [PROJECT.md](PROJECT.md), the [v25.0 audit](milestones/v25.0-MILESTONE-AUDIT.md), and the [rolling product roadmap](PRODUCT-ROADMAP.md).
 **Core value:** 7800 games behave as on the console, identically across platforms, from a small MIT-licensed C library hosts can embed.
-**Current focus:** Selecting the next milestone.
+**Current focus:** Phase 58, tune-up and title comparison.
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 58 of 59 (Tune-up and compare titles)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-12-16 — Milestone v26.0 started
+Status: Ready to plan
+Last activity: 2026-12-16 — v26.0 roadmap created
 
+Progress: [░░░░░░░░░░] 0%
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.
@@ -41,6 +42,7 @@ The plan durations below are GSD elapsed time, not only test-run time. The local
 
 ## Accumulated Context
 ### Decisions
+- [v26.0]: The owner selected the title blocker search. Phase 58 (TUNE-25, TITLE-01–03) compares a few locally held titles with the released ProSystem reference and selects one case or none. Phase 59 (TITLE-04/05) corrects it only with an independent source and an owned regression. No qualifying case is a valid result.
 - [v25.0]: The owner selected the timing and landing diagnosis. Test whether startup alignment explains later differences. A measured inconclusive result is valid. Any proposed core correction needs an independent hardware-backed timing invariant and a repeatable owned regression test.
 - [v24.0]: The owner selected one Choplifter! (NTSC) rescue on the pinned linear cartridge. Use the released headless reference and an omission control to establish the result before comparing Muhtari. Keep commercial game and capture bytes local.
 - [v23.0]: The owner selected Windows ARM64 CI cost attribution. Reuse completed receipts and keep the existing check when measured savings and equivalent coverage cannot be established. Reconcile unfinished work before each successor milestone.
@@ -89,6 +91,7 @@ The plan durations below are GSD elapsed time, not only test-run time. The local
 ### Pending Todos
 The [Windows path follow-up](todos/completed/2026-11-17-define-extended-windows-output-path-support.md) was completed in Phase 29. Other todos/seeds retain their dispositions. Root remains canonical and older dirty worktrees require content/ancestry reconciliation before import. See [workspace reconciliation](debug/workspace-reconciliation-2026-11-10.md).
 ### Blockers/Concerns
+- [Phase 59]: Pinned-list rows stay not evaluated (`tools/compat_doc.cmake` rejects a pass on them, and CI cannot re-judge a commercial-image result). Publish verified results in the compatibility docs.
 - The first calibrated scheduled Nightly passed on v21.0 delivery source. Phase 50 reviews it alongside exact-source CI and Release receipts. [Successor review](research/next-milestone/2026-12-15-v21.0-successor-review.md#v220-scope-recheck)
 - v10.0 is complete and shipped as stable v0.17.0. PR #77 and release PR #78 merged; main CI [44214206424](https://github.com/szTheory/muhtari/actions/runs/44214206424) and Release [44214206354](https://github.com/szTheory/muhtari/actions/runs/44214206354) passed on source `333380b118f62b618cb6df29cdfdd4388efc7b22`. The two newly acknowledged v10.0 items are recorded as deferred; 50 earlier acknowledgments retain their original verdicts. Nine deferred v3.0 requirements remain open: TUNE-06/07, PLAY-01–04 and FRONT-02–04. The denied Phase 12 diagnostic-app request must not be retried; original Phase 12/14 host/remote stops, spent allowances, expired windows and no-retry limits remain binding.
 - GameDrive implementation remains NO-GO pending authoritative timing/framing, a lawful independent exact-profile PCM oracle and finite resource facts. Preserve the [v8.0 qualification](milestones/v8.0-phases/24-qualify-the-gamedrive-audio-contract/24-QUALIFICATION.md); no unlicensed sample/encoder source is permitted.
@@ -148,10 +151,9 @@ At v12.0 close, one pre-existing Phase 30 whitespace item was newly acknowledged
 ## Session Continuity
 
 Last session: 2026-12-16
-Stopped at: v25.0 archived; successor not selected.
-Resume file: [Continuation](continue.md)
+Stopped at: v26.0 roadmap created; Phase 58 not started.
+Resume file: [Roadmap](ROADMAP.md)
 
 ## Operator Next Steps
 
-
-- Start the next milestone with /gsd-new-milestone
+- Discuss Phase 58 with /gsd-discuss-phase 58

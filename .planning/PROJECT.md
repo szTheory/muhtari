@@ -42,13 +42,13 @@ evidence. The earlier [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md) and
 
 ## Current Milestone: v26.0 Title blocker search
 
-**Goal:** Find one difference that stops or harms play in a named title and fix it where an independent source settles the right behavior, or record the first verified passes.
+**Goal:** Find one difference that stops or harms play in a named title and fix it where an independent source settles the right behavior, or record what was verified and what evidence is missing.
 
 **Target features:**
 - Tune-up from current CI, Release and Nightly receipts.
 - Short scripted play checks on a few locally held titles of distinct board types, on the runner and the released ProSystem reference.
 - Differences ranked by player impact and by whether an independent source can decide them.
-- A tested correction for one case that qualifies; otherwise a recorded no-change result and ledger rows for what was verified.
+- A tested correction for one case that qualifies; otherwise a recorded no-change result. Verified results go in the compatibility docs; pinned-list rows stay not evaluated.
 
 ## Completed Milestone: v25.0 Choplifter NTSC timing and landing diagnosis
 
