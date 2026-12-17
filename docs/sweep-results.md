@@ -4,9 +4,9 @@ Two runs of the [local sweep](local-sweep.md) on 2026-12-17, on macOS arm64, ove
 `.bin` files: one before and one after a correction the first run led to. The counts are not a compatibility
 claim, and pinned rows in the [compatibility page](compatibility.md) stay not evaluated.
 
-**What changes for a player:** games that declare the High Score Cartridge, run without its `highscre.bin`
-firmware, no longer stay blank or jam. Six failing rows now pass, and two rows that passed while staying blank
-with input now draw.
+**What changes for a player:** without the High Score Cartridge's `highscre.bin` firmware, the held titles that
+stayed blank or jammed for lack of it now draw: six rows that failed, and two that passed while staying blank
+with input. Some can show wrong high scores. Other games that call the cartridge's routines were not checked.
 
 ## After the correction
 
