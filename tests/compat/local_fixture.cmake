@@ -413,13 +413,15 @@ foreach(code handoff-window jammed frame-error unsupported-size)
 endforeach()
 
 # A judgement that hangs, a load error, a refusal no image gives, and a ladder
-# that crashes or hangs on a passing row, which stays a pass.
+# that crashes or hangs on a passing row, which stays a pass. A rung printed
+# before the crash is kept. That is the driver's half only: no drive has a real
+# predicate process die mid-ladder, so its flush after each rung is not held.
 write_rows(faults ${mixed_rows})
 set(rules "mirrored-32k,boots@120|hang|${hang_seconds}"
   "mirrored-32k,--ladder|line|done|0"
   "two-chip-48k,boots@120|line|x|2"
   "activision-om,boots@120|line|pass|0"
-  "activision-om,--ladder|crash"
+  "activision-om,--ladder|line|rung loads|139"
   "not-a-cartridge-4k,boots@120|line|refused unsupported-region|3"
   "simple.bas.a78,--ladder|hang|${hang_seconds}"
   "${stub}")
@@ -427,9 +429,10 @@ set(bound ${BOUND})
 drive(faults faults ${BIOS} ${WORK}/faults.out.csv)
 set(bound "")
 expect_counts(faults 5 6 2 3 "a-row,boots@120,fail,-,timeout"
-  "b-row,boots@120,fail,-,load-error" "c-row,boots@120,pass,-,crash"
+  "b-row,boots@120,fail,-,load-error" "c-row,boots@120,pass,loads,crash"
   "d-row,boots@120,fail,-,unsupported-region" "e-row,boots@120,pass,-,timeout" "${absent_row}")
 expect_line(faults "local: reason timeout: 2")
+expect_line(faults "local: rungs loads=1 draws=0 changes=0 sound=0 responds=0")
 foreach(code load-error crash unsupported-region)
   expect_line(faults "local: reason ${code}: 1")
 endforeach()
