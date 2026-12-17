@@ -263,6 +263,14 @@ known difference, and may end without a change if documents do not settle it
 and no console measurement is authorized. Prefer it if the owner wants the
 Choplifter landing resolved first.
 
+Phase 58 outcome, 2026-12-16: five titles across five board types ran on both engines and none was
+blocked. No difference blocks play, and the selected case is none: no independent source shows the
+runner wrong ([comparison](phases/58-tune-up-and-compare-titles/58-COMPARISON.md)). The largest
+difference is Ms. Pac-Man starting play 13 calls later on the runner. The Choplifter startup-timing
+alternative keeps its place as strongest alternative. Promote it, together with the pacing
+differences, when a console recording or an attributed cycle count with an owned diagnostic can
+separate the timing models.
+
 ## Where more work pays off
 
 Muhtari has a C library, runner and libretro core, with tested first-use paths
@@ -553,6 +561,7 @@ See the [current successor review](research/next-milestone/2026-12-14-v13.0-succ
 | 2026-12-16 | Closed v25.0 and recommended a title-blocker search | The startup shift does not explain the Choplifter landing, and no hardware-backed rule selects a correction. Reconsider the Choplifter rule when a source or measurement distinguishes the two models. |
 | 2026-12-16 | Selected v26.0 title blocker search | 201 of 204 pinned rows are unevaluated and no player-blocking defect is named. A short comparison across board types can produce either a fixable case or documented results. The Choplifter timing rule stays the alternative until a source or measurement distinguishes the models. |
 | 2026-12-16 | Opened v25.0 | The owner selected the Choplifter NTSC diagnosis. Start with a short baseline, then test whether aligning the replay at startup changes pickup or touchdown. |
+| 2026-12-16 | v26.0 title comparison selected no case | Five titles ran on the runner and the released reference. Differences are pacing and cosmetic; the two with a hardware document support the runner. Keep the pacing and Choplifter timing questions until a console recording or attributed cycle count exists. |
 
 ## Debt and triggers
 

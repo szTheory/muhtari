@@ -41,6 +41,36 @@
   314400 samples per channel were all zero, and the runner's PCM hash equalled that of 479591 zero
   samples. On Ms. Pac-Man gameplay all three channels read non-zero.
 
+## Maintenance
+
+`gh run list` and `gh run view RUN --json createdAt,startedAt,updatedAt,headSha,conclusion,url,jobs`
+exit 0 (queried 2026-12-17 UTC). Queue is the run's start minus its creation and was zero at
+one-second precision for all four runs. All are first attempts and none has a cancelled job.
+
+| Run (head) | Conclusion | Critical path | Job durations | Lanes run and skipped |
+| --- | --- | --- | --- | --- |
+| [Latest main CI](https://github.com/szTheory/muhtari/actions/runs/49948966883) (`0ca8fba6`) | success, 2m05s | hygiene, then `CI required` | changes 7s, hygiene 1m56s, required 3s | native, sanitizer, Wasm, equality, RetroArch and quality skipped (planning-only) |
+| [Latest main CI with native lanes](https://github.com/szTheory/muhtari/actions/runs/49923081856) (`0e761d42`) | success, 51m08s | Windows ARM64 46m48s, then Wasm 3m59s | Windows x64 15m32s, Linux x64 6m18s, Linux ARM64 3m58s, macOS ARM64 6m59s, macOS x64 13m51s, ASan 10m29s, BE32 3m23s, RetroArch 33s; others under 2m | every lane ran; `title` and `perf` skipped by design |
+| [Latest main Release](https://github.com/szTheory/muhtari/actions/runs/49948966863) (`0ca8fba6`) | success, 23s | release-please, then release-target | 10s, 2s | package, equality, publish and install jobs skipped (no release) |
+| [Latest scheduled Nightly](https://github.com/szTheory/muhtari/actions/runs/49717229759) (`67932bba`) | success, 31m37s | big-endian equality 31m24s, then report | property 19m47s, fuzz 1m43s, vectors 1m34s, benches under 1m30s | all jobs ran |
+
+Against the v24.0 table (full main CI: Windows ARM64 31m45s, aggregate at 32m45s), the 51-minute run
+is job time, not run queue or a rerun. Windows ARM64 took 46m48s: its build/test/package step took
+17m49s against 11m49s and its quality step 28m13s against 19m06s. The two macOS build jobs did wait
+22 and 29 minutes to start, but both ended before the ARM64 job. The Nightly is the same run v24.0
+recorded.
+
+Windows ARM64 job time over recent runs, seconds:
+[49846950007](https://github.com/szTheory/muhtari/actions/runs/49846950007) 1808, [49853714713](https://github.com/szTheory/muhtari/actions/runs/49853714713) 1905,
+[49869326335](https://github.com/szTheory/muhtari/actions/runs/49869326335) 2566, [49884910558](https://github.com/szTheory/muhtari/actions/runs/49884910558) 1981,
+[49898859386](https://github.com/szTheory/muhtari/actions/runs/49898859386) 2642 (attempt 2), [49914755166](https://github.com/szTheory/muhtari/actions/runs/49914755166) 1873,
+[49923081856](https://github.com/szTheory/muhtari/actions/runs/49923081856) 2808, [49948479515](https://github.com/szTheory/muhtari/actions/runs/49948479515) not run.
+The slow runs slow both main steps by about the same factor, which suggests hosted runner speed;
+that is an inference, not a measurement of the runner. The longest is inside the 68-minute job limit.
+
+Decision: change no CI. Coverage, job limits, caches and workflow shape stay. No comparable completed
+runs isolate a removable cost, so no change candidate is recorded.
+
 ## Titles
 
 | Row | Title | Board | Raw SHA-1 | Ports (wrapped) | Offset k | Result |
@@ -215,3 +245,53 @@ Probes (exit 0): `absolute`.
 - Runway: from about call 1254 the reference draws less of the runway than the runner; by 1310 it
   draws none, and it returns by 1425. The runner draws it throughout.
 - Shifted control (k = 0): same run, differences persist.
+
+## Ranking
+
+Impact order: blocks play, changes the outcome, cosmetic. A difference qualifies only if a source
+independent of both emulators (hardware document, manual or real-console observation) shows that the
+runner should behave differently. No observed difference blocks play.
+
+| Rank | Title, difference | First call | Impact | Independent source for the expected value | Qualifies |
+| ---: | --- | ---: | --- | --- | --- |
+| 1 | Ms. Pac-Man: play starts 13 calls later on the runner (maze drawing) | 61 | changes the outcome under fixed inputs | none | no |
+| 2 | F-18: reference drops the runway the runner draws | about 1254 | cosmetic | none | no |
+| 3 | Commando: legal text and title screen later on the runner | 11 | cosmetic | none | no |
+| 4 | Alien Brigade: fade steps every 4 calls on the runner, 5 on the reference | 824 | cosmetic | none | no |
+| 5 | Commando: dashed line over the title menu on the reference only | title screen (reference 760, runner 905) | cosmetic | none | no |
+| 6 | F-18: black screen after Reset on the runner, old picture on the reference | 301 | cosmetic | hardware document, supports the runner (below) | no |
+| 7 | Impossible Mission: the same during a room load | 308 | cosmetic | hardware document, supports the runner (below) | no |
+| 8 | Alien Brigade: copyright lines drawn and removed differently | about 820 | cosmetic | none | no |
+| 9 | Commando: playfield background starts one scanline apart | about 1105 | cosmetic | none | no |
+| 10 | F-18: instrument, runway-marking and fuel differences | 520 | cosmetic | none | no |
+| 11 | Impossible Mission: room animation phase, bottom marks, title draw | 263 | cosmetic | none | no |
+| 12 | Alien Brigade: marks above the title | 420 | cosmetic | none | no |
+| 13 | Ms. Pac-Man: title marquee and entering ghost | 7 | cosmetic | none | no |
+
+For ranks 6 and 7: [the MARIA notes](../../preparation/A7800-MARIA.md) section 3 record that with DMA
+off the window shows `BACKGRND`, citing the
+[7800 Software Guide](https://7800.8bitdev.org/index.php/7800_Software_Guide) (rev 1320) and the
+MiSTer line RAM. The traced `CTRL = $60` writes turn DMA off, so the runner's blank screen matches
+the document and there is nothing to correct.
+
+Selected case: none. No observed difference has an independent source showing that the runner is
+wrong.
+
+Missing evidence, by difference:
+
+- Ranks 1, 3 and 4 (pacing): the Software Guide gives per-fetch DMA costs, but which part of these
+  screens costs the time has not been attributed, and no console recording gives the expected call
+  counts. A console recording of Ms. Pac-Man from Reset to the first ghost move, or an attributed
+  cycle count with an owned diagnostic whose expected value cites the Guide, would decide rank 1.
+  The directions disagree (the runner is later in ranks 1 and 3, earlier in rank 4), so one global
+  timing change is not suggested.
+- Ranks 2, 5, 9 and 10 (what is drawn): a console capture, or a traced display list and DMA budget
+  for the affected lines checked against the Guide.
+- Ranks 8, 11, 12 and 13: a console capture.
+
+## Limits
+
+These results cover only these five titles and schedules, fast boot, NTSC and this reference pin.
+Sound was checked for presence only. Captures are every 5th call except around each first difference,
+so a shorter transient can be missed; the per-difference calls marked "about" come from visible
+progression. Pinned-list rows stay not evaluated, and `tests/compat/ledger.csv` is unchanged.
