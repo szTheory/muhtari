@@ -54,6 +54,9 @@ Every other file gets a one-frame load check and is counted once: **identified**
 matches it), **unlisted** (it loads with no match) or **refused** with a reason. One that loads and then returns
 an error on that frame is also counted on the `outside frame-error` line.
 
+A file whose identification crashes, hangs or fails is counted only as **unidentified**. It may be a pinned row's
+image, in which case that row is shown `absent`.
+
 ## Reasons
 
 A crash, a timeout or a failed load is recorded and the run goes on. Each process is bounded to 30 seconds.
@@ -79,13 +82,14 @@ local: U files unread (links or unreadable)
 local: outside rows: I identified, L unlisted, R refused, D duplicate, O oversize, E empty
 local: outside refused CODE: N
 local: outside frame-error: N
+local: unidentified CODE: N
 local: rungs loads=A draws=B changes=C sound=S responds=T
 local: reason CODE: N
 local: P of N present, X pass, Y fail, Z absent, commit=HEX tree=clean|dirty
 ```
 
-The two `CODE` lines appear once for each code with a count, and `outside frame-error` only with a count. `reason` counts present rows by their first failure:
-fast boot, then BIOS path, then ladder.
+The `CODE` lines appear once for each code with a count, and `outside frame-error` only with a count. `reason`
+counts present rows by their first failure: fast boot, then BIOS path, then ladder.
 
 `build/library/local.csv` has one line per row with the columns `id,predicate,status,stage,reason`: status `pass`,
 `fail` or `absent`; stage the rungs reached, joined by `+`; reason the first failure or `-`. A row can pass and still

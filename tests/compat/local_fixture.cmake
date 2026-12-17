@@ -166,6 +166,7 @@ function(drive name ledger bios outfile)
         AND NOT line MATCHES "^(-- )?local: reason [a-z0-9-]+: [0-9]+$"
         AND NOT line MATCHES "^(-- )?local: outside refused [a-z0-9-]+: [0-9]+$"
         AND NOT line MATCHES "^(-- )?local: outside frame-error: [0-9]+$"
+        AND NOT line MATCHES "^(-- )?local: unidentified [a-z-]+: [0-9]+$"
         AND NOT line MATCHES
         "^(-- )?local: outside rows: [0-9]+ identified, [0-9]+ unlisted, [0-9]+ refused, [0-9]+ duplicate, [0-9]+ oversize, [0-9]+ empty$"
         AND NOT line MATCHES
@@ -469,7 +470,8 @@ expect_outside(load 1 1 6 1 1 1 "invalid-image: 1" "unsupported-board: 1"
 expect_line(load "local: outside frame-error: 1")
 
 # 19. Identification that crashes or hangs on one file: the batch is taken one
-#     file at a time, and every other file is identified and judged.
+#     file at a time, every other file is identified and judged, and that one is
+#     counted apart from the rows and the files outside them.
 foreach(how "crash|crash" "hang|${hang_seconds}|timeout")
   string(REPLACE "|" ";" how "${how}")
   list(POP_BACK how code)
@@ -484,9 +486,19 @@ foreach(how "crash|crash" "hang|${hang_seconds}|timeout")
   set(bound "")
   expect_counts(identify-${code} 1 2 1 0 "${absent_row}" "fixturepresent,boots@120,pass,-,-")
   set(codes "invalid-image: 1" "truncated-image: 1" "unsupported-2600: 1" "unsupported-board: 1"
-    "unsupported-device: 1" "${code}: 1")
-  expect_outside(identify-${code} 1 1 6 1 1 1 ${codes})
+    "unsupported-device: 1")
+  expect_outside(identify-${code} 1 1 5 1 1 1 ${codes})
+  expect_line(identify-${code} "local: unidentified ${code}: 1")
 endforeach()
+# The same for a row's own file: nothing says which row it was, so the row reads
+# absent and the file is in neither group.
+set(drive_dir ${WORK}/two)
+set(unread_want 0)
+set(rules "simple.bas.a78,--identify|crash" "${stub}")
+drive(identify-row base ${BIOS} ${WORK}/identify-row.out.csv)
+expect_counts(identify-row 0 2 0 0 "${absent_row}" "fixturepresent,boots@120,absent,-,-")
+expect_outside(identify-row 1 0 0 0 0 0)
+expect_line(identify-row "local: unidentified crash: 1")
 
 # 20. A predicate program that cannot run, and a reason outside the closed
 #     list, stop the run.

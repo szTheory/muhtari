@@ -16,9 +16,10 @@
 # a bad BIOS, a predicate program that cannot run, a malformed ledger
 # predicate, an unwritable output, a reason outside the closed list, or file
 # counts that do not add up. Identification that crashes, hangs or fails is
-# data too. Files outside the rows are only counted: identified, unlisted or
-# refused with a reason, and duplicate, oversize and empty ones besides. Links
-# and unreadable entries of DIR are counted, never read or named.
+# data too, counted as unidentified: with no key that file is neither a row's
+# nor outside them. Files outside the rows are only counted: identified,
+# unlisted or refused with a reason, and duplicate, oversize and empty ones
+# besides. Links and unreadable entries of DIR are counted, never read or named.
 # Faults this prevents: a private run that silently skips a row, miscounts,
 # stops at one bad file, or leaks a path, a file name or an image hash into a
 # log. Every predicate and git stream is captured and never printed; the only
@@ -250,9 +251,9 @@ while(at LESS file_count)
 endwhile()
 
 # The first file of a row's key is the row's file and later ones are
-# duplicates. Every other file is outside the rows and is counted once: as
-# refused when identification or a one-frame load check could not load it,
-# otherwise as identified (a cartridge-list match) or unlisted.
+# duplicates. A file that identification gave no key for is counted apart, as
+# it may be a row's. Every other file is outside the rows and is counted once:
+# as refused when a one-frame load check could not load it, otherwise as identified (a cartridge-list match) or unlisted.
 set(row_files 0)
 set(duplicates 0)
 set(identified 0)
@@ -262,6 +263,11 @@ set(outside_frame_error 0)
 set(outside_reasons ${refusals} load-error crash timeout)
 foreach(reason IN LISTS outside_reasons)
   set(outside_count_${reason} 0)
+endforeach()
+set(faults load-error crash timeout)
+set(unidentified 0)
+foreach(reason IN LISTS faults)
+  set(unidentified_${reason} 0)
 endforeach()
 foreach(pair IN ZIP_LISTS files file_keys)
   set(key "${pair_1}")
@@ -274,12 +280,13 @@ foreach(pair IN ZIP_LISTS files file_keys)
     endif()
     continue()
   endif()
-  if(key IN_LIST outside_reasons)
-    set(verdict ${key})
-  else()
-    run("${pair_0}" boots@1)
-    classify("pass( frame [0-9]+)?")
+  if(key IN_LIST faults)
+    math(EXPR unidentified "${unidentified} + 1")
+    math(EXPR unidentified_${key} "${unidentified_${key}} + 1")
+    continue()
   endif()
+  run("${pair_0}" boots@1)
+  classify("pass( frame [0-9]+)?")
   # The image loaded, so it stays identified or unlisted; this is the only run
   # it gets, so the failed frame is counted here or nowhere.
   if(verdict STREQUAL "frame-error")
@@ -294,7 +301,7 @@ foreach(pair IN ZIP_LISTS files file_keys)
     math(EXPR identified "${identified} + 1")
   endif()
 endforeach()
-math(EXPR counted "${row_files} + ${duplicates} + ${identified} + ${unlisted} + ${refused}")
+math(EXPR counted "${row_files} + ${duplicates} + ${identified} + ${unlisted} + ${refused} + ${unidentified}")
 if(NOT counted EQUAL file_count)
   message(FATAL_ERROR "local: file counts do not add up")
 endif()
@@ -409,6 +416,11 @@ endforeach()
 if(outside_frame_error GREATER 0)
   message(STATUS "local: outside frame-error: ${outside_frame_error}")
 endif()
+foreach(reason IN LISTS faults)
+  if(unidentified_${reason} GREATER 0)
+    message(STATUS "local: unidentified ${reason}: ${unidentified_${reason}}")
+  endif()
+endforeach()
 set(line "local: rungs")
 foreach(rung IN LISTS rungs)
   string(APPEND line " ${rung}=${rung_count_${rung}}")
