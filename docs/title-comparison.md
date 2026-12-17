@@ -157,7 +157,7 @@ console recording is on record for these screens.
   most common colour under it in the other. Only the reference's 223 visible
   rows were compared, against the runner's 242.
 - The runs were aligned by a constant startup offset. None fitted Commando.
-- No title on an Activision board was held, so that board is not covered.
+- No matching Activision-board dump was held, so that board is not covered.
 - Sound was checked for presence only; it was present on both engines.
 - Captures were every 5th call except around first differences, so a shorter
   transient can be missed.
