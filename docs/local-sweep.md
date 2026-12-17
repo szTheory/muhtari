@@ -10,8 +10,12 @@ First build the samples and OpenBIOS under `build/ci/built` with
 
 ```sh
 MUHTARI_ROM_DIR=<dump dir> [MUHTARI_BIOS=<file>] cmake --workflow --preset library
-ctest --test-dir build/library -R '^library[.]local$' -V
+grep -E '^(-- |  )local: ' build/library/Testing/Temporary/LastTest.log
 ```
+
+The first command runs the sweep; the second shows its lines from ctest's log of that run. Share only those lines.
+The workflow's own output, the rest of the log, `ctest -V` and the other files under `build/library/Testing/`
+contain local paths.
 
 Put copies or hard links in the directory: links are skipped and counted. A bracket, wildcard or semicolon in the
 directory name, or an unmatched bracket or semicolon in a file name, stops the run.
