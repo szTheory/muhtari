@@ -204,7 +204,7 @@ console Ctrl+Break requests one. Requests coalesce and are consumed before file 
 during a save remains pending for the next completed frame. Handlers only record requests; all core access
 and file I/O happen in the frame loop. Forced termination has no final-flush guarantee. No IPC endpoint is added.
 
-Without supplied HSC firmware, the runner warns that the signature-only stub supplies no firmware routines.
+Without supplied HSC firmware, the runner warns that the HSC stub has no working firmware routines and scores may be wrong.
 This permits direct SRAM callers and does not implement HSC formatting, screens, routines or full OpenHSC.
 Supplied firmware prints `hsc_sha1 <40 lowercase hex digits>` and separate unknown-identity or missing-C6/FE
 signature warnings as applicable. Unknown exact-sized firmware remains accepted. See

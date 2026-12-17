@@ -254,7 +254,7 @@ the core boots fast and says so on screen and in the log. An allocation failure 
 load. Fast boot starts the cartridge where the console's BIOS hands over to it, without a console BIOS.
 
 When HSC is attached, optional `highscre.bin` in the system directory supplies its 4,096-byte ROM. Only
-absence selects the signature-only stub; a present unreadable, non-regular, short or oversized file refuses
+absence selects the HSC stub; a present unreadable, non-regular, short or oversized file refuses
 the load. Path/allocation failure also refuses. The core copies the ROM before host staging is freed,
 including when BIOS candidates are retried. The log records its SHA-1. Unknown firmware and missing
 signatures are accepted with distinct visible warnings. No BIOS reset-vector rule applies to the HSC ROM.

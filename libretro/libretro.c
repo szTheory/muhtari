@@ -1317,8 +1317,8 @@ static bool lr_load_content(const struct retro_game_info *game)
     (void)muhtari_get_battery(inst, &battery);
     if ((battery.firmware_flags & MUHTARI_HSC_FIRMWARE_STUB) != 0u) {
         LR_LOG(RETRO_LOG_WARN,
-               "muhtari: highscre.bin absent; signature-only HSC stub, no firmware routines\n");
-        lr_message("HSC signature-only stub: no firmware routines");
+               "muhtari: highscre.bin absent; HSC stub, no working firmware routines, scores may be wrong\n");
+        lr_message("HSC stub: no working firmware, scores may be wrong");
     } else if (battery.hsc_attached != 0u) {
         char hex[41];
         static const char digits[] = "0123456789abcdef";

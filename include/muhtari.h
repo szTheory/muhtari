@@ -194,7 +194,7 @@ typedef struct muhtari_media {
     const void *bios; /* NULL: fast boot; copied at load */
     size_t bios_size;
     uint32_t hsc_mode;   /* 0 automatic, 1 on, 2 off */
-    const void *hsc_rom; /* NULL: signature-only stub; copied at load */
+    const void *hsc_rom; /* NULL: stub, no working routines; copied at load */
     size_t hsc_rom_size;
     uint32_t port[2];   /* 0 automatic; explicit device override */
     uint32_t expansion; /* MUHTARI_EXPANSION_* */

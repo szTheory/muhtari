@@ -24,7 +24,7 @@ local: reason one-frame: 2
 local: 141 of 204 present, 138 pass, 3 fail, 63 absent, commit=28e100cc1fd5 tree=clean
 ```
 
-| Still failing | Files | Against the released ProSystem core |
+| Still failing | Titles | Against the released ProSystem core |
 | --- | ---: | --- |
 | `no-dma` | 1 | it does not draw this one either |
 | `one-frame` | 2 | both draw only after frame 120, past what the check looks at |

@@ -275,7 +275,7 @@ committed battery bytes/token while clearing volatile XM state; the console
 Reset switch does not clear it. Standalone HSC remains always decoded.
 Gating both HSC windows is a physical inference with medium confidence: the
 reference implementation's always-on SRAM is explicitly a persistence
-workaround, which this profile does not reproduce. The signature-only stub
+workaround, which this profile does not reproduce. The HSC stub
 and supplied-firmware validation retain their documented limits.
 
 This is an implementation-backed compatibility profile with medium confidence
