@@ -1,7 +1,8 @@
 # Local sweep results
 
 Two runs of the [local sweep](local-sweep.md) on 2026-12-17, on macOS arm64, over the same 909 `.a78` and
-`.bin` files: one before and one after a correction the first run led to. The counts are not a compatibility
+`.bin` files: one before and one after a correction the first run led to. The commit ids are from the development
+branch, before it was squashed onto `main`. The counts are not a compatibility
 claim, and pinned rows in the [compatibility page](compatibility.md) stay not evaluated.
 
 **What changes for a player:** without the High Score Cartridge's `highscre.bin` firmware, the held titles that
@@ -31,7 +32,7 @@ local: 141 of 204 present, 138 pass, 3 fail, 63 absent, commit=28e100cc1fd5 tree
 
 ## Before the correction
 
-Core commit [`4a78d456`](https://github.com/szTheory/muhtari/tree/4a78d456), tree clean: 132 pass and 9 fail.
+Core commit `4a78d456`, tree clean: 132 pass and 9 fail.
 
 ```text
 local: 0 files unread (links or unreadable)
