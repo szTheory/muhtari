@@ -1340,3 +1340,20 @@ changing the workflow. Neither this queue sample nor overlapping jobs
 alone establish an equivalent replacement.
 [Earlier rehearsal](https://github.com/szTheory/muhtari/actions/runs/49882546597) ·
 [Current rehearsal](https://github.com/szTheory/muhtari/actions/runs/49884910714)
+
+## Half of each native CI job is the base comparison (2026-12-16)
+
+Each native job builds and tests the candidate, then the base commit again with
+tests run serially. In run 49963823067 the two steps took about the same time
+on Linux and macOS; in run 49923081856 the base step was 1693 s of the Windows
+ARM64 job against 1069 s for the candidate. Read step timings, not job totals,
+before looking for savings.
+
+A change to any path outside `.planning/` runs the whole matrix, including a
+docs page or the text inside `tools/compat_doc.cmake`, and `tools/**` also
+starts the pull-request Nightly jobs. The doc freshness and size checks run only
+inside the native builds. So put docs edits in one push, and do not push a small
+fix to a pull request that is already far through CI.
+
+How to apply: see `.planning/seeds/SEED-015-docs-only-ci-lane.md` for the
+candidate changes. Coverage stays unchanged until measured runs support one.
