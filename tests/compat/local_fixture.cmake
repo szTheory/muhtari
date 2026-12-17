@@ -165,6 +165,7 @@ function(drive name ledger bios outfile)
         "^(-- )?local: rungs loads=[0-9]+ draws=[0-9]+ changes=[0-9]+ sound=[0-9]+ responds=[0-9]+$"
         AND NOT line MATCHES "^(-- )?local: reason [a-z0-9-]+: [0-9]+$"
         AND NOT line MATCHES "^(-- )?local: outside refused [a-z0-9-]+: [0-9]+$"
+        AND NOT line MATCHES "^(-- )?local: outside frame-error: [0-9]+$"
         AND NOT line MATCHES
         "^(-- )?local: outside rows: [0-9]+ identified, [0-9]+ unlisted, [0-9]+ refused, [0-9]+ duplicate, [0-9]+ oversize, [0-9]+ empty$"
         AND NOT line MATCHES
@@ -443,17 +444,21 @@ drive(outside base ${BIOS} ${WORK}/outside.out.csv)
 expect_counts(outside 1 2 1 0 "${absent_row}" "fixturepresent,boots@120,pass,-,-")
 expect_outside(outside 1 1 6 1 1 1 "invalid-image: 2" "truncated-image: 1" "unsupported-2600: 1"
   "unsupported-board: 1" "unsupported-device: 1")
+expect_no_line(outside "local: outside frame-error")
 
 # 18. A load check that crashes, hangs or cannot load, and later files are
-#     still counted.
+#     still counted. One whose frame fails is a loaded file, counted on its
+#     own line too.
 set(rules "bad-magic-1000,boots@1|crash" "header-only,boots@1|hang|${hang_seconds}"
-  "2600-4k,boots@1|line|x|2" "${stub}")
+  "2600-4k,boots@1|line|x|2"
+  "linear-v3-16k,boots@1|line|fail frame-error frame 1 status 10|1" "${stub}")
 set(bound ${BOUND})
 drive(load base ${BIOS} ${WORK}/load.out.csv)
 set(bound "")
 expect_counts(load 1 2 1 0 "${absent_row}" "fixturepresent,boots@120,pass,-,-")
 expect_outside(load 1 1 6 1 1 1 "invalid-image: 1" "unsupported-board: 1"
   "unsupported-device: 1" "load-error: 1" "crash: 1" "timeout: 1")
+expect_line(load "local: outside frame-error: 1")
 
 # 19. Identification that crashes or hangs on one file: the batch is taken one
 #     file at a time, and every other file is identified and judged.

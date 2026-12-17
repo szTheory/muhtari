@@ -51,7 +51,8 @@ Pause is not scripted: it freezes a title, so every later input would look ignor
 Each rung is counted on its own: a silent title can still respond.
 
 Every other file gets a one-frame load check and is counted once: **identified** (it loads and the cartridge list
-matches it), **unlisted** (it loads with no match) or **refused** with a reason.
+matches it), **unlisted** (it loads with no match) or **refused** with a reason. One that loads and then returns
+an error on that frame is also counted on the `outside frame-error` line.
 
 ## Reasons
 
@@ -77,12 +78,13 @@ cannot run stops the run.
 local: U files unread (links or unreadable)
 local: outside rows: I identified, L unlisted, R refused, D duplicate, O oversize, E empty
 local: outside refused CODE: N
+local: outside frame-error: N
 local: rungs loads=A draws=B changes=C sound=S responds=T
 local: reason CODE: N
 local: P of N present, X pass, Y fail, Z absent, commit=HEX tree=clean|dirty
 ```
 
-The two `CODE` lines appear once for each code with a count. `reason` counts present rows by their first failure:
+The two `CODE` lines appear once for each code with a count, and `outside frame-error` only with a count. `reason` counts present rows by their first failure:
 fast boot, then BIOS path, then ladder.
 
 `build/library/local.csv` has one line per row with the columns `id,predicate,status,stage,reason`: status `pass`,
