@@ -8,6 +8,8 @@ them here.
 
 - Commit and push planning changes with `scripts/planning.sh sync "message"` at the end of each GSD step. The hooks
   also do it on public commits and pushes. Use `git -C .planning` for planning history, moves and removals.
+- At milestone close, after `complete-milestone` has written the archive, run `scripts/planning.sh sync` and then
+  `scripts/planning.sh check`; the close is not done until check exits 0.
 - Never add a `.planning/` file to this repository. Do not switch this checkout to a branch from before the move:
   git would overwrite the private files with the old tracked ones.
 - Anything about the owner's library or machine (ROM or game inventory, private paths, logs, captures, results
