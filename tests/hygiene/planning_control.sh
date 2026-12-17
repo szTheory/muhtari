@@ -37,6 +37,10 @@ unchanged() {
 }
 
 refuses 'no clone' 'no clone'
+# git would take an empty .git for the repository above it.
+mkdir -p .planning/.git
+refuses 'empty .git directory' 'no clone'
+rm -rf .planning
 
 git clone -q ../origin.git .planning 2> /dev/null
 git -C .planning config user.name fixture

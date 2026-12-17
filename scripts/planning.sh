@@ -20,7 +20,7 @@ plan() {
 }
 
 require() {
-  [ -d .planning/.git ] || {
+  [ -e .planning/.git/HEAD ] || {
     echo "planning: no clone at .planning; run scripts/planning.sh init" >&2
     exit 1
   }
