@@ -5,6 +5,7 @@
 # fixture git repository whose one commit is the base; each case edits the
 # ledger, supplies results equal to it (so only the base comparison can fail)
 # and its own allow file, and must give the exit code and message below.
+# Fault prevented: an emptied ledger passing, with or without a base commit.
 cmake_minimum_required(VERSION 3.25)
 
 # One fixed clock for the ratchet and for the dates written here, so a run
@@ -94,3 +95,15 @@ controls_case("demotion to local is named" 1
   fx1:pass:local fx2:pass:pr)
 controls_case("unchanged ledger passes" 0 - -
   fx1:pass:pr fx2:pass:pr)
+controls_case("empty ledger with base" 1 "has no rows" -)
+
+# Without a base nothing else can fail on an emptied ledger.
+controls_ledger("${ledger}")
+file(WRITE "${WORK}/results.csv" "id,predicate,status,evidence\n")
+execute_process(COMMAND ${CMAKE_COMMAND} -DLEDGER=${ledger}
+  -DRESULTS=${WORK}/results.csv -P ${RATCHET}
+  RESULT_VARIABLE code ERROR_VARIABLE err OUTPUT_QUIET)
+if(NOT code STREQUAL "1" OR NOT err MATCHES "has no rows")
+  message(FATAL_ERROR "controls: empty ledger without base: want exit 1 and 'has no rows', got ${code}\n${err}")
+endif()
+message(STATUS "controls: empty ledger without base: exit ${code} as wanted")
