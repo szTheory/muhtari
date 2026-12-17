@@ -1,19 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v25.0
-milestone_name: Choplifter NTSC timing and landing diagnosis
-status: Awaiting next milestone
-stopped_at: v25.0 archived; successor not selected.
-last_updated: "2026-12-17T01:10:26.744Z"
+milestone: v26.0
+milestone_name: Title blocker search
+status: planning
+last_updated: "2026-12-17T01:30:31.247Z"
 last_activity: 2026-12-16
-last_activity_desc: Milestone v25.0 completed and archived
-state_head: 0e761d424b25cde7c9f1bdc55a49cc8429cd8710
 progress:
-  total_phases: 2
-  completed_phases: 2
-  total_plans: 2
-  completed_plans: 2
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -25,10 +22,11 @@ See [PROJECT.md](PROJECT.md), the [v25.0 audit](milestones/v25.0-MILESTONE-AUDIT
 
 ## Current Position
 
-Phase: Milestone v25.0 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-16 — Milestone v25.0 completed and archived
+Status: Defining requirements
+Last activity: 2026-12-16 — Milestone v26.0 started
+
 
 ## Performance Metrics
 The plan durations below are GSD elapsed time, not only test-run time. The local v12.0 serial CI suite took 481.59 seconds. Corrected-source CI and Release passed; queue was zero at one-second precision and no reviewed job was cancelled. Windows ARM64 remained the critical path because independent-base evidence took about 25–27 minutes. The [v12.0 audit](milestones/v12.0-MILESTONE-AUDIT.md#hosted-delivery-and-efficiency-review) records receipts and why they support no safe workflow change. See the [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md#cicd-efficiency-review) for the prior comparison.

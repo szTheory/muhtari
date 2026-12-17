@@ -40,10 +40,15 @@ and [archived phase records](milestones/v12.0-phases/) retain the acceptance
 evidence. The earlier [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md) and
 [phase records](milestones/v11.0-phases/) remain available.
 
-## Current Milestone
+## Current Milestone: v26.0 Title blocker search
 
-None selected. The [rolling product roadmap](PRODUCT-ROADMAP.md) records the
-recommended successor and its alternative.
+**Goal:** Find one difference that stops or harms play in a named title and fix it where an independent source settles the right behavior, or record the first verified passes.
+
+**Target features:**
+- Tune-up from current CI, Release and Nightly receipts.
+- Short scripted play checks on a few locally held titles of distinct board types, on the runner and the released ProSystem reference.
+- Differences ranked by player impact and by whether an independent source can decide them.
+- A tested correction for one case that qualifies; otherwise a recorded no-change result and ledger rows for what was verified.
 
 ## Completed Milestone: v25.0 Choplifter NTSC timing and landing diagnosis
 
@@ -508,7 +513,7 @@ Next separate command: $gsd-ship 11; milestone audit/archive follows shipping.
 
 ### Active
 
-No milestone is selected.
+v26.0 title blocker search; see [REQUIREMENTS](REQUIREMENTS.md).
 
 The nine unmet v3.0 requirements remain deferred with their original evidence and
 stops; see the [v3.0 audit](milestones/v3.0-MILESTONE-AUDIT.md).
@@ -668,4 +673,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-16 after v25.0*
+*Last updated: 2026-12-16 at v26.0 start*
