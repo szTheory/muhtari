@@ -134,15 +134,7 @@ jobs:
         run: cmake -DJUNIT=build/hygiene/junit.xml -DINVENTORY=tests/inventory/hygiene.txt -P tests/cmake/check_junit.cmake
       - name: Quality observations
         run: |
-          quality_evidence() {
-            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$GITHUB_EVENT_NAME" = schedule ]; then
-              printf '{}\n' > "$RUNNER_TEMP/quality-event.json"
-              GITHUB_EVENT_PATH="$RUNNER_TEMP/quality-event.json" GITHUB_SHA="$(git rev-parse HEAD)" cmake "$@"
-            else
-              cmake "$@"
-            fi
-          }
-          quality_evidence -DROOT=. -DBUILD=build/hygiene -DOUT=build/hygiene/quality-current.json \
+          cmake -DROOT=. -DBUILD=build/hygiene -DOUT=build/hygiene/quality-current.json \
             -DSHA="$(git rev-parse HEAD)" -DCONFIG=hygiene \
             -DSOURCE="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             -P tests/cmake/quality_evidence.cmake
@@ -185,8 +177,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: ${{ startsWith(matrix.os, 'windows') && 68 || matrix.os == 'macos' && matrix.arch == 'x64' && 28 || 19 }}  # 2 x 13m41s, n=24, run 43330805500
     # Intel macOS test durations vary up to 40x between runs (runs
-    # 40753756094, 40759364140); its current and base builds scale every
-    # test timeout by 2.
+    # 40753756094, 40759364140); the lane scales its tests' timeouts by 2.
     env:
       MUHTARI_TIMEOUT_SCALE: ${{ matrix.timeout_scale || 1 }}
     strategy:
@@ -287,15 +278,7 @@ jobs:
         run: cmake -DREADME=README.md "-DBASE_URL=file://$PWD/build/ci/" -P tests/cmake/install_line.cmake
       - name: Quality observations
         run: |
-          quality_evidence() {
-            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$GITHUB_EVENT_NAME" = schedule ]; then
-              printf '{}\n' > "$RUNNER_TEMP/quality-event.json"
-              GITHUB_EVENT_PATH="$RUNNER_TEMP/quality-event.json" GITHUB_SHA="$(git rev-parse HEAD)" cmake "$@"
-            else
-              cmake "$@"
-            fi
-          }
-          quality_evidence -DROOT=. -DBUILD=build/${{ matrix.preset }} -DOUT=build/${{ matrix.preset }}/quality-current.json \
+          cmake -DROOT=. -DBUILD=build/${{ matrix.preset }} -DOUT=build/${{ matrix.preset }}/quality-current.json \
             -DSHA="$(git rev-parse HEAD)" -DCONFIG=${{ matrix.preset }} \
             -DSOURCE="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             -P tests/cmake/quality_evidence.cmake
@@ -360,15 +343,7 @@ jobs:
           "-DEXCLUDE=abi|release" -P tests/cmake/check_junit.cmake
       - name: Quality observations
         run: |
-          quality_evidence() {
-            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$GITHUB_EVENT_NAME" = schedule ]; then
-              printf '{}\n' > "$RUNNER_TEMP/quality-event.json"
-              GITHUB_EVENT_PATH="$RUNNER_TEMP/quality-event.json" GITHUB_SHA="$(git rev-parse HEAD)" cmake "$@"
-            else
-              cmake "$@"
-            fi
-          }
-          quality_evidence -DROOT=. -DBUILD=build/asan -DOUT=build/asan/quality-current.json \
+          cmake -DROOT=. -DBUILD=build/asan -DOUT=build/asan/quality-current.json \
             -DSHA="$(git rev-parse HEAD)" -DCONFIG=asan \
             -DSOURCE="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             -P tests/cmake/quality_evidence.cmake
