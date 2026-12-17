@@ -28,7 +28,7 @@ across platforms, from a small MIT-licensed C library hosts can embed.
 
 ### Outcome
 
-- [ ] **TITLE-04**: A player gets a tested correction for the selected case,
+- [x] **TITLE-04**: A player gets a tested correction for the selected case,
   backed by the independent source and an owned regression. If no case
   qualifies, the core is unchanged and the missing evidence is recorded.
 - [ ] **TITLE-05**: A player can find what was verified, with its inputs and
@@ -58,7 +58,7 @@ across platforms, from a small MIT-licensed C library hosts can embed.
 | TITLE-01 | Phase 58 | Complete |
 | TITLE-02 | Phase 58 | Complete |
 | TITLE-03 | Phase 58 | Complete |
-| TITLE-04 | Phase 59 | Pending |
+| TITLE-04 | Phase 59 | Complete |
 | TITLE-05 | Phase 59 | Pending |
 
 Coverage: 6 of 6 v26.0 requirements mapped, none twice.
