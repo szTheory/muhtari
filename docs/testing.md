@@ -236,6 +236,9 @@ run `gh workflow run ci.yml --ref <branch>` for platform code.
 | `quality` | `ubuntu-26.04` | [trusted bounds and exact producer evidence](quality.md) | validated by producers |
 | `CI required` | `ubuntu-26.04` | the roll-up below | none |
 
+The `quality` job judges the commit under test against the base commit's stored
+policy; no job builds the base for it ([quality evidence](quality.md)).
+
 Windows loads MSVC via `vswhere` and `vcvarsall`; actions use SHA pins.
 `scripts/ubuntu-apt.sh` prefers kernel.org's signed mirror, preserving Ubuntu fallbacks and keys.
 

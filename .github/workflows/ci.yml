@@ -132,18 +132,10 @@ jobs:
       - run: cmake --workflow --preset hygiene
       - name: Every test ran
         run: cmake -DJUNIT=build/hygiene/junit.xml -DINVENTORY=tests/inventory/hygiene.txt -P tests/cmake/check_junit.cmake
-      - name: Quality observations and independent base
+      - name: Quality observations
         run: |
-          quality_evidence() {
-            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$GITHUB_EVENT_NAME" = schedule ]; then
-              printf '{}\n' > "$RUNNER_TEMP/quality-event.json"
-              GITHUB_EVENT_PATH="$RUNNER_TEMP/quality-event.json" GITHUB_SHA="$(git rev-parse HEAD)" cmake "$@"
-            else
-              cmake "$@"
-            fi
-          }
-          quality_evidence -DROOT=. -DBUILD=build/hygiene -DOUT=build/hygiene/quality-current.json \
-            -DSHA="$(git rev-parse HEAD)" -DCONFIG=hygiene -DBUILD_BASE=ON \
+          cmake -DROOT=. -DBUILD=build/hygiene -DOUT=build/hygiene/quality-current.json \
+            -DSHA="$(git rev-parse HEAD)" -DCONFIG=hygiene \
             -DSOURCE="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             -P tests/cmake/quality_evidence.cmake
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -151,7 +143,6 @@ jobs:
           name: quality-hygiene
           path: |
             build/hygiene/quality-current.json
-            build/hygiene/quality-base.json
             build/hygiene/quality-base-policy.json
             build/hygiene/quality-base-sha.txt
           if-no-files-found: error
@@ -184,10 +175,9 @@ jobs:
     if: needs.changes.outputs.heavy == 'true'
     name: build (${{ matrix.os }}-${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: ${{ startsWith(matrix.os, 'windows') && 68 || matrix.os == 'macos' && matrix.arch == 'x64' && 28 || 19 }}  # 2 x 13m41s, n=24, run 43330805500
+    timeout-minutes: ${{ startsWith(matrix.os, 'windows') && 68 || matrix.os == 'macos' && matrix.arch == 'x64' && 28 || 19 }}  # 2 x 13m41s, n=24, run 43330805500; sized for two builds, not yet re-derived
     # Intel macOS test durations vary up to 40x between runs (runs
-    # 40753756094, 40759364140); its current and base builds scale every
-    # test timeout by 2.
+    # 40753756094, 40759364140); the lane scales its tests' timeouts by 2.
     env:
       MUHTARI_TIMEOUT_SCALE: ${{ matrix.timeout_scale || 1 }}
     strategy:
@@ -286,18 +276,10 @@ jobs:
       - name: README install line
         if: matrix.os == 'macos' && matrix.arch == 'arm64'
         run: cmake -DREADME=README.md "-DBASE_URL=file://$PWD/build/ci/" -P tests/cmake/install_line.cmake
-      - name: Quality observations and independent base
+      - name: Quality observations
         run: |
-          quality_evidence() {
-            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$GITHUB_EVENT_NAME" = schedule ]; then
-              printf '{}\n' > "$RUNNER_TEMP/quality-event.json"
-              GITHUB_EVENT_PATH="$RUNNER_TEMP/quality-event.json" GITHUB_SHA="$(git rev-parse HEAD)" cmake "$@"
-            else
-              cmake "$@"
-            fi
-          }
-          quality_evidence -DROOT=. -DBUILD=build/${{ matrix.preset }} -DOUT=build/${{ matrix.preset }}/quality-current.json \
-            -DSHA="$(git rev-parse HEAD)" -DCONFIG=${{ matrix.preset }} -DBUILD_BASE=ON \
+          cmake -DROOT=. -DBUILD=build/${{ matrix.preset }} -DOUT=build/${{ matrix.preset }}/quality-current.json \
+            -DSHA="$(git rev-parse HEAD)" -DCONFIG=${{ matrix.preset }} \
             -DSOURCE="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             -P tests/cmake/quality_evidence.cmake
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -305,7 +287,6 @@ jobs:
           name: quality-${{ matrix.os }}-${{ matrix.arch }}
           path: |
             build/${{ matrix.preset }}/quality-current.json
-            build/${{ matrix.preset }}/quality-base.json
             build/${{ matrix.preset }}/quality-base-policy.json
             build/${{ matrix.preset }}/quality-base-sha.txt
           if-no-files-found: error
@@ -338,7 +319,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.heavy == 'true'
     runs-on: ubuntu-26.04
-    timeout-minutes: 14  # provisional 2 x 406s current/base work, n=5, run 40702203420
+    timeout-minutes: 14  # provisional 2 x 406s, n=5, run 40702203420; sized for two builds, not yet re-derived
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -360,18 +341,10 @@ jobs:
         run: >-
           cmake -DJUNIT=build/asan/junit.xml -DINVENTORY=tests/inventory/ci.txt
           "-DEXCLUDE=abi|release" -P tests/cmake/check_junit.cmake
-      - name: Quality observations and independent base
+      - name: Quality observations
         run: |
-          quality_evidence() {
-            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$GITHUB_EVENT_NAME" = schedule ]; then
-              printf '{}\n' > "$RUNNER_TEMP/quality-event.json"
-              GITHUB_EVENT_PATH="$RUNNER_TEMP/quality-event.json" GITHUB_SHA="$(git rev-parse HEAD)" cmake "$@"
-            else
-              cmake "$@"
-            fi
-          }
-          quality_evidence -DROOT=. -DBUILD=build/asan -DOUT=build/asan/quality-current.json \
-            -DSHA="$(git rev-parse HEAD)" -DCONFIG=asan -DBUILD_BASE=ON \
+          cmake -DROOT=. -DBUILD=build/asan -DOUT=build/asan/quality-current.json \
+            -DSHA="$(git rev-parse HEAD)" -DCONFIG=asan \
             -DSOURCE="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             -P tests/cmake/quality_evidence.cmake
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -379,7 +352,6 @@ jobs:
           name: quality-asan
           path: |
             build/asan/quality-current.json
-            build/asan/quality-base.json
             build/asan/quality-base-policy.json
             build/asan/quality-base-sha.txt
           if-no-files-found: error

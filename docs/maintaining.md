@@ -84,12 +84,10 @@ which GitHub accepts. Keep that control and use hosted Release runs for
 release evidence. The configured CMake workflow below is the direct local route
 for Linux lanes. `ci.classify` covers the narrow release-please pre-merge skip;
 the exact-source release gates remain hosted checks before anything is published.
-The independent quality-baseline checkout uses `RUNNER_TEMP` on Actions to keep Windows path tests' root short;
-it retains the same source, five Windows steps and serialized CTest.
 
 ## The rehearsal
 
-A pull request from this repository that changes `release.yml`, `be-equality.yml`,
+A pull request from this repository that changes `release.yml`, `ci.yml`, `be-equality.yml`,
 `scripts/publish.sh`, `release-please-config.json` or `cmake/packaging.cmake` runs the same publish steps before it can merge. The
 rehearsal runs CI on the pull request's head, then publishes a prerelease named `rehearsal-<run id>-<attempt>` that
 is never marked latest, verifies it and runs the install line against it, and an always-running `cleanup` job retains the draft ID, confirms release absence
@@ -156,6 +154,11 @@ and install evidence; fake transport supplies argument and short-circuit control
   draft assets, and an already published release only runs `verify`. If only `publish` failed after
   CI and equality passed, choose "Re-run failed jobs" on that run. Do not choose "Re-run all jobs" on a failed
   pre-dispatch workflow: release-please may see the release pull request already tagged and skip `publish`.
+  A draft whose tag predates the single-commit quality judge cannot be resumed
+  this way: the current workflow runs that tree's older quality scripts, which
+  write no base files without the removed flag. Recover with a new patch release.
+  The existing drafts v0.8.0, v0.11.0, v0.13.0 and v0.15.0 are such tags and can
+  no longer be resumed by dispatch.
 - **A failed rehearsal:** choose "Re-run all jobs", which takes a fresh `rehearsal-<run id>-<attempt>` tag, or push
   a new commit. A published tag that was deleted can never be reused under immutable releases. If `cleanup` itself
   failed, inspect its retained draft ID and rerun the guarded cleanup:
@@ -163,7 +166,7 @@ and install evidence; fake transport supplies argument and short-circuit control
 
 Cleanup requires a successful complete paginated release listing and fresh exact-ID
 and exact-tag absence responses. Valid empty pages differ from missing, malformed or
-failed evidence. A tag-only lookup cannot discover every draft. The five rehearsal
+failed evidence. A tag-only lookup cannot discover every draft. The rehearsal
 selectors are conservative triggers, not proof that every archive input is unchanged.
 
 Rehearsals retain called CI, full native/PowerPC equality, publication, install and
@@ -208,20 +211,22 @@ Keep `junit.xml` and `junit-release.xml` for complete inventory checks.
 The presets explicitly set `jobs: ""`; `CTEST_PARALLEL_LEVEL` does not override
 that choice. Use explicit `ctest --parallel N` when measuring worker limits.
 
-For a local current/base package comparison, use the existing
-`tests/cmake/quality_evidence.cmake` producer with the actual event base. Preserve
-failed outputs separately and use a fresh output path. Require exit 0 and freshly
-completed current/base inventories, matching source/toolchain/fixture identities
-and all three actual ZIPs on each side. A failed recursive invocation can leave
-partial current or older base files; their presence alone establishes no pass.
+For a local package check, run the producer on a committed `HEAD` after
+`cmake --workflow --preset ci`. It takes the base commit from an event file, so
+write one that names the base and pass it the way a push would:
 
-The producer serializes only Windows baseline CTest steps to isolate contention
-from copied-tool startup cost. It checks the original five-step workflow shape,
-then uses its configure, build, normal-test, package and release-test presets in
-order. Source bytes, assertions, deadlines, scales and build options stay intact;
-fresh full reports and three-ZIP authentication remain required. Other lanes and
-the current-source workflow keep their scheduling. Serialization trades Windows
-baseline wall time for isolation; a failed baseline still blocks acceptance.
+```sh
+printf '{"before":"%s"}\n' "$(git merge-base origin/main HEAD)" > build/ci/event.json
+GITHUB_EVENT_NAME=push GITHUB_EVENT_PATH="$PWD/build/ci/event.json" \
+  cmake -DROOT=. -DBUILD=build/ci -DOUT=build/ci/quality-current.json \
+  -DSHA="$(git rev-parse HEAD)" -DCONFIG=ci -P tests/cmake/quality_evidence.cmake
+```
+
+Require exit 0, which covers the inventory, all three ZIPs and the manifest and
+sample comparisons against that base. No base is built, and `quality.json` bounds
+are not judged: CI's join does that. Without both variables the producer also
+exits 0 but compares nothing with a base, and leaves any `quality-base-*` files
+from an earlier run in place.
 
 ## Release archives
 
@@ -354,8 +359,8 @@ gh run view "$RUN_ID" --job "$ARM64_JOB_ID" --log > arm64-job.log
 Check each command's exit status before reading its output. Take
 `ARM64_JOB_ID` from the attempt's jobs, using `build (windows-arm64)` for
 direct CI or `release-ci / build (windows-arm64)` for stable Release.
-Compare the quality artifacts' producer URL, candidate and base SHAs,
-`quality-base-sha.txt` and environments. Use the artifact's built SHA for a
+Check the quality artifact's producer URL, built SHA, `quality-base-sha.txt` and
+environment. Use the artifact's built SHA for a
 PR merge checkout or called Release job. For stable Release, corroborate it
 with the immutable release tag. The run head alone may refer to another tree.
 
@@ -366,15 +371,14 @@ For direct CI, use creation to successful `CI required`. Release waits for full
 reusable CI and separate release equality before publication. Record the
 publication job and latest-install completion separately.
 
-On the ARM64 job, record `Build, test, package` and `Quality observations and
-independent base` as distinct steps. Use the job log's candidate and base
-CTest totals and named case timings to attribute the expensive work. The
-six-run reference found about 43–45 minutes to direct CI required success
-and 51–52 minutes to stable latest-install. The base CI test pass took
-about 24–26 minutes, including about 13–14 minutes in publisher fault
-controls. Those measurements led to the publisher profiling below.
-Compare the same endpoint and attributable stage over multiple matching
-runs before accepting a speedup.
+On the ARM64 job, record `Build, test, package` and `Quality observations` as
+distinct steps. Use the job log's CTest totals and named case timings to
+attribute the expensive work. A six-run reference, measured while CI still built
+the base, found about 43–45 minutes to direct CI required success and 51–52
+minutes to stable latest-install. The base CI test pass then took about 24–26
+minutes, including about 13–14 minutes in publisher fault controls. Those
+measurements led to the publisher profiling below. Compare the same endpoint and
+attributable stage over multiple matching runs before accepting a speedup.
 
 Final source acceptance uses the pull request's genuine stable `main` base. Await the push, verify the
 advertised branch SHA, and retain the run attempt, source head, tested merge commit and base separately.
@@ -392,7 +396,7 @@ The full native/PowerPC workflow uses `tests/cmake/lane_equality.cmake` after bo
 normal and release inventories. Require all3088 observations:956 retained plus
 82 declared BankSet/expansion groups. Their actual numeric/native/raw/PCM judges
 run before writing, including under the PowerPC emulator. Fixture admission and
-current/base three-ZIP measurements remain separate authorities. Local schema
+three-ZIP measurements remain separate authorities. Local schema
 controls do not replace full hosted execution. WASM/property remain advisory;
 the two existing RetroArch cases retain their own acceptance.
 
@@ -417,13 +421,13 @@ appears when production archive controls are enabled. Remove the temporary
 directory after reading the results.
 
 In the completed Windows ARM64 job log, find `publish profile:` under
-`Quality observations and independent base`. Match its role and built SHA to
+`Quality observations`. Match its built SHA to
 the quality artifacts. `ctest_s` is the whole-test elapsed time and
 `group_ms` lists control-group elapsed times. Older sources have whole-test
 time and unavailable group data. Treat a missing group, a fixed or reversed
 clock, or a large discrepancy with the CTest total as unusable for comparison.
 Retain the run, attempt, runner image, toolchain, inventory and pinned input
-identities. Compare candidate with candidate and serial base with serial base.
+identities. Compare candidate with candidate.
 Require repeated whole-test improvement beyond observed variation and the
 same fault verdicts before accepting a speedup.
 
