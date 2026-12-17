@@ -2901,7 +2901,10 @@ static void hsc_firmware_profile(const char *dir, unsigned profile)
         const uint8_t *rom = resolve(0x3000u + i, &flags);
         CHECK((rom != NULL) == (profile == 0u));
         if (rom != NULL)
-            CHECK_EQ_U64(*rom, i == 0x900u ? 0xC6u : i == 0x904u ? 0xFEu : 0xFFu);
+            CHECK_EQ_U64(*rom, i == 0x900u                              ? 0xC6u
+                               : i == 0x904u                            ? 0xFEu
+                               : i >= 0xFEBu && (i - 0xFEBu) % 3u == 0u ? 0x60u
+                                                                        : 0xFFu);
         CHECK_EQ_U64(flags, profile == 0u ? RETRO_MEMDESC_CONST : 0u);
     }
     stop();

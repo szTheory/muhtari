@@ -163,6 +163,7 @@ core.get_memory.spans	core,portable
 core.hsc.decode	core,portable
 core.hsc.firmware	core,portable
 core.hsc.sizes	core,portable
+core.hsc.stub_entries	core,portable
 core.hsc.topology	core,portable
 core.hsc.tracer	core,portable
 core.info	core,portable

@@ -31,7 +31,7 @@ foreach(case IN ITEMS
 endforeach()
 muhtari_add_test(NAME core.load.keeps_previous COMMAND muhtari-test-core load.keeps_previous
   LABELS core portable TIMEOUT 66) # ceil(2 x 32.86s), complete Windows x64 run40414104123/job121892328427; scales retained.
-foreach(case IN ITEMS tracer decode firmware topology sizes)
+foreach(case IN ITEMS tracer decode firmware stub_entries topology sizes)
   muhtari_add_test(NAME core.hsc.${case} COMMAND muhtari-test-core hsc.${case}
     LABELS core portable TIMEOUT 10)
 endforeach()

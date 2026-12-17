@@ -288,8 +288,8 @@ its ROM. `muhtari_get_battery` reports `hsc_sha1` and flags: `MUHTARI_HSC_FIRMWA
 identifies the canonical image; unknown supplied firmware is accepted with
 `MUHTARI_HSC_FIRMWARE_WARN_UNKNOWN`; missing C6/FE signatures at $900/$904 set
 `MUHTARI_HSC_FIRMWARE_WARN_SIGNATURE`. Without firmware,
-`MUHTARI_HSC_FIRMWARE_STUB` describes an FF-filled stub with those signatures only; it
-has no firmware routines or full OpenHSC compatibility. See [HSC hardware](hardware/cartridge.md#hsc).
+`MUHTARI_HSC_FIRMWARE_STUB` describes a stub with those signatures and bare returns at the
+entry points; it has no working routines. See [HSC hardware](hardware/cartridge.md#hsc).
 
 `port[0]`/`port[1]` are load-time overrides; zero is Auto and
 `MUHTARI_PORT_UNPLUGGED` suppresses a device. Explicit choices override cartridge
@@ -613,10 +613,10 @@ Statuses are only ever added. Those after the probe's:
 `MUHTARI_API_VERSION` in the header is the API the program was compiled against. At run time,
 `muhtari_get_versions` fills a `muhtari_versions`:
 
-The current interface is API 8, ABI 1, with latest behaviour 8 and state format
+The current interface is API 8, ABI 1, with latest behaviour 9 and state format
 3; an installed machine selects its envelope. API 8 adds state operations and
 the format field. Earlier prefixes, statuses and size minima remain compatible.
-Revision 6 corrected slow-edge DMA, 7 adds YM, and 8 adds Souper snapshots.
+Revision 6 corrected slow-edge DMA, 7 adds YM, 8 adds Souper, 9 the HSC stub returns.
 Legacy and YM keep their revision/format 6/1 and 7/2 paths.
 
 | Field | Meaning |

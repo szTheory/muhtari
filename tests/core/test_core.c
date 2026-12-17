@@ -842,7 +842,7 @@ static void test_info(void)
     CHECK_EQ_U64(v.api, MUHTARI_API_VERSION);
     CHECK_EQ_U64(v.api, 8);
     CHECK_EQ_U64(v.abi, 1);
-    CHECK_EQ_U64(v.behaviour_revision, 8u);
+    CHECK_EQ_U64(v.behaviour_revision, 9u);
     muhtari_destroy(m);
 }
 
@@ -1492,7 +1492,10 @@ static void test_hsc_decode(void)
     uint64_t changed = battery_of(m).generation;
     for (uint32_t i = 0; i < 4096u; i++) {
         uint16_t addr = (uint16_t)(0x3000u + i);
-        uint8_t want = i == 0x900u ? 0xC6u : i == 0x904u ? 0xFEu : 0xFFu;
+        uint8_t want = i == 0x900u                              ? 0xC6u
+                       : i == 0x904u                            ? 0xFEu
+                       : i >= 0xFEBu && (i - 0xFEBu) % 3u == 0u ? 0x60u
+                                                                : 0xFFu;
         CHECK_EQ_HEX(muhtari__bus_read(m, addr), want);
         CHECK_EQ_HEX(muhtari__peek(m, addr), want);
         CHECK_EQ_HEX(muhtari__bus_peek(m, addr), want);
@@ -1625,6 +1628,44 @@ static void test_hsc_firmware(void)
     muhtari_destroy(control);
     muhtari_destroy(m);
     CHECK_EQ_U64(counts.frees + 1u, counts.allocs); /* one failed allocation */
+}
+
+/* Software that finds the High Score Cartridge's detection bytes calls its
+   seven entry points as subroutines, so each must return (cartridge preparation
+   section 4.1). The returns are this core's stub, not the cartridge's firmware.
+   The identity is the one the signature-only stub gave before they were added,
+   so states saved then still load. */
+static void test_hsc_stub_entries(void)
+{
+    uint8_t program[67] = {
+        0xA2, 0xFF, 0x9A,                         /* stack at $01FF */
+        0xA9, 0x00, 0x8D, 0x00, 0x18,             /* $1800 = 0 */
+        0xAD, 0x00, 0x39, 0xC9, 0xC6, 0xD0, 0x31, /* $3900 is $C6 */
+        0xAD, 0x04, 0x39, 0xC9, 0xFE, 0xD0, 0x2A  /* $3904 is $FE */
+    };
+    size_t n = 22u;
+    for (unsigned entry = 0x3FEBu; entry <= 0x3FFDu; entry += 3u) {
+        const uint8_t call[] = {0x20, (uint8_t)entry, (uint8_t)(entry >> 8), /* JSR */
+                                0xEE, 0x00,           0x18};                 /* INC $1800 */
+        memcpy(program + n, call, sizeof call);
+        n += sizeof call;
+    }
+    program[n++] = 0x4C; /* JMP self */
+    program[n++] = 0x40;
+    program[n++] = 0xF0;
+    make_cart(cart, program, n, 0u);
+    cart[58] = 1u;
+    muhtari *m = make();
+    muhtari_media media = media_for(cart, sizeof cart);
+    CHECK_EQ_U64(muhtari_load(m, &media), MUHTARI_STATUS_OK);
+    static const uint8_t identity[32] = {0xa7, 0x07, 0xab, 0x1c, 0x9e, 0x8d, 0xd3, 0x50,
+                                         0x06, 0x49, 0xb2, 0xe3, 0xec, 0xae, 0x40, 0xb1,
+                                         0x33, 0xf6, 0x8d, 0x33, 0x30, 0x1c, 0xa9, 0x9d,
+                                         0x79, 0xb1, 0x85, 0xd0, 0xfb, 0x0b, 0x47, 0x78};
+    CHECK(memcmp(m->state_identity, identity, sizeof identity) == 0);
+    run(m, NULL);
+    CHECK_EQ_U64(m->ram[0], 7u);
+    muhtari_destroy(m);
 }
 
 static void test_hsc_topology(void)
@@ -3890,6 +3931,7 @@ static const struct {
     {"hsc.tracer", hsc_tracer},
     {"hsc.decode", test_hsc_decode},
     {"hsc.firmware", test_hsc_firmware},
+    {"hsc.stub_entries", test_hsc_stub_entries},
     {"hsc.topology", test_hsc_topology},
     {"hsc.sizes", test_hsc_sizes},
     {"battery.deadline", test_battery_deadline},

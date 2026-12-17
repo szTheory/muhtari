@@ -585,7 +585,7 @@ audio_synthesis exact-q23-16x64-dc20
 ```
 
 The revision line reports the library's latest supported behaviour revision
-(currently 8), including for runs without YM. A revision-6 movie therefore
+(currently 9), including for runs without YM. A revision-6 movie therefore
 keeps the existing “replaying anyway” warning; the revision number is metadata,
 separate from unchanged no-YM frame and audio hashes.
 
