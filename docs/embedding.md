@@ -550,6 +550,11 @@ machine-affecting configuration, not a filename or header CRC. Clock values are
 checked against current hardware producers and their cross-field timing
 relationships; the format does not impose an arbitrary absolute tick ceiling.
 
+With the HSC stub attached, identity is computed as if its entry points still
+held FF, so states saved before the stub routines returned still load. Earlier
+releases also accept states from this one, but their stub routines do not
+return, so a game can jam or stay blank at its next cartridge call.
+
 Pre-YM source confirms legacy bytes and both continuation directions across ten
 NTSC/PAL cases. Separate pre-Souper source confirms legacy and YM bytes and
 continuation in both directions; pre-YM safely refuses YM. Length may precede
