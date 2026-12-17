@@ -329,7 +329,7 @@ A dispatch that repeats one source does not establish phase-versus-base performa
 acceptance changes before that run; its later planning receipt records the accepted source and does not
 claim that a subsequent metadata commit was independently tested.
 
-For final semantic acceptance, download all six `hashes-<os>-<arch>` artifacts and
+For final semantic acceptance, take a full run (a release or `ci.yml` dispatch), download all six `hashes-<os>-<arch>` artifacts and
 `lane-equality` from that exact commit. Each native artifact and each native/PowerPC
 lane contains exactly `commit.txt`, `hashes.txt`, `identity.txt`. The identity is
 the source commit's existing fixture/configuration Git tree plus the full Release

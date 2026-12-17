@@ -61,7 +61,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-26.04, ubuntu-26.04-arm, macos-15]
+        # No macOS runner on a pull request: they are shared across the account.
+        runner: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-26.04","ubuntu-26.04-arm"]' || '["ubuntu-26.04","ubuntu-26.04-arm","macos-15"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -207,9 +208,42 @@ jobs:
           cmake -DJUNIT=build/ci/junit-prop.xml -DINVENTORY=tests/inventory/ci.txt
           -DLABELS=prop -P tests/cmake/check_junit.cmake
 
+  # Pull requests and pushes build on Linux only. Build every platform here
+  # when main has moved since the last scheduled run that passed.
+  changed:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5  # network floor; provisional n=0
+    permissions:
+      actions: read
+    outputs:
+      build: ${{ steps.compare.outputs.build }}
+    steps:
+      - id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/nightly.yml/runs?event=schedule&status=success&per_page=1" \
+            --jq '.workflow_runs[0].head_sha // empty')
+          build=true
+          if [ "$EVENT" = schedule ] && [ "$last" = "$GITHUB_SHA" ]; then build=false; fi
+          echo "build=$build" | tee -a "$GITHUB_OUTPUT"
+
+  platforms:
+    needs: changed
+    if: needs.changed.outputs.build == 'true'
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ github.sha }}
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+
   # Decides from the jobs' results, never from a piped exit status.
   report:
-    needs: [bench, bench-wasm32, vectors-full, fuzz, be-equality, prop]
+    needs: [bench, bench-wasm32, vectors-full, fuzz, be-equality, changed, platforms, prop]
     if: always() && github.event_name != 'pull_request'
     runs-on: ubuntu-26.04
     timeout-minutes: 5  # roll-up floor; max 5 s, n=1, run 39544379935; provisional (skipped on pull requests)
@@ -227,7 +261,7 @@ jobs:
           results=$(jq -r 'to_entries | map("\(.key): \(.value.result)") | join(", ")' <<< "$NEEDS")
           issue=$(gh issue list --repo "$GITHUB_REPOSITORY" --label nightly --state open \
             --json number --jq '.[0].number // empty')
-          if jq -e 'all(.[]; .result == "success")' <<< "$NEEDS" > /dev/null; then
+          if jq -e 'to_entries | all(.value.result == "success" or (.key == "platforms" and .value.result == "skipped"))' <<< "$NEEDS" > /dev/null; then
             echo "nightly: success ($results)"
             if [ -n "$issue" ]; then
               gh issue close "$issue" --repo "$GITHUB_REPOSITORY" --comment "Passed ($EVENT) at $SHA: $url"

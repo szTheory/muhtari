@@ -94,7 +94,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/quality.cmake")
 # Resolve before producing either side. The recursive current-script invocation
 # reads the same event and Git object; no candidate-supplied digest is accepted.
 if(BUILD_BASE OR EXISTS "$ENV{GITHUB_EVENT_PATH}")
-  if("$ENV{GITHUB_EVENT_NAME}" STREQUAL "workflow_dispatch")
+  if("$ENV{GITHUB_EVENT_NAME}" MATCHES "^(workflow_dispatch|schedule)$")
     # Reusable workflows may check out an explicit target while GITHUB_SHA
     # still names the dispatch caller. The checked-out target is authoritative.
     execute_process(COMMAND git -C "${ROOT}" rev-parse HEAD^1 OUTPUT_VARIABLE base

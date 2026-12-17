@@ -158,7 +158,8 @@ unknown metric. For changed check architecture and new resource bounds, follow
 ENGINEERING §11 in the preparation index.
 
 The required `quality` job downloads the exact six native, hygiene and ASan artifact
-set from its own run. Every lane must supply current/base observations, the event-base
+set from its own run. Linux-only runs (pull requests and pushes) have the Linux native lanes; full runs have six.
+Every lane must supply current/base observations, the event-base
 SHA and unchanged base policy. Missing lanes, wrong identities or mismatched
 compiler/fixture environments fail. Each individual observation is checked before
 reducing to the worst measured value per bound and calling the existing typed judge.
@@ -196,7 +197,7 @@ unchanged. Optional HSC firmware and battery-save claims have loaded-module test
 two-launch RetroArch byte and pixel proof; neither implies save states, speech or firmware routines.
 
 A local package check establishes only that lane's artifacts. Acceptance requires
-all six native current/base observations, release-content checks and the authenticated
+a full run with all six native current/base observations, release-content checks and the authenticated
 join with exact event-base and head identities. The only retired metric keys that
 may disappear from trusted bound policy are the former maintenance-line and archive
 cutoffs; unrelated deletion or loosening still fails.

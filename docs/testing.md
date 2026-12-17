@@ -82,7 +82,7 @@ cmake "-DFILES=<file>;<file>;..." -DCOUNT=<n> -DMODE=compare -P tests/cmake/hash
 
 Comparison requires exactly `COUNT` present, byte-identical files with the complete schema.
 
-- **Required files.** PRs compare six native files and compile PowerPC. Nightly/release run full native/BE inventories
+- **Required files.** PRs compare two files and compile PowerPC. Nightly/release run full native/BE inventories
   and require matching immutable SHA, fixtures and options before two-file equality. Architecture, toolchain and
   timeout may differ; paths are canonicalized. Publication requires equality and is read-only.
 - **wasm32.** Compared with Linux x64 for reporting only; promotion adds one required file.
@@ -215,18 +215,21 @@ Each fails unless every selected inventory test appears exactly once, ran, and d
 calls it with an optional `ref`. Each job runs the same workflow preset you run locally, then the JUnit check above
 with its lane's inventory and labels.
 
+PRs and pushes build Linux only. Calls with `ref` (release, Nightly after `main` moves) and dispatches build all;
+run `gh workflow run ci.yml --ref <branch>` for platform code.
+
 | Job | Runner | Runs | JUnit check |
 |---|---|---|---|
 | `changes` | `ubuntu-26.04` | classifier on changed paths/count and the release-please exception ([maintaining](maintaining.md#how-a-release-happens)) | none |
 | `hygiene` | `ubuntu-26.04` | preset `hygiene` | `hygiene.txt` |
 | `title` | `ubuntu-26.04` | pull requests only: `scripts/check-title.sh` on the live title and body | none |
-| `build` ×6 | `ubuntu-26.04`, `ubuntu-26.04-arm`, `macos-15`, `macos-15-intel`, `windows-2025`, `windows-11-arm` | fetches pinned tools; runs `ci` (`ci-msvc` on Windows); uploads per-lane archives/hashes; Linux x64 also uploads the portable ZIP; macOS checks the README install line | `ci.txt` without `release`, then `release` |
+| `build` ×2 or ×6 | `ubuntu-26.04`, `ubuntu-26.04-arm`, plus `macos-15`, `macos-15-intel`, `windows-2025`, `windows-11-arm` | fetches pinned tools; runs `ci` (`ci-msvc` on Windows); uploads per-lane archives/hashes; Linux x64 adds the portable ZIP; macOS checks the README install line | `ci.txt` without `release`, then `release` |
 | `asan` | `ubuntu-26.04` | fetches wasmtime and 7800basic, then preset `asan` | `ci.txt` without `abi` and `release` |
 | `nofp` ×2 | `ubuntu-26.04`, `ubuntu-26.04-arm` | preset `nofp` | `nofp.txt` |
 | `be32` | `ubuntu-26.04` | preset `be32-compile`; full execution/equality runs nightly and on releases | none |
-| `hash-equality` | `ubuntu-26.04` | compares the six native `hashes.txt` files | none |
+| `hash-equality` | `ubuntu-26.04` | compares the lanes' `hashes.txt` files | none |
 | `wasm32` | `ubuntu-26.04` | fetches wasmtime and 7800basic, then preset `wasm32`; compares its `hashes.txt` with Linux x64 | `wasm32.txt`, label `portable` |
-| `retroarch` | `macos-15` | the built core in RetroArch; see "Hosted RetroArch" | none |
+| `retroarch` | `macos-15` | full runs: built core in RetroArch; see "Hosted RetroArch" | none |
 | `library` | `ubuntu-26.04` | full history; builds the `ci` preset's samples and OpenBIOS (`-L '^built$'`), then preset `library` over `build/ci/built` with the pull request's base for the ratchet | `library.txt` |
 | `perf` | `ubuntu-26.04` | pull requests and dispatches only: Cachegrind instructions per frame of runners built with `MUHTARI_TESTS` OFF; see "Performance" | none |
 | `quality` | `ubuntu-26.04` | [trusted bounds and exact producer evidence](quality.md) | validated by producers |
@@ -236,7 +239,7 @@ Windows loads MSVC via `vswhere` and `vcvarsall`; actions use SHA pins.
 `scripts/ubuntu-apt.sh` prefers kernel.org's signed mirror, preserving Ubuntu fallbacks and keys.
 
 **The roll-up.** The ruleset requires one check, `CI required`. It always runs and passes only when every job it
-needs succeeded, with three exceptions: the heavy jobs may be skipped when `changes` says `heavy=false` for
+needs succeeded, with four exceptions: Linux runs skip `retroarch` (calls with `ref` may not); the heavy jobs may be skipped when `changes` says `heavy=false` for
 planning-only PRs or pushes, or release metadata-only PRs;
 `title` and `perf` may be skipped outside pull
 requests; and `perf` may be skipped in a nested call that passes `ref`. `wasm32` stays advisory: 9 distinct
