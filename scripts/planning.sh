@@ -65,7 +65,7 @@ case ${1:-} in
     }
     ahead=$(plan rev-list --count HEAD --branches --not origin/main)
     [ "$ahead" = 0 ] || {
-      echo "planning: $ahead commit(s) not on origin/main; run scripts/planning.sh sync, or push the other branches" >&2
+      echo "planning: $ahead commit(s) not on origin/main; run scripts/planning.sh sync, or merge the other branches into main (or delete them)" >&2
       exit 1
     }
     ;;
