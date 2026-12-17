@@ -100,5 +100,7 @@ carry a ladder reason.
 - `boots@F`, the predicate of most rows, is weak: graphics ran, two frames differed and the CPU did not jam.
 - The ladder runs on the fast boot and port 1 only, so a light gun or paddle title may show no response.
 - A rung is not evidence that a title is playable.
+- The `outside rows` counts are files, not titles: two copies of one title outside the rows count twice.
+- On Windows, a file name with characters outside the active code page may fail to open and count as `load-error`.
 - Results stay in the ignored `build/` directory. Do not copy them into tracked files. They never enter
   `results.csv` or the ledger, and a fail here is data, not a test failure.
