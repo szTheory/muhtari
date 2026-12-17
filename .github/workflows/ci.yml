@@ -175,7 +175,7 @@ jobs:
     if: needs.changes.outputs.heavy == 'true'
     name: build (${{ matrix.os }}-${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: ${{ startsWith(matrix.os, 'windows') && 68 || matrix.os == 'macos' && matrix.arch == 'x64' && 28 || 19 }}  # 2 x 13m41s, n=24, run 43330805500
+    timeout-minutes: ${{ startsWith(matrix.os, 'windows') && 68 || matrix.os == 'macos' && matrix.arch == 'x64' && 28 || 19 }}  # 2 x 13m41s, n=24, run 43330805500; sized for two builds, not yet re-derived
     # Intel macOS test durations vary up to 40x between runs (runs
     # 40753756094, 40759364140); the lane scales its tests' timeouts by 2.
     env:
@@ -319,7 +319,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.heavy == 'true'
     runs-on: ubuntu-26.04
-    timeout-minutes: 14  # provisional 2 x 406s current/base work, n=5, run 40702203420
+    timeout-minutes: 14  # provisional 2 x 406s, n=5, run 40702203420; sized for two builds, not yet re-derived
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

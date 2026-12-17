@@ -151,6 +151,8 @@ if(MUHTARI_INVENTORY STREQUAL "ci")
       -DWORK=${CMAKE_BINARY_DIR}/policy/publish_fixture -P ${CMAKE_CURRENT_LIST_DIR}/publish.cmake
     # Provisional max724.35s Windows/63.21s other, runs39876385414/39874751162.
     LABELS policy TIMEOUT ${publish_timeout} COST 725)
+  # These limits were measured while the controls rebuilt the base and are
+  # not yet re-derived.
   set(quality_timeout 30)
   if(APPLE)
     # ceil(2 x 70.36s), complete expanded Intel current/base controls,
