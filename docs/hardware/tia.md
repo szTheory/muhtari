@@ -145,7 +145,7 @@ WSYNC releases at the first wrap strictly after its data tick, using the
 current epoch; MARIA's later pending release still takes precedence. Without
 RSYNC this preserves the original profile-offset WSYNC timing. The
 horizontal decode facts and hardware drift reports are indexed in
-[audio preparation, section2](../../.planning/preparation/A7800-AUDIO.md).
+`.planning/preparation/A7800-AUDIO.md` section 2.
 
 `audio.spectral` programs both real TIA channels to AUDC4, AUDV15 and every
 AUDF0..31, at epoch offsets0/7/137. It renders the actual catch-up path

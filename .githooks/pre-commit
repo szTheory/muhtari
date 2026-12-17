@@ -1,3 +1,7 @@
 #!/bin/sh
 # Enabled with: git config core.hooksPath .githooks
-exec "$(git rev-parse --show-toplevel)/scripts/hygiene.sh" --staged
+root=$(git rev-parse --show-toplevel)
+"$root/scripts/hygiene.sh" --staged || exit 1
+# Keep planning records in step. A checkout without them commits normally.
+[ ! -d "$root/.planning/.git" ] || "$root/scripts/planning.sh" commit ||
+  echo "planning: commit failed; run scripts/planning.sh commit" >&2

@@ -10,8 +10,8 @@ published package, which includes the corrected Souper mapper and selected YM215
 2026-11-20 lookup, it resolved to a stable package published the previous day with 20 assets, including native
 libretro archives for Linux, macOS and Windows on x64 and arm64. Souper mapper checks use generated fixtures; they
 establish the tested mapper behavior, not retail-game compatibility. The
-[v11.0 delivery and verification chronology](../.planning/milestones/v11.0-MILESTONE-AUDIT.md#delivery-and-verification-chronology)
-records the exact historical tag, source and publication evidence. That receipt predates the corrections in this
+v11.0 delivery receipt, kept in the maintainer's private records,
+covers the exact historical tag, source and publication evidence. It predates the corrections in this
 phase and does not show them in a published package.
 
 ## Compatibility
@@ -41,5 +41,3 @@ CI and installation checks.
 Project-wide game compatibility needs a finite title list and evidence for every promised title. The current
 204-entry list does not meet that bar. Until that target is selected and verified, describe Muhtari as an active
 emulator project rather than a finished, universally compatible emulator.
-
-For the current release milestone and its exact completion checks, see the [project roadmap](../.planning/ROADMAP.md).
