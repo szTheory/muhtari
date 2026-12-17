@@ -89,11 +89,37 @@ endif()
 # Fault prevented: a cancelled property run reported as a good night. Runs the
 # report step's own jq program on synthetic results of the jobs it needs.
 find_program(NIGHTLY_JQ jq REQUIRED)
-string(REGEX MATCH "\n  report:\n((    [^\n]*\n|\n)*)" report_job "${workflow}")
-if(NOT report_job MATCHES "if jq -e '([^']*)'")
-  message(FATAL_ERROR "nightly: the report job runs no jq -e verdict")
+
+# The report job runs after any result of its needs, and its jq program alone
+# picks the success path. Sets result to that program, or to "" otherwise.
+function(nightly_report_verdict content result)
+  string(REGEX MATCH "\n  report:\n((    [^\n]*\n|\n)*)" report_job "${content}")
+  set(program "")
+  if(report_job MATCHES "\n    if: always\\(\\) && github.event_name != 'pull_request'\n" AND
+      report_job MATCHES "\n +if jq -e '([^']*)' <<< \"\\$NEEDS\" > /dev/null; then\n")
+    set(program "${CMAKE_MATCH_1}")
+  endif()
+  set(${result} "${program}" PARENT_SCOPE)
+endfunction()
+
+nightly_report_verdict("${workflow}" verdict)
+if(verdict STREQUAL "")
+  message(FATAL_ERROR "nightly: the report must always run and be decided by its jq verdict alone")
 endif()
-set(verdict "${CMAKE_MATCH_1}")
+
+string(REPLACE "> /dev/null; then" "> /dev/null || true; then" overridden "${workflow}")
+nightly_report_verdict("${overridden}" fault_detected)
+if(NOT fault_detected STREQUAL "")
+  message(FATAL_ERROR "nightly: control failed to reject an overridden verdict")
+endif()
+
+string(REPLACE "if: always() && " "if: " unrun "${workflow}")
+nightly_report_verdict("${unrun}" fault_detected)
+if(NOT fault_detected STREQUAL "")
+  message(FATAL_ERROR "nightly: control failed to reject a report skipped after a failed need")
+endif()
+
+string(REGEX MATCH "\n  report:\n((    [^\n]*\n|\n)*)" report_job "${workflow}")
 if(NOT report_job MATCHES "\n    needs: \\[([^]\n]*)\\]\n")
   message(FATAL_ERROR "nightly: the report job names no needs")
 endif()
