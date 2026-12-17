@@ -414,6 +414,14 @@ using a copy from the creator.
 The [Choplifter! (NTSC) rescue replay](choplifter-rescue.md) documents
 where a successful ProSystem rescue and the Muhtari replay diverge.
 
+### Five-title comparison
+
+Ms. Pac-Man, Commando, Impossible Mission, Alien Brigade and F-18 Hornet
+were compared with a released ProSystem core at one pin, using NTSC, fast
+boot and fixed input schedules. No difference that blocks play was observed
+in them. Differences without an independent source remain unexplained, and
+no ledger row changed. See the [inputs, differences and limits](title-comparison.md).
+
 ### Input-response baseline
 
 Run the portable checks with a configured and built `ci` or `wasm32` preset.
