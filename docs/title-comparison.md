@@ -153,6 +153,10 @@ console recording is on record for these screens.
 ## Limits
 
 - The results cover only these five titles and schedules.
+- Colours were not compared: each colour in one picture was matched to the
+  most common colour under it in the other. Only the reference's 223 visible
+  rows were compared, against the runner's 242.
+- The runs were aligned by a constant startup offset. None fitted Commando.
 - Sound was checked for presence only; it was present on both engines.
 - Captures were every 5th call except around first differences, so a shorter
   transient can be missed.
