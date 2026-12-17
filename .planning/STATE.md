@@ -165,4 +165,4 @@ Resume file: None
 
 ## Operator Next Steps
 
-- Continue v26.0 with /gsd-autonomous --from 59
+- v26.0 delivered: PR 120 merged, main CI and Release passed. Archive the milestone.
