@@ -62,6 +62,17 @@ unchanged 'unpushed commit' 'not on origin/main'
 git -C .planning push -q origin HEAD:main
 passes 'pushed commit'
 
+git -C .planning checkout -q --detach
+git -C .planning commit -q --allow-empty -m detached
+unchanged 'commit on a detached HEAD' 'not on origin/main'
+git -C .planning checkout -q main
+
+git -C .planning config status.showUntrackedFiles no
+echo note > .planning/note.md
+unchanged 'untracked file hidden by config' 'uncommitted changes'
+rm .planning/note.md
+git -C .planning config --unset status.showUntrackedFiles
+
 git -C .planning checkout -q -b side
 echo three >> .planning/STATE.md
 git -C .planning commit -q -a -m three
