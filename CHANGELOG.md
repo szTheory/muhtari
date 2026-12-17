@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.2](https://github.com/szTheory/muhtari/compare/v0.18.1...v0.18.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* let games run when the High Score Cartridge firmware is absent ([#125](https://github.com/szTheory/muhtari/issues/125)) ([4a71ec4](https://github.com/szTheory/muhtari/commit/4a71ec4dfcd13f3f65bd8246965175d0dd390a74))
+
 ## [0.18.1](https://github.com/szTheory/muhtari/compare/v0.18.0...v0.18.1) (2026-11-20)
 
 
