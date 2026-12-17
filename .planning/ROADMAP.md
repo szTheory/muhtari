@@ -91,7 +91,10 @@ accurate account of what was verified and what evidence is still missing.
 4. Required main CI and Release evaluation pass at delivery, and commercial
    ROM, BIOS, state and capture bytes stay local.
 
-**Plans**: TBD
+**Plans**: 1 plan
+
+Plans:
+- [ ] 59-01-PLAN.md — Publish the no-case result in the compatibility docs and run the local gate
 
 ## Progress
 
