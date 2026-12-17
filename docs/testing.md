@@ -342,7 +342,7 @@ screenshot pixel must match. A flipped pixel control must exit 1 naming exactly 
 The battery case starts two fresh RetroArch and two fresh runner processes from empty, separate save directories.
 Its owned diagnostic increments 16-bit HSC and EEPROM counters through SRAM stores and RIOT pins, waits for
 programming, reads back and draws them. First launches use owned synthetic C6/FE firmware with marker 5A and
-no routines; second launches use stub FF. Frontends share only save storage. Immutable snapshots must match
+no routines; second launches use the stub. Frontends share only save storage. Immutable snapshots must match
 all 34,816 independently expected bytes, counters 1/1 then 2/2, and corresponding runner saves. The mailbox
 judge checks runner hardware observations.
 

@@ -7,7 +7,8 @@ claim, and pinned rows in the [compatibility page](compatibility.md) stay not ev
 
 **What changes for a player:** without the High Score Cartridge's `highscre.bin` firmware, the held titles that
 stayed blank or jammed for lack of it now draw: six rows that failed, and two that passed while staying blank
-with input. Some can show wrong high scores. Other games that call the cartridge's routines were not checked.
+with input. Some can show wrong high scores. Other games that call the cartridge's routines were not checked. Three more held titles behave differently with no
+input and play with it; whether the stand-in affects them was not established.
 
 ## After the correction
 

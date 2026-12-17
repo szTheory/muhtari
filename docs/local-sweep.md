@@ -53,7 +53,7 @@ Each rung is counted on its own: a silent title can still respond.
 Every other file gets a one-frame load check and is counted once: **identified** (it loads and the cartridge list
 matches it), **unlisted** (it loads with no match) or **refused** with a reason. One that loads and then returns
 an error on that frame is also counted on the `outside frame-error` line. The `identified` count stays zero while
-every cartridge-list entry has a pinned row. [Sweep results](sweep-results.md) records one published run.
+every cartridge-list entry has a pinned row. [Sweep results](sweep-results.md) records the published runs.
 
 A file whose identification crashes, hangs or fails is counted only as **unidentified**. It may be a pinned row's
 image, in which case that row is shown `absent`.
