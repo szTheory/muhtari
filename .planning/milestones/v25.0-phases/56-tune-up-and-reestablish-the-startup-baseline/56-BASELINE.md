@@ -7,7 +7,7 @@ The macOS arm64 Release build used Muhtari source `32bce51f`.
 showed no runtime changes from the earlier comparison. Fresh CMake
 configure and build of `muhtari-run` exited 0.
 `shasum -a 256` and `muhtari-run --probe` exited 0 and matched the
-[published replay](../../../docs/choplifter-rescue.md) for the 32 KiB
+[published replay](../../../../docs/choplifter-rescue.md) for the 32 KiB
 payload. The probe selected hash metadata, linear NTSC, two ProLine
 ports and zero RAM or expansion sound and devices.
 

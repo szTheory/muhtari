@@ -40,18 +40,19 @@ and [archived phase records](milestones/v12.0-phases/) retain the acceptance
 evidence. The earlier [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md) and
 [phase records](milestones/v11.0-phases/) remain available.
 
-## Current Milestone: v25.0 Choplifter NTSC timing and landing diagnosis
+## Current Milestone
 
-**Goal:** Determine whether the early playfield timing difference explains why
-the qualified Choplifter! NTSC rescue misses the landing pad in Muhtari.
+None selected. The [rolling product roadmap](PRODUCT-ROADMAP.md) records the
+recommended successor and its alternative.
 
-**Target outcomes**
+## Completed Milestone: v25.0 Choplifter NTSC timing and landing diagnosis
 
-- Reproduce the short startup difference and the neutral control on pinned builds.
-- Compare startup, pickup and touchdown with a bounded input alignment control.
-- Document the supported explanation or the evidence still missing. Consider a
-  core correction only with an independent hardware-backed timing invariant
-  and an owned regression test.
+Advancing Muhtari's inputs by two calls aligns the startup playfield with the
+ProSystem reference. The pickup and landing differences remain. Releasing
+Right earlier credits rescues, so the landing is sensitive to the route. The
+cause is open: a core change needs a hardware-backed timing invariant and an
+owned regression.
+[Guide](../docs/choplifter-rescue.md) · [Audit](milestones/v25.0-MILESTONE-AUDIT.md)
 
 ## Completed Milestone: v24.0 Choplifter NTSC rescue qualification
 
@@ -503,11 +504,11 @@ Next separate command: $gsd-ship 11; milestone audit/archive follows shipping.
 - ✓ Source-bound Windows ARM64 independent-base cost attribution and retention decision — v23.0 Phases 52–53.
 - ✓ Exact-image practice reset, undo, state restoration and native CI delivery — v22.0 Phases 50–51.
 
+- ✓ Choplifter startup-alignment and landing controls with a documented, unresolved cause — v25.0 Phases 56–57.
+
 ### Active
 
-The [v25.0 requirements](REQUIREMENTS.md) cover the tune-up, replay baseline,
-controlled comparison and diagnosis. See the
-[scope decision](research/next-milestone/2026-12-16-v24.0-successor-review.md).
+No milestone is selected.
 
 The nine unmet v3.0 requirements remain deferred with their original evidence and
 stops; see the [v3.0 audit](milestones/v3.0-MILESTONE-AUDIT.md).
@@ -667,4 +668,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-16 at v25.0 kickoff*
+*Last updated: 2026-12-16 after v25.0*

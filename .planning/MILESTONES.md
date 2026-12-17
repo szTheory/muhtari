@@ -1,5 +1,20 @@
 # Project Milestones: muhtari
 
+## v25.0 Choplifter NTSC timing and landing diagnosis (Shipped: 2026-12-16)
+
+**Closeout type:** `verified_closeout`. Both phases and all four requirements
+passed. Existing acknowledgments carry forward.
+
+- Showed that a two-call startup shift aligns the playfield and leaves the
+  pickup and landing differences.
+- Showed that releasing Right earlier credits rescues in Muhtari, with a
+  zero-credit matched control. The cause stays open.
+- Delivered through PR #118 with passing main CI and Release evaluation.
+
+[Guide](../docs/choplifter-rescue.md) · [Audit](milestones/v25.0-MILESTONE-AUDIT.md)
+
+---
+
 ## v24.0 Choplifter NTSC rescue qualification (Shipped: 2026-12-16)
 
 **Closeout type:** `verified_closeout`. Both phases and all five requirements
@@ -252,7 +267,7 @@ See the [v13.0 audit](milestones/v13.0-MILESTONE-AUDIT.md).
 
 **Key accomplishments:**
 - Corrected Souper is available in stable package v0.16.0 from exact source `a0319a9c29886d776e37b818d38d36fe810f486d`; the failed v0.15.0 tag and draft remain unchanged.
-- README/status PR #73 and phase closeout PR #74 merged with earlier CI [43841380444](https://github.com/szTheory/muhtari/actions/runs/43841380444) and Release [43841380334](https://github.com/szTheory/muhtari/actions/runs/43841380334) receipts. Archive PR #75 merged source `bac988bea6a4ec070943c11b83298ac1eee5a8c3`; CI [43854355858](https://github.com/szTheory/muhtari/actions/runs/43854355858) and Release [43854356086](https://github.com/szTheory/muhtari/actions/runs/43854356086) passed. Post-archive state PR #76 established current source `89b6ff82812cd5be873e9f90d32ac55fded8694b`; CI [43866551295](https://github.com/szTheory/muhtari/actions/runs/43866551295) passed and Release [43866551368](https://github.com/szTheory/muhtari/actions/runs/43866551368) skipped package work. The v0.16.0 source `a0319a9c29886d776e37b818d38d36fe810f486d` passed exact-source CI [43801428495](https://github.com/szTheory/muhtari/actions/runs/43801428495) and Release [43801428444](https://github.com/szTheory/muhtari/actions/runs/43801428444). See the [Phase 26 tune-up report](phases/26-measured-milestone-tune-up/26-TUNEUP.md) for source-specific evidence and limits.
+- README/status PR #73 and phase closeout PR #74 merged with earlier CI [43841380444](https://github.com/szTheory/muhtari/actions/runs/43841380444) and Release [43841380334](https://github.com/szTheory/muhtari/actions/runs/43841380334) receipts. Archive PR #75 merged source `bac988bea6a4ec070943c11b83298ac1eee5a8c3`; CI [43854355858](https://github.com/szTheory/muhtari/actions/runs/43854355858) and Release [43854356086](https://github.com/szTheory/muhtari/actions/runs/43854356086) passed. Post-archive state PR #76 established current source `89b6ff82812cd5be873e9f90d32ac55fded8694b`; CI [43866551295](https://github.com/szTheory/muhtari/actions/runs/43866551295) passed and Release [43866551368](https://github.com/szTheory/muhtari/actions/runs/43866551368) skipped package work. The v0.16.0 source `a0319a9c29886d776e37b818d38d36fe810f486d` passed exact-source CI [43801428495](https://github.com/szTheory/muhtari/actions/runs/43801428495) and Release [43801428444](https://github.com/szTheory/muhtari/actions/runs/43801428444). See the [Phase 26 tune-up report](milestones/v10.0-phases/26-measured-milestone-tune-up/26-TUNEUP.md) for source-specific evidence and limits.
 
 **Audit:** [v9.0 milestone audit](milestones/v9.0-MILESTONE-AUDIT.md) passed all four requirements, the phase record and all three integration flows. It also records the release run [43801428444](https://github.com/szTheory/muhtari/actions/runs/43801428444), queue/critical-path review and clean artifact scan.
 

@@ -246,6 +246,22 @@ after loading the call-280 snapshot on the current runner. The guide
 documents the bounded local check and exact release identity.
 [Replay guide](../docs/bomb-man-replay.md) · [Audit](milestones/v21.0-MILESTONE-AUDIT.md)
 
+## Recommended next — find one title blocker with a fixable cause
+
+Recommendation, 2026-12-16, not yet selected. Run short scripted play checks
+on a few locally held titles from distinct board types, on the runner and the
+released reference. Rank the differences by player impact and whether an
+independent source can say which side is right. Scope a correction only for a
+case that has one. The player outcome is a game that works where it did not,
+or a ledger with its first verified passes (0 of 204 today). Commercial media
+stays local.
+
+Strongest alternative: research a source-backed timing rule for the two-call
+Choplifter startup lead and test it with an owned diagnostic. It targets a
+known difference, and may end without a change if documents do not settle it
+and no console measurement is authorized. Prefer it if the owner wants the
+Choplifter landing resolved first.
+
 ## Where more work pays off
 
 Muhtari has a C library, runner and libretro core, with tested first-use paths
@@ -293,7 +309,7 @@ altitude and stayed uncredited. The one-tap reproducer isolates an earlier
 playfield transition difference. The ledger keeps the boot predicate.
 [Guide](../docs/choplifter-rescue.md) · [Audit](milestones/v24.0-MILESTONE-AUDIT.md)
 
-## Active — v25.0 Choplifter NTSC timing and landing diagnosis
+## Completed — v25.0 Choplifter NTSC timing and landing diagnosis
 
 A two-call startup shift aligns the first terrain and post-office landmarks.
 The loss, boarding and off-pad touchdown differences persist. Releasing
@@ -533,6 +549,7 @@ See the [current successor review](research/next-milestone/2026-12-14-v13.0-succ
 | 2026-12-16 | Reconciled v23.0 and recommended a Choplifter! rescue qualification | Delivery and archive passed. The previously played NTSC dump matches the pinned linear cartridge and the ledger currently checks only boot. Keep the frontend practice reset conditional on route evidence. |
 | 2026-12-16 | Selected v24.0 Choplifter NTSC rescue qualification | Establish one reference rescue with an omission control, then compare Muhtari and publish the bounded result or blocker. |
 | 2026-12-16 | Reconciled the v24.0 archive and ranked v25.0 candidates | The same NTSC replay credits a rescue in the reference and misses the pad in Muhtari. Prefer a bounded diagnosis with a causal control. Promote frontend practice reset once a named consumer and address route are available. |
+| 2026-12-16 | Closed v25.0 and recommended a title-blocker search | The startup shift does not explain the Choplifter landing, and no hardware-backed rule selects a correction. Reconsider the Choplifter rule when a source or measurement distinguishes the two models. |
 | 2026-12-16 | Opened v25.0 | The owner selected the Choplifter NTSC diagnosis. Start with a short baseline, then test whether aligning the replay at startup changes pickup or touchdown. |
 
 ## Debt and triggers
