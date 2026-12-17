@@ -422,7 +422,7 @@ jobs:
     needs: [changes, build]
     if: needs.changes.outputs.heavy == 'true'
     runs-on: ubuntu-26.04
-    timeout-minutes: 5  # network floor; max 97 s, n=2, run 39614799435; provisional
+    timeout-minutes: 9  # ceil(2 x 241 s / 60), run 50152035165; n=5; run 50159038148 passed 300 s; provisional
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
