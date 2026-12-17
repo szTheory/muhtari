@@ -8,7 +8,8 @@
 # "<id> <predicate> <expiry YYYY-MM-DD> <reason>" expiring from today (UTC, or
 # SOURCE_DATE_EPOCH) through 60 days on; unknown to anything and fail to pass
 # need nothing. A pass row of tier pr there stays tier pr: demoting it to local
-# is named too. A row with a field count other than the header's, a quote or a CR fails.
+# is named too. A row with a field count other than the header's, a quote or a CR fails,
+# and so does a ledger with no rows.
 cmake_minimum_required(VERSION 3.25)
 
 # Sets rows to the text in var's rows, ";" kept as <semicolon>; checks fields.
@@ -30,6 +31,9 @@ macro(ratchet_rows label var want)
 endmacro()
 file(READ "${LEDGER}" text)
 ratchet_rows("${LEDGER}" text 16)
+if(rows STREQUAL "")
+  list(APPEND bad "${LEDGER} has no rows")
+endif()
 foreach(row IN LISTS rows)
   string(REPLACE "," ";" f "${row}")
   list(GET f 0 9 10 11 13 g)
