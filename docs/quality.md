@@ -239,8 +239,8 @@ CI no longer builds the base commit for quality observations. That drops:
 
 - a separate measurement of a new metric's starting value;
 - proof that the base commit still builds and tests (only the `perf` job builds
-  the base runner, on pull requests and dispatches; pushes and release calls
-  build no base);
+  the base runner, on direct pull request runs; pushes, dispatches, scheduled
+  runs and release calls build no base);
 - a comparison of compiler or platform between base and candidate;
 - base archive sizes and a base ZIP comparison;
 - a base inventory and test pass on the same runner image.
