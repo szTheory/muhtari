@@ -392,8 +392,7 @@ int main(void)
                 CHECK_EQ_U64(muhtari_get_hsc_rom(inst, &rom), MUHTARI_STATUS_OK);
                 CHECK_EQ_U64(rom.bytes, 4096u);
                 CHECK_EQ_U64(rom.data[123], test == VALID ? 0x19u : 0xFFu);
-                CHECK(strstr(seen_log, test == VALID ? "unknown identity" : "HSC stub") !=
-                      NULL);
+                CHECK(strstr(seen_log, test == VALID ? "unknown identity" : "HSC stub") != NULL);
                 CHECK_EQ_U64(inst->bios_size, 4096u);
             } else {
                 CHECK(inst == NULL);
