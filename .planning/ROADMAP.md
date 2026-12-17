@@ -2,6 +2,7 @@
 
 ## Milestones
 
+- [ ] **v26.0 — Title blocker search** — phases 58–59. [Requirements](REQUIREMENTS.md)
 - [x] **v25.0 — Choplifter NTSC timing and landing diagnosis** — phases 56–57; delivered 2026-12-16. [Audit](milestones/v25.0-MILESTONE-AUDIT.md) · [Archive](milestones/v25.0-ROADMAP.md) · [Requirements](milestones/v25.0-REQUIREMENTS.md)
 - [x] **v24.0 — Choplifter NTSC rescue qualification** — phases 54–55; delivered 2026-12-16. [Audit](milestones/v24.0-MILESTONE-AUDIT.md) · [Archive](milestones/v24.0-ROADMAP.md) · [Requirements](milestones/v24.0-REQUIREMENTS.md)
 - [x] **v23.0 — Windows ARM64 CI cost attribution** — phases 52–53; delivered 2026-12-16. [Audit](milestones/v23.0-MILESTONE-AUDIT.md) · [Archive](milestones/v23.0-ROADMAP.md) · [Requirements](milestones/v23.0-REQUIREMENTS.md)
@@ -27,6 +28,80 @@
 - [x] **v3.0 — Playstead-ready play and states** — closed with nine requirements deferred. [Audit](milestones/v3.0-MILESTONE-AUDIT.md) · [Archive](milestones/v3.0-ROADMAP.md)
 - [x] **v2.0 — The whole library** — shipped. [Archive](milestones/v2.0-ROADMAP.md)
 - [x] **v1.0 — 7800 games play with sound in RetroArch** — shipped. [Archive](milestones/v1.0-ROADMAP.md)
+
+## v26.0 — Title blocker search
+
+Find one difference that stops or harms play in a named title and fix it
+where an independent source settles the right behavior, or record what was
+verified and what evidence is missing.
+[Scope evidence](PRODUCT-ROADMAP.md#active--v260-title-blocker-search)
+
+## Phases
+
+- [x] **Phase 58: Tune-up and compare titles** - Review applicable receipts, compare a few titles with the reference and select one case or none. (completed 2026-12-16)
+- [x] **Phase 59: Correct the qualified case and record the result** - Deliver a tested correction or a no-change result, and publish what was verified. (completed 2026-12-16)
+
+## Phase Details
+
+### Phase 58: Tune-up and compare titles
+
+**Goal**: A developer can see how the chosen titles behave on the runner and
+the reference, and which one difference, if any, qualifies for correction.
+**Depends on**: Nothing
+**Requirements**: TUNE-25, TITLE-01, TITLE-02, TITLE-03
+**Success Criteria** (what must be TRUE):
+
+1. A maintainer can trace the maintenance decision to source-specific CI,
+   Release and scheduled Nightly receipts, including queue, critical path,
+   durations, cancellations and retained coverage. A recorded no-change
+   decision is a valid result.
+2. A developer can see which locally held titles were chosen, their
+   pinned-list hashes, the distinct board types they cover and a fixed
+   scripted input for each. If no suitable set is held, the exact gap is
+   recorded.
+3. A developer can reproduce each chosen title's run in fresh processes on
+   the runner and the released ProSystem reference, with any visible
+   difference located by call. No visible difference, or a named missing
+   prerequisite, is a valid recorded result.
+4. A developer can see any differences ranked by player impact and by whether
+   a source independent of both emulators can decide the right behavior. The
+   ranking ends with one selected case or with none, and states why.
+
+**Plans**: 1/1 plans complete
+
+Plans:
+- [x] 58-01-PLAN.md — Compare five titles with the reference, record receipts and select one case or none
+
+### Phase 59: Correct the qualified case and record the result
+
+**Goal**: A player gets a tested correction for the selected case, or an
+accurate account of what was verified and what evidence is still missing.
+**Depends on**: Phase 58
+**Requirements**: TITLE-04, TITLE-05
+**Success Criteria** (what must be TRUE):
+
+1. If a case was selected, a player gets the corrected behavior, backed by the
+   independent source and an owned regression that separates the old behavior
+   from the new. Agreement with the reference alone does not qualify a change.
+2. If no case qualifies, the core is unchanged and the missing evidence is
+   recorded. This outcome completes the phase.
+3. A player can find what was verified, with its inputs and limits, in the
+   compatibility docs, including when that is nothing. Pinned-list rows stay
+   not evaluated under the existing ledger rule.
+4. Required main CI and Release evaluation pass at delivery, and commercial
+   ROM, BIOS, state and capture bytes stay local.
+
+**Plans**: 1/1 plans complete
+
+Plans:
+- [x] 59-01-PLAN.md — Publish the no-case result in the compatibility docs and run the local gate
+
+## Progress
+
+| Phase | Plans complete | Status | Completed |
+| --- | --- | --- | --- |
+| 58. Tune-up and compare titles | 1/1 | Complete | 2026-12-16 |
+| 59. Correct the qualified case and record the result | 1/1 | Complete    | 2026-12-16 |
 
 ## Completed phases
 
