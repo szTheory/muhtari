@@ -53,18 +53,26 @@ fuzz replay and public compatibility title predicates, including their controls.
 Zero findings require the actual ABI, fatal-warning, analyzer or sanitizer judge.
 Each observation identifies its built SHA, configuration, producer and source run.
 
-Initial ordinary bounds use an independently built event-base tree on the same
-runner with matching compiler and fixture comparison identities. Native floors
-apply to every native leg. Ordinary bounds ratchet against the trusted base policy;
-adoption cannot initialize a bound from its own candidate measurements.
+Each lane measures the built commit only. `quality.json` bounds are judged
+against the base commit's stored policy, read from Git at the event base, so a
+loosened bound needs a dated reason (below). Native floors apply to every native
+leg. A metric the base policy lacks needs a bound equal to the measured value,
+the lowest lane for a floor and the highest for a ceiling, and fails if it has
+none. An unequal bound is refused as `quality: new metric`; a bound the value
+already violates is refused first as `quality: measured regression`.
+
+A new metric's bound is self-referential: it is compared only with the
+candidate's own measurement. A pull request also measures a subset of lanes
+(Linux only, as does a push to `main`). A new bound taken from those values can
+therefore fail after merge in a full run (release or dispatch) where another
+platform measures worse.
 
 Archive bytes are required observations, without a numeric acceptance cutoff.
 The historical compressed minimum did not establish a present platform capacity.
 The separate 2026-10-24 purpose review retired that cutoff rather than choosing
-another arbitrary number. Every native current/base measurement remains typed,
-measured and bound to its source SHA, run, compiler, configuration and fixture
-identities. The join reports each lane and retains authenticated peaks in both
-machine-readable outputs. Exactly three component ZIPs, expected members,
+another arbitrary number. Every native measurement remains typed and bound to
+its source SHA, run and configuration. The join reports each lane and keeps the
+peak in its output. Exactly three component ZIPs, expected members,
 notices, prohibited-asset rules and release integrity remain required.
 A future resource limit needs a named consumer objective and comparable evidence.
 
@@ -81,7 +89,7 @@ BankSet and expansion additionally require the exact
 owned source pin and digest recorded in the admission function; a plausible
 but forged pin or digest fails. Its source and config are committed before
 the signed fixture, and the existing rebuild recipe checks those bytes.
-Expansion pass/fault cases use its actual admitted row in recursive producer
+Expansion pass/fault cases use its actual admitted row in producer
 and join runs, including later bases that protect the addition as an old row.
 Each has exactly six tab-separated fields:
 the named path, `this-repo`, a nonempty pin without whitespace, `MIT`, a 64-digit
@@ -91,17 +99,16 @@ unrelated paths, malformed fields and added comments fail. A later base containi
 any named row protects it as an old row; that row cannot be edited or repeated.
 
 The producer obtains trusted manifest bytes directly from the independently resolved
-event-base Git commit, alongside the original base-policy and SHA authority. PRs use
-the event's base SHA, pushes use `before`, and dispatches use the event head's first
-parent. After proving the relation, both current and rebuilt-base observations use
-the original trusted manifest's SHA-256 as their shared comparison identity. The
-recursive invocation uses the current evidence script and independently reads that
-same event and Git object. There is no candidate-provided shared digest or ignored
-identity field. Local observation production without an event retains the raw
-manifest digest and provides no independent-base acceptance.
+event-base Git commit, alongside the base-policy and SHA authority. PRs use
+the event's base SHA, pushes use `before`, and dispatches and scheduled runs use
+the first parent of the checked-out commit. A base equal to the built commit is
+refused. After proving the relation, the observations record the trusted
+manifest's SHA-256; no candidate-provided digest is accepted. Local production
+without an event records the raw manifest digest and writes no base files, so
+the join refuses it.
 
-Compiler identity/version and platform/architecture remain unchanged components
-of the environment. Built-sample expectations normally require raw byte equality.
+Each observation records compiler and platform as provenance; they are compared
+with nothing. Built-sample expectations normally require raw byte equality.
 The only annotation transitions permit exactly one complete
 `# behaviour_revision 2` line to become `# behaviour_revision 3`, or exactly one
 revision 3 line to become revision 4, or revision 4 to become revision 5,
@@ -114,27 +121,25 @@ Missing or duplicate annotations, reverse or skipped transitions, another revisi
 changed rows, tool/source pins, hashes, comments or trailing bytes fail. An unchanged
 file retains ordinary raw equality; no general comment-stripping rule applies.
 
-Both current and recursive base production independently obtain the complete
-original `tests/built/expected.txt` with `git show` from the same authenticated
-event-base SHA. After proving raw equality or one of those exact annotation transitions,
-both use the raw trusted file's SHA-256 in the environment. No caller-supplied path
-or digest can replace it; sample pins and contents are not rewritten. Production
-without an event keeps the current raw sample digest and establishes no independent
-base acceptance. The join still requires exact complete environment equality;
-every individual lane must validate before reduction. This comparison identity does not admit fixture
+The producer obtains the complete original `tests/built/expected.txt` with
+`git show` from the same event-base SHA. After proving raw equality or one of
+those exact annotation transitions, it records the raw trusted file's SHA-256.
+No caller-supplied path or digest can replace it; sample pins and contents are
+not rewritten. Production without an event records the current raw sample
+digest. These recorded digests do not admit fixture
 bytes, validate licensing, prove a diagnostic's behavior or replace raw content
-hashes. Manifest admission, exact fixture digests, independent rebuilds and hash
+hashes. Manifest admission, exact fixture digests, the `diag.rebuild` check and hash
 coverage retain their separate authority.
 The battery, controller and PAL names are comparison permission only: admitting their
 actual bytes and proving diagnostic behavior remain separate requirements. PAL
 controls use a renamed owned manifest row until the actual PAL row is admitted,
 then automatically exercise that row. Genuine temporary event-base Git commits
-drive the recursive producer and unchanged join; old-row edits, deletions and
+drive the producer and join; old-row edits, deletions and
 reordering, repeated paths, unrelated names, malformed fields and forged trust
-inputs must fail. Raw Git manifest and sample digests remain the comparison identity.
-PAL join controls mutate copies of actual recursive producer outputs: omitted
-lanes/files, mixed SHAs, wrong runs or raw comparison identities, forged base
-SHA/policy and missing/unavailable archive observations fail independently.
+inputs must fail.
+PAL join controls mutate copies of actual producer outputs: omitted
+lanes/files, mixed SHAs, wrong runs, forged base SHA/policy and
+missing/unavailable archive observations fail independently.
 Failed ordinary/release inventories and a missing component ZIP produce no fresh
 observation. Controlled eight-lane copies test the consumer; they establish no
 hosted native execution or PAL numeric/hash acceptance.
@@ -151,18 +156,19 @@ The maintenance-line metric and its exclusive counter, inventory and adoption
 handling are retired. The trusted-base key-retention check permits only the literal
 legacy `gate_lines` key to be absent from candidate policy. Raw base-policy bytes
 remain unchanged and independently authenticated; every other base key must remain.
-A newly introduced metric still needs ordinary independently measured baseline
-evidence. This transition adds no generic ignored-key list or closed metric registry;
+A newly introduced metric follows the equal-to-measured rule above. This
+transition adds no generic ignored-key list or closed metric registry;
 the current judge does not reject every additional observation key or complete
 unknown metric. For changed check architecture and new resource bounds, follow
 ENGINEERING §11 in the preparation index.
 
 The required `quality` job downloads the exact six native, hygiene and ASan artifact
 set from its own run. Linux-only runs (pull requests and pushes) have the Linux native lanes; full runs have six.
-Every lane must supply current/base observations, the event-base
-SHA and unchanged base policy. Missing lanes, wrong identities or mismatched
-compiler/fixture environments fail. Each individual observation is checked before
-reducing to the worst measured value per bound and calling the existing typed judge.
+Every lane supplies its observations, the event-base SHA and the unchanged base
+policy. Missing or extra files and lanes, wrong identities, or a base SHA or
+policy that differs from the join's own Git read fail. Each observation is
+checked before reducing to the worst measured value per bound and calling the
+existing typed judge.
 Direct PR runs additionally require the actual test-card Ir artifact.
 Pushes and release-called CI report intentionally unexecuted Ir as unavailable.
 Planning-only CI skips quality alongside the other heavy work; `CI required` checks
@@ -197,8 +203,8 @@ unchanged. Optional HSC firmware and battery-save claims have loaded-module test
 two-launch RetroArch byte and pixel proof; neither implies save states, speech or firmware routines.
 
 A local package check establishes only that lane's artifacts. Acceptance requires
-a full run with all six native current/base observations, release-content checks and the authenticated
-join with exact event-base and head identities. The only retired metric keys that
+a full run with all six native observations, release-content checks and the
+authenticated join with exact event-base and head identities. The only retired metric keys that
 may disappear from trusted bound policy are the former maintenance-line and archive
 cutoffs; unrelated deletion or loosening still fails.
 
@@ -210,10 +216,12 @@ The Windows HSC loader probes disk-file type through Kernel32 and closes the
 probe before reading firmware; it does not request unused CRT time metadata.
 
 Controller acceptance keeps early attributed package measurements and final
-six-native checks. Record library, runner and libretro ZIP sizes and sums for the
-exact candidate and independently built base. Match full SHAs, compiler/platform,
-runner image, raw manifest/sample identities and run URL; inspect producer JSON
-and consume it through the authenticated join. A dispatch alone is not acceptance.
+six-native checks. Record library, runner and libretro ZIP sizes and sums for
+the exact candidate, with its full SHA, compiler/platform, runner image and run
+URL; inspect producer JSON and consume it through the authenticated join. When a
+comparison is needed, use the lane report in the `quality` job log of an earlier
+run on `main`; only a full run reports all six lanes. A dispatch alone is not
+acceptance.
 Investigate unexpected growth against the changed payload and consumer need;
 a historical compressed minimum alone is not a capacity requirement.
 Attribute compressed code, headers/notices and container overhead when useful.
@@ -221,6 +229,18 @@ Size optimizations retain the API, fixture corpus and native/performance checks.
 Intermediate device slices record local full-workflow package measurements; final
 phase acceptance owns the full exact-source native matrix. Run an earlier hosted
 probe when a concrete platform/integration uncertainty warrants it.
+
+## No longer checked
+
+CI no longer builds the base commit for quality observations. That drops:
+
+- a separate measurement of a new metric's starting value;
+- proof that the base commit still builds and tests (only the `perf` job builds
+  the base runner, on pull requests and dispatches; pushes and release calls
+  build no base);
+- a comparison of compiler or platform between base and candidate;
+- base archive sizes and a base ZIP comparison;
+- a base inventory and test pass on the same runner image.
 
 Performance keeps its comparator and `tests/perf/allow.txt`; compatibility keeps its
 ledger judge and `tests/compat/allow.txt`. Each store matches the domain identity and
