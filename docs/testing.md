@@ -360,56 +360,7 @@ session, the same steps run locally from the job's commands, with `-DRETROARCH` 
 command, exit status and run URL; owner action is needed only for the owner's hardware. These diagnostics
 establish the exercised persistence and optional-firmware behavior, not general retail-game compatibility.
 
-## Release archives
-
-`release.archive_contents` checks the three native zips under `build/ci/release/extract` and requires:
-
-- the names `muhtari-{library,runner,libretro}-<os>-<arch>.zip`, with no version and no other `muhtari-*.zip`;
-- exactly the expected members at the root, with no top-level folder;
-- `LICENSE` and `THIRD-PARTY-NOTICES.md` byte-identical to the source tree's, `.info` to the build's;
-- no file containing the absolute source or build directory.
-
-`muhtari-libretro-emscripten.zip` is another variant of the same three deliverables. `emscripten.bundle` checks its 14
-members, identities, notices and loader/Wasm hashes. Preparation requires 18 native and one portable ZIP before
-writing checksums: 19 ZIPs and 20 release assets including `SHA256SUMS`. Reproduce its pinned-SDK build,
-Node/native comparison and package controls with:
-
-```sh
-sh scripts/emscripten.sh build/ci
-```
-
-JUnit uses `tests/inventory/emscripten.txt`. Core evidence omits browser, mobile, performance and physical-input
-qualification; see the [bundle guide](emscripten-hosting.md).
-
-On macOS arm64, the README link and install line are checked against the local build:
-
-```sh
-cmake -DREADME=README.md -DBASE_URL=file://$PWD/build/ci/ -P tests/cmake/install_line.cmake
-```
-
-The checker requires the exact portable ZIP URL and guide link, then runs the native line under a scratch `HOME` and
-checks the core and `.info` paths. After publishing, CI uses the release URL as `BASE_URL`.
-
-## Release rehearsal
-
-`.github/workflows/release.yml` selects pull requests changing release/SDK workflows, publisher/bundle checks or
-host/provenance inputs. Each run gets a new immutable `rehearsal-<run id>-<attempt>` tag.
-
-| Job | Runs |
-|---|---|
-| `ci` | `ci.yml` on the pull request's head commit |
-| `equality` | full native/PowerPC normal and package inventories plus authenticated same-commit hash equality |
-| `rehearsal` | prepare exactly 19 ZIPs from the head commit with no firmware; upload and attest; verify with digest-pinned gh>=2.102.0 and repository/signer/ref constraints, including changed-byte rejection; publish a non-latest prerelease; verify 20 assets, downloaded hashes and attestations. Rehearsals use the PR merge ref; real releases require main. [Commands](maintaining.md#the-rehearsal). |
-| `install-line` | the README install line on `macos-15` against the rehearsal's download URL |
-| `cleanup` | always, once `rehearsal` has started: `publish.sh rehearsal-delete TAG ID` confirms release absence before tag deletion, then exact-ID/tag and complete-list absence; API errors fail |
-
-Recover with "Re-run all jobs" or a new push. Failed cleanup uses the retained draft ID and
-[guarded cleanup](maintaining.md#re-running-a-failed-release). Only `rehearsal-*` tags are deleted;
-`maintaining.md` covers real releases on `main`.
-
-`policy.publish.controls` tests real-script lifecycle and identity checks, including
-actual workflow output blocks. Hosted rehearsal supplies cryptographic, publication
-and install evidence; fake transport supplies argument and short-circuit controls.
+Release archive checks and the rehearsal jobs are in [maintaining](maintaining.md#release-archives).
 
 ## Supported systems
 
