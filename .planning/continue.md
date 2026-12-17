@@ -1,16 +1,18 @@
-# Current continuation — v26.0 roadmap ready
+# Current continuation — v26.0 archived
 
-v26.0 title blocker search has requirements and two phases (58 and 59).
-Pinned-list rows stay not evaluated under the existing ledger rule; verified
-results go in the compatibility docs. Resume with `/gsd-discuss-phase 58`.
-Existing live host and manual remote stops apply.
-[Roadmap](ROADMAP.md) · [Requirements](REQUIREMENTS.md)
+v26.0 delivered in PR #120 with passing main CI and Release evaluation. No
+case was selected and the core is unchanged. No milestone is selected. The
+[roadmap](PRODUCT-ROADMAP.md) records the recommendation and its alternative.
+[Audit](milestones/v26.0-MILESTONE-AUDIT.md)
+
+Resume with `/gsd-new-milestone`. Existing live host and manual remote
+stops apply.
 
 ## Historical continuation — v25.0 archived
 
 The diagnosis shipped in PR #118 with passing main CI and Release
 evaluation. No milestone is selected. The
-[roadmap](PRODUCT-ROADMAP.md#active--v260-title-blocker-search)
+[roadmap](PRODUCT-ROADMAP.md#completed--v260-title-blocker-search)
 records the recommendation and its alternative.
 [Audit](milestones/v25.0-MILESTONE-AUDIT.md)
 

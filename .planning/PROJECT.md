@@ -40,15 +40,13 @@ and [archived phase records](milestones/v12.0-phases/) retain the acceptance
 evidence. The earlier [v11.0 audit](milestones/v11.0-MILESTONE-AUDIT.md) and
 [phase records](milestones/v11.0-phases/) remain available.
 
-## Current Milestone: v26.0 Title blocker search
+## Completed Milestone: v26.0 Title blocker search
 
-**Goal:** Find one difference that stops or harms play in a named title and fix it where an independent source settles the right behavior, or record what was verified and what evidence is missing.
-
-**Target features:**
-- Tune-up from current CI, Release and Nightly receipts.
-- Short scripted play checks on a few locally held titles of distinct board types, on the runner and the released ProSystem reference.
-- Differences ranked by player impact and by whether an independent source can decide them.
-- A tested correction for one case that qualifies; otherwise a recorded no-change result. Verified results go in the compatibility docs; pinned-list rows stay not evaluated.
+Five titles across five board types ran on the runner and the released
+ProSystem reference. None was blocked and no difference blocks play, so the
+core is unchanged. The two differences with a hardware document support the
+runner. No Activision-board title was covered.
+[Comparison](../docs/title-comparison.md) · [Audit](milestones/v26.0-MILESTONE-AUDIT.md)
 
 ## Completed Milestone: v25.0 Choplifter NTSC timing and landing diagnosis
 
@@ -513,7 +511,7 @@ Next separate command: $gsd-ship 11; milestone audit/archive follows shipping.
 
 ### Active
 
-v26.0 title blocker search; see [REQUIREMENTS](REQUIREMENTS.md).
+No milestone is selected; v26.0 is [archived](milestones/v26.0-REQUIREMENTS.md).
 
 The nine unmet v3.0 requirements remain deferred with their original evidence and
 stops; see the [v3.0 audit](milestones/v3.0-MILESTONE-AUDIT.md).
@@ -601,6 +599,7 @@ stops; see the [v3.0 audit](milestones/v3.0-MILESTONE-AUDIT.md).
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
+| Change the core for a title difference only where an independent source settles the behavior | Agreement with a reference emulator is not hardware evidence | ✓ v26.0: no case qualified; [audit](milestones/v26.0-MILESTONE-AUDIT.md) |
 | Keep player, runner/homebrew and C-host journeys tied to current deliverables and evidence | Clear first-use guidance must not overstate compatibility or transfer sibling responsibilities | ✓ v12.0: all five requirements passed; shipped as v0.18.1; see [audit](milestones/v12.0-MILESTONE-AUDIT.md) |
 | Use one ROM-free C17 example across extracted CMake/pkg-config archives and staged consumers | A host quickstart should prove the installed package route and failure cleanup without test media or a dependency | ✓ v12.0 Phase 31: both routes and four injected failure cases passed; public API and package format unchanged |
 | Review active and completed CI/Release runs for measured efficiency while preserving coverage | Queue, critical path, job time and cancellations reveal bottlenecks; one timing sample cannot justify structural changes | ✓ v12.0: six runs reviewed; no safe topology, cache or deadline change; checklist documented in `docs/maintaining.md` |
@@ -673,4 +672,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-16 at v26.0 start*
+*Last updated: 2026-12-16 at v26.0 close*

@@ -1,5 +1,21 @@
 # Project Milestones: muhtari
 
+## v26.0 Title blocker search (Shipped: 2026-12-16)
+
+**Closeout type:** `verified_closeout`. Both phases and all six requirements
+passed. One open todo stays pending.
+
+**Phases completed:** 2 phases, 2 plans, 3 tasks
+
+**Key accomplishments:**
+- Five titles across five board types ran on muhtari-run and the released ProSystem reference. None was blocked, no difference blocks play, and no case qualifies for a core correction.
+- Selected case: none. The five-title comparison is published with its inputs, limits and missing evidence, and the core and ledger are unchanged.
+- Delivered through PR #120 with passing main CI and Release evaluation.
+
+[Comparison](../docs/title-comparison.md) · [Audit](milestones/v26.0-MILESTONE-AUDIT.md)
+
+---
+
 ## v25.0 Choplifter NTSC timing and landing diagnosis (Shipped: 2026-12-16)
 
 **Closeout type:** `verified_closeout`. Both phases and all four requirements

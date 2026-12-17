@@ -5,6 +5,10 @@ planted: 2026-12-16
 planted_during: v26.0 delivery CI review
 trigger_when: next milestone tune-up, or the next docs-only pull request that waits on the native matrix
 scope: small
+audit_acknowledged:
+  milestone: v26.0
+  at: 2026-12-16
+  status: dormant
 ---
 
 # Faster CI signal: docs-only lane and base-run reuse

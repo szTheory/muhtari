@@ -517,3 +517,12 @@ the release call. Neither identifies the faulty rule, so no core change
 followed. Codex reached its weekly limit after the delivery merge; the
 archive was completed in Claude Code from the merged tree and saved receipts.
 [Audit](milestones/v25.0-MILESTONE-AUDIT.md)
+
+## Milestone: v26.0 — Title blocker search
+
+A short comparison across five board types found no blocker, so the result is
+a published account of what was checked. The pull request waited 46 minutes
+on CI for a docs-only change, and main CI took 48 minutes. Batch docs edits
+into one push. Stage planning files by name: a wide `git add` picked up files
+another process had just written.
+[Audit](milestones/v26.0-MILESTONE-AUDIT.md)
