@@ -29,8 +29,8 @@ if(NOT job MATCHES "jq -e ([^']*)'([^']*)'")
 endif()
 set(program "${CMAKE_MATCH_2}")
 string(REGEX MATCHALL "--arg [a-z]+" args "${CMAKE_MATCH_1}")
-if(NOT args STREQUAL "--arg event;--arg heavy;--arg called")
-  message(FATAL_ERROR "ci_required: the step passes '${args}', not event, heavy and called")
+if(NOT args STREQUAL "--arg event;--arg heavy;--arg called;--arg full")
+  message(FATAL_ERROR "ci_required: the step passes '${args}', not event, heavy, called and full")
 endif()
 
 set(bad "")
@@ -43,38 +43,42 @@ foreach(name IN LISTS names)
   endif()
 endforeach()
 
-# name|event|heavy|called|job=result,...|want. Unlisted jobs succeeded.
+# name|event|heavy|called|full|job=result,...|want. Unlisted jobs succeeded.
 set(all changes hygiene title build asan nofp be32 hash-equality library retroarch perf quality)
 set(light build=skipped,asan=skipped,nofp=skipped,be32=skipped,hash-equality=skipped,library=skipped,retroarch=skipped,perf=skipped,quality=skipped)
 set(cases
-  "all succeeded|pull_request|true|false||pass"
-  "light pull request|pull_request|false|false|${light}|pass"
-  "build skipped when heavy=true|pull_request|true|false|build=skipped|fail"
-  "build skipped when changes failed|pull_request||false|changes=failure,${light}|fail"
-  "hygiene skipped when heavy=false|pull_request|false|false|hygiene=skipped|fail"
-  "title skipped on push|push|true|false|title=skipped|pass"
-  "title skipped on a pull request|pull_request|true|false|title=skipped|fail"
-  "perf skipped on push|push|true|false|perf=skipped|pass"
-  "perf skipped in a nested call|pull_request|true|true|perf=skipped|pass"
-  "perf skipped on a pull request|pull_request|true|false|perf=skipped|fail"
-  "be32 skipped when heavy=true|pull_request|true|false|be32=skipped|fail"
-  "be32 failed in a call|pull_request|true|true|be32=failure|fail"
-  "native hash comparison skipped|pull_request|true|false|hash-equality=skipped|fail"
-  "asan failed|pull_request|true|false|asan=failure|fail"
-  "quality failed|pull_request|true|false|quality=failure|fail"
-  "library failed|pull_request|true|false|library=failure|fail"
-  "library skipped when heavy=true|pull_request|true|false|library=skipped|fail"
-  "quality skipped in a call|pull_request|true|true|quality=skipped,perf=skipped|fail"
-  "quality omitted|pull_request|true|false|quality=omitted|fail"
-  "build cancelled|push|true|false|build=cancelled|fail")
+  "all succeeded|pull_request|true|false|true||pass"
+  "light pull request|pull_request|false|false|true|${light}|pass"
+  "build skipped when heavy=true|pull_request|true|false|true|build=skipped|fail"
+  "build skipped when changes failed|pull_request||false|true|changes=failure,${light}|fail"
+  "hygiene skipped when heavy=false|pull_request|false|false|true|hygiene=skipped|fail"
+  "title skipped on push|push|true|false|true|title=skipped|pass"
+  "title skipped on a pull request|pull_request|true|false|true|title=skipped|fail"
+  "perf skipped on push|push|true|false|true|perf=skipped|pass"
+  "perf skipped in a nested call|pull_request|true|true|true|perf=skipped|pass"
+  "perf skipped on a pull request|pull_request|true|false|true|perf=skipped|fail"
+  "be32 skipped when heavy=true|pull_request|true|false|true|be32=skipped|fail"
+  "be32 failed in a call|pull_request|true|true|true|be32=failure|fail"
+  "native hash comparison skipped|pull_request|true|false|true|hash-equality=skipped|fail"
+  "asan failed|pull_request|true|false|true|asan=failure|fail"
+  "quality failed|pull_request|true|false|true|quality=failure|fail"
+  "library failed|pull_request|true|false|true|library=failure|fail"
+  "library skipped when heavy=true|pull_request|true|false|true|library=skipped|fail"
+  "quality skipped in a call|pull_request|true|true|true|quality=skipped,perf=skipped|fail"
+  "quality omitted|pull_request|true|false|true|quality=omitted|fail"
+  "build cancelled|push|true|false|true|build=cancelled|fail"
+  "retroarch skipped on a Linux-only run|pull_request|true|false|false|retroarch=skipped|pass"
+  "retroarch skipped on a full run|workflow_dispatch|true|false|true|title=skipped,perf=skipped,retroarch=skipped|fail"
+  "Linux-only call|push|true|true|false|title=skipped,perf=skipped,retroarch=skipped|fail")
 foreach(case IN LISTS cases)
   string(REPLACE "|" ";" f "${case}")
   list(GET f 0 name)
   list(GET f 1 event)
   list(GET f 2 heavy)
   list(GET f 3 called)
-  list(GET f 4 results)
-  list(GET f 5 want)
+  list(GET f 4 full)
+  list(GET f 5 results)
+  list(GET f 6 want)
   set(json "")
   foreach(j IN LISTS all)
     set(result success)
@@ -88,7 +92,7 @@ foreach(case IN LISTS cases)
   endforeach()
   string(SUBSTRING "${json}" 1 -1 json)
   execute_process(COMMAND ${JQ} -n -e --arg event "${event}" --arg heavy "${heavy}"
-      --arg called "${called}" --argjson needs "{${json}}" "$needs | ${program}"
+      --arg called "${called}" --arg full "${full}" --argjson needs "{${json}}" "$needs | ${program}"
     RESULT_VARIABLE rc OUTPUT_QUIET ERROR_VARIABLE err)
   if(NOT (want STREQUAL "pass" AND rc STREQUAL "0") AND NOT (want STREQUAL "fail" AND rc STREQUAL "1"))
     list(APPEND bad "${name}: want ${want}, got exit ${rc} ${err}")

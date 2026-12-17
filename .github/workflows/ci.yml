@@ -53,11 +53,33 @@ jobs:
       pull-requests: read
     outputs:
       heavy: ${{ steps.classify.outputs.heavy }}
+      full: ${{ steps.platforms.outputs.full }}
+      build: ${{ steps.platforms.outputs.build }}
+      lanes: ${{ steps.platforms.outputs.lanes }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           ref: ${{ inputs.ref || '' }}
+      # Pull requests and pushes build on Linux only: macOS runners are shared
+      # across the account. A caller that names a commit (release.yml before it
+      # publishes, nightly.yml when main has changed) and a manual dispatch
+      # build every platform.
+      - id: platforms
+        env:
+          FULL: ${{ (inputs.ref || github.event_name == 'workflow_dispatch') && 'true' || 'false' }}
+        run: |
+          rows='[{"runner":"ubuntu-26.04","preset":"ci","os":"linux","arch":"x64","wasmtime":"x86_64-linux"},
+            {"runner":"ubuntu-26.04-arm","preset":"ci","os":"linux","arch":"arm64","wasmtime":"aarch64-linux"}]'
+          lanes='linux-arm64;linux-x64'
+          if [ "$FULL" = true ]; then
+            rows=$(jq -c -n --argjson linux "$rows" --argjson more '[{"runner":"macos-15","preset":"ci","os":"macos","arch":"arm64","wasmtime":"aarch64-macos"},
+              {"runner":"macos-15-intel","preset":"ci","os":"macos","arch":"x64","wasmtime":"x86_64-macos","timeout_scale":2},
+              {"runner":"windows-2025","preset":"ci-msvc","os":"windows","arch":"x64","wasmtime":"x86_64-windows"},
+              {"runner":"windows-11-arm","preset":"ci-msvc","os":"windows","arch":"arm64","wasmtime":"aarch64-windows"}]' '$linux + $more')
+            lanes="$lanes;macos-arm64;macos-x64;windows-arm64;windows-x64"
+          fi
+          { echo "full=$FULL"; echo "build=$(jq -c . <<< "$rows")"; echo "lanes=$lanes"; } >> "$GITHUB_OUTPUT"
       # The classifier is line-delimited, so the API filter rejects names with
       # line feeds before serialization. A failed listing adds a sentinel;
       # CHANGED catches a listing cut short at the API's 3000 files.
@@ -111,7 +133,7 @@ jobs:
       - name: Quality observations and independent base
         run: |
           quality_evidence() {
-            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            if [[ "$GITHUB_EVENT_NAME" == @(workflow_dispatch|schedule) ]]; then
               printf '{}\n' > "$RUNNER_TEMP/quality-event.json"
               GITHUB_EVENT_PATH="$RUNNER_TEMP/quality-event.json" GITHUB_SHA="$(git rev-parse HEAD)" cmake "$@"
             else
@@ -169,13 +191,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { runner: ubuntu-26.04, preset: ci, os: linux, arch: x64, wasmtime: x86_64-linux }
-          - { runner: ubuntu-26.04-arm, preset: ci, os: linux, arch: arm64, wasmtime: aarch64-linux }
-          - { runner: macos-15, preset: ci, os: macos, arch: arm64, wasmtime: aarch64-macos }
-          - { runner: macos-15-intel, preset: ci, os: macos, arch: x64, wasmtime: x86_64-macos, timeout_scale: 2 }
-          - { runner: windows-2025, preset: ci-msvc, os: windows, arch: x64, wasmtime: x86_64-windows }
-          - { runner: windows-11-arm, preset: ci-msvc, os: windows, arch: arm64, wasmtime: aarch64-windows }
+        include: ${{ fromJSON(needs.changes.outputs.build) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -271,7 +287,7 @@ jobs:
       - name: Quality observations and independent base
         run: |
           quality_evidence() {
-            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            if [[ "$GITHUB_EVENT_NAME" == @(workflow_dispatch|schedule) ]]; then
               printf '{}\n' > "$RUNNER_TEMP/quality-event.json"
               GITHUB_EVENT_PATH="$RUNNER_TEMP/quality-event.json" GITHUB_SHA="$(git rev-parse HEAD)" cmake "$@"
             else
@@ -345,7 +361,7 @@ jobs:
       - name: Quality observations and independent base
         run: |
           quality_evidence() {
-            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            if [[ "$GITHUB_EVENT_NAME" == @(workflow_dispatch|schedule) ]]; then
               printf '{}\n' > "$RUNNER_TEMP/quality-event.json"
               GITHUB_EVENT_PATH="$RUNNER_TEMP/quality-event.json" GITHUB_SHA="$(git rev-parse HEAD)" cmake "$@"
             else
@@ -425,7 +441,7 @@ jobs:
       - name: Hashes are byte-identical
         run: |
           rm -rf hashes/hashes-wasm32
-          cmake -DDIRECTORY=hashes "-DEXPECTED_SHA=$(git rev-parse HEAD)" -DMODE=compare -P tests/cmake/hashes.cmake
+          cmake "-DLANES=${{ needs.changes.outputs.lanes }}" -DDIRECTORY=hashes "-DEXPECTED_SHA=$(git rev-parse HEAD)" -DMODE=compare -P tests/cmake/hashes.cmake
 
   # Report-only: 9/10 distinct successful main executions as of 2026-10-22.
   wasm32:
@@ -503,7 +519,7 @@ jobs:
   # the runner's frame, whose dma hash is the ledger's. A CI step, not a CTest.
   retroarch:
     needs: [changes, build]
-    if: needs.changes.outputs.heavy == 'true'
+    if: needs.changes.outputs.heavy == 'true' && needs.changes.outputs.full == 'true'
     runs-on: macos-15
     timeout-minutes: 5  # network floor; max 31 s, n=9, run 39614799435; provisional
     steps:
@@ -860,7 +876,7 @@ jobs:
         env:
           PERF_REQUIRED: ${{ !inputs.ref && github.event_name == 'pull_request' }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+          if [[ "$GITHUB_EVENT_NAME" == @(workflow_dispatch|schedule) ]]; then
             base=$(git rev-parse HEAD^1)
           else
             base=$(jq -r '.pull_request.base.sha // .before // empty' "$GITHUB_EVENT_PATH")
@@ -873,6 +889,7 @@ jobs:
           fi
           cmake -DDIRECTORY=quality-inputs -DOUT=quality-output -DPOLICY=quality.json -DBASE_POLICY=trusted-quality.json \
             -DEXPECTED_SHA="$(git rev-parse HEAD)" -DBASE_SHA="$base" -DPERF_REQUIRED="$PERF_REQUIRED" \
+            "-DLANES=asan;hygiene;${{ needs.changes.outputs.lanes }}" \
             -DSOURCE="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             -P tests/cmake/quality_join.cmake > quality-report.txt 2>&1 || { cat quality-report.txt; exit 1; }
           cat quality-report.txt
@@ -880,7 +897,8 @@ jobs:
 
   # The one required check. GitHub reports a skipped job as success and skips
   # a job whose dependency failed, so this always runs and requires every
-  # result to be success, except: a heavy job skipped when changes said
+  # result to be success, except: retroarch skipped on a Linux-only run, which
+  # a call that names a commit may never be; a heavy job skipped when changes said
   # heavy=false; title and perf skipped outside pull requests; and perf
   # skipped in a nested call that passes ref (release.yml's).
   ci-required:
@@ -896,9 +914,11 @@ jobs:
           EVENT: ${{ github.event_name }}
           HEAVY: ${{ needs.changes.outputs.heavy }}
           CALLED: ${{ inputs.ref && 'true' || 'false' }}
+          FULL: ${{ needs.changes.outputs.full }}
         run: |
-          echo "$NEEDS" | jq -e --arg event "$EVENT" --arg heavy "$HEAVY" --arg called "$CALLED" 'keys == ["asan","be32","build","changes","hash-equality","hygiene","library","nofp","perf","quality","retroarch","title"] and (to_entries | all(
+          echo "$NEEDS" | jq -e --arg event "$EVENT" --arg heavy "$HEAVY" --arg called "$CALLED" --arg full "$FULL" 'keys == ["asan","be32","build","changes","hash-equality","hygiene","library","nofp","perf","quality","retroarch","title"] and (to_entries | all(
             .value.result == "success"
             or (.key == "title" and .value.result == "skipped" and $event != "pull_request")
             or (.key == "perf" and .value.result == "skipped" and ($event != "pull_request" or $called == "true"))
-            or ($heavy == "false" and .value.result == "skipped" and (.key | IN("changes", "hygiene", "title") | not))))'
+            or (.key == "retroarch" and .value.result == "skipped" and $full == "false")
+            or ($heavy == "false" and .value.result == "skipped" and (.key | IN("changes", "hygiene", "title") | not)))) and ($called == "false" or $full == "true")'

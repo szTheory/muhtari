@@ -57,3 +57,27 @@ nightly_property_reported_valid("${tolerant}" fault_detected)
 if(fault_detected)
   message(FATAL_ERROR "nightly: control failed to reject a tolerated property failure")
 endif()
+
+# Fault prevented: pull requests build on Linux only, so a broken macOS or
+# Windows build reported as a good night would surface first at release.
+function(nightly_platforms_reported_valid content result)
+  string(REGEX MATCH "\n  platforms:\n((    [^\n]*\n|\n)*)" platforms_job "${content}")
+  string(REGEX MATCH "\n  report:\n((    [^\n]*\n|\n)*)" report_job "${content}")
+  set(valid TRUE)
+  if(NOT platforms_job MATCHES "uses: ./.github/workflows/ci.yml\n    with:\n      ref: " OR
+      NOT report_job MATCHES "\n    needs: \\[[^]\n]*changed, platforms,[^]\n]*\\]\n")
+    set(valid FALSE)
+  endif()
+  set(${result} "${valid}" PARENT_SCOPE)
+endfunction()
+
+nightly_platforms_reported_valid("${workflow}" platforms)
+if(NOT platforms)
+  message(FATAL_ERROR "nightly: build every platform at a named commit and report the result")
+endif()
+
+string(REPLACE "changed, platforms, " "" unreported "${workflow}")
+nightly_platforms_reported_valid("${unreported}" fault_detected)
+if(fault_detected)
+  message(FATAL_ERROR "nightly: control failed to reject a report that omits the platform builds")
+endif()
