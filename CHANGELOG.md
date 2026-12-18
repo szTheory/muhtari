@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.1](https://github.com/szTheory/muhtari/compare/v0.19.0...v0.19.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **core:** give the state pin control an absolute fixture path ([#137](https://github.com/szTheory/muhtari/issues/137)) ([d400429](https://github.com/szTheory/muhtari/commit/d400429538e00ab5d1b4227725ec9eec27d7c541))
+
 ## [0.19.0](https://github.com/szTheory/muhtari/compare/v0.18.2...v0.19.0) (2026-12-18)
 
 
