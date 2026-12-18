@@ -1,0 +1,24 @@
+# Serialized state layout pins, one row per accepted machine topology:
+#   <name> <format> <revision> <bytes> <sha256 of the envelope>
+# Fault prevented: a save-state layout change (format id, behaviour revision,
+# byte size or any envelope byte) that still passes the round-trip and refusal
+# cases. Regenerate with:
+#   ./build/ci/tests/muhtari-test-state pins --measure
+linear-ntsc-legacy 1 6 10972 2929d0192ec63e2dcdcc229913f3a4e736f1f63c3921cba5db83cec8ab57da17
+supergame-pal-lightgun 1 6 43740 50412420a9fa0008031e7930e15592b72230c21f7f52d22c6a5bde4927dd7b0c
+activision-pokey 1 6 10972 6072b54eaf8db1a394e3a836ecb30bf46ff20c7d61d3b17b0694235aa8fc9b88
+absolute-keypad 1 6 10972 5784f7b306e6792d1e4b8e6fd63e5d9c97a8750f21ddf40a6255dc28724f3ef5
+fractalus-motion 1 6 13020 c9330459d5873e6a4b5b3e1f89c4b3241673922856de9f786454346d779adb3d
+bankset-plain 1 6 43740 77b037299d041fa521d35e0bcfc3db488d0b76016ca0dd7698fd813af11b15dd
+bankset-xboard 1 6 174812 799875c0497c63509601ee21c16c33331fd312978420e178b5c38059405adb09
+bankset-xm-savekey-port2 1 6 209628 c5b8547b19c36fc85bf0ed429dfceb0ff8dd0c37e5a8dded6310b2d17fcfdc8a
+bankset-hsc-stub-savekey-port1 1 6 78556 596ff78d23d543a071a2afee90e5b27df5c5da89458c5caefbefefbf9abbdd0d
+linear-bios 1 6 10972 aafbbe444b18a8fac675fc3b02bef0ef7a03ac791e1188f304b26c2cd14733bc
+linear-pal-bios-pokey 1 6 10972 10078ad85cf2ca13f3325781e7da8e09c6007d541f1bf8eb14805242733e98fa
+bankset-hsc-firmware 1 6 78556 62a18115b32b71b620d67cdd66090a3a9b8f3300594f372a28ed23ddc8c342e5
+linear-proline 1 6 10972 2929d0192ec63e2dcdcc229913f3a4e736f1f63c3921cba5db83cec8ab57da17
+linear-driving 1 6 10972 2929d0192ec63e2dcdcc229913f3a4e736f1f63c3921cba5db83cec8ab57da17
+linear-trakball 1 6 10972 2929d0192ec63e2dcdcc229913f3a4e736f1f63c3921cba5db83cec8ab57da17
+ym-ntsc 2 7 179330 06c35204c5f297a852783e20f70de51b6e8a8323e7439e49b43b6f909d0e494e
+souper-ntsc 3 8 43745 42481737714a6063a2adc9a2c04b222955dc61fb048015e11a2e4766779565d4
+largest-generated 1 6 209628 b6b4a9956da8520d06c40c45397f38eb142835fb72b81d1ca6a0f68bca4d75c0
