@@ -51,7 +51,8 @@ add_executable(muhtari-test-state ${CMAKE_CURRENT_LIST_DIR}/test_state.c
 target_include_directories(muhtari-test-state PRIVATE ${CMAKE_SOURCE_DIR}/src
   ${CMAKE_SOURCE_DIR}/runner)
 target_compile_definitions(muhtari-test-state PRIVATE
-  MUHTARI_STATE_PINS="${CMAKE_CURRENT_LIST_DIR}/state-pins.txt")
+  MUHTARI_STATE_PINS="${CMAKE_CURRENT_LIST_DIR}/state-pins.txt"
+  MUHTARI_STATE_PINS_CONTROL="${CMAKE_CURRENT_BINARY_DIR}/state-pins-control.txt")
 target_link_libraries(muhtari-test-state PRIVATE muhtari::muhtari)
 set_target_properties(muhtari-test-state PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/tests)
