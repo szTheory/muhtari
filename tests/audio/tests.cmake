@@ -25,19 +25,19 @@ if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
       message(FATAL_ERROR "audio runner ${name} disagrees: ${rc} ${got} ${want} ${err}")
     endif()
   endforeach()
-  # Negative controls: the ten-token and decimal-bound guard must fail closed,
-  # naming the sample, before any emulation. Both exit nonzero.
+  # Negative controls: the ten-token and decimal-bound guard must fail closed
+  # after the ROM loads, naming the sample in its message. Both exit nonzero.
   set(control_rom "${BUILT}/soundtest/soundtest.bas.a78")
   execute_process(COMMAND ${EMULATOR} "${DRIVER}" --check "${control_rom}" soundtest
       "soundtest 600 48000 48000/1 1 exact-q23-16x64-dc20 aaaa bbbb 29204"
     RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE audit)
-  if(rc STREQUAL "0" OR NOT audit MATCHES "malformed audio pin row")
+  if(rc STREQUAL "0" OR NOT audit MATCHES "soundtest: malformed audio pin row")
     message(FATAL_ERROR "audio nine-token control did not fail closed: ${rc} ${audit}")
   endif()
   execute_process(COMMAND ${EMULATOR} "${DRIVER}" --check "${control_rom}" soundtest
       "soundtest 600 48000 48000/1 1 exact-q23-16x64-dc20 aaaa bbbb 29204 nan"
     RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE audit)
-  if(rc STREQUAL "0" OR NOT audit MATCHES "malformed audio pin row")
+  if(rc STREQUAL "0" OR NOT audit MATCHES "soundtest: malformed audio pin row")
     message(FATAL_ERROR "audio non-numeric-bound control did not fail closed: ${rc} ${audit}")
   endif()
   return()
