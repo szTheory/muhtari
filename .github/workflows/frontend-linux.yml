@@ -40,12 +40,12 @@ defaults:
 jobs:
   frontend-linux:
     runs-on: ubuntu-26.04
-    timeout-minutes: 10  # provisional until three hosted samples exist
+    timeout-minutes: 5  # network floor; max 120 s, n=3, run 50361258623
     env:
       # Twice the slowest measured 120-frame launch, floor 10 s: the
       # qualification launches at 0 s and 1 s included the two launches
       # that preceded the successful run.
-      FRONTEND_DEADLINE_SECONDS: 10  # 2 x 1s launch, n=3, run 50352885546
+      FRONTEND_DEADLINE_SECONDS: 10  # 2 x 1s (slowest recorded), n=3 launches, run 50352885546
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -59,6 +59,15 @@ jobs:
           case "$TAG" in
             "" | *[!A-Za-z0-9._-]*)
               echo "frontend-linux: invalid release tag '$TAG'" >&2
+              exit 1
+              ;;
+          esac
+          # The assets and their SHA256SUMS share one origin, so an overridden
+          # base must at least be TLS; the digest gate is only as strong as it.
+          case "$BASE_URL" in
+            "" | https://*) ;;
+            *)
+              echo "frontend-linux: base_url must be empty or https://, got '$BASE_URL'" >&2
               exit 1
               ;;
           esac
@@ -135,6 +144,11 @@ jobs:
           for asset in muhtari-libretro-linux-x64.zip muhtari-runner-linux-x64.zip SHA256SUMS; do
             curl -fsSL --retry 3 -o "$RUNNER_TEMP/release/$asset" "$base/$asset"
           done
+          matched=$(grep -cE 'muhtari-(libretro|runner)-linux-x64.zip$' SHA256SUMS || true)
+          if [ "$matched" -ne 2 ]; then
+            echo "frontend-linux: SHA256SUMS lists $matched of the two expected Linux zips" >&2
+            exit 1
+          fi
           (cd "$RUNNER_TEMP/release" \
             && grep -E 'muhtari-(libretro|runner)-linux-x64.zip$' SHA256SUMS | sha256sum -c -)
           mkdir -p "$RUNNER_TEMP/release/runner" "$RUNNER_TEMP/release/libretro"
@@ -198,8 +212,9 @@ jobs:
           cmake -DWASMTIME="$PWD/build/pins/wasmtime/wasmtime" -DPKG="$PWD/build/pins/7800basic" \
             -DNAME=eightysix -DOUT="$RUNNER_TEMP/built" -DEXPECTED=tests/built/expected.txt \
             -P tests/built/build.cmake
-          # The same 600-frame movie tests/audio/tests.cmake replays: both
-          # ProLine buttons held for 60 frames, then released.
+          # The same 600-frame movie tests/audio/tests.cmake replays (that file
+          # is the source of truth): both ProLine buttons held for 60 frames,
+          # then released. The committed expectation catches a drift here.
           {
             echo "muhtari-movie 1"
             echo "port1 proline"

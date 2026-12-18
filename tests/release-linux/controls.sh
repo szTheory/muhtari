@@ -58,7 +58,7 @@ run_case() {
     sed 's/^/  /' "$log" >&2
     return 1
   fi
-  line=$(grep -E "$pattern" "$log" | head -n 1) || {
+  line=$(grep -m1 -E "$pattern" "$log") || {
     echo "$name: exit $rc but no line matching '$pattern'" >&2
     sed 's/^/  /' "$log" >&2
     return 1
