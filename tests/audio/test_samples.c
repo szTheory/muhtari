@@ -72,11 +72,78 @@ static int valid_pin(const char *got, const char *pin)
 {
     return strcmp(got, pin) == 0;
 }
+/* Integer square root without floating point, for the RMS bound. */
+static uint64_t pin_isqrt(uint64_t v)
+{
+    uint64_t r = 0, bit = (uint64_t)1u << 62;
+    while (bit > v)
+        bit >>= 2;
+    while (bit != 0u) {
+        if (v >= r + bit) {
+            v -= r + bit;
+            r = (r >> 1) + bit;
+        } else {
+            r >>= 1;
+        }
+        bit >>= 2;
+    }
+    return r;
+}
+static void audio_peak_rms(const int16_t *samples, size_t count, uint64_t *peak, uint64_t *rms)
+{
+    uint64_t p = 0, sum_squares = 0;
+    for (size_t i = 0; i < count; i++) {
+        int32_t v = samples[i];
+        uint64_t abs = (uint64_t)(v < 0 ? -v : v);
+        if (abs > p)
+            p = abs;
+        sum_squares += (uint64_t)(int64_t)v * (uint64_t)(int64_t)v;
+    }
+    *peak = p;
+    *rms = count != 0u ? pin_isqrt(sum_squares / count) : 0;
+}
+/* Returns 1 when the buffer is unclipped and non-silent; on failure writes a
+   name-bearing reason into why so a broken sample fails by its own name. */
+static int audio_bounds(const char *name, uint64_t peak, uint64_t rms, uint64_t peak_max, uint64_t rms_min,
+                        char *why, size_t cap)
+{
+    if (peak > peak_max) {
+        snprintf(why, cap, "%s: clipped (peak %llu > %llu)", name, (unsigned long long)peak,
+                 (unsigned long long)peak_max);
+        return 0;
+    }
+    if (rms < rms_min) {
+        snprintf(why, cap, "%s: silent (rms %llu < %llu)", name, (unsigned long long)rms,
+                 (unsigned long long)rms_min);
+        return 0;
+    }
+    return 1;
+}
+static int parse_u64(const char *s, uint64_t *out)
+{
+    uint64_t v = 0;
+    if (*s == '\0')
+        return 0;
+    for (; *s != '\0'; s++) {
+        if (*s < '0' || *s > '9')
+            return 0;
+        v = v * 10u + (uint64_t)(*s - '0');
+        if (v > 1000000000000ull)
+            return 0;
+    }
+    *out = v;
+    return 1;
+}
 int main(int argc, char **argv)
 {
     if (argc != 5 || (strcmp(argv[1], "--check") != 0 && strcmp(argv[1], "--measure") != 0))
         return 2;
     int measure = strcmp(argv[1], "--measure") == 0;
+    /* Check mode parses the pin row; measure mode ignores its placeholder. */
+    if (!measure && strlen(argv[4]) >= 512u) {
+        fprintf(stderr, "%s: audio pin row too long\n", argv[3]);
+        return 1;
+    }
     FILE *f = fopen(argv[2], "rb");
     if (f == NULL)
         return 1;
@@ -109,7 +176,7 @@ int main(int argc, char **argv)
     free(rom);
     muhtari__sha256 pcm;
     muhtari__sha256_init(&pcm);
-    uint64_t samples = 0, nonzero = 0, peak = 0;
+    uint64_t samples = 0, nonzero = 0, peak = 0, sum_squares = 0;
     int16_t first[54];
     for (unsigned frame = 0; frame < 600u; frame++) {
         int16_t audio[3][801];
@@ -153,6 +220,7 @@ int main(int argc, char **argv)
             uint64_t abs = (uint64_t)(v < 0 ? -v : v);
             if (abs > peak)
                 peak = abs;
+            sum_squares += (uint64_t)(int64_t)v * (uint64_t)(int64_t)v;
             nonzero += v != 0;
             uint16_t bits = (uint16_t)audio[0][j];
             uint8_t b[2] = {(uint8_t)bits, (uint8_t)(bits >> 8)};
@@ -168,6 +236,7 @@ int main(int argc, char **argv)
     muhtari_versions v = {0};
     v.size = sizeof v;
     CHECK_EQ_U64(muhtari_get_versions(&v), 0);
+    uint64_t rms = samples != 0u ? pin_isqrt(sum_squares / samples) : 0;
     char row[400];
     snprintf(row, sizeof row, "%s 600 %llu 48000/1 %u exact-q23-16x64-dc20 %s %s", argv[3],
              (unsigned long long)samples, v.behaviour_revision, rh, ph);
@@ -177,10 +246,45 @@ int main(int argc, char **argv)
     memcpy(bad, row, strlen(row) + 1u);
     bad[strlen(bad) - 1u] = bad[strlen(bad) - 1u] == '0' ? '1' : '0';
     CHECK(!valid_pin(row, bad));
-    if (!measure)
-        CHECK(valid_pin(row, argv[4]));
+    char why[200];
+    why[0] = '\0';
+    if (!measure) {
+        char pinrow[512];
+        memcpy(pinrow, argv[4], strlen(argv[4]) + 1u);
+        char *tok[10];
+        size_t ntok = 0;
+        for (char *p = strtok(pinrow, " \t"); p != NULL; p = strtok(NULL, " \t")) {
+            if (ntok < 10u)
+                tok[ntok] = p;
+            ntok++;
+        }
+        uint64_t peak_max = 0, rms_min = 0;
+        if (ntok != 10u || !parse_u64(tok[8], &peak_max) || !parse_u64(tok[9], &rms_min)) {
+            fprintf(stderr, "%s: malformed audio pin row: expected ten fields with decimal bounds\n", argv[3]);
+            return 1;
+        }
+        char expected[400];
+        snprintf(expected, sizeof expected, "%s %s %s %s %s %s %s %s", tok[0], tok[1], tok[2], tok[3], tok[4],
+                 tok[5], tok[6], tok[7]);
+        CHECK(valid_pin(row, expected));
+        int bounded = audio_bounds(argv[3], peak, rms, peak_max, rms_min, why, sizeof why);
+        if (!bounded)
+            fprintf(stderr, "%s\n", why);
+        CHECK(bounded);
+    }
+    /* Silent and clipped buffers must each fail the same bounds by sample name. */
+    int16_t silent[64] = {0}, clipped[64];
+    for (size_t i = 0; i < 64u; i++)
+        clipped[i] = (int16_t)32767;
+    uint64_t control_peak = 0, control_rms = 0;
+    audio_peak_rms(silent, 64u, &control_peak, &control_rms);
+    CHECK(!audio_bounds(argv[3], control_peak, control_rms, 29204u, 1u, why, sizeof why));
+    CHECK(strstr(why, argv[3]) != NULL && strstr(why, "silent") != NULL);
+    audio_peak_rms(clipped, 64u, &control_peak, &control_rms);
+    CHECK(!audio_bounds(argv[3], control_peak, control_rms, 29204u, 1u, why, sizeof why));
+    CHECK(strstr(why, argv[3]) != NULL && strstr(why, "clipped") != NULL);
     if (measure)
-        printf("%s\n", row);
+        printf("%s 29204 %llu\n", row, (unsigned long long)rms);
     else
         printf("audio_transitions_sha256 %s\naudio_pcm_sha256 %s\naudio_frames 600\naudio_samples "
                "%llu\naudio_rate 48000/1\naudio_behaviour_revision %u\naudio_synthesis "
