@@ -1,0 +1,15 @@
+# Stored instructions-per-frame base for the generated real-cartridge workload.
+# Columns: <workload name> <sha256 of the workload> <instructions per frame>.
+# Fault prevented: a real-cartridge frame cost that silently drifts from its
+# reviewed base. This report is report-only: a head more than +1.00 % (100
+# basis points, exactly +1.00 % passing) above the row prints verdict=REGRESSION
+# and exits 0, so it never fails CI. Only a missing or unparsable workload,
+# row or measurement exits nonzero. The row pins the workload digest, so a
+# changed generator fails closed until the row is reviewed. Update the value
+# only from a reviewed measurement of the same digest, never to make a run
+# green.
+# Measured 2026-12-18 in a disposable ubuntu:26.04 amd64 container:
+#   gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, valgrind-3.26.0, CMake 4.5.0,
+#   Release, -DMUHTARI_TESTS=ON, valgrind --tool=cachegrind --cache-sim=no,
+#   (Ir at 360 frames - Ir at 60 frames) / 300, two identical samples.
+trace-cost.a78 98ef67837e87ad14e502fc08c64c551733fa8fdae55d52d9efb84186224b1158 7980103
