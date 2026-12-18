@@ -12,7 +12,9 @@
 # token with no claim entry, on a claim whose backing test is not in the
 # inventory, and on a claim whose sample-backed test (basic.<sample>,
 # title.<sample>.fast or title.<sample>.bios) runs a sample whose ledger row
-# lacks the claim's token.
+# lacks the claim's token. A claim with neither an expected-row class nor a
+# ledger-carried class but with a named diag. backing test is model
+# conformance, so a narrow diagnostic names its claim without widening it.
 cmake_minimum_required(VERSION 3.25)
 foreach(required LEDGER OUT EXPECTED INVENTORY)
   if("${${required}}" STREQUAL "")
@@ -44,7 +46,7 @@ set(claims
   "peripheral:hsc:^battery$:core.hsc.decode diag.battery"
   "peripheral:lightgun:^light0$:input.lightgun diag.controllers"
   "peripheral:pokey450:-:basic.pokey basic.rmtromdemo diag.pal"
-  "peripheral:pokey4000:-:-"
+  "peripheral:pokey4000:-:diag.expansion"
   "peripheral:savekey:^battery$:input.savekey.protocol libretro.host.battery"
   "peripheral:xboard:^expansion-x:diag.expansion"
   "peripheral:xm:^expansion-m:diag.expansion"
@@ -309,6 +311,18 @@ foreach(claim IN LISTS sorted)
       set(class "public title screen")
     endif()
   endif()
+  # Narrow fallback: with no expected-row or ledger-carried class, a named
+  # diag. backing test sees the claim exercised against documented behaviour.
+  # A claim that already derived a class keeps it.
+  if(class STREQUAL "none" AND NOT tests STREQUAL "-")
+    set(claim_tests "${tests}")
+    string(REPLACE " " ";" claim_tests "${claim_tests}")
+    foreach(test IN LISTS claim_tests)
+      if(test MATCHES "^diag[.]")
+        set(class "model conformance")
+      endif()
+    endforeach()
+  endif()
   string(REPLACE " " ", " tests "${tests}")
   if(tests STREQUAL "-")
     set(tests none)
@@ -381,7 +395,9 @@ ${owned_kinds}
 
 Each claim names its evidence class and the tests that exercise it. owned-oracle: expected values taken
 from documents, hardware or RTL. model-only: mostly fitted values, so the model follows its documented
-sequences without hardware calibration. public title screen: a ledger pass row whose frame hash matches
+sequences without hardware calibration. model conformance: a named diagnostic exercising the claim against
+documented behaviour without a fitted or per-ROM expected-value row. public title screen: a ledger pass row
+whose frame hash matches
 the screen a public sample shows by that frame, which is not gameplay. public boot only: a ledger pass row
 that shows only that the sample boots. none: no evidence. No real HSC ROM is exercised and PAL is not retail-verified. A class
 describes the evidence, not a promise about any title.

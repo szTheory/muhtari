@@ -63,7 +63,9 @@ Owned rows (a diagnostic is model conformance, never a title screen):
 
 Each claim names its evidence class and the tests that exercise it. owned-oracle: expected values taken
 from documents, hardware or RTL. model-only: mostly fitted values, so the model follows its documented
-sequences without hardware calibration. public title screen: a ledger pass row whose frame hash matches
+sequences without hardware calibration. model conformance: a named diagnostic exercising the claim against
+documented behaviour without a fitted or per-ROM expected-value row. public title screen: a ledger pass row
+whose frame hash matches
 the screen a public sample shows by that frame, which is not gameplay. public boot only: a ledger pass row
 that shows only that the sample boots. none: no evidence. No real HSC ROM is exercised and PAL is not retail-verified. A class
 describes the evidence, not a promise about any title.
@@ -88,7 +90,7 @@ describes the evidence, not a promise about any title.
 | controller | trak-ball and ST/Amiga motion | model-only | diag.controllers |
 | peripheral | hsc | owned-oracle | core.hsc.decode, diag.battery |
 | peripheral | lightgun | model-only | input.lightgun, diag.controllers |
-| peripheral | pokey4000 | none | none |
+| peripheral | pokey4000 | model conformance | diag.expansion |
 | peripheral | pokey450 | public title screen | basic.pokey, basic.rmtromdemo, diag.pal |
 | peripheral | savekey | owned-oracle | input.savekey.protocol, libretro.host.battery |
 | peripheral | xboard | owned-oracle | diag.expansion |
