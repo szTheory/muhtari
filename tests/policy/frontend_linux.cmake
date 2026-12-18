@@ -208,6 +208,26 @@ if(runner_members STREQUAL "")
   message(FATAL_ERROR "frontend_linux policy: the runner member set does not match archive_contents.cmake")
 endif()
 
+# 9. The fault step follows the failure-class controls and precedes failure
+# evidence, and the reusable workflow is never advisory: a moved, removed or
+# continue-on-error fault step would make the check look green while proving
+# nothing.
+string(FIND "${frontend}" "name: Missing-core and refused-content failure classes" classes_at)
+string(FIND "${frontend}" "name: The check's fault controls" faults_at)
+string(FIND "${frontend}" "name: Failure evidence" evidence_at)
+if(classes_at EQUAL -1 OR faults_at EQUAL -1 OR evidence_at EQUAL -1)
+  message(FATAL_ERROR "frontend_linux policy: the failure-class, fault or evidence step is missing")
+endif()
+if(NOT classes_at LESS faults_at)
+  message(FATAL_ERROR "frontend_linux policy: the fault step must follow the failure-class controls")
+endif()
+if(NOT faults_at LESS evidence_at)
+  message(FATAL_ERROR "frontend_linux policy: the fault step must precede failure evidence")
+endif()
+if(frontend MATCHES "continue-on-error")
+  message(FATAL_ERROR "frontend_linux policy: the reusable workflow must not use continue-on-error")
+endif()
+
 # A fault fixture run stops here: it asserts the same tree and must be rejected.
 if(DEFINED CHECK_ONLY)
   message(STATUS "frontend_linux policy: ${ROOT} accepted")
@@ -263,12 +283,27 @@ string(REPLACE "asset digest:" "digest-moved" text "${text}")
 string(APPEND text "\n      - name: Fault fixture\n        run: echo 'asset digest:'\n")
 file(WRITE "${fault_dir}/.github/workflows/frontend-linux.yml" "${text}")
 
+# A workflow whose fault step is moved after failure evidence.
+frontend_linux_variant(fault-fault-step-moved fault_dir)
+file(READ "${fault_dir}/.github/workflows/frontend-linux.yml" text)
+string(REPLACE "      - name: The check's fault controls" "      - name: Fault controls (moved)" text "${text}")
+string(APPEND text "\n      - name: The check's fault controls\n        run: echo moved\n")
+file(WRITE "${fault_dir}/.github/workflows/frontend-linux.yml" "${text}")
+
+# A workflow whose fault step is advisory.
+frontend_linux_variant(fault-continue-on-error fault_dir)
+file(READ "${fault_dir}/.github/workflows/frontend-linux.yml" text)
+string(REPLACE "      - name: The check's fault controls\n" "      - name: The check's fault controls\n        continue-on-error: true\n" text "${text}")
+file(WRITE "${fault_dir}/.github/workflows/frontend-linux.yml" "${text}")
+
 foreach(case IN ITEMS
     "fault-ci-call|ci.yml must not call the reusable frontend workflow"
     "fault-cleanup|cleanup must need frontend-linux-latest"
     "fault-tag-required|tag input must be optional under both triggers"
     "fault-gate-after-extract|attestation gate must precede extraction"
-    "fault-digest-after-extract|asset digest gate must precede extraction")
+    "fault-digest-after-extract|asset digest gate must precede extraction"
+    "fault-fault-step-moved|the fault step must precede failure evidence"
+    "fault-continue-on-error|must not use continue-on-error")
   string(REPLACE "|" ";" fields "${case}")
   list(GET fields 0 name)
   list(GET fields 1 expected)
