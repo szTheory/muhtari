@@ -92,7 +92,21 @@ jobs:
           cd "$RUNNER_TEMP/pins/retroarch"
           7z x -y RetroArch.7z 'RetroArch-Linux-x86_64/RetroArch-Linux-x86_64.AppImage'
           chmod +x RetroArch-Linux-x86_64/RetroArch-Linux-x86_64.AppImage
-          ./RetroArch-Linux-x86_64/RetroArch-Linux-x86_64.AppImage --appimage-extract
+          # FUSE-free: the AppImage's own extractor is the primary route. Its
+          # runtime is a static-PIE that some emulated hosts cannot exec; 7z
+          # reads the same squashfs, so a refusal falls back without FUSE.
+          if (cd RetroArch-Linux-x86_64 && ./RetroArch-Linux-x86_64.AppImage --appimage-extract > /dev/null 2>&1) \
+            && [ -x RetroArch-Linux-x86_64/squashfs-root/usr/bin/retroarch ]; then
+            echo "appimage extraction: --appimage-extract" >> "$GITHUB_STEP_SUMMARY"
+          else
+            (cd RetroArch-Linux-x86_64 && 7z x -y RetroArch-Linux-x86_64.AppImage > /dev/null)
+            echo "appimage extraction: 7z squashfs fallback (--appimage-extract refused)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -x RetroArch-Linux-x86_64/squashfs-root/usr/bin/retroarch ]; then
+            ln -sfn RetroArch-Linux-x86_64/squashfs-root squashfs-root
+          else
+            ln -sfn RetroArch-Linux-x86_64 squashfs-root
+          fi
           test -x squashfs-root/usr/bin/retroarch
       - name: Assert the pinned frontend version and its flags
         run: |
@@ -193,6 +207,7 @@ jobs:
           values="$RUNNER_TEMP/audio-values.txt"
           grep -v '^lag_frames ' "$RUNNER_TEMP/audio.txt" > "$values"
           row=$(grep '^eightysix ' tests/audio/expected.txt)
+          # shellcheck disable=SC2086 # split the pinned row into its ten fields
           set -- $row
           shift
           check() {
