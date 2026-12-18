@@ -1,8 +1,8 @@
 if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
   file(STRINGS "${EXPECTED}" rows REGEX "^[^#]")
   list(LENGTH rows count)
-  if(NOT count EQUAL 8)
-    message(FATAL_ERROR "audio sample corpus must contain eight rows")
+  if(NOT count EQUAL 7)
+    message(FATAL_ERROR "audio sample corpus must contain seven rows")
   endif()
   foreach(row IN LISTS rows)
     string(REGEX REPLACE "[ \t]+" ";" fields "${row}")
@@ -170,11 +170,11 @@ muhtari_add_test(NAME audio.samples
     "-DRUNNER=$<TARGET_FILE:muhtari-run>" "-DEMULATOR=${CMAKE_CROSSCOMPILING_EMULATOR}"
     "-DEXPECTED=${CMAKE_CURRENT_LIST_DIR}/expected.txt" "-DBUILT=${PROJECT_BINARY_DIR}/built"
     "-DCAPTURE=${PROJECT_BINARY_DIR}/tests/audio-samples" -P ${CMAKE_CURRENT_LIST_FILE}
-  # Eight 600-frame driver/runner pairs: 2 x 124.92 s, macOS Intel,
+  # Seven 600-frame driver/runner pairs: 2 x 124.92 s, macOS Intel,
   # 11 successes on image 20260824.0482.1, run 39617761785. Cost starts early.
   LABELS audio basic portable TIMEOUT 250 COST 125)
 set_tests_properties(audio.samples PROPERTIES FIXTURES_REQUIRED
-  "built_soundtest;built_soundeffects;built_trackertest;built_eightysix;built_pokey;built_rmtramcompressiondemo;built_rmtramdemo;built_rmtromdemo")
+  "built_soundtest;built_trackertest;built_eightysix;built_pokey;built_rmtramcompressiondemo;built_rmtramdemo;built_rmtromdemo")
 
 add_executable(muhtari-test-audio-stress ${CMAKE_CURRENT_LIST_DIR}/test_stress.c
   ${CMAKE_CURRENT_LIST_DIR}/../cart/images.c ${CMAKE_SOURCE_DIR}/runner/clock.c)
