@@ -41,6 +41,11 @@ jobs:
   frontend-linux:
     runs-on: ubuntu-26.04
     timeout-minutes: 10  # provisional until three hosted samples exist
+    env:
+      # Twice the slowest measured 120-frame launch, floor 10 s: the
+      # qualification launches at 0 s and 1 s included the two launches
+      # that preceded the successful run.
+      FRONTEND_DEADLINE_SECONDS: 10  # 2 x 1s launch, n=3, run 50352885546
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -70,7 +75,7 @@ jobs:
             packages="$packages 7zip"
           fi
           # shellcheck disable=SC2086
-          scripts/ubuntu-apt.sh $packages
+          sh scripts/ubuntu-apt.sh $packages
       - name: Check the required tools
         run: |
           set -eu
@@ -97,10 +102,10 @@ jobs:
           # reads the same squashfs, so a refusal falls back without FUSE.
           if (cd RetroArch-Linux-x86_64 && ./RetroArch-Linux-x86_64.AppImage --appimage-extract > /dev/null 2>&1) \
             && [ -x RetroArch-Linux-x86_64/squashfs-root/usr/bin/retroarch ]; then
-            echo "appimage extraction: --appimage-extract" >> "$GITHUB_STEP_SUMMARY"
+            echo "appimage extraction: --appimage-extract" | tee -a "$GITHUB_STEP_SUMMARY"
           else
             (cd RetroArch-Linux-x86_64 && 7z x -y RetroArch-Linux-x86_64.AppImage > /dev/null)
-            echo "appimage extraction: 7z squashfs fallback (--appimage-extract refused)" >> "$GITHUB_STEP_SUMMARY"
+            echo "appimage extraction: 7z squashfs fallback (--appimage-extract refused)" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
           if [ -x RetroArch-Linux-x86_64/squashfs-root/usr/bin/retroarch ]; then
             ln -sfn RetroArch-Linux-x86_64/squashfs-root squashfs-root
@@ -136,16 +141,19 @@ jobs:
           unzip -q "$RUNNER_TEMP/release/muhtari-runner-linux-x64.zip" -d "$RUNNER_TEMP/release/runner"
           unzip -q "$RUNNER_TEMP/release/muhtari-libretro-linux-x64.zip" -d "$RUNNER_TEMP/release/libretro"
       - name: Launch the pinned frontend headless
+        env:
+          TAG: ${{ inputs.tag }}
         run: |
           set -eu
           mkdir -p "$RUNNER_TEMP/saves"
           cmake -DRETROARCH="$RUNNER_TEMP/pins/retroarch/squashfs-root/usr/bin/retroarch" \
             -DCORE="$RUNNER_TEMP/release/libretro/cores/muhtari_libretro.so" \
             -DINFO="$RUNNER_TEMP/release/libretro/info/muhtari_libretro.info" \
+            -DVERSION="${TAG#v}" \
             -DTEMPLATE=tests/release-linux/linux.cfg.in \
             -DRA_DIR="$RUNNER_TEMP/ra" -DFRAMES=120 -DROM=tests/diag/dma.a78 \
             -DSHOT="$RUNNER_TEMP/dma-shot.png" -DSAVE_DIR="$RUNNER_TEMP/saves" \
-            -DTIMEOUT=60 -P tests/release-linux/run_frontend.cmake
+            -DTIMEOUT="$FRONTEND_DEADLINE_SECONDS" -P tests/release-linux/run_frontend.cmake
       - name: The published runner's frame 120 matches the ledger
         run: |
           set -eu
@@ -185,7 +193,9 @@ jobs:
           set -eu
           scripts/fetch-pin.sh wasmtime-x86_64-linux build/pins/wasmtime
           scripts/fetch-pin.sh 7800basic-wasm build/pins/7800basic
-          cmake -DWASMTIME=build/pins/wasmtime/wasmtime -DPKG=build/pins/7800basic \
+          # build.cmake runs every stage from the output directory, so the
+          # tool paths must be absolute.
+          cmake -DWASMTIME="$PWD/build/pins/wasmtime/wasmtime" -DPKG="$PWD/build/pins/7800basic" \
             -DNAME=eightysix -DOUT="$RUNNER_TEMP/built" -DEXPECTED=tests/built/expected.txt \
             -P tests/built/build.cmake
           # The same 600-frame movie tests/audio/tests.cmake replays: both
@@ -203,10 +213,10 @@ jobs:
             --hash-audio "$RUNNER_TEMP/built/eightysix/eightysix.bas.a78" \
             | tee "$RUNNER_TEMP/audio.txt"
           # The retained log is the evidence; strip the run-only lag line and
-          # compare the seven values with the existing pin read from disk.
+          # compare the seven values with the stored runner expectation.
           values="$RUNNER_TEMP/audio-values.txt"
           grep -v '^lag_frames ' "$RUNNER_TEMP/audio.txt" > "$values"
-          row=$(grep '^eightysix ' tests/audio/expected.txt)
+          row=$(grep '^eightysix ' tests/release-linux/expected.txt)
           # shellcheck disable=SC2086 # split the pinned row into its ten fields
           set -- $row
           shift
@@ -225,6 +235,7 @@ jobs:
           check rate audio_rate "$3"
           check revision audio_behaviour_revision "$4"
           check synthesis audio_synthesis "$5"
+          echo "audio expectation: published runner matches expected.txt"
       - name: Missing-core and refused-content failure classes
         run: |
           set -eu
