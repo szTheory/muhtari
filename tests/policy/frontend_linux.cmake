@@ -1,0 +1,267 @@
+# Published-release frontend placement, run as
+#   cmake -DROOT=<tree> -DWORK=<scratch> -P frontend_linux.cmake
+# Fault prevented: the release frontend check leaving its post-publish and
+# weekly placement, or growing a pull-request lane. ci.yml must not call the
+# reusable workflow; release.yml must keep the post-publish caller, the weekly
+# schedule and the cleanup dependency; the workflow must keep the optional tag,
+# the stable resolution, the gate before extraction, the single failure-only
+# upload and the exact archive members. Each fault fixture below must be
+# rejected by the assertion it breaks.
+cmake_minimum_required(VERSION 3.25)
+
+if("${ROOT}" STREQUAL "")
+  message(FATAL_ERROR "frontend_linux policy: -DROOT is required")
+endif()
+if(NOT DEFINED CHECK_ONLY AND "${WORK}" STREQUAL "")
+  message(FATAL_ERROR "frontend_linux policy: -DWORK is required")
+endif()
+
+foreach(relative .github/workflows/ci.yml .github/workflows/release.yml
+    .github/workflows/frontend-linux.yml tests/cmake/archive_contents.cmake)
+  if(NOT EXISTS "${ROOT}/${relative}")
+    message(FATAL_ERROR "frontend_linux policy: ${ROOT}/${relative} is missing")
+  endif()
+endforeach()
+file(READ "${ROOT}/.github/workflows/ci.yml" ci)
+file(READ "${ROOT}/.github/workflows/release.yml" release)
+file(READ "${ROOT}/.github/workflows/frontend-linux.yml" frontend)
+file(READ "${ROOT}/tests/cmake/archive_contents.cmake" archive)
+
+# The body of one workflow job, from its header to the next key at two spaces.
+function(frontend_linux_job text name out)
+  string(REGEX MATCH "\n  ${name}:\n((    [^\n]*\n|\n)*)" block "${text}")
+  set(${out} "${block}" PARENT_SCOPE)
+endfunction()
+
+# One input block under a trigger, so the two tag declarations stay distinct.
+function(frontend_linux_input text trigger input out)
+  string(REGEX MATCH "\n  ${trigger}:\n((    [^\n]*\n|\n)*)" trigger_block "${text}")
+  if(trigger_block STREQUAL "")
+    set(${out} "" PARENT_SCOPE)
+    return()
+  endif()
+  string(REGEX MATCH "\n      ${input}:\n((        [^\n]*\n|\n)*)" input_block "${trigger_block}")
+  set(${out} "${input_block}" PARENT_SCOPE)
+endfunction()
+
+# Whitespace-collapsed text, so fragments match across line wrapping.
+function(frontend_linux_flat text out)
+  string(REGEX REPLACE "[ \t\r\n]+" " " flat "${text}")
+  set(${out} "${flat}" PARENT_SCOPE)
+endfunction()
+
+function(frontend_linux_contains text fragment)
+  frontend_linux_flat("${text}" flat)
+  frontend_linux_flat("${fragment}" needle)
+  string(FIND "${flat}" "${needle}" at)
+  if(at EQUAL -1)
+    message(FATAL_ERROR "frontend_linux policy: ${ARGV2}")
+  endif()
+endfunction()
+
+function(frontend_linux_regex_escape value out)
+  string(REPLACE "." "[.]" value "${value}")
+  set(${out} "${value}" PARENT_SCOPE)
+endfunction()
+
+# 1. No pull-request lane: ci.yml never mentions the reusable workflow.
+string(FIND "${ci}" "frontend-linux" ci_mention)
+if(NOT ci_mention EQUAL -1)
+  message(FATAL_ERROR "frontend_linux policy: ci.yml must not call the reusable frontend workflow")
+endif()
+
+# 2. The post-publish caller keeps its shape and the release target's tag.
+frontend_linux_job("${release}" "frontend-linux-latest" latest)
+if(latest STREQUAL "")
+  message(FATAL_ERROR "frontend_linux policy: release.yml is missing frontend-linux-latest")
+endif()
+foreach(fragment
+    "needs: [release-target, publish]"
+    "\${{ !cancelled() && needs.release-target.outputs.release_created == 'true' && needs.publish.result == 'success' }}"
+    "uses: ./.github/workflows/frontend-linux.yml"
+    "with: tag: \${{ needs.release-target.outputs.tag_name }}")
+  frontend_linux_contains("${latest}" "${fragment}"
+    "frontend-linux-latest is missing '${fragment}'")
+endforeach()
+
+# 3. The weekly trigger and caller: a cron exists (its cadence is Plan 03's),
+# the job is schedule-gated, calls the same body and passes no tag.
+string(REGEX MATCH "\n  schedule:\n((    [^\n]*\n|\n)*)" schedule_block "${release}")
+if(schedule_block STREQUAL "" OR NOT schedule_block MATCHES "cron:")
+  message(FATAL_ERROR "frontend_linux policy: release.yml must carry a weekly schedule cron")
+endif()
+frontend_linux_job("${release}" "frontend-linux-weekly" weekly)
+if(weekly STREQUAL "")
+  message(FATAL_ERROR "frontend_linux policy: release.yml is missing frontend-linux-weekly")
+endif()
+frontend_linux_contains("${weekly}" "if: github.event_name == 'schedule'"
+  "frontend-linux-weekly must be gated to a scheduled event")
+frontend_linux_contains("${weekly}" "uses: ./.github/workflows/frontend-linux.yml"
+  "frontend-linux-weekly must call the reusable frontend workflow")
+if(weekly MATCHES "with:")
+  message(FATAL_ERROR "frontend_linux policy: frontend-linux-weekly must resolve the tag, not pass one")
+endif()
+
+# 4. Cleanup waits for the post-publish job, never for the weekly one.
+frontend_linux_job("${release}" "cleanup" cleanup)
+if(cleanup STREQUAL "" OR NOT cleanup MATCHES "needs: \\[rehearsal, install-line, frontend-linux-latest\\]")
+  message(FATAL_ERROR "frontend_linux policy: cleanup must need frontend-linux-latest")
+endif()
+if(cleanup MATCHES "frontend-linux-weekly")
+  message(FATAL_ERROR "frontend_linux policy: the weekly job must not be a cleanup dependency")
+endif()
+
+# 5. The tag is optional under both triggers, resolved from the stable releases
+# collection with the pinned gh, and the moving alias is never named.
+foreach(trigger workflow_call workflow_dispatch)
+  frontend_linux_input("${frontend}" ${trigger} tag tag_block)
+  if(tag_block STREQUAL "" OR NOT tag_block MATCHES "required: false")
+    message(FATAL_ERROR "frontend_linux policy: tag input must be optional under both triggers")
+  endif()
+endforeach()
+foreach(fragment
+    "INPUT_TAG: \${{ inputs.tag }}"
+    "repos/\$GITHUB_REPOSITORY/releases?per_page=100"
+    "select(.draft == false and .prerelease == false)"
+    "GITHUB_ENV"
+    "frontend-linux: tag \$TAG, base")
+  frontend_linux_contains("${frontend}" "${fragment}"
+    "the resolution step is missing '${fragment}'")
+endforeach()
+if(frontend MATCHES "releases/latest")
+  message(FATAL_ERROR "frontend_linux policy: the workflow must not name the moving latest alias")
+endif()
+string(REGEX MATCH "\n[ \t]+TAG:" step_tag "${frontend}")
+string(REGEX MATCH "\n[ \t]+BASE_URL:" step_base "${frontend}")
+if(NOT step_tag STREQUAL "" OR NOT step_base STREQUAL "")
+  message(FATAL_ERROR "frontend_linux policy: TAG and BASE_URL must come from the environment, not a step env")
+endif()
+
+# 6. The attestation gate runs before the first extraction.
+string(FIND "${frontend}" "gh attestation verify" gate_at)
+string(FIND "${frontend}" "unzip -q" extract_at)
+if(gate_at EQUAL -1 OR extract_at EQUAL -1 OR NOT gate_at LESS extract_at)
+  message(FATAL_ERROR "frontend_linux policy: attestation gate must precede extraction")
+endif()
+
+# 7. Exactly one upload, only on failure, carrying only the log and screenshot.
+string(REGEX MATCHALL "uses: actions/upload-artifact" uploads "${frontend}")
+list(LENGTH uploads upload_count)
+if(NOT upload_count EQUAL 1)
+  message(FATAL_ERROR "frontend_linux policy: exactly one upload-artifact step must exist")
+endif()
+string(REGEX MATCH "\n      - uses: actions/upload-artifact[^\n]*\n((        [^\n]*\n|\n)*)" upload_step "${frontend}")
+if(upload_step STREQUAL "")
+  message(FATAL_ERROR "frontend_linux policy: the upload-artifact step is malformed")
+endif()
+if(NOT upload_step MATCHES "if: failure\\(\\)")
+  message(FATAL_ERROR "frontend_linux policy: the upload must run only on failure")
+endif()
+string(REGEX MATCH "path: [|]\n((            [^\n]*\n)*)" path_block "${upload_step}")
+set(expected_paths "path: |\n            \${{ runner.temp }}/ra/retroarch.log\n            \${{ runner.temp }}/dma-shot.png\n")
+if(NOT path_block STREQUAL expected_paths)
+  message(FATAL_ERROR "frontend_linux policy: the failure upload must carry only the log and screenshot")
+endif()
+
+# 8. The member sets are the archive definition, compared exactly.
+string(REGEX MATCH "set\\(notices ([^)\n]*)\\)" _ "${archive}")
+set(notices "${CMAKE_MATCH_1}")
+string(REGEX MATCH "set\\(core ([^)\n]*)\\)" _ "${archive}")
+set(core "${CMAKE_MATCH_1}")
+string(REGEX MATCH "set\\(exe ([^)\n]*)\\)" _ "${archive}")
+set(exe "${CMAKE_MATCH_1}")
+if(notices STREQUAL "" OR core STREQUAL "" OR exe STREQUAL "")
+  message(FATAL_ERROR "frontend_linux policy: archive_contents.cmake member variables are missing")
+endif()
+# Confirm the parse found the Linux names this workflow loads, so a silently
+# wrong match cannot make the comparison below pass vacuously.
+if(NOT core STREQUAL "cores/muhtari_libretro.so" OR NOT exe STREQUAL "bin/muhtari-run")
+  message(FATAL_ERROR "frontend_linux policy: archive_contents.cmake no longer defines the Linux member names")
+endif()
+string(REPLACE " " ";" notices_list "${notices}")
+set(notices_regex "")
+foreach(notice IN LISTS notices_list)
+  frontend_linux_regex_escape("${notice}" notice_regex)
+  string(APPEND notices_regex "${notice_regex} ")
+endforeach()
+string(STRIP "${notices_regex}" notices_regex)
+frontend_linux_regex_escape("${core}" core_regex)
+frontend_linux_regex_escape("${exe}" exe_regex)
+# Join the continuation lines so the exact member list ends at the line end.
+string(REGEX REPLACE "[ \t]*\\\\\n[ \t]*" " " frontend_flat "${frontend}")
+string(REGEX MATCH "check_members \"\\$RUNNER_TEMP/release/muhtari-libretro-linux-x64[.]zip\" ${notices_regex} ${core_regex} info/muhtari_libretro[.]info\n" libretro_members "${frontend_flat}")
+if(libretro_members STREQUAL "")
+  message(FATAL_ERROR "frontend_linux policy: the libretro member set does not match archive_contents.cmake")
+endif()
+string(REGEX MATCH "check_members \"\\$RUNNER_TEMP/release/muhtari-runner-linux-x64[.]zip\" ${notices_regex} ${exe_regex}\n" runner_members "${frontend_flat}")
+if(runner_members STREQUAL "")
+  message(FATAL_ERROR "frontend_linux policy: the runner member set does not match archive_contents.cmake")
+endif()
+
+# A fault fixture run stops here: it asserts the same tree and must be rejected.
+if(DEFINED CHECK_ONLY)
+  message(STATUS "frontend_linux policy: ${ROOT} accepted")
+  return()
+endif()
+
+# Build the fixture root from the real files and one fault variant per control.
+set(base "${WORK}/base")
+file(REMOVE_RECURSE "${WORK}")
+file(MAKE_DIRECTORY "${base}/.github/workflows" "${base}/tests/cmake")
+foreach(relative .github/workflows/ci.yml .github/workflows/release.yml
+    .github/workflows/frontend-linux.yml tests/cmake/archive_contents.cmake)
+  file(COPY_FILE "${ROOT}/${relative}" "${base}/${relative}")
+endforeach()
+
+function(frontend_linux_variant name out)
+  set(dir "${WORK}/${name}")
+  file(REMOVE_RECURSE "${dir}")
+  file(MAKE_DIRECTORY "${dir}")
+  file(COPY "${base}/" DESTINATION "${dir}")
+  set(${out} "${dir}" PARENT_SCOPE)
+endfunction()
+
+# A ci.yml that calls the reusable workflow.
+frontend_linux_variant(fault-ci-call fault_dir)
+file(READ "${fault_dir}/.github/workflows/ci.yml" text)
+string(APPEND text "\n  frontend-linux:\n    uses: ./.github/workflows/frontend-linux.yml\n")
+file(WRITE "${fault_dir}/.github/workflows/ci.yml" "${text}")
+
+# A release.yml whose cleanup lacks the post-publish job.
+frontend_linux_variant(fault-cleanup fault_dir)
+file(READ "${fault_dir}/.github/workflows/release.yml" text)
+string(REPLACE "needs: [rehearsal, install-line, frontend-linux-latest]"
+  "needs: [rehearsal, install-line]" text "${text}")
+file(WRITE "${fault_dir}/.github/workflows/release.yml" "${text}")
+
+# A workflow whose tag is required under both triggers.
+frontend_linux_variant(fault-tag-required fault_dir)
+file(READ "${fault_dir}/.github/workflows/frontend-linux.yml" text)
+string(REGEX REPLACE "(\n      tag:\n(        [^\n]*\n)*        required: )false" "\\1true" text "${text}")
+file(WRITE "${fault_dir}/.github/workflows/frontend-linux.yml" "${text}")
+
+# A workflow whose attestation gate appears after extraction.
+frontend_linux_variant(fault-gate-after-extract fault_dir)
+file(READ "${fault_dir}/.github/workflows/frontend-linux.yml" text)
+string(REPLACE "gh attestation verify" "attestation-verify-moved" text "${text}")
+string(APPEND text "\n      - name: Fault fixture\n        run: gh attestation verify\n")
+file(WRITE "${fault_dir}/.github/workflows/frontend-linux.yml" "${text}")
+
+foreach(case IN ITEMS
+    "fault-ci-call|ci.yml must not call the reusable frontend workflow"
+    "fault-cleanup|cleanup must need frontend-linux-latest"
+    "fault-tag-required|tag input must be optional under both triggers"
+    "fault-gate-after-extract|attestation gate must precede extraction")
+  string(REPLACE "|" ";" fields "${case}")
+  list(GET fields 0 name)
+  list(GET fields 1 expected)
+  execute_process(
+    COMMAND "${CMAKE_COMMAND}" "-DROOT=${WORK}/${name}" -DCHECK_ONLY=ON
+      -P "${CMAKE_CURRENT_LIST_FILE}"
+    RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+  if(rc STREQUAL "0" OR NOT "${out}${err}" MATCHES "${expected}")
+    message(FATAL_ERROR "frontend_linux policy: the ${name} control was not rejected by name: exit ${rc}: ${out}${err}")
+  endif()
+endforeach()
+
+message(STATUS "frontend_linux policy: placement, schedule, resolution, ordering and member controls passed")

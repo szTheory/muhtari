@@ -603,6 +603,7 @@ policy.compat_doc_fresh	policy
 policy.compat_doc_fresh.self_test	policy
 policy.compat_ratchet.controls	policy
 policy.digest.controls	policy
+policy.frontend_linux.controls	policy
 policy.lane_equality.controls	policy
 policy.nightly.controls	policy
 policy.no_skip	policy
