@@ -84,7 +84,7 @@ foreach(fragment
     "frontend-linux-latest is missing '${fragment}'")
 endforeach()
 
-# 3. The weekly trigger and caller: a cron exists (its cadence is Plan 03's),
+# 3. The weekly trigger and caller: a cron exists (its cadence is the maintainer's),
 # the job is schedule-gated, calls the same body and passes no tag.
 string(REGEX MATCH "\n  schedule:\n((    [^\n]*\n|\n)*)" schedule_block "${release}")
 if(schedule_block STREQUAL "" OR NOT schedule_block MATCHES "cron:")
@@ -137,11 +137,21 @@ if(NOT step_tag STREQUAL "" OR NOT step_base STREQUAL "")
   message(FATAL_ERROR "frontend_linux policy: TAG and BASE_URL must come from the environment, not a step env")
 endif()
 
-# 6. The attestation gate runs before the first extraction.
+# 6. The released-bytes gate runs before the first extraction: the asset-digest
+# comparison, the attestation check and the exact-member check all precede the
+# unzip, and each is still present.
 string(FIND "${frontend}" "gh attestation verify" gate_at)
+string(FIND "${frontend}" "asset digest:" digest_at)
+string(FIND "${frontend}" "zip members:" members_at)
 string(FIND "${frontend}" "unzip -q" extract_at)
 if(gate_at EQUAL -1 OR extract_at EQUAL -1 OR NOT gate_at LESS extract_at)
   message(FATAL_ERROR "frontend_linux policy: attestation gate must precede extraction")
+endif()
+if(digest_at EQUAL -1 OR NOT digest_at LESS extract_at)
+  message(FATAL_ERROR "frontend_linux policy: asset digest gate must precede extraction")
+endif()
+if(members_at EQUAL -1 OR NOT members_at LESS extract_at)
+  message(FATAL_ERROR "frontend_linux policy: member check must precede extraction")
 endif()
 
 # 7. Exactly one upload, only on failure, carrying only the log and screenshot.
@@ -247,11 +257,18 @@ string(REPLACE "gh attestation verify" "attestation-verify-moved" text "${text}"
 string(APPEND text "\n      - name: Fault fixture\n        run: gh attestation verify\n")
 file(WRITE "${fault_dir}/.github/workflows/frontend-linux.yml" "${text}")
 
+frontend_linux_variant(fault-digest-after-extract fault_dir)
+file(READ "${fault_dir}/.github/workflows/frontend-linux.yml" text)
+string(REPLACE "asset digest:" "digest-moved" text "${text}")
+string(APPEND text "\n      - name: Fault fixture\n        run: echo 'asset digest:'\n")
+file(WRITE "${fault_dir}/.github/workflows/frontend-linux.yml" "${text}")
+
 foreach(case IN ITEMS
     "fault-ci-call|ci.yml must not call the reusable frontend workflow"
     "fault-cleanup|cleanup must need frontend-linux-latest"
     "fault-tag-required|tag input must be optional under both triggers"
-    "fault-gate-after-extract|attestation gate must precede extraction")
+    "fault-gate-after-extract|attestation gate must precede extraction"
+    "fault-digest-after-extract|asset digest gate must precede extraction")
   string(REPLACE "|" ";" fields "${case}")
   list(GET fields 0 name)
   list(GET fields 1 expected)
