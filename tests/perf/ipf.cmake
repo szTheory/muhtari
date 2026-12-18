@@ -43,13 +43,17 @@ function(ipf_read_base out_digest out_value)
   # Read every non-comment row and reject the whole file on the first bad row:
   # a malformed, duplicated or stale row must never be skipped silently.
   file(READ "${BASE_FILE}" text)
+  # CMake lists split on semicolons, so a semicolon or bracket anywhere (a
+  # comment's prose, for instance) would become a phantom row. Replace them
+  # before the text is split into lines, as perf_compare.cmake does.
+  string(REGEX REPLACE "[][;\r]" "_" text "${text}")
   string(REPLACE "\n" ";" lines "${text}")
   set(names "")
   set(found FALSE)
   math(EXPR n 0)
   foreach(line IN LISTS lines)
     math(EXPR n "${n} + 1")
-    if(line MATCHES "^[ \t]*$")
+    if(line MATCHES "^[ \t_]*$")
       continue()
     endif()
     if(line MATCHES "^[ \t]*#")
@@ -146,10 +150,16 @@ function(ipf_controls)
   file(WRITE "${work}/base-malformed.txt" "mini.a78 ${digest}\n")
   file(WRITE "${work}/base-duplicate.txt" "mini.a78 ${digest} 1000000\nmini.a78 ${digest} 1000000\n")
   file(WRITE "${work}/base-mismatch.txt" "mini.a78 ${wrong_digest} 1000000\n")
+  file(WRITE "${work}/base-comment-semicolon.txt"
+    "# reviewed; measured [sic]\nmini.a78 ${digest} 1000000\n")
 
   # equal: head equals base.
   ipf_control(equal 0 "delta_bp=0 verdict=PASS"
     "-DROM=${rom}" -DHEAD=1000000 "-DBASE_FILE=${work}/base-equal.txt")
+  # comment_semicolon: a semicolon or bracket in a comment row must not become
+  # a phantom data row; CMake lists split on semicolons.
+  ipf_control(comment_semicolon 0 "delta_bp=0 verdict=PASS"
+    "-DROM=${rom}" -DHEAD=1000000 "-DBASE_FILE=${work}/base-comment-semicolon.txt")
   # improved: head below base.
   ipf_control(improved 0 "delta_bp=-1000 verdict=PASS"
     "-DROM=${rom}" -DHEAD=900000 "-DBASE_FILE=${work}/base-improved.txt")
@@ -185,7 +195,7 @@ function(ipf_controls)
     "-DROM=${rom}" -DHEAD=1000000 "-DBASE_FILE=${work}/base-duplicate.txt")
   ipf_control(digest_mismatch 1 "ipf: error .*digest"
     "-DROM=${rom}" -DHEAD=1000000 "-DBASE_FILE=${work}/base-mismatch.txt")
-  message(STATUS "ipf controls: 14 cases passed")
+  message(STATUS "ipf controls: 15 cases passed")
 endfunction()
 
 if(MODE STREQUAL "report")
