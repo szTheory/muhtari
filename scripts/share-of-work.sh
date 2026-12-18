@@ -17,8 +17,9 @@ code_range=$1
 planning_range=${2-}
 
 top=$(git rev-parse --show-toplevel 2>/dev/null) || fail 'not a git repository'
-tmp=${TMPDIR:-/tmp}/share-of-work.$$
-trap 'rm -f "$tmp"' EXIT HUP INT TERM
+work=$(mktemp -d "${TMPDIR:-/tmp}/share-of-work.XXXXXX") || fail 'cannot create scratch directory'
+tmp=$work/numstat
+trap 'rm -rf "$work"' EXIT HUP INT TERM
 
 git log --numstat --no-renames --format= "$code_range" > "$tmp" 2>/dev/null \
   || fail "cannot read code range '$code_range'"
