@@ -99,6 +99,12 @@ function(ipf_report)
   if(head_digits GREATER 18)
     ipf_error("HEAD ${HEAD} exceeds the checked integer range")
   endif()
+  # The digit count alone is not enough: delta * 10000 must stay inside signed
+  # 64-bit, so the largest HEAD that can be scaled is bounded here. Without it a
+  # 16-18 digit HEAD wraps silently and reports a wrong verdict with exit 0.
+  if(HEAD GREATER 922337203685477)
+    ipf_error("HEAD ${HEAD} exceeds the checked integer range")
+  endif()
   get_filename_component(workload "${ROM}" NAME)
   ipf_read_base(stored_digest base)
   file(SHA256 "${ROM}" actual_digest)
@@ -122,6 +128,7 @@ function(ipf_report)
 endfunction()
 
 function(ipf_control name expected_rc expected_output)
+  set_property(GLOBAL APPEND PROPERTY ipf_control_cases "${name}")
   execute_process(
     COMMAND "${CMAKE_COMMAND}" -DMODE=report ${ARGN} -P "${CMAKE_CURRENT_LIST_FILE}"
     RESULT_VARIABLE actual_rc OUTPUT_VARIABLE actual_out ERROR_VARIABLE actual_err
@@ -195,6 +202,10 @@ function(ipf_controls)
   # rather than surfacing a raw CMake arithmetic failure.
   ipf_control(huge_head 1 "ipf: error HEAD"
     "-DROM=${rom}" -DHEAD=99999999999999999999 "-DBASE_FILE=${base}")
+  # A HEAD inside the digit limit but too large to scale by 10000 must also be
+  # named, not wrapped into a wrong verdict.
+  ipf_control(overflow_head 1 "ipf: error HEAD"
+    "-DROM=${rom}" -DHEAD=922337203685478 "-DBASE_FILE=${base}")
   ipf_control(missing_rom 1 "ipf: error ROM"
     "-DROM=${work}/absent.a78" -DHEAD=1000000 "-DBASE_FILE=${base}")
   ipf_control(missing_base 1 "ipf: error BASE_FILE"
@@ -211,7 +222,9 @@ function(ipf_controls)
   # A fourth field is not a valid row.
   ipf_control(extra_field 1 "ipf: error malformed row"
     "-DROM=${rom}" -DHEAD=1000000 "-DBASE_FILE=${work}/base-extra-field.txt")
-  message(STATUS "ipf controls: 18 cases passed")
+  get_property(cases GLOBAL PROPERTY ipf_control_cases)
+  list(LENGTH cases case_count)
+  message(STATUS "ipf controls: ${case_count} cases passed")
 endfunction()
 
 if(MODE STREQUAL "report")
