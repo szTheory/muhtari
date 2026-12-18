@@ -764,6 +764,33 @@ jobs:
             > "$RUNNER_TEMP/perf/trace-cost-receipt.json"
           jq -r '"CPU trace hooks-off: source=" + .source_sha + " delta=" + (.measurement.delta_ir_frame|tostring) + " Ir/frame (raw=" + (.measurement.delta_raw|tostring) + "/300); dual 60=" + (.measurement.on_ir60|map(tostring)|join(",")) + " 360=" + (.measurement.on_ir360|map(tostring)|join(",")) + "; OFF 60=" + (.measurement.off_ir60|map(tostring)|join(",")) + " 360=" + (.measurement.off_ir360|map(tostring)|join(",")) + "; fixture=" + .fixture_sha256 + "; tools=" + .compiler + " / " + .valgrind' \
             "$RUNNER_TEMP/perf/trace-cost-receipt.json" >> "$GITHUB_STEP_SUMMARY"
+      # Report-only: a regression prints and is summarized but does not fail
+      # the job. Only an unmeasurable workload, stored base row or sample
+      # exits nonzero. tests/perf/ipf-base.txt pins the workload digest.
+      - name: Real-cartridge instructions per frame report
+        run: |
+          set -eu
+          valgrind=$(command -v valgrind)
+          # Ir of the head runner on the generated workload under $1 frames,
+          # from the summary line of Cachegrind's output; empty output fails.
+          ir() {
+            rm -f "$RUNNER_TEMP/ipf-cg.out"
+            env -i "$valgrind" --tool=cachegrind --cache-sim=no --cachegrind-out-file="$RUNNER_TEMP/ipf-cg.out" \
+              "$RUNNER_TEMP/perf/head/bin/muhtari-run" --frames "$1" "$RUNNER_TEMP/perf/trace-cost.a78" > /dev/null 2>&1 || return 1
+            local v
+            v=$(sed -n 's/^summary: *\([0-9][0-9]*\)$/\1/p' "$RUNNER_TEMP/ipf-cg.out")
+            [ -n "$v" ] || return 1
+            echo "$v"
+          }
+          a=$(ir 60) || exit 1
+          b=$(ir 360) || exit 1
+          head=$(( (b - a) / 300 ))
+          rc=0
+          cmake -DMODE=report -DROM="$RUNNER_TEMP/perf/trace-cost.a78" "-DHEAD=$head" \
+            -DBASE_FILE=tests/perf/ipf-base.txt -P tests/perf/ipf.cmake > ipf.txt 2>&1 || rc=$?
+          cat ipf.txt
+          grep '^ipf ' ipf.txt >> "$GITHUB_STEP_SUMMARY" || true
+          exit "$rc"
       - name: Instructions per frame
         env:
           EVENT: ${{ github.event_name }}

@@ -287,6 +287,14 @@ options: stable 60/360 samples must differ by at most 9,600 raw instructions (32
 fault-tests the comparison; it is not a receipt. Normal CI records authentic tools, source, fixture and samples
 in ephemeral `quality-perf.json`. Run `runner.trace.equality` and `perf.trace.controls` locally with CTest.
 
+**Real-cartridge report.** The `perf` job also measures the generated CPU workload from the
+`cost_fixture` generator and prints its SHA-256, head instructions per frame, stored base and verdict from
+`tests/perf/ipf-base.txt`. It is report-only: a head more than 1.00 % above the stored base prints
+`verdict=REGRESSION` and CI still passes, while a missing or unparsable workload, base row or measurement exits
+nonzero. The row pins the workload digest, so a changed generator fails closed until the row is reviewed; update
+the base only from a reviewed measurement, never to make a run green. `perf.ipf.controls` fault-tests the report
+and its regressed-head control.
+
 `delta_bp` is the change in basis points (hundredths of a percent). The verdicts:
 
 | Verdict | When |
