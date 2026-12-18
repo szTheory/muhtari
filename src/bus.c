@@ -384,7 +384,7 @@ static void end(muhtari *m, uint32_t len)
     }
     /* Both chips have consumed this cycle's actual falling edge before
        the CPU can poll it (hardware/pokey.md, Interrupts). Bit 1 names
-       $0440 by address, not by slot (A7800-AUDIO AUD.14; DEC.30). */
+       $0440 by address, not by slot (A7800-AUDIO AUD.14). */
     unsigned requested =
         (unsigned)(((m->cart.irq_mask & 1u) != 0u && m->cart.pokey_at[0] != 0u &&
                     m->pokey[0].irq_signal != 0u) ||
