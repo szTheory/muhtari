@@ -76,3 +76,7 @@ endforeach()
 muhtari_add_test(NAME perf.trace.controls
   COMMAND ${CMAKE_COMMAND} -DMODE=controls -P ${CMAKE_CURRENT_LIST_DIR}/trace.cmake
   LABELS perf TIMEOUT 30)
+
+muhtari_add_test(NAME perf.ipf.controls
+  COMMAND ${CMAKE_COMMAND} -DMODE=controls -P ${CMAKE_CURRENT_LIST_DIR}/ipf.cmake
+  LABELS perf TIMEOUT 30)
