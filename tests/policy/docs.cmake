@@ -29,7 +29,7 @@ set(policy_compat_tool -P ${CMAKE_SOURCE_DIR}/tools/compat_doc.cmake)
 muhtari_add_test(NAME policy.compat_doc_fresh
   COMMAND ${policy_compat_cmd} -DCHECK=${CMAKE_SOURCE_DIR}/docs/compatibility.md ${policy_compat_tool}
   LABELS ${policy_docs_labels} TIMEOUT 10)
-# provisional: 10 s kept, ceil(2 x 0.38 s) is 1 s for nine generator runs; macOS arm64 local, slowest of 10 runs alone (0.32 s) and one full ci run (0.38 s)
+# provisional: 10 s kept, ceil(2 x 0.38 s) is 1 s for ten generator runs; macOS arm64 local, slowest of 10 runs alone (0.32 s) and one full ci run (0.38 s)
 muhtari_add_test(NAME policy.compat_doc_fresh.self_test
   COMMAND ${CMAKE_COMMAND} -DTOOL=${CMAKE_SOURCE_DIR}/tools/compat_doc.cmake
     ${policy_compat_in} -DPAGE=${CMAKE_SOURCE_DIR}/docs/compatibility.md

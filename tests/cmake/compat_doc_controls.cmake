@@ -3,12 +3,14 @@
 #     -DEXPECTED=<tests/diag/expected.csv> -DINVENTORY=<tests/inventory/ci.txt>
 #     -DWORK=<scratch directory> -P tests/cmake/compat_doc_controls.cmake
 # Fault prevented: a committed page that disagrees with the ledger, or a
-# generator that accepts a ledger claiming more than it shows. Ten cases:
+# generator that accepts a ledger claiming more than it shows. Eleven cases:
 # a stale page is named; a fixture with one row of each kind gets exact counts;
-# and each generator guard (status outside the vocabulary, skipped without
-# why=, a pr row that is unknown, a pinned-list pass, a token with no claim
-# entry, a backing test missing from the inventory, a sample-backed test whose
-# sample lacks the claim, for a title or a basic sample) fails with its message.
+# the real ledger derives the pokey4000 claim from its diag. backing test while
+# pokey450 keeps public title screen; and each generator guard (status outside
+# the vocabulary, skipped without why=, a pr row that is unknown, a pinned-list
+# pass, a token with no claim entry, a backing test missing from the inventory,
+# a sample-backed test whose sample lacks the claim, for a title or a basic
+# sample) fails with its message.
 cmake_minimum_required(VERSION 3.25)
 foreach(required TOOL LEDGER PAGE EXPECTED INVENTORY WORK)
   if("${${required}}" STREQUAL "")
@@ -96,7 +98,25 @@ if(NOT rc EQUAL 0)
 endif()
 message(STATUS "compat_doc_controls: kinds ok")
 
-# 3 to 7. One fixture ledger per guard.
+# 3. The real ledger derives the narrow diag-backed claim class: pokey4000 is
+# model conformance through diag.expansion, while pokey450 keeps public title
+# screen so the fallback does not widen a claim that already has a class.
+generate("${LEDGER}" "${INVENTORY}" "${WORK}/claims.md" "")
+file(READ "${WORK}/claims.md" claims)
+function(require_claim text)
+  string(FIND "${claims}" "${text}" at)
+  if(at EQUAL -1)
+    message(FATAL_ERROR "compat_doc_controls: claims: the page lacks\n${text}\nin\n${claims}")
+  endif()
+endfunction()
+require_claim("| peripheral | pokey4000 | model conformance | diag.expansion |\n")
+require_claim("| peripheral | pokey450 | public title screen | basic.pokey, basic.rmtromdemo, diag.pal |\n")
+if(NOT rc EQUAL 0)
+  message(FATAL_ERROR "compat_doc_controls: claims: exit ${rc}:\n${log}")
+endif()
+message(STATUS "compat_doc_controls: claims ok")
+
+# 4 to 8. One fixture ledger per guard.
 row(bad "diag/x" linear "title@120=1" maybe pr)
 ledger_file("${WORK}/status.csv" "${bad}")
 expect_fail(status "${WORK}/status.csv" "${INVENTORY}" "diag/x: status maybe is outside pass")
@@ -117,13 +137,13 @@ row(bad "diag/x" mystery "boots@120" unknown local)
 ledger_file("${WORK}/token.csv" "${bad}")
 expect_fail(token "${WORK}/token.csv" "${INVENTORY}" "mystery has no claim entry")
 
-# 8. An inventory without a backing test fails naming it.
+# 9. An inventory without a backing test fails naming it.
 file(READ "${INVENTORY}" inventory)
 string(REGEX REPLACE "(^|\n)diag[.]sg144\t[^\n]*" "" inventory "${inventory}")
 file(WRITE "${WORK}/inventory.txt" "${inventory}")
 expect_fail(inventory "${LEDGER}" "${WORK}/inventory.txt" "names diag[.]sg144, which is not in")
 
-# 9. A sample-backed test whose sample lacks the claim fails naming all three.
+# 10. A sample-backed test whose sample lacks the claim fails naming all three.
 file(READ "${LEDGER}" ledger)
 string(REGEX REPLACE "(^|\n)(7800basic-0[.]41/simple,[^,]*,[^,]*,[^,]*,[^,]*,[^,]*,)linear," "\\1\\2supergame," sample "${ledger}")
 if(sample STREQUAL ledger)
@@ -132,7 +152,7 @@ endif()
 file(WRITE "${WORK}/sample.csv" "${sample}")
 expect_fail(sample "${WORK}/sample.csv" "${INVENTORY}" "linear names title[.]simple[.]fast, whose sample simple does not carry linear")
 
-# 10. The same check holds for a basic.<sample> test: a linear sample cannot
+# 11. The same check holds for a basic.<sample> test: a linear sample cannot
 # back the supergame claim.
 file(READ "${LEDGER}" ledger)
 string(REGEX REPLACE "(^|\n)(7800basic-0[.]41/rmtramdemo,[^,]*,[^,]*,[^,]*,[^,]*,[^,]*,)supergame[+]ram," "\\1\\2linear," basic "${ledger}")
