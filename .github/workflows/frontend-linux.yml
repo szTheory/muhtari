@@ -41,6 +41,11 @@ jobs:
   frontend-linux:
     runs-on: ubuntu-26.04
     timeout-minutes: 10  # provisional until three hosted samples exist
+    env:
+      # Twice the slowest measured 120-frame launch, floor 10 s: the
+      # qualification launches at 0 s and 1 s included the two launches
+      # that preceded the successful run.
+      FRONTEND_DEADLINE_SECONDS: 10  # 2 x 1s launch, n=3, run 50352885546
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -148,7 +153,7 @@ jobs:
             -DTEMPLATE=tests/release-linux/linux.cfg.in \
             -DRA_DIR="$RUNNER_TEMP/ra" -DFRAMES=120 -DROM=tests/diag/dma.a78 \
             -DSHOT="$RUNNER_TEMP/dma-shot.png" -DSAVE_DIR="$RUNNER_TEMP/saves" \
-            -DTIMEOUT=60 -P tests/release-linux/run_frontend.cmake
+            -DTIMEOUT="$FRONTEND_DEADLINE_SECONDS" -P tests/release-linux/run_frontend.cmake
       - name: The published runner's frame 120 matches the ledger
         run: |
           set -eu
@@ -208,10 +213,10 @@ jobs:
             --hash-audio "$RUNNER_TEMP/built/eightysix/eightysix.bas.a78" \
             | tee "$RUNNER_TEMP/audio.txt"
           # The retained log is the evidence; strip the run-only lag line and
-          # compare the seven values with the existing pin read from disk.
+          # compare the seven values with the stored runner expectation.
           values="$RUNNER_TEMP/audio-values.txt"
           grep -v '^lag_frames ' "$RUNNER_TEMP/audio.txt" > "$values"
-          row=$(grep '^eightysix ' tests/audio/expected.txt)
+          row=$(grep '^eightysix ' tests/release-linux/expected.txt)
           # shellcheck disable=SC2086 # split the pinned row into its ten fields
           set -- $row
           shift
@@ -230,6 +235,7 @@ jobs:
           check rate audio_rate "$3"
           check revision audio_behaviour_revision "$4"
           check synthesis audio_synthesis "$5"
+          echo "audio expectation: published runner matches expected.txt"
       - name: Missing-core and refused-content failure classes
         run: |
           set -eu
