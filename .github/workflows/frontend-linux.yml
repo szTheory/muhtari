@@ -110,3 +110,82 @@ jobs:
             -DRA_DIR="$RUNNER_TEMP/ra" -DFRAMES=120 -DROM=tests/diag/dma.a78 \
             -DSHOT="$RUNNER_TEMP/dma-shot.png" -DSAVE_DIR="$RUNNER_TEMP/saves" \
             -DTIMEOUT=60 -P tests/release-linux/run_frontend.cmake
+      - name: The published runner's frame 120 matches the ledger
+        run: |
+          set -eu
+          "$RUNNER_TEMP/release/runner/bin/muhtari-run" --frames 120 \
+            --dump-frame 120:"$RUNNER_TEMP/runner.png" --hash-frame 120 tests/diag/dma.a78 \
+            | tee "$RUNNER_TEMP/runner-hash.txt"
+          grep "^diag/dma,.*,title@120=$(cut -d' ' -f4 "$RUNNER_TEMP/runner-hash.txt")," \
+            tests/compat/ledger.csv
+      - name: The screenshot equals the runner's frame at every pixel
+        run: |
+          set -eu
+          cc -std=c17 -O2 -Wall -Wextra -Werror -o "$RUNNER_TEMP/compare" \
+            tests/retroarch/bmp.c tests/retroarch/compare.c
+          if command -v gm > /dev/null; then
+            gm convert "$RUNNER_TEMP/runner.png" -type TrueColor "$RUNNER_TEMP/runner.bmp"
+            gm convert "$RUNNER_TEMP/dma-shot.png" -type TrueColor "$RUNNER_TEMP/dma-shot.bmp"
+            "$RUNNER_TEMP/compare" "$RUNNER_TEMP/runner.bmp" "$RUNNER_TEMP/dma-shot.bmp" \
+              | tee "$RUNNER_TEMP/compare.txt"
+            grep -qx '320x242, every pixel equal' "$RUNNER_TEMP/compare.txt"
+            echo "pixel comparison: graphicsmagick" >> "$GITHUB_STEP_SUMMARY"
+          else
+            # Documented fallback only: the 1,429-byte PNG is byte-identical
+            # across ubuntu 24.04 and 26.04 for this fixture (STACK.md).
+            line="pixel comparison: graphicsmagick unavailable; asserting the pinned screenshot digest"
+            echo "$line"
+            echo "$line" >> "$GITHUB_STEP_SUMMARY"
+            got=$(sha256sum "$RUNNER_TEMP/dma-shot.png" | cut -d' ' -f1)
+            want=652bbd276c61aae0dc50a0560324f96ff511ccb4afe49abc75c79c6a8b54b69f
+            if [ "$got" != "$want" ]; then
+              echo "frontend-linux: screenshot digest $got, pinned $want" >&2
+              exit 1
+            fi
+            echo "screenshot digest $got"
+          fi
+      - name: Capture the runner's audio hash on the eightysix fixture
+        run: |
+          set -eu
+          scripts/fetch-pin.sh wasmtime-x86_64-linux build/pins/wasmtime
+          scripts/fetch-pin.sh 7800basic-wasm build/pins/7800basic
+          cmake -DWASMTIME=build/pins/wasmtime/wasmtime -DPKG=build/pins/7800basic \
+            -DNAME=eightysix -DOUT="$RUNNER_TEMP/built" -DEXPECTED=tests/built/expected.txt \
+            -P tests/built/build.cmake
+          # The same 600-frame movie tests/audio/tests.cmake replays: both
+          # ProLine buttons held for 60 frames, then released.
+          {
+            echo "muhtari-movie 1"
+            echo "port1 proline"
+            echo "port2 proline"
+            i=0
+            while [ "$i" -lt 60 ]; do echo '|....12|......|...BB|'; i=$((i + 1)); done
+            i=0
+            while [ "$i" -lt 540 ]; do echo '|......|......|...BB|'; i=$((i + 1)); done
+          } > "$RUNNER_TEMP/eightysix.movie"
+          "$RUNNER_TEMP/release/runner/bin/muhtari-run" --movie "$RUNNER_TEMP/eightysix.movie" \
+            --hash-audio "$RUNNER_TEMP/built/eightysix/eightysix.bas.a78" \
+            | tee "$RUNNER_TEMP/audio.txt"
+          # The retained log is the evidence; strip the run-only lag line and
+          # compare the seven values with the existing pin read from disk.
+          values="$RUNNER_TEMP/audio-values.txt"
+          grep -v '^lag_frames ' "$RUNNER_TEMP/audio.txt" > "$values"
+          row=$(grep '^eightysix ' tests/audio/expected.txt)
+          set -- $row
+          shift
+          check() {
+            got=$(awk -v k="$2" '$1 == k { print $2 }' "$values")
+            if [ "$got" != "$3" ]; then
+              echo "audio $1 mismatch: expected $3, got '$got'" >&2
+              return 1
+            fi
+            echo "audio $1 $got"
+          }
+          check transitions audio_transitions_sha256 "$6"
+          check pcm audio_pcm_sha256 "$7"
+          check frames audio_frames "$1"
+          check samples audio_samples "$2"
+          check rate audio_rate "$3"
+          check revision audio_behaviour_revision "$4"
+          check synthesis audio_synthesis "$5"
+
