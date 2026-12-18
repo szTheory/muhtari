@@ -200,6 +200,14 @@ EXPANSION_SEED(audio_covox, 32768u, 0u, 0u, 16u, 0u)
 EXPANSION_SEED(audio_adpcm, 32768u, 0u, 0u, 32u, 0u)
 #undef EXPANSION_SEED
 
+/* The three-chip cell: a v3 word naming $4000 and $0440 with the XM bit. */
+static size_t xm_4000_440(uint8_t *b)
+{
+    size_t n = images_a78(b, 3u, 32768u, 0x0401u, 32768u);
+    b[63] = 1u;
+    return n;
+}
+
 static size_t bankset_truncated(uint8_t *b)
 {
     return bankset_shared(b) - 1u;
@@ -261,6 +269,7 @@ static const struct {
     {"audio-ym", audio_ym},
     {"audio-covox", audio_covox},
     {"audio-adpcm-20", audio_adpcm},
+    {"xm-4000-440", xm_4000_440},
 };
 
 uint32_t seeds_count(void)
@@ -291,6 +300,10 @@ size_t seeds_build(uint32_t i, uint8_t *buf)
             abort();
         if (strcmp(seeds[i].name, "audio-adpcm-20") == 0 &&
             (info.a78_audio != 0x20u || (info.sound & MUHTARI_SOUND_ADPCM) == 0u))
+            abort();
+        if (strcmp(seeds[i].name, "xm-4000-440") == 0 &&
+            (info.sound & (MUHTARI_SOUND_POKEY_4000 | MUHTARI_SOUND_POKEY_440)) !=
+                (MUHTARI_SOUND_POKEY_4000 | MUHTARI_SOUND_POKEY_440))
             abort();
         if (strcmp(seeds[i].name, "xm-byte63-warning") == 0 &&
             (info.warnings & MUHTARI_CART_WARN_XM_VALUE) == 0u)
