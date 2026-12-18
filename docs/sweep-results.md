@@ -1,9 +1,32 @@
 # Local sweep results
 
-Two runs of the [local sweep](local-sweep.md) on 2026-12-17, on macOS arm64, over the same 909 `.a78` and
-`.bin` files: one before and one after a correction the first run led to. The commit ids are from the development
-branch, before it was squashed onto `main`. The counts are not a compatibility
-claim, and pinned rows in the [compatibility page](compatibility.md) stay not evaluated.
+Three runs of the [local sweep](local-sweep.md) on 2026-12-17 and 2026-12-18, on macOS arm64, over the same 909
+`.a78` and `.bin` files: one before and one after a correction the first run led to, and a third on the shipped
+XM loader. The commit ids are from the development branch, before it was squashed onto `main`. The counts are not a
+compatibility claim, and pinned rows in the [compatibility page](compatibility.md) stay not evaluated.
+
+## 2026-12-18
+
+A rerun on the shipped XM loader. Core commit `81a3a1476896`, tree clean. 141 of the 204 pinned titles were held:
+138 pass and 3 fail.
+
+```text
+local: 0 files unread (links or unreadable)
+local: outside rows: 0 identified, 638 unlisted, 95 refused, 34 duplicate, 1 oversize, 0 empty
+local: outside refused invalid-image: 30
+local: outside refused unsupported-2600: 65
+local: rungs loads=141 draws=140 changes=140 sound=133 responds=138
+local: reason no-dma: 1
+local: reason one-frame: 2
+local: 141 of 204 present, 138 pass, 3 fail, 63 absent, commit=81a3a1476896 tree=clean
+```
+
+**Player-visible change:** the 44 files that previously refused as `unsupported-device` now load with expansion
+on, as one active cartridge POKEY at $4000, and no longer need expansion Off. They are counted among the outside
+files, not the pinned titles, and the pinned-row counts are the same as in the earlier runs. The limits are
+unchanged: `boots@120` is weak, a rung is not evidence that a title is playable, the ladder runs on the fast boot
+and port 1 only, the outside counts are files rather than titles, and one machine and one reference version were
+used.
 
 **What changes for a player:** without the High Score Cartridge's `highscre.bin` firmware, the held titles that
 stayed blank or jammed for lack of it now draw: six rows that failed, and two that passed while staying blank

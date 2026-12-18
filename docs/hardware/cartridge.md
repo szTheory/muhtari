@@ -217,7 +217,9 @@ including the dual-chip declaration (cartridge notes, section 2.1).
 Probe preserves the normalized sound declaration. An XM that declares the
 cartridge $4000 chip installs it as the primary in slot 0 and always decodes
 it; the XM $0450 chip is not installed and $0470 bit 4 never gates the
-cartridge chip. Loading refuses multiple primary locations; XBoard + $4000,
+cartridge chip. When a RAM window is enabled over $4000, the POKEY register and the XM RAM byte both take the write,
+a read returns the RAM byte, and this two-device decode is a selected compatibility policy, not a measured one.
+Loading refuses multiple primary locations; XBoard + $4000,
 XM + $0800 and XM + $4000 + $0440 stay refused, and accepted content has at
 most one primary and one secondary.
 CPU writes select POKEY before board RAM or ROM; BankSet also applies its independent memory write. CPU reads select readable
