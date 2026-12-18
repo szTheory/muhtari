@@ -3407,6 +3407,8 @@ static void case_pair(void)
 
     set_var("muhtari_expansion", "auto");
     set_var("muhtari_hsc", "auto");
+    p_unload_game();
+    p_deinit();
     free(image);
 }
 
