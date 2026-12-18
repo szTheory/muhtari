@@ -57,15 +57,14 @@ selection wins; Auto uses the resolved cartridge XM request, otherwise Off.
 retain the previous selection, storage, firmware and execution; power cycle retains
 the selection and battery storage while resetting volatile controls and RAM.
 
-XBoard provides eight 16 KiB RAM banks and one continuously installed POKEY at
-$0450, whose register decode starts disabled. A declared $0450 denotes that same
-chip; a secondary $0440 can coexist. Expansion with a separate $4000/$0800 primary,
-conflicting primary owners, YM2151, Covox or ADPCM returns
-`MUHTARI_STATUS_ERR_UNSUPPORTED_DEVICE` before allocation. Probe remains descriptive,
-including `MUHTARI_SOUND_ADPCM` for A78 v4 audio bit $20. Selecting Off suppresses
-the expansion request without suppressing independently declared unsupported audio.
-XM Auto provisions HSC unless explicitly disabled; malformed requested firmware
-and a 52 KiB BankSet half with effective HSC refuse before replacement.
+XBoard's RAM banks and gated $0450 POKEY follow [cartridge.md](hardware/cartridge.md#xboard). An XM
+that also declares a cartridge POKEY at $4000 loads with expansion on: the $4000 chip is the primary
+in slot 0 and always decodes, the XM $0450 chip stays behind the $0470 bit-4 gate and is not installed,
+one active chip, a selected compatibility policy, not two (cartridge.md). XBoard + $4000,
+XM + $0800, the XM + $4000 + $0440 three-chip cell, conflicting owners and YM2151 outside
+its XM topology return `MUHTARI_STATUS_ERR_UNSUPPORTED_DEVICE` before allocation. Probe describes
+`MUHTARI_SOUND_ADPCM` for A78 v4 bit $20; Off suppresses the expansion request, not independently
+declared unsupported audio.
 
 ## Structs and sizes
 
