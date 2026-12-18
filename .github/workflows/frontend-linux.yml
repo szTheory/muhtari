@@ -360,6 +360,34 @@ jobs:
             tests/release-linux/linux.cfg.in \
             "$RUNNER_TEMP/controls" 120 tests/diag/dma.a78 \
             "$RUNNER_TEMP/controls-shot.png" "$RUNNER_TEMP/controls-saves"
+      - name: The check's fault controls
+        env:
+          FRONTEND: ${{ runner.temp }}/pins/retroarch/squashfs-root/usr/bin/retroarch
+          CORE: ${{ runner.temp }}/release/libretro/cores/muhtari_libretro.so
+          INFO: ${{ runner.temp }}/release/libretro/info/muhtari_libretro.info
+          TEMPLATE: tests/release-linux/linux.cfg.in
+          RA_DIR: ${{ runner.temp }}/faults/ra
+          FRAMES: "120"
+          ROM: tests/diag/dma.a78
+          SHOT: ${{ runner.temp }}/faults/shot.png
+          SAVE_DIR: ${{ runner.temp }}/faults/saves
+          WORK: ${{ runner.temp }}/faults
+          RELEASE_DIR: ${{ runner.temp }}/release
+          RA_ARCHIVE: ${{ runner.temp }}/pins/retroarch/RetroArch.7z
+          PINS: pins.txt
+          TIMEOUT: ${{ env.FRONTEND_DEADLINE_SECONDS }}
+          COMPARE: ${{ runner.temp }}/compare
+          BMP_FIXTURE: ${{ runner.temp }}/bmp_fixture
+        run: |
+          # Each control is expected to reject; one that passes turns this step
+          # red, so a weakened check cannot stay green.
+          set -eu
+          cc -std=c17 -O2 -Wall -Wextra -Werror -o "$COMPARE" \
+            tests/retroarch/bmp.c tests/retroarch/compare.c
+          cc -std=c17 -O2 -Wall -Wextra -Werror -o "$BMP_FIXTURE" \
+            tests/release-linux/bmp_fixture.c
+          export VERSION="${TAG#v}"
+          sh tests/release-linux/faults.sh
       - name: Failure evidence
         if: failure()
         run: |
@@ -376,6 +404,10 @@ jobs:
           cat "$RUNNER_TEMP/compare.txt"
           echo "== controls logs =="
           cat "$RUNNER_TEMP"/controls/*.log
+          echo "== fault logs =="
+          if [ -d "$RUNNER_TEMP/faults" ]; then
+            find "$RUNNER_TEMP/faults" -name '*.log' -exec sh -c 'echo "== $1 =="; cat "$1"' sh {} \;
+          fi
           echo "== extracted frontend =="
           find "$RUNNER_TEMP/pins/retroarch" -maxdepth 2
           echo "== release bytes =="
