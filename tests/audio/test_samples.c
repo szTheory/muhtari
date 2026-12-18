@@ -104,8 +104,8 @@ static void audio_peak_rms(const int16_t *samples, size_t count, uint64_t *peak,
 }
 /* Returns 1 when the buffer is unclipped and non-silent; on failure writes a
    name-bearing reason into why so a broken sample fails by its own name. */
-static int audio_bounds(const char *name, uint64_t peak, uint64_t rms, uint64_t peak_max, uint64_t rms_min,
-                        char *why, size_t cap)
+static int audio_bounds(const char *name, uint64_t peak, uint64_t rms, uint64_t peak_max,
+                        uint64_t rms_min, char *why, size_t cap)
 {
     if (peak > peak_max) {
         snprintf(why, cap, "%s: clipped (peak %llu > %llu)", name, (unsigned long long)peak,
@@ -260,12 +260,14 @@ int main(int argc, char **argv)
         }
         uint64_t peak_max = 0, rms_min = 0;
         if (ntok != 10u || !parse_u64(tok[8], &peak_max) || !parse_u64(tok[9], &rms_min)) {
-            fprintf(stderr, "%s: malformed audio pin row: expected ten fields with decimal bounds\n", argv[3]);
+            fprintf(stderr,
+                    "%s: malformed audio pin row: expected ten fields with decimal bounds\n",
+                    argv[3]);
             return 1;
         }
         char expected[400];
-        snprintf(expected, sizeof expected, "%s %s %s %s %s %s %s %s", tok[0], tok[1], tok[2], tok[3], tok[4],
-                 tok[5], tok[6], tok[7]);
+        snprintf(expected, sizeof expected, "%s %s %s %s %s %s %s %s", tok[0], tok[1], tok[2],
+                 tok[3], tok[4], tok[5], tok[6], tok[7]);
         CHECK(valid_pin(row, expected));
         int bounded = audio_bounds(argv[3], peak, rms, peak_max, rms_min, why, sizeof why);
         if (!bounded)
