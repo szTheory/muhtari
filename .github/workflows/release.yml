@@ -29,6 +29,14 @@ on:
       - PROVENANCE.md
       - release-please-config.json
       - cmake/packaging.cmake
+  # A weekly recheck of the newest stable release. Every other job is excluded
+  # on a scheduled event by its event condition or needs chain: release-please
+  # is push-only, release-target requires a dispatch or a successful
+  # release-please, the CI/equality/publish/install/frontend-latest jobs require
+  # a created release, the rehearsal path is pull-request-only, and cleanup
+  # requires a non-skipped rehearsal.
+  schedule:
+    - cron: '0 6 * * 1'
   workflow_dispatch:
     inputs:
       release_id:
@@ -160,7 +168,7 @@ jobs:
 
   # Last, whatever happened before: the rehearsal release and its tag go.
   cleanup:
-    needs: [rehearsal, install-line]
+    needs: [rehearsal, install-line, frontend-linux-latest]
     if: always() && needs.rehearsal.result != 'skipped'
     runs-on: ubuntu-26.04
     timeout-minutes: 5  # network floor; provisional n=0 current rehearsal; historical max 17 s, run 38943087443
@@ -399,3 +407,13 @@ jobs:
     uses: ./.github/workflows/frontend-linux.yml
     with:
       tag: ${{ needs.release-target.outputs.tag_name }}
+
+  # The same check weekly against the newest stable release. The call passes
+  # no tag, so the reusable workflow resolves it; only a schedule reaches this
+  # job, and it has no cleanup dependency.
+  frontend-linux-weekly:
+    if: github.event_name == 'schedule'
+    permissions:
+      contents: read
+      attestations: read
+    uses: ./.github/workflows/frontend-linux.yml

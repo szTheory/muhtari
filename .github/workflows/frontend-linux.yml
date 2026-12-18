@@ -11,9 +11,10 @@ on:
   workflow_call:
     inputs:
       tag:
-        description: "Release tag whose published core and runner are used"
+        description: "Release tag whose published core and runner are used; empty resolves the latest stable release"
         type: string
-        required: true
+        required: false
+        default: ""
       base_url:
         description: "Asset base URL; empty means the tag's GitHub release"
         type: string
@@ -22,9 +23,10 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag whose published core and runner are used"
+        description: "Release tag whose published core and runner are used; empty resolves the latest stable release"
         type: string
-        required: true
+        required: false
+        default: ""
       base_url:
         description: "Asset base URL; empty means the tag's GitHub release"
         type: string
@@ -57,12 +59,26 @@ jobs:
           sh scripts/fetch-pin.sh gh-linux-x86_64 "$RUNNER_TEMP/gh"
           echo "$RUNNER_TEMP/gh/bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/gh/bin/gh" --version
-      - name: Validate the release tag input
+      - name: Resolve the release tag and asset base
         env:
-          TAG: ${{ inputs.tag }}
-          BASE_URL: ${{ inputs.base_url }}
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_BASE_URL: ${{ inputs.base_url }}
         run: |
           set -eu
+          TAG=$INPUT_TAG
+          if [ -z "$TAG" ]; then
+            # The releases API returns newest first; the first non-draft,
+            # non-prerelease entry is the newest stable release. The moving
+            # latest alias is never used for the assertion.
+            TAG=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+              --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name' \
+              | head -n 1)
+            if [ -z "$TAG" ]; then
+              echo "frontend-linux: no stable release tag resolved" >&2
+              exit 1
+            fi
+          fi
           case "$TAG" in
             "" | *[!A-Za-z0-9._-]*)
               echo "frontend-linux: invalid release tag '$TAG'" >&2
@@ -71,14 +87,24 @@ jobs:
           esac
           # The assets and their SHA256SUMS share one origin, so an overridden
           # base must at least be TLS; the digest gate is only as strong as it.
-          case "$BASE_URL" in
+          case "$INPUT_BASE_URL" in
             "" | https://*) ;;
             *)
-              echo "frontend-linux: base_url must be empty or https://, got '$BASE_URL'" >&2
+              echo "frontend-linux: base_url must be empty or https://, got '$INPUT_BASE_URL'" >&2
               exit 1
               ;;
           esac
-          echo "frontend-linux: tag $TAG, base '${BASE_URL:-https://github.com/szTheory/muhtari/releases/download/}'"
+          BASE_URL=$INPUT_BASE_URL
+          if [ -z "$BASE_URL" ]; then
+            BASE_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/"
+          fi
+          # The environment is the only source every later step reads, so an
+          # empty weekly input cannot override the resolved tag.
+          {
+            echo "TAG=$TAG"
+            echo "BASE_URL=$BASE_URL"
+          } >> "$GITHUB_ENV"
+          echo "frontend-linux: tag $TAG, base '$BASE_URL'"
       - name: Install the frontend runtime libraries
         run: |
           set -eu
@@ -141,12 +167,9 @@ jobs:
           grep -F -- '--max-frames-ss' "$RUNNER_TEMP/retroarch-help.txt"
           grep -F -- '--max-frames-ss-path' "$RUNNER_TEMP/retroarch-help.txt"
       - name: Download the published assets
-        env:
-          TAG: ${{ inputs.tag }}
-          BASE_URL: ${{ inputs.base_url }}
         run: |
           set -eu
-          base="${BASE_URL:-https://github.com/szTheory/muhtari/releases/download/$TAG/}"
+          base="$BASE_URL"
           mkdir -p "$RUNNER_TEMP/release"
           for asset in muhtari-libretro-linux-x64.zip muhtari-runner-linux-x64.zip SHA256SUMS; do
             curl -fsSL --retry 3 -o "$RUNNER_TEMP/release/$asset" "$base/$asset"
@@ -162,7 +185,6 @@ jobs:
       - name: Gate the released bytes
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
         run: |
           # Exit status alone is not evidence: a failing gh call inside a
           # pipeline would be swallowed, so the gate runs with pipefail and
@@ -233,8 +255,6 @@ jobs:
           unzip -q "$RUNNER_TEMP/release/muhtari-runner-linux-x64.zip" -d "$RUNNER_TEMP/release/runner"
           unzip -q "$RUNNER_TEMP/release/muhtari-libretro-linux-x64.zip" -d "$RUNNER_TEMP/release/libretro"
       - name: Launch the pinned frontend headless
-        env:
-          TAG: ${{ inputs.tag }}
         run: |
           set -eu
           mkdir -p "$RUNNER_TEMP/saves"
