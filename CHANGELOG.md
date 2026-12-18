@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.5](https://github.com/szTheory/muhtari/compare/v0.19.4...v0.19.5) (2026-12-18)
+
+
+### Bug Fixes
+
+* **frontend:** gate the published Linux release check ([#149](https://github.com/szTheory/muhtari/issues/149)) ([06834aa](https://github.com/szTheory/muhtari/commit/06834aae889a6a3b3a20ae009ed41821c1740244))
+
 ## [0.19.4](https://github.com/szTheory/muhtari/compare/v0.19.3...v0.19.4) (2026-12-18)
 
 
