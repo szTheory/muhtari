@@ -1173,6 +1173,21 @@ static void adapter_controls(void)
     }
 }
 
+/* Fault prevented: a same-call input off-by-one, where a press the frontend
+   supplies before retro_run is applied to the previous frame instead of the
+   call that polls it. The late-press control applies the same press one call
+   later and must fail the identical journal assertion. */
+static int frame_shows_press(int late)
+{
+    int shows;
+    if (!late)
+        pad[0] = 1u << RETRO_DEVICE_ID_JOYPAD_UP;
+    p_run();
+    shows = last_entry()[E_SWCHA] == 0xEFu;
+    pad[0] = 0u;
+    return shows;
+}
+
 /* Port 1's and port 2's Up reach SWCHA's bit 4 and bit 0, pulled to 0
    while held (docs/hardware/controllers.md). */
 static void case_input(void)
@@ -1185,6 +1200,8 @@ static void case_input(void)
     run_frames(3u);
     CHECK_EQ_HEX(last_entry()[E_SWCHA], 0xEFu);
     pad[0] = 0u;
+    p_run(); /* a neutral frame leaves the journal current for the one-call check */
+    CHECK_EQ_U64(frame_shows_press(0), 1u);
     pad[1] = 1u << RETRO_DEVICE_ID_JOYPAD_UP;
     run_frames(3u);
     CHECK_EQ_HEX(last_entry()[E_SWCHA], 0xFEu);
