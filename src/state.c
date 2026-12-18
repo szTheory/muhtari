@@ -1562,6 +1562,35 @@ muhtari_status muhtari_load_state(muhtari *m, const void *buffer, size_t bytes)
     if (m->loaded == 0u)
         return MUHTARI_STATUS_ERR_STATE_UNAVAILABLE;
     size_t expected = muhtari_state_size(m);
+    uint32_t expected_format = m->cart.info.board == MUHTARI_BOARD_SOUPER ? STATE_SOUPER_FORMAT
+                               : m->synth.ym_installed != 0u              ? STATE_YM_FORMAT
+                                                                          : STATE_LEGACY_FORMAT;
+    uint32_t expected_revision = m->cart.info.board == MUHTARI_BOARD_SOUPER
+                                     ? STATE_SOUPER_BEHAVIOUR_REVISION
+                                 : m->synth.ym_installed != 0u ? STATE_YM_BEHAVIOUR_REVISION
+                                                               : STATE_LEGACY_BEHAVIOUR_REVISION;
+    /* A self-consistent, non-aliasing state of the same format and revision
+       but a different topology carries the other machine's identity. Refuse it
+       by identity before the size check so expansion-off and XM states refuse
+       each other with ERR_STATE_MISMATCH instead of ERR_INVALID_STATE. The
+       header must also carry a valid payload CRC, so a corrupt buffer with an
+       intact header but damaged identity falls through to ERR_INVALID_STATE
+       rather than being misread as a wrong machine. Every other mismatch keeps
+       its existing status: a same-size buffer stays on the CRC path
+       (bytes == expected), and truncated, aliasing, magic-failed and
+       different-format buffers fail the terms below. */
+    if (expected != 0u && bytes != expected && bytes >= STATE_HEADER_BYTES && bytes <= UINT32_MAX &&
+        state_buffer_disjoint(m, buffer, bytes) != 0) {
+        const uint8_t *early = (const uint8_t *)buffer;
+        if (memcmp(early, magic, sizeof magic) == 0 &&
+            state_get_u32(early + 12u) == STATE_HEADER_BYTES &&
+            state_get_u32(early + 16u) == (uint32_t)bytes &&
+            state_get_u32(early + 8u) == expected_format &&
+            state_get_u32(early + 20u) == expected_revision &&
+            state_get_u32(early + 24u) == state_crc32(early, bytes) &&
+            memcmp(early + 28u, m->state_identity, sizeof m->state_identity) != 0)
+            return MUHTARI_STATUS_ERR_STATE_MISMATCH;
+    }
     if (expected == 0u || bytes != expected)
         return MUHTARI_STATUS_ERR_INVALID_STATE;
     if (state_buffer_disjoint(m, buffer, expected) == 0)
@@ -1571,13 +1600,6 @@ muhtari_status muhtari_load_state(muhtari *m, const void *buffer, size_t bytes)
     if (memcmp(input, magic, sizeof magic) != 0 ||
         state_get_u32(input + 12u) != STATE_HEADER_BYTES || state_get_u32(input + 16u) != expected)
         return MUHTARI_STATUS_ERR_INVALID_STATE;
-    uint32_t expected_format = m->cart.info.board == MUHTARI_BOARD_SOUPER ? STATE_SOUPER_FORMAT
-                               : m->synth.ym_installed != 0u              ? STATE_YM_FORMAT
-                                                                          : STATE_LEGACY_FORMAT;
-    uint32_t expected_revision = m->cart.info.board == MUHTARI_BOARD_SOUPER
-                                     ? STATE_SOUPER_BEHAVIOUR_REVISION
-                                 : m->synth.ym_installed != 0u ? STATE_YM_BEHAVIOUR_REVISION
-                                                               : STATE_LEGACY_BEHAVIOUR_REVISION;
     if (state_get_u32(input + 8u) != expected_format ||
         state_get_u32(input + 20u) != expected_revision)
         return MUHTARI_STATUS_ERR_UNSUPPORTED_STATE;

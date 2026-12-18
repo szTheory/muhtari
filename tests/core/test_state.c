@@ -3039,9 +3039,9 @@ static void test_topologies(void)
    loader accepts today, pinned by identity and state size so a later loader
    change cannot move an existing machine silently. The rows share one LINEAR,
    NTSC, 32 KiB, HSC-off, mapper-0 body, so they pin the expansion, POKEY and
-   IRQ identity terms Phase 65 changes; board, RAM, region, battery and mapper
-   identity terms are outside that change and stay covered by the existing
-   board/topology tests. Rows are generated in memory; no owner media. */
+   IRQ identity terms the loader change touches; board, RAM, region, battery and
+   mapper identity terms are outside that change and stay covered by the
+   existing board/topology tests. Rows are generated in memory; no owner media. */
 struct baseline_row {
     const char *topology;
     uint8_t version;
@@ -3126,6 +3126,12 @@ static const struct baseline_row baseline_rows[] = {
     {"xm-450-440-ym", 4u, 0x0000u, 1u, 0x000Bu, 0u, MUHTARI_EXPANSION_XM, "$0450", "$0440", 0x0450u,
      0x0440u, 2u, 0u, 1u, 144450u, 144514u,
      "7d4e8b80b8f0421e5e15e9a547784f84e4a7f94530dfd9a03f8476c6eafedc76"},
+    {"xm-4000", 3u, 0x0001u, 1u, 0x0000u, 0u, MUHTARI_EXPANSION_XM, "$4000", "none", 0x4000u,
+     0x0000u, 1u, 0u, 0u, 141980u, 142044u,
+     "6948440e2a49a66bab8cf72eee87d8120f835bf1da352c36079e1eec65599bd7"},
+    {"xm-4000-ym", 4u, 0x0000u, 1u, 0x000Du, 0u, MUHTARI_EXPANSION_XM, "$4000", "none", 0x4000u,
+     0x0000u, 1u, 0u, 1u, 144450u, 144514u,
+     "8dab2969fcb2b491f323fb38eb2f2d8de3b3c272a858b9650bc9673daa5678ef"},
 };
 
 struct baseline_sweep_value {

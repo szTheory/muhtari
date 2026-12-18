@@ -79,6 +79,25 @@ muhtari_add_test(NAME pokey.clock COMMAND muhtari-test-pokey clock
 muhtari_add_test(NAME pokey.maps COMMAND muhtari-test-pokey maps
   LABELS pokey portable TIMEOUT 10)
 
+add_executable(muhtari-test-pair ${CMAKE_CURRENT_LIST_DIR}/test_pair.c
+  ${CMAKE_CURRENT_LIST_DIR}/../cart/images.c
+  ${CMAKE_SOURCE_DIR}/runner/sha256.c)
+target_include_directories(muhtari-test-pair PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(muhtari-test-pair PRIVATE muhtari::muhtari)
+set_target_properties(muhtari-test-pair PROPERTIES
+  RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/tests)
+muhtari_warnings(muhtari-test-pair)
+muhtari_add_test(NAME pair.acceptance COMMAND muhtari-test-pair acceptance
+  LABELS audio portable TIMEOUT 10)
+muhtari_add_test(NAME pair.refusals COMMAND muhtari-test-pair refusals
+  LABELS audio portable TIMEOUT 10)
+muhtari_add_test(NAME pair.irq COMMAND muhtari-test-pair irq
+  LABELS audio portable TIMEOUT 10)
+muhtari_add_test(NAME pair.paging COMMAND muhtari-test-pair paging
+  LABELS audio portable TIMEOUT 10)
+muhtari_add_test(NAME pair.state COMMAND muhtari-test-pair state
+  LABELS audio portable TIMEOUT 10)
+
 add_executable(muhtari-test-ym2151 ${CMAKE_CURRENT_LIST_DIR}/test_ym2151.c
   ${CMAKE_CURRENT_LIST_DIR}/../cart/images.c)
 target_include_directories(muhtari-test-ym2151 PRIVATE ${CMAKE_SOURCE_DIR}/src)

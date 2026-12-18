@@ -2446,7 +2446,10 @@ static void expansion_sound_refusals(void)
         CHECK_EQ_U64(muhtari_load(m, &media), MUHTARI_STATUS_ERR_UNSUPPORTED_DEVICE);
         CHECK_EQ_U64(counts.allocs, 1u);
     }
-    static const uint16_t conflicts[] = {1u, 0x8000u, 0x41u, 0x8441u};
+    /* Cart-type bits $4000, $0450, $0440 and $0800 must not combine: more than
+       one primary, an XM $0800 owner, or the three-chip $4000 + $0440 cell.
+       Every word stays refused under both expansions. */
+    static const uint16_t conflicts[] = {0x8000u, 0x41u, 0x401u, 0x8441u};
     for (uint32_t expansion = MUHTARI_EXPANSION_XBOARD; expansion <= MUHTARI_EXPANSION_XM;
          expansion++) {
         for (unsigned i = 0u; i < sizeof conflicts / sizeof conflicts[0]; i++) {
@@ -2455,10 +2458,29 @@ static void expansion_sound_refusals(void)
             image[54] = (uint8_t)conflicts[i];
             muhtari_media media = media_for(image, n);
             media.expansion = expansion;
+            uint8_t *rom = m->cart.rom;
+            uint32_t allocations = counts.allocs;
             CHECK_EQ_U64(muhtari_load(m, &media), MUHTARI_STATUS_ERR_UNSUPPORTED_DEVICE);
-            CHECK_EQ_U64(counts.allocs, 1u);
+            CHECK_EQ_U64(counts.allocs, allocations);
+            CHECK(m->cart.rom == rom);
         }
     }
+    /* $4000 is a cartridge chip under XM, not under XBoard. */
+    n = images_linear(image, 3u, 32768u);
+    image[53] = 0u;
+    image[54] = 0x01u;
+    muhtari_media media = media_for(image, n);
+    media.expansion = MUHTARI_EXPANSION_XBOARD;
+    CHECK_EQ_U64(muhtari_load(m, &media), MUHTARI_STATUS_ERR_UNSUPPORTED_DEVICE);
+    CHECK_EQ_U64(counts.allocs, 1u);
+    CHECK(m->cart.rom == NULL);
+    media.expansion = MUHTARI_EXPANSION_XM;
+    CHECK_EQ_U64(muhtari_load(m, &media), MUHTARI_STATUS_OK);
+    CHECK_EQ_U64(counts.allocs, 2u);
+    CHECK_EQ_U64(counts.frees, 0u);
+    CHECK_EQ_HEX(m->cart.pokey_at[0], 0x4000u);
+    CHECK_EQ_U64(m->cart.pokey_at[1], 0u);
+    CHECK_EQ_U64(m->synth.pokeys, 1u);
     muhtari_destroy(m);
 }
 

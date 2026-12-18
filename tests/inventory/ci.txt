@@ -543,6 +543,7 @@ libretro.host.hsc_firmware	libretro,portable
 libretro.host.input	libretro,portable
 libretro.host.layout	libretro,portable
 libretro.host.options	libretro,portable
+libretro.host.pair	audio,libretro,portable
 libretro.host.practice_reset	libretro,portable
 libretro.host.reset	libretro,portable
 libretro.host.rgb565	libretro,portable
@@ -575,6 +576,11 @@ maria.dma_line.line_ram	maria,portable
 maria.dma_line.stats	maria,portable
 maria.dma_line.terminators	maria,portable
 maria.dma_line.widths	maria,portable
+pair.acceptance	audio,portable
+pair.irq	audio,portable
+pair.paging	audio,portable
+pair.refusals	audio,portable
+pair.state	audio,portable
 perf.gate.allowed	perf
 perf.gate.identical	perf
 perf.gate.missing	perf
@@ -679,6 +685,7 @@ runner.movie.rom_mismatch	portable,runner
 runner.movie.switches	portable,runner
 runner.movie.v2_edges	portable,runner
 runner.movie_parse	portable,runner
+runner.pair	portable,runner
 runner.png	portable,runner
 runner.probe.2600	portable,runner
 runner.probe.accepted	portable,runner

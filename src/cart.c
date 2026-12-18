@@ -934,12 +934,23 @@ void muhtari__cart_reset(muhtari *m)
     m->cart.expansion.cpu_pages = 0u;
     m->cart.expansion.maria_pages = 0u;
     uint32_t sound = m->cart.info.sound;
-    m->cart.pokey_at[0] = m->cart.expansion.kind >= MUHTARI_EXPANSION_XBOARD ||
-                                  (sound & MUHTARI_SOUND_POKEY_450) != 0u
-                              ? 0x0450u
-                          : (sound & MUHTARI_SOUND_POKEY_4000) != 0u ? 0x4000u
-                          : (sound & MUHTARI_SOUND_POKEY_800) != 0u  ? 0x0800u
-                                                                     : 0u;
+    /* One active cartridge chip: XBoard always owns $0450; otherwise the
+       declared owner wins, and only an otherwise undeclared expansion falls
+       back to its own $0450 chip. A cartridge $4000 declaration is never
+       displaced by an installed XM. */
+    if (m->cart.expansion.kind == MUHTARI_EXPANSION_XBOARD) {
+        m->cart.pokey_at[0] = 0x0450u;
+    } else if ((sound & MUHTARI_SOUND_POKEY_450) != 0u) {
+        m->cart.pokey_at[0] = 0x0450u;
+    } else if ((sound & MUHTARI_SOUND_POKEY_4000) != 0u) {
+        m->cart.pokey_at[0] = 0x4000u;
+    } else if ((sound & MUHTARI_SOUND_POKEY_800) != 0u) {
+        m->cart.pokey_at[0] = 0x0800u;
+    } else if (m->cart.expansion.kind > MUHTARI_EXPANSION_OFF) {
+        m->cart.pokey_at[0] = 0x0450u;
+    } else {
+        m->cart.pokey_at[0] = 0u;
+    }
     m->cart.pokey_at[1] = (sound & MUHTARI_SOUND_POKEY_440) != 0u ? 0x0440u : 0u;
     uint8_t count = (uint8_t)((m->cart.pokey_at[0] != 0u) + (m->cart.pokey_at[1] != 0u));
     muhtari__synth_reset(m, m->bus.clock_origin_tick, count);
@@ -981,12 +992,13 @@ static uint8_t *cart_expansion_at(const struct muhtari__cart *c, uint16_t addr, 
     return NULL;
 }
 
-/* Expansion's chip select gates register access, never the installed chip
-   or its clocks/mixer identity (cartridge preparation section 2.1). */
+/* The expansion's chip select gates its own $0450 chip, never an installed
+   cartridge chip, by address and not slot (docs/hardware/pokey.md; recorded
+   ownership policy). A cartridge $4000 primary always decodes. */
 static int cart_pokey_decoded(const struct muhtari__cart *c, unsigned chip)
 {
     return chip != 0u || c->expansion.kind < MUHTARI_EXPANSION_XBOARD ||
-           (c->expansion.control & 16u) != 0u;
+           c->pokey_at[0] != 0x0450u || (c->expansion.control & 16u) != 0u;
 }
 
 /* XM gates both HSC windows together, independently of physical battery
@@ -1241,18 +1253,23 @@ uint8_t muhtari__cart_read_at(muhtari *m, uint16_t addr, int by_maria, uint64_t 
             uint16_t size = at == 0x4000u ? 0x4000u : at == 0x0800u ? 0x0800u : 16u;
             if (at != 0u && cart_pokey_decoded(&m->cart, chip) && addr >= at &&
                 (uint32_t)addr < (uint32_t)at + size) {
-                /* Overlapping ROM/RAM remains readable; POKEY is write-only
-                   there (cartridge notes section 2.1). */
-                int overlap = at == 0x4000u &&
-                              (m->cart.ram != NULL ||
-                               (m->cart.info.board_options &
-                                (MUHTARI_BOARD_ROM_AT_4000 | MUHTARI_BOARD_BANK6_AT_4000)) != 0u ||
-                               m->cart.info.board == MUHTARI_BOARD_ABSOLUTE ||
-                               m->cart.info.board == MUHTARI_BOARD_ACTIVISION ||
-                               (m->cart.info.board == MUHTARI_BOARD_BANKSET &&
-                                m->cart.info.rom_size / 2u > 32768u) ||
-                               (m->cart.info.board == MUHTARI_BOARD_LINEAR &&
-                                m->cart.info.rom_size > 32768u));
+                /* Overlapping ROM, RAM or expansion RAM remains readable; the
+                   cartridge POKEY is write-only beside memory
+                   (docs/hardware/pokey.md, Cartridge windows). An enabled XM
+                   window over $4000-$7FFF decodes the same store, so the RAM
+                   byte wins the read; the two-device decode is a selected
+                   policy, not a measured one. */
+                int overlap =
+                    at == 0x4000u &&
+                    (m->cart.ram != NULL || cart_expansion_at(&m->cart, addr, 0) != NULL ||
+                     (m->cart.info.board_options &
+                      (MUHTARI_BOARD_ROM_AT_4000 | MUHTARI_BOARD_BANK6_AT_4000)) != 0u ||
+                     m->cart.info.board == MUHTARI_BOARD_ABSOLUTE ||
+                     m->cart.info.board == MUHTARI_BOARD_ACTIVISION ||
+                     (m->cart.info.board == MUHTARI_BOARD_BANKSET &&
+                      m->cart.info.rom_size / 2u > 32768u) ||
+                     (m->cart.info.board == MUHTARI_BOARD_LINEAR &&
+                      m->cart.info.rom_size > 32768u));
                 if (!overlap) {
                     return muhtari__pokey_read(m, chip, (uint8_t)(addr & 15u), tick);
                 }
@@ -1303,20 +1320,26 @@ void muhtari__cart_write_at(muhtari *m, uint16_t addr, uint8_t v, uint64_t tick)
             return;
         }
     }
+    /* A cartridge POKEY takes a store at its decode before board ROM/RAM
+       (docs/hardware/pokey.md, Cartridge windows). An enabled XM window over
+       $4000-$7FFF also decodes the same address, so the POKEY write and the
+       XM RAM byte both take it; the two-device decode is a selected policy,
+       not a measured one. A BankSet CPU store at $C000 redirects to the MARIA
+       half, so neither case returns early. */
     uint8_t *expansion = cart_expansion_at(c, addr, 0);
-    if (expansion != NULL) {
-        *expansion = v;
-        return;
-    }
     for (unsigned chip = 0; chip < 2u; chip++) {
         uint16_t at = c->pokey_at[chip];
         uint16_t size = at == 0x4000u ? 0x4000u : at == 0x0800u ? 0x0800u : 16u;
         if (at != 0u && cart_pokey_decoded(c, chip) && addr >= at &&
             (uint32_t)addr < (uint32_t)at + size) {
             muhtari__pokey_write(m, chip, (uint8_t)(addr & 15u), v, tick);
-            if (c->info.board != MUHTARI_BOARD_BANKSET)
+            if (c->info.board != MUHTARI_BOARD_BANKSET && expansion == NULL)
                 return;
         }
+    }
+    if (expansion != NULL) {
+        *expansion = v;
+        return;
     }
     if (cart_hsc_decoded(m) && addr >= 0x1000u && addr < 0x1800u) {
         uint8_t *cell = &m->battery.data[addr - 0x1000u];

@@ -215,11 +215,23 @@ static void public_overrides(const uint8_t *data, size_t size, const muhtari_car
                 unsigned primary =
                     info->sound &
                     (MUHTARI_SOUND_POKEY_4000 | MUHTARI_SOUND_POKEY_450 | MUHTARI_SOUND_POKEY_800);
-                if ((info->sound &
-                     (MUHTARI_SOUND_YM2151 | MUHTARI_SOUND_COVOX | MUHTARI_SOUND_ADPCM)) != 0u ||
+                unsigned secondary = (info->sound & MUHTARI_SOUND_POKEY_440) != 0u;
+                int ym = (info->sound & MUHTARI_SOUND_YM2151) != 0u;
+                int ym_topology = ym != 0 && (info->devices & MUHTARI_DEVICE_XM) != 0u &&
+                                  effective == MUHTARI_EXPANSION_XM;
+                /* Mirrors src/instance.c's expansion x primary x secondary
+                   matrix: one primary only, the YM needs the XM topology, the
+                   Covox and ADPCM stay out, XBoard owns no $4000/$0800, XM
+                   owns no $0800, and XM + $4000 + $0440 is three chips. */
+                if ((ym && !ym_topology) ||
+                    (info->sound & (MUHTARI_SOUND_COVOX | MUHTARI_SOUND_ADPCM)) != 0u ||
                     (primary != 0u && (primary & (primary - 1u)) != 0u) ||
-                    (effective != MUHTARI_EXPANSION_OFF &&
-                     (primary & (MUHTARI_SOUND_POKEY_4000 | MUHTARI_SOUND_POKEY_800)) != 0u))
+                    (effective == MUHTARI_EXPANSION_XBOARD &&
+                     (primary & (MUHTARI_SOUND_POKEY_4000 | MUHTARI_SOUND_POKEY_800)) != 0u) ||
+                    (effective == MUHTARI_EXPANSION_XM &&
+                     (primary & MUHTARI_SOUND_POKEY_800) != 0u) ||
+                    (effective == MUHTARI_EXPANSION_XM &&
+                     (primary & MUHTARI_SOUND_POKEY_4000) != 0u && secondary != 0u))
                     want = MUHTARI_STATUS_ERR_UNSUPPORTED_DEVICE;
                 else if (info->board == MUHTARI_BOARD_BANKSET && info->rom_size == 106496u &&
                          (hsc == MUHTARI_HSC_ON || (hsc == MUHTARI_HSC_AUTO &&

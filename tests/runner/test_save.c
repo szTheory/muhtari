@@ -1240,6 +1240,13 @@ static void expansion_images(const char *dir)
         snprintf(path, sizeof path, "%s/%s.a78", dir, sounds[bit]);
         write_bytes(path, image, 128u + 16384u);
     }
+    /* The XM + cartridge $4000 pair: v4 audio code 5 declares the POKEY, byte
+       63 declares the XM. The same program and reset vector serve it. */
+    image[63] = 1u;
+    image[67] = 5u;
+    snprintf(path, sizeof path, "%s/pair.a78", dir);
+    write_bytes(path, image, 128u + 16384u);
+    image[63] = 0u;
     image[67] = 0u;
     image[50] = 1u;
     image[51] = 0xA0u;

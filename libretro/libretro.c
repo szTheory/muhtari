@@ -1392,7 +1392,9 @@ static bool lr_refuses_ym_reload(const struct retro_game_info *game)
                        expansion != MUHTARI_EXPANSION_XM ||
                        (incoming.sound & (MUHTARI_SOUND_COVOX | MUHTARI_SOUND_ADPCM)) != 0u ||
                        (primary != 0u && (primary & (primary - 1u)) != 0u) ||
-                       (primary & (MUHTARI_SOUND_POKEY_4000 | MUHTARI_SOUND_POKEY_800)) != 0u;
+                       (primary & MUHTARI_SOUND_POKEY_800) != 0u ||
+                       ((primary & MUHTARI_SOUND_POKEY_4000) != 0u &&
+                        (incoming.sound & MUHTARI_SOUND_POKEY_440) != 0u);
     if (!unsupported)
         return false;
 

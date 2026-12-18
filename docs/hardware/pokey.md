@@ -15,12 +15,15 @@ Fast boot anchors cartridge clocks at tick108984, actual phi2 zero; BIOS
 starts at zero and counts its real reset and program cycles. RIOT and CPU
 cycle counts are never advanced to simulate a skipped BIOS.
 
-XBoard and the XM RAM/POKEY/HSC subset install one primary at $0450 and
-optionally the declared secondary at $0440. Declaring $0450 still means that
-same gated chip. $0470 bit 4 gates only CPU reads/writes at $0450–$045F;
-the installed chip keeps running and sounding with its phase, timer/IRQ
-history, source IDs 2–5 and mixer normalization intact. The secondary keeps
-IDs 6–9 and its independent decode. A disabled write is ignored, and
+XBoard installs one primary at $0450 and optionally the declared secondary at
+$0440. In the XM RAM/POKEY/HSC subset, an XM machine that declares a cartridge
+POKEY at $4000 installs that chip as the primary in slot 0 and always decodes
+it; the XM's own $0450 chip is not installed in that topology, and $0470 bit 4
+never gates the cartridge chip. An XM machine without a $4000 declaration, or
+declaring $0450, keeps its $0450 chip. $0470 bit 4 gates only CPU reads/writes
+at $0450–$045F; the installed chip keeps running and sounding with its phase,
+timer/IRQ history, source IDs 2–5 and mixer normalization intact. The secondary
+keeps IDs 6–9 and its independent decode. A disabled write is ignored, and
 re-enabling reveals advanced state. Gate stores never reset synthesis.
 Power cycle clears chips and gates; console Reset leaves them running.
 
@@ -28,9 +31,12 @@ The chip-select interpretation follows the individually BSD-3-licensed XBoard
 implementation at MAME `dddf4cd1faee` and XM implementation at a7800
 `7a2afdc1ea08` (cartridge preparation CART.20/CART.22); it has medium
 confidence for physical XM behavior and is not a measured audio-mute circuit.
-Separate $4000/$0800 owners, independent duplicate primary declarations,
-an optional $0460 POKEY and third chips remain unsupported. No extra clock,
-mute circuit, firmware response or runtime probe fault is synthesized.
+For the pair, decoding the cartridge $4000 chip and gating only an XM-owned
+$0450 chip is a selected compatibility policy, not a hardware measurement.
+$0800, XBoard + $4000, XM + $4000 + $0440, independent duplicate primary
+declarations, an optional $0460 POKEY and third chips remain unsupported. No
+extra clock, mute circuit, firmware response or runtime probe fault is
+synthesized.
 
 Fast 8-bit timers use N+4 machine clocks. STIMER establishes output
 flip-flops at one, starts the reload pipeline at three clocks, and sends
