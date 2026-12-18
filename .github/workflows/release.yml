@@ -35,8 +35,11 @@ on:
   # release-please, the CI/equality/publish/install/frontend-latest jobs require
   # a created release, the rehearsal path is pull-request-only, and cleanup
   # requires a non-skipped rehearsal.
+  # TEMPORARY: this 15-minute cadence exists only to produce one observed
+  # scheduled run for the phase 71 hosted evidence; the next commit restores
+  # the shipped weekly value.
   schedule:
-    - cron: '0 6 * * 1'
+    - cron: '*/15 * * * *'  # temporary; restored to 0 6 * * 1 by the next commit
   workflow_dispatch:
     inputs:
       release_id:
