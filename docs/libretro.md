@@ -50,7 +50,8 @@ Each port offers fifteen devices in Quick Menu → Controls:
 Driving uses `RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_MOUSE, 0)` for selection and base
 `RETRO_DEVICE_MOUSE` IDs for polling, once after each frame's input poll. The core polls
 input once at the start of each `retro_run`, and a press the frontend supplies before that
-call is visible in the frame the same call returns. The frontend must bind that abstraction; an absolute steering wheel is not mapped automatically.
+call is visible in the frame the same call returns. The frontend must bind that abstraction;
+an absolute steering wheel is not mapped automatically.
 Auto selects driving when the header names it. Unknown callback identities log a warning
 and unplug ordinary input. Input descriptors refresh on load and device selection.
 
