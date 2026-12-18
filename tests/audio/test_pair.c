@@ -313,7 +313,7 @@ static void pair_state(void)
     muhtari *pair = pair_machine();
     muhtari *fresh = pair_machine();
 
-    /* The pair with the Phase 64 pinned HSC-off topology. */
+    /* The pair with the HSC-off topology the state baseline pins. */
     size_t size = pair_build(3u, 0x0001u, 1u, 0u);
     CHECK_EQ_U64(pair_load(pair, size, MUHTARI_EXPANSION_XM, MUHTARI_HSC_OFF), MUHTARI_STATUS_OK);
     CHECK_EQ_U64(muhtari__state_payload_size(pair), 141980u);
@@ -466,6 +466,28 @@ static void pair_irq(void)
     muhtari_destroy(m);
 }
 
+/* With an XM RAM window paged over $4000-$7FFF, one store decodes as both
+   the cartridge POKEY register and the XM RAM byte, while a CPU read returns
+   the RAM byte: the POKEY is write-only beside memory, so the window wins. */
+static void pair_paging(void)
+{
+    muhtari *m = pair_machine();
+    CHECK_EQ_U64(
+        pair_load(m, pair_build(3u, 0x0001u, 1u, 0u), MUHTARI_EXPANSION_XM, MUHTARI_HSC_OFF),
+        MUHTARI_STATUS_OK);
+    CHECK_EQ_HEX(m->cart.pokey_at[0], 0x4000u);
+    CHECK_EQ_U64(m->pokey[0].channel[0].audf, 0u);
+    muhtari__bus_write(m, 0x0470u, 32u); /* enable the $4000-$5FFF XM window */
+    CHECK((m->cart.expansion.control & 32u) != 0u);
+
+    muhtari__bus_write(m, 0x4000u, 37u); /* AUDF1 and the XM RAM byte */
+    CHECK_EQ_U64(m->pokey[0].channel[0].audf, 37u);
+    CHECK_EQ_U64(muhtari__bus_read(m, 0x4000u), 37u);
+    CHECK_EQ_U64(muhtari__cart_peek(m, 0x4000u), 37u);
+    CHECK_EQ_U64(muhtari__cart_dma_read(m, 0x4000u, m->bus.ticks), 37u);
+    muhtari_destroy(m);
+}
+
 int main(int argc, char **argv)
 {
     if (argc != 2)
@@ -476,6 +498,8 @@ int main(int argc, char **argv)
         pair_refusals();
     else if (strcmp(argv[1], "irq") == 0)
         pair_irq();
+    else if (strcmp(argv[1], "paging") == 0)
+        pair_paging();
     else if (strcmp(argv[1], "state") == 0)
         pair_state();
     else

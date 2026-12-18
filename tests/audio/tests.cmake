@@ -93,6 +93,8 @@ muhtari_add_test(NAME pair.refusals COMMAND muhtari-test-pair refusals
   LABELS audio portable TIMEOUT 10)
 muhtari_add_test(NAME pair.irq COMMAND muhtari-test-pair irq
   LABELS audio portable TIMEOUT 10)
+muhtari_add_test(NAME pair.paging COMMAND muhtari-test-pair paging
+  LABELS audio portable TIMEOUT 10)
 muhtari_add_test(NAME pair.state COMMAND muhtari-test-pair state
   LABELS audio portable TIMEOUT 10)
 

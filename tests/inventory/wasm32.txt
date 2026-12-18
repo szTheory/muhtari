@@ -545,6 +545,7 @@ maria.dma_line.terminators	maria,portable
 maria.dma_line.widths	maria,portable
 pair.acceptance	audio,portable
 pair.irq	audio,portable
+pair.paging	audio,portable
 pair.refusals	audio,portable
 pair.state	audio,portable
 perf.gate.allowed	perf

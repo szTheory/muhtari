@@ -1253,18 +1253,23 @@ uint8_t muhtari__cart_read_at(muhtari *m, uint16_t addr, int by_maria, uint64_t 
             uint16_t size = at == 0x4000u ? 0x4000u : at == 0x0800u ? 0x0800u : 16u;
             if (at != 0u && cart_pokey_decoded(&m->cart, chip) && addr >= at &&
                 (uint32_t)addr < (uint32_t)at + size) {
-                /* Overlapping ROM/RAM remains readable; POKEY is write-only
-                   there (cartridge notes section 2.1). */
-                int overlap = at == 0x4000u &&
-                              (m->cart.ram != NULL ||
-                               (m->cart.info.board_options &
-                                (MUHTARI_BOARD_ROM_AT_4000 | MUHTARI_BOARD_BANK6_AT_4000)) != 0u ||
-                               m->cart.info.board == MUHTARI_BOARD_ABSOLUTE ||
-                               m->cart.info.board == MUHTARI_BOARD_ACTIVISION ||
-                               (m->cart.info.board == MUHTARI_BOARD_BANKSET &&
-                                m->cart.info.rom_size / 2u > 32768u) ||
-                               (m->cart.info.board == MUHTARI_BOARD_LINEAR &&
-                                m->cart.info.rom_size > 32768u));
+                /* Overlapping ROM, RAM or expansion RAM remains readable; the
+                   cartridge POKEY is write-only beside memory
+                   (docs/hardware/pokey.md, Cartridge windows). An enabled XM
+                   window over $4000-$7FFF decodes the same store, so the RAM
+                   byte wins the read; the two-device decode is a selected
+                   policy, not a measured one. */
+                int overlap =
+                    at == 0x4000u &&
+                    (m->cart.ram != NULL || cart_expansion_at(&m->cart, addr, 0) != NULL ||
+                     (m->cart.info.board_options &
+                      (MUHTARI_BOARD_ROM_AT_4000 | MUHTARI_BOARD_BANK6_AT_4000)) != 0u ||
+                     m->cart.info.board == MUHTARI_BOARD_ABSOLUTE ||
+                     m->cart.info.board == MUHTARI_BOARD_ACTIVISION ||
+                     (m->cart.info.board == MUHTARI_BOARD_BANKSET &&
+                      m->cart.info.rom_size / 2u > 32768u) ||
+                     (m->cart.info.board == MUHTARI_BOARD_LINEAR &&
+                      m->cart.info.rom_size > 32768u));
                 if (!overlap) {
                     return muhtari__pokey_read(m, chip, (uint8_t)(addr & 15u), tick);
                 }
@@ -1315,20 +1320,26 @@ void muhtari__cart_write_at(muhtari *m, uint16_t addr, uint8_t v, uint64_t tick)
             return;
         }
     }
+    /* A cartridge POKEY takes a store at its decode before board ROM/RAM
+       (docs/hardware/pokey.md, Cartridge windows). An enabled XM window over
+       $4000-$7FFF also decodes the same address, so the POKEY write and the
+       XM RAM byte both take it; the two-device decode is a selected policy,
+       not a measured one. A BankSet CPU store at $C000 redirects to the MARIA
+       half, so neither case returns early. */
     uint8_t *expansion = cart_expansion_at(c, addr, 0);
-    if (expansion != NULL) {
-        *expansion = v;
-        return;
-    }
     for (unsigned chip = 0; chip < 2u; chip++) {
         uint16_t at = c->pokey_at[chip];
         uint16_t size = at == 0x4000u ? 0x4000u : at == 0x0800u ? 0x0800u : 16u;
         if (at != 0u && cart_pokey_decoded(c, chip) && addr >= at &&
             (uint32_t)addr < (uint32_t)at + size) {
             muhtari__pokey_write(m, chip, (uint8_t)(addr & 15u), v, tick);
-            if (c->info.board != MUHTARI_BOARD_BANKSET)
+            if (c->info.board != MUHTARI_BOARD_BANKSET && expansion == NULL)
                 return;
         }
+    }
+    if (expansion != NULL) {
+        *expansion = v;
+        return;
     }
     if (cart_hsc_decoded(m) && addr >= 0x1000u && addr < 0x1800u) {
         uint8_t *cell = &m->battery.data[addr - 0x1000u];
