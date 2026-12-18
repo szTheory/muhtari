@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.0](https://github.com/szTheory/muhtari/compare/v0.18.2...v0.19.0) (2026-12-18)
+
+
+### Features
+
+* **core:** accept the XM with a cartridge POKEY at $4000 ([#131](https://github.com/szTheory/muhtari/issues/131)) ([8d158c1](https://github.com/szTheory/muhtari/commit/8d158c1bec824bad8ef2f0a89f030c9a441353e1))
+
 ## [0.18.2](https://github.com/szTheory/muhtari/compare/v0.18.1...v0.18.2) (2026-12-17)
 
 
