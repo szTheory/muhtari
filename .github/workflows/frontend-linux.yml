@@ -70,7 +70,7 @@ jobs:
             packages="$packages 7zip"
           fi
           # shellcheck disable=SC2086
-          scripts/ubuntu-apt.sh $packages
+          sh scripts/ubuntu-apt.sh $packages
       - name: Check the required tools
         run: |
           set -eu
