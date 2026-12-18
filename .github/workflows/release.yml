@@ -384,3 +384,18 @@ jobs:
           cmake -DREADME=README.md
           -DBASE_URL=https://github.com/szTheory/muhtari/releases/latest/download/
           -P tests/cmake/install_line.cmake
+
+  # The published Linux bytes gate this run, then load in the pinned frontend
+  # and render the known frame. It cannot block the publication that already
+  # happened, so it is a gate on the run, never continue-on-error. A reusable
+  # workflow call job cannot declare timeout-minutes; the called workflow's
+  # job timeout governs.
+  frontend-linux-latest:
+    needs: [release-target, publish]
+    if: ${{ !cancelled() && needs.release-target.outputs.release_created == 'true' && needs.publish.result == 'success' }}
+    permissions:
+      contents: read
+      attestations: read
+    uses: ./.github/workflows/frontend-linux.yml
+    with:
+      tag: ${{ needs.release-target.outputs.tag_name }}
