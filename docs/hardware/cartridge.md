@@ -214,8 +214,12 @@ the header claims more bytes than the file holds, as invalid otherwise.
 Declared POKEY registers repeat every 16 bytes over $4000-$7FFF or $0800-$0FFF;
 $0450-$045F selects the primary chip and $0440-$044F the secondary chip,
 including the dual-chip declaration (cartridge notes, section 2.1).
-Probe preserves the normalized sound declaration. Loading refuses multiple
-primary locations; accepted content has at most one primary and one secondary.
+Probe preserves the normalized sound declaration. An XM that declares the
+cartridge $4000 chip installs it as the primary in slot 0 and always decodes
+it; the XM $0450 chip is not installed and $0470 bit 4 never gates the
+cartridge chip. Loading refuses multiple primary locations; XBoard + $4000,
+XM + $0800 and XM + $4000 + $0440 stay refused, and accepted content has at
+most one primary and one secondary.
 CPU writes select POKEY before board RAM or ROM; BankSet also applies its independent memory write. CPU reads select readable
 RAM or overlapping linear, Absolute or Activision ROM, EXROM or EXFIX before a write-only $4000 POKEY;
 otherwise POKEY answers. Peeks and MARIA fetches always observe board memory
