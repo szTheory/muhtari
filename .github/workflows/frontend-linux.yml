@@ -40,7 +40,7 @@ defaults:
 jobs:
   frontend-linux:
     runs-on: ubuntu-26.04
-    timeout-minutes: 5  # network floor; max 120 s, n=3, run 50361258623
+    timeout-minutes: 5  # network floor; max 120 s, n=3, run 50361258623; provisional
     env:
       # Twice the slowest measured 120-frame launch, floor 10 s: the
       # qualification launches at 0 s and 1 s included the two launches
