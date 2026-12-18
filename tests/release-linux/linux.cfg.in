@@ -1,0 +1,25 @@
+# RetroArch 1.22.2 paths for one disposable Linux launch; @RA_DIR@ and
+# @SAVE_DIR@ are filled by run_frontend.cmake. The null video, audio and input
+# drivers need no display, sound device or controller, and still write the
+# screenshot from the core's framebuffer (docs/testing.md, "Linux frontend").
+config_save_on_exit = "false"
+video_driver = "null"
+video_gpu_screenshot = "false"
+video_threaded = "false"
+video_font_enable = "false"
+video_fullscreen = "false"
+audio_driver = "null"
+audio_enable = "false"
+input_driver = "null"
+input_joypad_driver = "null"
+pause_nonactive = "false"
+menu_driver = "rgui"
+rgui_show_start_screen = "false"
+history_list_enable = "false"
+log_to_file = "false"
+libretro_info_path = "@RA_DIR@/info"
+savefile_directory = "@SAVE_DIR@"
+savestate_directory = "@RA_DIR@/states"
+screenshot_directory = "@RA_DIR@/shots"
+system_directory = "@RA_DIR@/system"
+bundle_assets_extract_enable = "false"

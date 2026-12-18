@@ -1,0 +1,112 @@
+# Reusable Linux frontend qualification: load the published libretro core in
+# the pinned RetroArch 1.22.2 without FUSE and render the diagnostic's frame.
+# Phase 71 calls this after publication and on the weekly schedule, so the job
+# body exists once. The pin is the only frontend source: no fallback URL, apt
+# package, Flatpak, Snap or source build. The GPL binary stays under
+# $RUNNER_TEMP and is never cached, uploaded or committed.
+name: frontend-linux
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: "Release tag whose published core and runner are used"
+        type: string
+        required: true
+      base_url:
+        description: "Asset base URL; empty means the tag's GitHub release"
+        type: string
+        required: false
+        default: ""
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag whose published core and runner are used"
+        type: string
+        required: true
+      base_url:
+        description: "Asset base URL; empty means the tag's GitHub release"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  frontend-linux:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10  # provisional until three hosted samples exist
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate the release tag input
+        env:
+          TAG: ${{ inputs.tag }}
+          BASE_URL: ${{ inputs.base_url }}
+        run: |
+          set -eu
+          case "$TAG" in
+            "" | *[!A-Za-z0-9._-]*)
+              echo "frontend-linux: invalid release tag '$TAG'" >&2
+              exit 1
+              ;;
+          esac
+          echo "frontend-linux: tag $TAG, base '${BASE_URL:-https://github.com/szTheory/muhtari/releases/download/}'"
+      - name: Install the frontend runtime libraries
+        run: |
+          scripts/ubuntu-apt.sh libgl1 libegl1 libx11-6 libx11-xcb1 libasound2t64 libdrm2 \
+            libfontconfig1 libfreetype6 libgbm1 libjack-jackd2-0 libwayland-client0 libxcb1 \
+            graphicsmagick
+      - name: RetroArch 1.22.2 from the libretro buildbot
+        run: |
+          set -eu
+          scripts/fetch-pin.sh retroarch-linux-x64 "$RUNNER_TEMP/pins/retroarch"
+          cd "$RUNNER_TEMP/pins/retroarch"
+          7z x -y RetroArch.7z 'RetroArch-Linux-x86_64/RetroArch-Linux-x86_64.AppImage'
+          chmod +x RetroArch-Linux-x86_64/RetroArch-Linux-x86_64.AppImage
+          ./RetroArch-Linux-x86_64/RetroArch-Linux-x86_64.AppImage --appimage-extract
+          test -x squashfs-root/usr/bin/retroarch
+      - name: Assert the pinned frontend version and its flags
+        run: |
+          set -eu
+          ra="$RUNNER_TEMP/pins/retroarch/squashfs-root/usr/bin/retroarch"
+          "$ra" --version | tee "$RUNNER_TEMP/retroarch-version.txt"
+          grep -F 'Version: 1.22.2' "$RUNNER_TEMP/retroarch-version.txt"
+          grep -F 'Git 69a4f0e' "$RUNNER_TEMP/retroarch-version.txt"
+          "$ra" --help > "$RUNNER_TEMP/retroarch-help.txt"
+          grep -F -- '--max-frames' "$RUNNER_TEMP/retroarch-help.txt"
+          grep -F -- '--max-frames-ss' "$RUNNER_TEMP/retroarch-help.txt"
+          grep -F -- '--max-frames-ss-path' "$RUNNER_TEMP/retroarch-help.txt"
+      - name: Download and verify the published core and runner
+        env:
+          TAG: ${{ inputs.tag }}
+          BASE_URL: ${{ inputs.base_url }}
+        run: |
+          set -eu
+          base="${BASE_URL:-https://github.com/szTheory/muhtari/releases/download/$TAG/}"
+          mkdir -p "$RUNNER_TEMP/release"
+          for asset in muhtari-libretro-linux-x64.zip muhtari-runner-linux-x64.zip SHA256SUMS; do
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/release/$asset" "$base/$asset"
+          done
+          (cd "$RUNNER_TEMP/release" \
+            && grep -E 'muhtari-(libretro|runner)-linux-x64.zip$' SHA256SUMS | sha256sum -c -)
+          mkdir -p "$RUNNER_TEMP/release/runner" "$RUNNER_TEMP/release/libretro"
+          unzip -q "$RUNNER_TEMP/release/muhtari-runner-linux-x64.zip" -d "$RUNNER_TEMP/release/runner"
+          unzip -q "$RUNNER_TEMP/release/muhtari-libretro-linux-x64.zip" -d "$RUNNER_TEMP/release/libretro"
+      - name: Launch the pinned frontend headless
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/saves"
+          cmake -DRETROARCH="$RUNNER_TEMP/pins/retroarch/squashfs-root/usr/bin/retroarch" \
+            -DCORE="$RUNNER_TEMP/release/libretro/cores/muhtari_libretro.so" \
+            -DINFO="$RUNNER_TEMP/release/libretro/info/muhtari_libretro.info" \
+            -DTEMPLATE=tests/release-linux/linux.cfg.in \
+            -DRA_DIR="$RUNNER_TEMP/ra" -DFRAMES=120 -DROM=tests/diag/dma.a78 \
+            -DSHOT="$RUNNER_TEMP/dma-shot.png" -DSAVE_DIR="$RUNNER_TEMP/saves" \
+            -DTIMEOUT=60 -P tests/release-linux/run_frontend.cmake

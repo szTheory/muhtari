@@ -36,6 +36,17 @@ cmake-linux-x86_64 4.4.3 https://github.com/Kitware/CMake/releases/download/v4.4
 # retroarch job runs the built core in it.
 retroarch-dmg 1.22.2 https://buildbot.libretro.com/stable/1.22.2/apple/osx/universal/RetroArch_Metal.dmg 81b79121ba26d539064ae13b4d0419a120c3d165afbe656cf5f5412b15fdb434
 
+# RetroArch 1.22.2 Linux x86_64 from the libretro buildbot: the hosted Linux
+# frontend job loads the published core in it. The buildbot publishes no
+# checksum, so the digest is the SHA-256 of the downloaded archive, computed
+# 2026-12-18. Second witness: the 7z's only needed member,
+# RetroArch-Linux-x86_64.AppImage, is 10,390,008 bytes with SHA-256
+# 794b0f65d4efa918e2ad05cac34b444a4f3207ed6c74834b7c14eb5fb15e1cc4.
+# scripts/fetch-pin.sh copies the unknown .7z extension verbatim after
+# verifying the digest; the job extracts it (it is not unpacked here so every
+# lane keeps working without 7z).
+retroarch-linux-x64 1.22.2 https://buildbot.libretro.com/stable/1.22.2/linux/x86_64/RetroArch.7z 7d62da9a21397d6e1b9490785cedbeafd262781b50115076736fbe8a77ef30e9
+
 # SingleStepTests 65x02 at the commit the committed vector sample comes from. The
 # digest is the SHA-256 of tests/vectors/6502-v1.sha256, the list of the 256
 # 6502/v1 files' own digests. scripts/fetch-pin.sh does not serve this row:
