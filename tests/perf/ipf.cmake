@@ -156,6 +156,8 @@ function(ipf_controls)
   file(WRITE "${work}/base-mismatch.txt" "mini.a78 ${wrong_digest} 1000000\n")
   file(WRITE "${work}/base-comment-semicolon.txt"
     "# reviewed; measured [sic]\nmini.a78 ${digest} 1000000\n")
+  file(WRITE "${work}/base-other-name.txt" "other.a78 ${digest} 1000000\n")
+  file(WRITE "${work}/base-extra-field.txt" "mini.a78 ${digest} 1000000 extra\n")
 
   # equal: head equals base.
   ipf_control(equal 0 "delta_bp=0 verdict=PASS"
@@ -203,7 +205,13 @@ function(ipf_controls)
     "-DROM=${rom}" -DHEAD=1000000 "-DBASE_FILE=${work}/base-duplicate.txt")
   ipf_control(digest_mismatch 1 "ipf: error .*digest"
     "-DROM=${rom}" -DHEAD=1000000 "-DBASE_FILE=${work}/base-mismatch.txt")
-  message(STATUS "ipf controls: 16 cases passed")
+  # A base that parses but has no row for this workload fails closed.
+  ipf_control(no_matching_row 1 "ipf: error no row"
+    "-DROM=${rom}" -DHEAD=1000000 "-DBASE_FILE=${work}/base-other-name.txt")
+  # A fourth field is not a valid row.
+  ipf_control(extra_field 1 "ipf: error malformed row"
+    "-DROM=${rom}" -DHEAD=1000000 "-DBASE_FILE=${work}/base-extra-field.txt")
+  message(STATUS "ipf controls: 18 cases passed")
 endfunction()
 
 if(MODE STREQUAL "report")
