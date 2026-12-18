@@ -683,6 +683,7 @@ runner.movie.rom_mismatch	portable,runner
 runner.movie.switches	portable,runner
 runner.movie.v2_edges	portable,runner
 runner.movie_parse	portable,runner
+runner.pair	portable,runner
 runner.png	portable,runner
 runner.probe.2600	portable,runner
 runner.probe.accepted	portable,runner

@@ -1514,6 +1514,34 @@ endfunction()
     endforeach()
     expect_exit(77 "unsupported board" --frames 1 --expansion xm "${DIR}/ram52.a78")
     expect_output("" --frames 1 --expansion xm --hsc off "${DIR}/ram52.a78")
+  elseif(CASE STREQUAL "probe.images")
+    # Write the runner-probe images, then the expansion fixtures that include
+    # the generated XM + $4000 pair. Both are build-directory artifacts.
+    execute_process(COMMAND ${EMULATOR} "${IMAGES}" "${DIR}" RESULT_VARIABLE rc)
+    if(NOT rc STREQUAL "0")
+      message(FATAL_ERROR "probe images failed: ${rc}")
+    endif()
+    execute_process(COMMAND ${EMULATOR} "${SAVE_TEST}" "${DIR}" expansion RESULT_VARIABLE rc)
+    if(NOT rc STREQUAL "0")
+      message(FATAL_ERROR "expansion fixtures failed: ${rc}")
+    endif()
+  elseif(CASE STREQUAL "runner.pair")
+    # Fault prevented: the runner refuses the XM + $4000 pair, misreports the
+    # declared sound or devices, or stops refusing XBoard + $4000.
+    execute_process(COMMAND ${EMULATOR} "${RUN}" --frames 1 --info --expansion xm "${DIR}/pair.a78"
+      RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+    if(NOT rc STREQUAL "0" OR NOT out MATCHES "requested_sound pokey_4000\n" OR
+        NOT out MATCHES "requested_devices xm\n" OR NOT out MATCHES "expansion xm\n")
+      message(FATAL_ERROR "pair under XM: ${rc}\n${out}${err}")
+    endif()
+    expect_exit(77 "unavailable sound configuration: pokey_4000" --frames 1 --expansion xboard
+      "${DIR}/pair.a78")
+    execute_process(COMMAND ${EMULATOR} "${RUN}" --probe "${DIR}/pair.a78"
+      RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+    if(NOT rc STREQUAL "0" OR NOT out MATCHES "devices xm\n" OR
+        NOT out MATCHES "sound pokey_4000\n")
+      message(FATAL_ERROR "pair probe: ${rc}\n${out}${err}")
+    endif()
   elseif(CASE STREQUAL "hsc_rom.refused")
     # Fault prevented: an image the core refuses, given --hsc-rom, reports an
     # HSC or firmware error and exits 1 instead of its documented refusal,
@@ -1719,9 +1747,20 @@ set_tests_properties(runner.hsc_rom.refused PROPERTIES FIXTURES_REQUIRED probe_i
 set(runner_probe_dir ${CMAKE_BINARY_DIR}/runner-probe)
 file(MAKE_DIRECTORY ${runner_probe_dir})
 muhtari_add_test(NAME runner.probe.images
-  COMMAND muhtari-test-images ${runner_probe_dir}
+  COMMAND ${runner_check} -DCASE=probe.images -DDIR=${runner_probe_dir}
+    -DIMAGES=$<TARGET_FILE:muhtari-test-images>
+    -DSAVE_TEST=$<TARGET_FILE:muhtari-test-save-runner>
+    -P ${CMAKE_CURRENT_LIST_FILE}
   LABELS runner portable TIMEOUT 30)
 set_tests_properties(runner.probe.images PROPERTIES FIXTURES_SETUP probe_images)
+# The runner reaches the generated XM + $4000 pair with --info and --probe and
+# keeps the XBoard + $4000 refusal.
+muhtari_add_test(NAME runner.pair
+  COMMAND ${runner_check} -DCASE=runner.pair -DDIR=${runner_probe_dir}
+    -DSAVE_TEST=$<TARGET_FILE:muhtari-test-save-runner>
+    -P ${CMAKE_CURRENT_LIST_FILE}
+  LABELS runner portable TIMEOUT 2)
+set_tests_properties(runner.pair PROPERTIES FIXTURES_REQUIRED probe_images)
 # A cartridge FILE loaded and run: its hash is stable, and a PAL one is
 # refused.
 foreach(case IN ITEMS hash pal)
