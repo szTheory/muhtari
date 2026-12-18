@@ -228,6 +228,25 @@ are not judged: CI's join does that. Without both variables the producer also
 exits 0 but compares nothing with a base, and leaves any `quality-base-*` files
 from an earlier run in place.
 
+### Share of work
+
+Each milestone audit states the share of work in source, verification, docs and
+planning. Measure it from the milestone's change set:
+
+```sh
+sh scripts/share-of-work.sh CODE_RANGE [PLANNING_RANGE]
+```
+
+Changed lines (added plus deleted) are summed into `source` (`src/`,
+`include/`, `runner/`, `libretro/`, `host/`, `examples/`), `verification`
+(`tests/`), `docs` (`docs/` and the root `README.md`, `AGENTS.md`, `CLAUDE.md`,
+`PROVENANCE.md`, `THIRD-PARTY-NOTICES.md`, `ASSET_POLICY.md`, `CHANGELOG.md`)
+and `planning`; every other path prints in an explicit `other` row, so the rows
+sum to `100.0%`. `PLANNING_RANGE` is a range in the private `.planning`
+repository; without it the planning row is zero. An unreadable range or a
+change set with no changed lines exits nonzero and prints no table. It is a
+report, not a merge gate, and CI does not run it.
+
 ## Release archives
 
 `release.archive_contents` checks the three native zips under `build/ci/release/extract` and requires:

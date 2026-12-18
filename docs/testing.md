@@ -154,6 +154,7 @@ output matches the expected message; a crash or a missing file does not count.
 | `hygiene.firmware_scan.self_test` | The same synthetic file tracked in a fixture repository; the tracked-file scan must exit 1 with `matches synthetic (header stripped)`. |
 | `hygiene.history.self_test` | Deleting a listed binary passes; adding an unlisted one fails. |
 | `hygiene.planning_check.self_test` | Throwaway planning clones: missing, without `origin/main`, untracked, modified or with an unpushed commit on any branch. `scripts/planning.sh check` must refuse each and move no ref. |
+| `hygiene.share_of_work.self_test` | Throwaway code and planning repositories with known `src/`, `tests/`, `docs/` and unmatched `scripts/` lines plus a planning commit: five buckets must sum to 100.0% and the planning row counts only the supplied range. `HEAD..HEAD` and a missing ref must each exit 1 with no bucket row. |
 | `hygiene.no_float.self_test` | Seven float lines beside three look-alikes, among them an SPDX line naming `CC0-1.0`, and an SPDX line followed by `double`. |
 | `policy.publish_set.self_test` | The portable ZIP is missing; prepare must name it and fail. |
 | `policy.no_skip.self_test` | A test file that sets a skip property. |
