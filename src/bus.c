@@ -383,13 +383,15 @@ static void end(muhtari *m, uint32_t len)
         muhtari__bus_rearm(m);
     }
     /* Both chips have consumed this cycle's actual falling edge before
-       the CPU can poll it (hardware/pokey.md, Interrupts). */
-    unsigned requested = (unsigned)(((m->cart.irq_mask & 1u) != 0u && m->cart.pokey_at[0] != 0u &&
-                                     m->pokey[0].irq_signal != 0u) ||
-                                    ((m->cart.irq_mask & 2u) != 0u && m->cart.pokey_at[1] != 0u &&
-                                     m->pokey[1].irq_signal != 0u) ||
-                                    ((m->cart.irq_mask & 4u) != 0u && m->synth.ym_installed != 0u &&
-                                     muhtari__ym2151_irq(m)));
+       the CPU can poll it (hardware/pokey.md, Interrupts). Bit 1 names
+       $0440 by address, not by slot (A7800-AUDIO AUD.14; DEC.30). */
+    unsigned requested =
+        (unsigned)(((m->cart.irq_mask & 1u) != 0u && m->cart.pokey_at[0] != 0u &&
+                    m->pokey[0].irq_signal != 0u) ||
+                   ((m->cart.irq_mask & 2u) != 0u && m->cart.pokey_at[1] == 0x0440u &&
+                    m->pokey[1].irq_signal != 0u) ||
+                   ((m->cart.irq_mask & 4u) != 0u && m->synth.ym_installed != 0u &&
+                    muhtari__ym2151_irq(m)));
     /* The manual's common three-unhalted-cycle status-to-entry delay:
        two synchronization cycles, then the CPU's final instruction cycle.
        Held batches advance the source above, but never this CPU pipeline. */

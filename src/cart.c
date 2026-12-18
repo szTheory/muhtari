@@ -934,12 +934,23 @@ void muhtari__cart_reset(muhtari *m)
     m->cart.expansion.cpu_pages = 0u;
     m->cart.expansion.maria_pages = 0u;
     uint32_t sound = m->cart.info.sound;
-    m->cart.pokey_at[0] = m->cart.expansion.kind >= MUHTARI_EXPANSION_XBOARD ||
-                                  (sound & MUHTARI_SOUND_POKEY_450) != 0u
-                              ? 0x0450u
-                          : (sound & MUHTARI_SOUND_POKEY_4000) != 0u ? 0x4000u
-                          : (sound & MUHTARI_SOUND_POKEY_800) != 0u  ? 0x0800u
-                                                                     : 0u;
+    /* One active cartridge chip: XBoard always owns $0450; otherwise the
+       declared owner wins, and only an otherwise undeclared expansion falls
+       back to its own $0450 chip. A cartridge $4000 declaration is never
+       displaced by an installed XM. */
+    if (m->cart.expansion.kind == MUHTARI_EXPANSION_XBOARD) {
+        m->cart.pokey_at[0] = 0x0450u;
+    } else if ((sound & MUHTARI_SOUND_POKEY_450) != 0u) {
+        m->cart.pokey_at[0] = 0x0450u;
+    } else if ((sound & MUHTARI_SOUND_POKEY_4000) != 0u) {
+        m->cart.pokey_at[0] = 0x4000u;
+    } else if ((sound & MUHTARI_SOUND_POKEY_800) != 0u) {
+        m->cart.pokey_at[0] = 0x0800u;
+    } else if (m->cart.expansion.kind > MUHTARI_EXPANSION_OFF) {
+        m->cart.pokey_at[0] = 0x0450u;
+    } else {
+        m->cart.pokey_at[0] = 0u;
+    }
     m->cart.pokey_at[1] = (sound & MUHTARI_SOUND_POKEY_440) != 0u ? 0x0440u : 0u;
     uint8_t count = (uint8_t)((m->cart.pokey_at[0] != 0u) + (m->cart.pokey_at[1] != 0u));
     muhtari__synth_reset(m, m->bus.clock_origin_tick, count);
@@ -981,12 +992,13 @@ static uint8_t *cart_expansion_at(const struct muhtari__cart *c, uint16_t addr, 
     return NULL;
 }
 
-/* Expansion's chip select gates register access, never the installed chip
-   or its clocks/mixer identity (cartridge preparation section 2.1). */
+/* The expansion's chip select gates its own $0450 chip, never an installed
+   cartridge chip, by address and not slot (docs/hardware/pokey.md; recorded
+   ownership policy). A cartridge $4000 primary always decodes. */
 static int cart_pokey_decoded(const struct muhtari__cart *c, unsigned chip)
 {
     return chip != 0u || c->expansion.kind < MUHTARI_EXPANSION_XBOARD ||
-           (c->expansion.control & 16u) != 0u;
+           c->pokey_at[0] != 0x0450u || (c->expansion.control & 16u) != 0u;
 }
 
 /* XM gates both HSC windows together, independently of physical battery

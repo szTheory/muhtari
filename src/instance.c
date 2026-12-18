@@ -354,19 +354,30 @@ muhtari_status muhtari_load(muhtari *m, const muhtari_media *media)
         expansion =
             (info.devices & MUHTARI_DEVICE_XM) != 0u ? MUHTARI_EXPANSION_XM : MUHTARI_EXPANSION_OFF;
     }
-    /* Resolve physical owners before staging or allocating. Expansion's
-       $0450 is one installed chip; a secondary $0440 can coexist
-       (cartridge preparation section 2.1, XBoard). */
+    /* Resolve physical owners before staging or allocating. The chosen model
+       is one active cartridge chip: an XM that declares a cartridge POKEY at
+       $4000 installs that chip as the primary and leaves the XM $0450 chip
+       off (A7800-AUDIO AUD.14; the recorded ownership policy). Every other
+       single-primary combination keeps its existing acceptance; the cells
+       below stay refused as a selected compatibility policy, not a hardware
+       measurement. */
     uint32_t primary =
         info.sound & (MUHTARI_SOUND_POKEY_4000 | MUHTARI_SOUND_POKEY_450 | MUHTARI_SOUND_POKEY_800);
+    uint32_t secondary = (info.sound & MUHTARI_SOUND_POKEY_440) != 0u;
     uint32_t ym = (info.sound & MUHTARI_SOUND_YM2151) != 0u;
     int ym_topology =
         ym != 0u && (info.devices & MUHTARI_DEVICE_XM) != 0u && expansion == MUHTARI_EXPANSION_XM;
     if ((ym != 0u && ym_topology == 0) ||
         (info.sound & (MUHTARI_SOUND_COVOX | MUHTARI_SOUND_ADPCM)) != 0u ||
         (primary != 0u && (primary & (primary - 1u)) != 0u) ||
-        (expansion != MUHTARI_EXPANSION_OFF &&
-         (primary & (MUHTARI_SOUND_POKEY_4000 | MUHTARI_SOUND_POKEY_800)) != 0u)) {
+        /* XBoard offers no separate $4000 or $0800 owner. */
+        (expansion == MUHTARI_EXPANSION_XBOARD &&
+         (primary & (MUHTARI_SOUND_POKEY_4000 | MUHTARI_SOUND_POKEY_800)) != 0u) ||
+        /* The XM evidence covers the $4000 cartridge chip, not $0800. */
+        (expansion == MUHTARI_EXPANSION_XM && (primary & MUHTARI_SOUND_POKEY_800) != 0u) ||
+        /* XM + $4000 + $0440 is three chips in two slots. */
+        (expansion == MUHTARI_EXPANSION_XM && (primary & MUHTARI_SOUND_POKEY_4000) != 0u &&
+         secondary != 0u)) {
         return MUHTARI_STATUS_ERR_UNSUPPORTED_DEVICE;
     }
     /* The region: the caller's, else the cartridge's, which the probe
