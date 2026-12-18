@@ -319,7 +319,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.heavy == 'true'
     runs-on: ubuntu-26.04
-    timeout-minutes: 14  # provisional 2 x 406s, n=5, run 40702203420; sized for two builds, not yet re-derived
+    timeout-minutes: 13  # 2 x 390s, n=10, run 50207463578
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -646,7 +646,7 @@ jobs:
     needs: changes
     if: ${{ !inputs.ref && needs.changes.outputs.heavy == 'true' && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-26.04
-    timeout-minutes: 5  # network floor; max 132 s, n=3, runs 50241670290 and later; provisional
+    timeout-minutes: 5  # network floor; max 142 s, n=5, run 50193208596; provisional
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
