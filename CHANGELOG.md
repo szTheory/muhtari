@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.2](https://github.com/szTheory/muhtari/compare/v0.19.1...v0.19.2) (2026-12-18)
+
+
+### Bug Fixes
+
+* **core:** silence the MSVC CRT deprecation in the state pin test ([#139](https://github.com/szTheory/muhtari/issues/139)) ([e537951](https://github.com/szTheory/muhtari/commit/e53795127eebdd2ad272cddf845e57528571ac5f))
+
 ## [0.19.1](https://github.com/szTheory/muhtari/compare/v0.19.0...v0.19.1) (2026-12-18)
 
 
