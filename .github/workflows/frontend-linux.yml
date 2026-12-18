@@ -1,0 +1,261 @@
+# Reusable Linux frontend qualification: load the published libretro core in
+# the pinned RetroArch 1.22.2 without FUSE and render the diagnostic's frame.
+# Phase 71 calls this after publication and on the weekly schedule, so the job
+# body exists once. The pin is the only frontend source: no fallback URL, apt
+# package, Flatpak, Snap or source build. The GPL binary stays under
+# $RUNNER_TEMP and is never cached, uploaded or committed.
+name: frontend-linux
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: "Release tag whose published core and runner are used"
+        type: string
+        required: true
+      base_url:
+        description: "Asset base URL; empty means the tag's GitHub release"
+        type: string
+        required: false
+        default: ""
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag whose published core and runner are used"
+        type: string
+        required: true
+      base_url:
+        description: "Asset base URL; empty means the tag's GitHub release"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  frontend-linux:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10  # provisional until three hosted samples exist
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate the release tag input
+        env:
+          TAG: ${{ inputs.tag }}
+          BASE_URL: ${{ inputs.base_url }}
+        run: |
+          set -eu
+          case "$TAG" in
+            "" | *[!A-Za-z0-9._-]*)
+              echo "frontend-linux: invalid release tag '$TAG'" >&2
+              exit 1
+              ;;
+          esac
+          echo "frontend-linux: tag $TAG, base '${BASE_URL:-https://github.com/szTheory/muhtari/releases/download/}'"
+      - name: Install the frontend runtime libraries
+        run: |
+          set -eu
+          packages="libgl1 libegl1 libx11-6 libx11-xcb1 libasound2t64 libdrm2 \
+            libfontconfig1 libfreetype6 libgbm1 libjack-jackd2-0 libwayland-client0 libxcb1 \
+            graphicsmagick"
+          # 26.04 ships 7zip preinstalled; 24.04 names it p7zip-full. Only the
+          # missing case installs a package.
+          if ! command -v 7z > /dev/null; then
+            packages="$packages 7zip"
+          fi
+          # shellcheck disable=SC2086
+          scripts/ubuntu-apt.sh $packages
+      - name: Check the required tools
+        run: |
+          set -eu
+          for tool in 7z sha256sum; do
+            if ! command -v "$tool" > /dev/null; then
+              echo "frontend-linux: required tool missing: $tool" >&2
+              exit 1
+            fi
+          done
+          if command -v gm > /dev/null; then
+            echo "frontend-linux: graphicsmagick present"
+          else
+            echo "frontend-linux: graphicsmagick missing; the pixel step uses the pinned digest"
+          fi
+      - name: RetroArch 1.22.2 from the libretro buildbot
+        run: |
+          set -eu
+          scripts/fetch-pin.sh retroarch-linux-x64 "$RUNNER_TEMP/pins/retroarch"
+          cd "$RUNNER_TEMP/pins/retroarch"
+          7z x -y RetroArch.7z 'RetroArch-Linux-x86_64/RetroArch-Linux-x86_64.AppImage'
+          chmod +x RetroArch-Linux-x86_64/RetroArch-Linux-x86_64.AppImage
+          # FUSE-free: the AppImage's own extractor is the primary route. Its
+          # runtime is a static-PIE that some emulated hosts cannot exec; 7z
+          # reads the same squashfs, so a refusal falls back without FUSE.
+          if (cd RetroArch-Linux-x86_64 && ./RetroArch-Linux-x86_64.AppImage --appimage-extract > /dev/null 2>&1) \
+            && [ -x RetroArch-Linux-x86_64/squashfs-root/usr/bin/retroarch ]; then
+            echo "appimage extraction: --appimage-extract" >> "$GITHUB_STEP_SUMMARY"
+          else
+            (cd RetroArch-Linux-x86_64 && 7z x -y RetroArch-Linux-x86_64.AppImage > /dev/null)
+            echo "appimage extraction: 7z squashfs fallback (--appimage-extract refused)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -x RetroArch-Linux-x86_64/squashfs-root/usr/bin/retroarch ]; then
+            ln -sfn RetroArch-Linux-x86_64/squashfs-root squashfs-root
+          else
+            ln -sfn RetroArch-Linux-x86_64 squashfs-root
+          fi
+          test -x squashfs-root/usr/bin/retroarch
+      - name: Assert the pinned frontend version and its flags
+        run: |
+          set -eu
+          ra="$RUNNER_TEMP/pins/retroarch/squashfs-root/usr/bin/retroarch"
+          "$ra" --version | tee "$RUNNER_TEMP/retroarch-version.txt"
+          grep -F 'Version: 1.22.2' "$RUNNER_TEMP/retroarch-version.txt"
+          grep -F 'Git 69a4f0e' "$RUNNER_TEMP/retroarch-version.txt"
+          "$ra" --help > "$RUNNER_TEMP/retroarch-help.txt"
+          grep -F -- '--max-frames' "$RUNNER_TEMP/retroarch-help.txt"
+          grep -F -- '--max-frames-ss' "$RUNNER_TEMP/retroarch-help.txt"
+          grep -F -- '--max-frames-ss-path' "$RUNNER_TEMP/retroarch-help.txt"
+      - name: Download and verify the published core and runner
+        env:
+          TAG: ${{ inputs.tag }}
+          BASE_URL: ${{ inputs.base_url }}
+        run: |
+          set -eu
+          base="${BASE_URL:-https://github.com/szTheory/muhtari/releases/download/$TAG/}"
+          mkdir -p "$RUNNER_TEMP/release"
+          for asset in muhtari-libretro-linux-x64.zip muhtari-runner-linux-x64.zip SHA256SUMS; do
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/release/$asset" "$base/$asset"
+          done
+          (cd "$RUNNER_TEMP/release" \
+            && grep -E 'muhtari-(libretro|runner)-linux-x64.zip$' SHA256SUMS | sha256sum -c -)
+          mkdir -p "$RUNNER_TEMP/release/runner" "$RUNNER_TEMP/release/libretro"
+          unzip -q "$RUNNER_TEMP/release/muhtari-runner-linux-x64.zip" -d "$RUNNER_TEMP/release/runner"
+          unzip -q "$RUNNER_TEMP/release/muhtari-libretro-linux-x64.zip" -d "$RUNNER_TEMP/release/libretro"
+      - name: Launch the pinned frontend headless
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/saves"
+          cmake -DRETROARCH="$RUNNER_TEMP/pins/retroarch/squashfs-root/usr/bin/retroarch" \
+            -DCORE="$RUNNER_TEMP/release/libretro/cores/muhtari_libretro.so" \
+            -DINFO="$RUNNER_TEMP/release/libretro/info/muhtari_libretro.info" \
+            -DTEMPLATE=tests/release-linux/linux.cfg.in \
+            -DRA_DIR="$RUNNER_TEMP/ra" -DFRAMES=120 -DROM=tests/diag/dma.a78 \
+            -DSHOT="$RUNNER_TEMP/dma-shot.png" -DSAVE_DIR="$RUNNER_TEMP/saves" \
+            -DTIMEOUT=60 -P tests/release-linux/run_frontend.cmake
+      - name: The published runner's frame 120 matches the ledger
+        run: |
+          set -eu
+          "$RUNNER_TEMP/release/runner/bin/muhtari-run" --frames 120 \
+            --dump-frame 120:"$RUNNER_TEMP/runner.png" --hash-frame 120 tests/diag/dma.a78 \
+            | tee "$RUNNER_TEMP/runner-hash.txt"
+          grep "^diag/dma,.*,title@120=$(cut -d' ' -f4 "$RUNNER_TEMP/runner-hash.txt")," \
+            tests/compat/ledger.csv
+      - name: The screenshot equals the runner's frame at every pixel
+        run: |
+          set -eu
+          cc -std=c17 -O2 -Wall -Wextra -Werror -o "$RUNNER_TEMP/compare" \
+            tests/retroarch/bmp.c tests/retroarch/compare.c
+          if command -v gm > /dev/null; then
+            gm convert "$RUNNER_TEMP/runner.png" -type TrueColor "$RUNNER_TEMP/runner.bmp"
+            gm convert "$RUNNER_TEMP/dma-shot.png" -type TrueColor "$RUNNER_TEMP/dma-shot.bmp"
+            "$RUNNER_TEMP/compare" "$RUNNER_TEMP/runner.bmp" "$RUNNER_TEMP/dma-shot.bmp" \
+              | tee "$RUNNER_TEMP/compare.txt"
+            grep -qx '320x242, every pixel equal' "$RUNNER_TEMP/compare.txt"
+            echo "pixel comparison: graphicsmagick" >> "$GITHUB_STEP_SUMMARY"
+          else
+            # Documented fallback only: the 1,429-byte PNG is byte-identical
+            # across ubuntu 24.04 and 26.04 for this fixture (STACK.md).
+            line="pixel comparison: graphicsmagick unavailable; asserting the pinned screenshot digest"
+            echo "$line"
+            echo "$line" >> "$GITHUB_STEP_SUMMARY"
+            got=$(sha256sum "$RUNNER_TEMP/dma-shot.png" | cut -d' ' -f1)
+            want=652bbd276c61aae0dc50a0560324f96ff511ccb4afe49abc75c79c6a8b54b69f
+            if [ "$got" != "$want" ]; then
+              echo "frontend-linux: screenshot digest $got, pinned $want" >&2
+              exit 1
+            fi
+            echo "screenshot digest $got"
+          fi
+      - name: Capture the runner's audio hash on the eightysix fixture
+        run: |
+          set -eu
+          scripts/fetch-pin.sh wasmtime-x86_64-linux build/pins/wasmtime
+          scripts/fetch-pin.sh 7800basic-wasm build/pins/7800basic
+          cmake -DWASMTIME=build/pins/wasmtime/wasmtime -DPKG=build/pins/7800basic \
+            -DNAME=eightysix -DOUT="$RUNNER_TEMP/built" -DEXPECTED=tests/built/expected.txt \
+            -P tests/built/build.cmake
+          # The same 600-frame movie tests/audio/tests.cmake replays: both
+          # ProLine buttons held for 60 frames, then released.
+          {
+            echo "muhtari-movie 1"
+            echo "port1 proline"
+            echo "port2 proline"
+            i=0
+            while [ "$i" -lt 60 ]; do echo '|....12|......|...BB|'; i=$((i + 1)); done
+            i=0
+            while [ "$i" -lt 540 ]; do echo '|......|......|...BB|'; i=$((i + 1)); done
+          } > "$RUNNER_TEMP/eightysix.movie"
+          "$RUNNER_TEMP/release/runner/bin/muhtari-run" --movie "$RUNNER_TEMP/eightysix.movie" \
+            --hash-audio "$RUNNER_TEMP/built/eightysix/eightysix.bas.a78" \
+            | tee "$RUNNER_TEMP/audio.txt"
+          # The retained log is the evidence; strip the run-only lag line and
+          # compare the seven values with the existing pin read from disk.
+          values="$RUNNER_TEMP/audio-values.txt"
+          grep -v '^lag_frames ' "$RUNNER_TEMP/audio.txt" > "$values"
+          row=$(grep '^eightysix ' tests/audio/expected.txt)
+          # shellcheck disable=SC2086 # split the pinned row into its ten fields
+          set -- $row
+          shift
+          check() {
+            got=$(awk -v k="$2" '$1 == k { print $2 }' "$values")
+            if [ "$got" != "$3" ]; then
+              echo "audio $1 mismatch: expected $3, got '$got'" >&2
+              return 1
+            fi
+            echo "audio $1 $got"
+          }
+          check transitions audio_transitions_sha256 "$6"
+          check pcm audio_pcm_sha256 "$7"
+          check frames audio_frames "$1"
+          check samples audio_samples "$2"
+          check rate audio_rate "$3"
+          check revision audio_behaviour_revision "$4"
+          check synthesis audio_synthesis "$5"
+      - name: Missing-core and refused-content failure classes
+        run: |
+          set -eu
+          sh tests/release-linux/controls.sh \
+            "$RUNNER_TEMP/pins/retroarch/squashfs-root/usr/bin/retroarch" \
+            "$RUNNER_TEMP/release/libretro/cores/muhtari_libretro.so" \
+            "$RUNNER_TEMP/release/libretro/info/muhtari_libretro.info" \
+            tests/release-linux/linux.cfg.in \
+            "$RUNNER_TEMP/controls" 120 tests/diag/dma.a78 \
+            "$RUNNER_TEMP/controls-shot.png" "$RUNNER_TEMP/controls-saves"
+      - name: Failure evidence
+        if: failure()
+        run: |
+          set +e
+          echo "== frontend log =="
+          cat "$RUNNER_TEMP/ra/retroarch.log"
+          echo "== runner frame hash =="
+          cat "$RUNNER_TEMP/runner-hash.txt"
+          echo "== pixel comparison =="
+          cat "$RUNNER_TEMP/compare.txt"
+          echo "== controls logs =="
+          cat "$RUNNER_TEMP"/controls/*.log
+          echo "== extracted frontend =="
+          find "$RUNNER_TEMP/pins/retroarch" -maxdepth 2
+          echo "== release bytes =="
+          ls -lR "$RUNNER_TEMP/release"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: frontend-linux-failure
+          path: |
+            ${{ runner.temp }}/ra/retroarch.log
+            ${{ runner.temp }}/dma-shot.png
+
