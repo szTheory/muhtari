@@ -188,7 +188,9 @@ jobs:
           set -eu
           scripts/fetch-pin.sh wasmtime-x86_64-linux build/pins/wasmtime
           scripts/fetch-pin.sh 7800basic-wasm build/pins/7800basic
-          cmake -DWASMTIME=build/pins/wasmtime/wasmtime -DPKG=build/pins/7800basic \
+          # build.cmake runs every stage from the output directory, so the
+          # tool paths must be absolute.
+          cmake -DWASMTIME="$PWD/build/pins/wasmtime/wasmtime" -DPKG="$PWD/build/pins/7800basic" \
             -DNAME=eightysix -DOUT="$RUNNER_TEMP/built" -DEXPECTED=tests/built/expected.txt \
             -P tests/built/build.cmake
           # The same 600-frame movie tests/audio/tests.cmake replays: both
