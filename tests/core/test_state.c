@@ -3616,6 +3616,95 @@ static int pin_load_file(const char *path, struct pin_row *rows, size_t cap, siz
     return 1;
 }
 
+static const char pin_control_digest[65] =
+    "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+
+static int pin_write_file(const char *path, const char *text)
+{
+    FILE *file = fopen(path, "wb");
+    if (file == NULL)
+        return 0;
+    int ok = fputs(text, file) >= 0;
+    if (fclose(file) != 0)
+        ok = 0;
+    return ok;
+}
+
+static int pin_rejected(const char *path, const char *text, size_t cap)
+{
+    struct pin_row rows[4];
+    size_t count = 0u;
+    if (pin_write_file(path, text) == 0)
+        return 0;
+    int ok = pin_load_file(path, rows, cap, &count);
+    remove(path);
+    return ok == 0;
+}
+
+/* The loader's rejection branches, each a fixture carrying one fault, so a
+   dropped check would accept it here instead of only on the real pin file. */
+static void test_pins_load_controls(void)
+{
+    char path[] = "state-pins-control.txt";
+    char row[300];
+    struct pin_row rows[4];
+    size_t count = 0u;
+
+    /* A missing file is refused. */
+    remove(path);
+    CHECK(pin_load_file(path, rows, 4u, &count) == 0);
+
+    /* The positive control: one valid row fills every field. */
+    snprintf(row, sizeof row, "ntsc 1 1 100 %s\n", pin_control_digest);
+    CHECK(pin_write_file(path, row) != 0);
+    int loaded = pin_load_file(path, rows, 4u, &count);
+    remove(path);
+    CHECK_EQ_U64(loaded, 1u);
+    CHECK_EQ_U64(count, 1u);
+    CHECK(strcmp(rows[0].name, "ntsc") == 0 && rows[0].format == 1u && rows[0].revision == 1u &&
+          rows[0].bytes == 100u && strcmp(rows[0].digest, pin_control_digest) == 0);
+
+    /* Four fields instead of five. */
+    CHECK(pin_rejected(path, "ntsc 1 1 100\n", 4u));
+
+    /* A non-numeric or zero number is invalid. */
+    snprintf(row, sizeof row, "ntsc x 1 100 %s\n", pin_control_digest);
+    CHECK(pin_rejected(path, row, 4u));
+    snprintf(row, sizeof row, "ntsc 1 1 0 %s\n", pin_control_digest);
+    CHECK(pin_rejected(path, row, 4u));
+
+    /* A digest that is one character short, or not lowercase hex, is invalid. */
+    snprintf(row, sizeof row, "ntsc 1 1 100 %s\n",
+             "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde");
+    CHECK(pin_rejected(path, row, 4u));
+    char bad_digest[300];
+    memset(bad_digest, 'g', 64u);
+    bad_digest[64] = '\0';
+    snprintf(row, sizeof row, "ntsc 1 1 100 %s\n", bad_digest);
+    CHECK(pin_rejected(path, row, 4u));
+
+    /* Text after the fifth field is refused. */
+    snprintf(row, sizeof row, "ntsc 1 1 100 %s extra\n", pin_control_digest);
+    CHECK(pin_rejected(path, row, 4u));
+
+    /* A repeated name is refused. */
+    snprintf(row, sizeof row, "ntsc 1 1 100 %s\nntsc 2 2 200 %s\n", pin_control_digest,
+             pin_control_digest);
+    CHECK(pin_rejected(path, row, 4u));
+
+    /* Rows past the caller's capacity are refused. */
+    snprintf(row, sizeof row, "a 1 1 100 %s\nb 1 1 100 %s\n", pin_control_digest,
+             pin_control_digest);
+    CHECK(pin_rejected(path, row, 1u));
+
+    /* A line that does not end inside the 512-byte buffer is refused. */
+    char overlong[602];
+    memset(overlong, 'a', 600u);
+    overlong[600] = '\n';
+    overlong[601] = '\0';
+    CHECK(pin_rejected(path, overlong, 4u));
+}
+
 /* The generator: one five-field line per accepted topology, in the order the
    pinned file lists them. A failed load or an empty save prints no row. */
 static void pin_measure(void)
@@ -3775,7 +3864,8 @@ static const struct {
              {"souper", test_souper},
              {"baseline", test_baseline},
              {"pins", test_pins},
-             {"pins.controls", test_pins_controls}};
+             {"pins.controls", test_pins_controls},
+             {"pins.load_controls", test_pins_load_controls}};
 
 static void test_equality_report(void)
 {

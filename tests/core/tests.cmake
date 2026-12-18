@@ -57,7 +57,7 @@ set_target_properties(muhtari-test-state PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/tests)
 muhtari_warnings(muhtari-test-state)
 foreach(case IN ITEMS aliases baseline battery fields lifecycle payload souper topologies ym
-    pins pins.controls equality_report)
+    pins pins.controls pins.load_controls equality_report)
   muhtari_add_test(NAME core.state.${case} COMMAND muhtari-test-state ${case}
     LABELS core portable TIMEOUT 10)
 endforeach()

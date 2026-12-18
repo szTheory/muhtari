@@ -187,6 +187,7 @@ core.state.lifecycle	core,portable
 core.state.payload	core,portable
 core.state.pins	core,portable
 core.state.pins.controls	core,portable
+core.state.pins.load_controls	core,portable
 core.state.souper	core,portable
 core.state.topologies	core,portable
 core.state.ym	core,portable
