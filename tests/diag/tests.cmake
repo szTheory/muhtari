@@ -179,12 +179,24 @@ if(DIAG_EXPANSION_RUN)
       set(names ym2151 covox adpcm pokey_4000 pokey_800)
       math(EXPR index "${fault}-3")
       list(GET names ${index} name)
-      expansion_exec(--expansion-image "${ROOT}/tests/diag/expansion.a78" "${OUT}/refused.a78" ${profile} 0 0 0 0 0 ${fault})
-      expansion_exec(--expansion-refuse "${OUT}/refused.a78" "${selection}" "${name}" "${MODULE}" "${OUT}")
-      execute_process(COMMAND ${EMULATOR} "${RUNNER}" --expansion ${selection} --frames 1 "${OUT}/refused.a78"
-        RESULT_VARIABLE rc OUTPUT_QUIET ERROR_VARIABLE err TIMEOUT 10)
-      if(NOT rc STREQUAL "77" OR NOT err MATCHES "${name}")
-        message(FATAL_ERROR "expansion runner did not name/refuse ${selection}/${name}: ${rc}: ${err}")
+      expansion_exec(--expansion-image "${ROOT}/tests/diag/expansion.a78" "${OUT}/refused.a78"
+        ${profile} 0 0 0 0 0 ${fault})
+      if(profile EQUAL 2 AND fault EQUAL 6)
+        # XM + $4000 is the accepted pair: probe and load succeed, so the
+        # runner runs instead of naming a refusal and exiting 77.
+        execute_process(COMMAND ${EMULATOR} "${RUNNER}" --expansion ${selection} --frames 1
+          "${OUT}/refused.a78"
+          RESULT_VARIABLE rc OUTPUT_QUIET ERROR_VARIABLE err TIMEOUT 10)
+        if(NOT rc STREQUAL "0")
+          message(FATAL_ERROR "expansion runner did not run accepted ${selection}/${name}: ${rc}: ${err}")
+        endif()
+      else()
+        expansion_exec(--expansion-refuse "${OUT}/refused.a78" "${selection}" "${name}" "${MODULE}" "${OUT}")
+        execute_process(COMMAND ${EMULATOR} "${RUNNER}" --expansion ${selection} --frames 1 "${OUT}/refused.a78"
+          RESULT_VARIABLE rc OUTPUT_QUIET ERROR_VARIABLE err TIMEOUT 10)
+        if(NOT rc STREQUAL "77" OR NOT err MATCHES "${name}")
+          message(FATAL_ERROR "expansion runner did not name/refuse ${selection}/${name}: ${rc}: ${err}")
+        endif()
       endif()
     endforeach()
   endforeach()

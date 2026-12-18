@@ -5,6 +5,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "internal.h"
+#include "cartdb.h"
+#include "sha1.h"
+#include "../alloc.h"
 #include "../check.h"
 #include "../cart/images.h"
 
@@ -139,6 +142,8 @@ static void pair_audio(muhtari *m, int16_t pcm[PAIR_AUDIO], int audible, uint32_
 /* The pair loads through the v3 and v4 routes with a $4000 primary, one
    active chip and no $0450 chip, then the raw sources, the gate and the
    three omission controls follow from the same generated body. */
+static void pair_hash_route(muhtari *m);
+
 static void pair_acceptance(void)
 {
     static const struct {
@@ -243,6 +248,164 @@ static void pair_acceptance(void)
     CHECK(memcmp(pcm_pair, pcm_decl_off, count_pair * sizeof(int16_t)) == 0);
 
     muhtari_destroy(m);
+    /* A fresh machine, so the hash route installs against empty state. */
+    muhtari *listed = pair_machine();
+    pair_hash_route(listed);
+    muhtari_destroy(listed);
+}
+
+/* A hash-list entry can be the sole source of the $4000 declaration. */
+static void pair_hash_route(muhtari *m)
+{
+    /* Version 4, audio word 0 and no POKEY bit: only the table names the chip.
+       muhtari_load re-identifies with the bundled table, so this identify and
+       install seam is the only honest way to exercise a table declaration. */
+    size_t size = pair_build(4u, 0x0000u, 1u, 0u);
+    struct muhtari__cartdb_key key;
+    memset(&key, 0, sizeof key);
+    struct muhtari__sha1 sha;
+    muhtari__sha1_init(&sha);
+    muhtari__sha1_update(&sha, pair_image + IMAGES_HEADER, PAIR_BODY);
+    muhtari__sha1_final(&sha, key.sha1);
+    struct muhtari__cartdb_entry entry;
+    memset(&entry, 0, sizeof entry);
+    entry.board = MUHTARI_BOARD_LINEAR;
+    entry.sound = MUHTARI_SOUND_POKEY_4000;
+    entry.flags = MUHTARI__CARTDB_NTSC;
+    entry.parts = 1u;
+    muhtari_cart_info listed;
+    memset(&listed, 0, sizeof listed);
+    listed.size = (uint32_t)sizeof listed;
+    CHECK_EQ_U64(
+        muhtari__cart_identify(pair_image, size, &key, 1u, &entry, 1u, NULL, 0u, NULL, 0u, &listed),
+        MUHTARI_STATUS_OK);
+    CHECK_EQ_U64(listed.source, MUHTARI_SOURCE_HASH);
+    CHECK((listed.sound & MUHTARI_SOUND_POKEY_4000) != 0u);
+    CHECK((listed.devices & MUHTARI_DEVICE_XM) != 0u);
+    muhtari_cart_info bundled;
+    memset(&bundled, 0, sizeof bundled);
+    bundled.size = (uint32_t)sizeof bundled;
+    CHECK_EQ_U64(muhtari_probe(pair_image, size, &bundled), MUHTARI_STATUS_OK);
+    CHECK((bundled.sound & MUHTARI_SOUND_POKEY_4000) == 0u);
+    CHECK_EQ_U64(muhtari__cart_install(m, pair_image, &listed, MUHTARI_EXPANSION_XM),
+                 MUHTARI_STATUS_OK);
+    CHECK_EQ_HEX(m->cart.pokey_at[0], 0x4000u);
+    CHECK_EQ_U64(m->cart.pokey_at[1], 0u);
+    CHECK_EQ_U64(m->synth.pokeys, 1u);
+    muhtari__bus_write(m, 1u, 7u); /* lock MEN so the store decodes as cart */
+    for (unsigned ch = 0u; ch < 4u; ch++)
+        muhtari__bus_write(m, (uint16_t)(0x4000u + 2u * ch + 1u), 0x1Fu);
+    for (unsigned ch = 0u; ch < 4u; ch++)
+        CHECK_EQ_U64(m->synth.raw[2u + ch], 206u);
+}
+
+/* The full refusal matrix on the pair: XBoard + $4000, XM + $0800 and the
+   three-chip XM + $4000 + $0440 cell refuse before any allocation, while the
+   two accepted topologies still load. */
+static void pair_refusals(void)
+{
+    alloc_counts counts;
+    muhtari_config cfg = alloc_config(&counts);
+    muhtari *m = NULL;
+    CHECK_EQ_U64(muhtari_create(&cfg, &m), MUHTARI_STATUS_OK);
+    int16_t pcm[PAIR_AUDIO];
+
+    CHECK_EQ_U64(
+        pair_load(m, pair_build(3u, 0x0001u, 1u, 0u), MUHTARI_EXPANSION_XM, MUHTARI_HSC_OFF),
+        MUHTARI_STATUS_OK);
+    CHECK_EQ_HEX(m->cart.pokey_at[0], 0x4000u);
+    uint8_t *rom = m->cart.rom;
+    uint32_t allocations = counts.allocs, frees = counts.frees;
+    uint64_t ticks = m->bus.ticks;
+
+    static const struct {
+        uint16_t type;
+        uint32_t expansion;
+    } refused[] = {{0x0401u, MUHTARI_EXPANSION_XM},     /* three chips in two slots */
+                   {0x0001u, MUHTARI_EXPANSION_XBOARD}, /* XBoard owns no $4000 */
+                   {0x8000u, MUHTARI_EXPANSION_XM}};    /* XM owns no $0800 */
+    for (unsigned i = 0u; i < sizeof refused / sizeof refused[0]; i++) {
+        size_t size = pair_build(3u, refused[i].type, 1u, 0u);
+        CHECK_EQ_U64(pair_load(m, size, refused[i].expansion, MUHTARI_HSC_OFF),
+                     MUHTARI_STATUS_ERR_UNSUPPORTED_DEVICE);
+        CHECK_EQ_U64(counts.allocs, allocations);
+        CHECK_EQ_U64(counts.frees, frees);
+        CHECK(m->cart.rom == rom);
+        CHECK_EQ_U64(m->bus.ticks, ticks);
+        CHECK_EQ_U64(m->synth.pokeys, 1u);
+        /* The refused load left the previous machine running. */
+        pair_frame(m, pcm, 0);
+        CHECK(m->bus.ticks > ticks);
+        ticks = m->bus.ticks;
+        rom = m->cart.rom;
+    }
+
+    /* XM + $4000 loads as the one primary at $4000. */
+    CHECK_EQ_U64(
+        pair_load(m, pair_build(3u, 0x0001u, 1u, 0u), MUHTARI_EXPANSION_XM, MUHTARI_HSC_OFF),
+        MUHTARI_STATUS_OK);
+    CHECK_EQ_U64(counts.allocs, allocations + 1u);
+    CHECK_EQ_U64(counts.frees, frees + 1u);
+    CHECK_EQ_HEX(m->cart.pokey_at[0], 0x4000u);
+    CHECK_EQ_U64(m->cart.pokey_at[1], 0u);
+    CHECK_EQ_U64(m->synth.pokeys, 1u);
+    pair_frame(m, pcm, 1);
+
+    /* The $0450 + $0440 pair keeps its accepted topology. */
+    CHECK_EQ_U64(
+        pair_load(m, pair_build(3u, 0x0440u, 1u, 0u), MUHTARI_EXPANSION_XM, MUHTARI_HSC_OFF),
+        MUHTARI_STATUS_OK);
+    CHECK_EQ_HEX(m->cart.pokey_at[0], 0x0450u);
+    CHECK_EQ_HEX(m->cart.pokey_at[1], 0x0440u);
+    CHECK_EQ_U64(m->synth.pokeys, 2u);
+    muhtari_destroy(m);
+}
+
+/* IRQ by address: v4 bit 0 names the cartridge chip in slot 0; bit 1 names
+   only a $0440 chip, so a pair without one wires nothing. */
+static void pair_irq(void)
+{
+    muhtari *m = pair_machine();
+    /* XM + $4000, IRQ bit 0: the cartridge chip requests it. */
+    size_t size = pair_build(4u, 0x0000u, 1u, 5u);
+    pair_image[69] = 1u;
+    CHECK_EQ_U64(pair_load(m, size, MUHTARI_EXPANSION_XM, MUHTARI_HSC_OFF), MUHTARI_STATUS_OK);
+    CHECK_EQ_U64(m->cart.irq_mask, 1u);
+    CHECK_EQ_HEX(m->cart.pokey_at[0], 0x4000u);
+    CHECK_EQ_U64(m->cart.pokey_at[1], 0u);
+    muhtari__bus_write(m, 0x4008u, 0x60u); /* timer 1/2 clocking */
+    muhtari__bus_write(m, 0x400Eu, 1u);    /* IRQEN timer 1 */
+    for (unsigned i = 0u; i < 12u; i++)
+        (void)muhtari__bus_read(m, 0x1800u);
+    CHECK_EQ_U64(m->bus.irq_level, 1u);
+
+    /* The same image with bit 1 only: pokey_at[1] is 0, so nothing wires. */
+    size = pair_build(4u, 0x0000u, 1u, 5u);
+    pair_image[69] = 2u;
+    CHECK_EQ_U64(pair_load(m, size, MUHTARI_EXPANSION_XM, MUHTARI_HSC_OFF), MUHTARI_STATUS_OK);
+    CHECK_EQ_U64(m->cart.irq_mask, 2u);
+    CHECK_EQ_U64(m->cart.pokey_at[1], 0u);
+    muhtari__bus_write(m, 0x4008u, 0x60u);
+    muhtari__bus_write(m, 0x400Eu, 1u);
+    for (unsigned i = 0u; i < 12u; i++)
+        (void)muhtari__bus_read(m, 0x1800u);
+    CHECK_EQ_U64(m->bus.irq_level, 0u);
+
+    /* $0450 + $0440 with bit 1: the secondary chip requests it. */
+    size = pair_build(4u, 0x0000u, 1u, 3u); /* v4 audio code 3: both POKEYs */
+    pair_image[69] = 2u;
+    CHECK_EQ_U64(pair_load(m, size, MUHTARI_EXPANSION_XM, MUHTARI_HSC_OFF), MUHTARI_STATUS_OK);
+    CHECK_EQ_U64(m->cart.irq_mask, 2u);
+    CHECK_EQ_HEX(m->cart.pokey_at[0], 0x0450u);
+    CHECK_EQ_HEX(m->cart.pokey_at[1], 0x0440u);
+    muhtari__bus_write(m, 0x0448u, 0x60u);
+    muhtari__bus_write(m, 0x044Eu, 1u);
+    uint8_t primary_irqst = (uint8_t)m->pokey[0].irqst;
+    for (unsigned i = 0u; i < 12u; i++)
+        (void)muhtari__bus_read(m, 0x1800u);
+    CHECK_EQ_U64(m->bus.irq_level, 1u);
+    CHECK_EQ_U64(m->pokey[0].irqst, primary_irqst);
+    muhtari_destroy(m);
 }
 
 int main(int argc, char **argv)
@@ -251,6 +414,10 @@ int main(int argc, char **argv)
         return 2;
     if (strcmp(argv[1], "acceptance") == 0)
         pair_acceptance();
+    else if (strcmp(argv[1], "refusals") == 0)
+        pair_refusals();
+    else if (strcmp(argv[1], "irq") == 0)
+        pair_irq();
     else
         return 2;
     CHECK_DONE();

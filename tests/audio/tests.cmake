@@ -89,6 +89,10 @@ set_target_properties(muhtari-test-pair PROPERTIES
 muhtari_warnings(muhtari-test-pair)
 muhtari_add_test(NAME pair.acceptance COMMAND muhtari-test-pair acceptance
   LABELS audio portable TIMEOUT 10)
+muhtari_add_test(NAME pair.refusals COMMAND muhtari-test-pair refusals
+  LABELS audio portable TIMEOUT 10)
+muhtari_add_test(NAME pair.irq COMMAND muhtari-test-pair irq
+  LABELS audio portable TIMEOUT 10)
 
 add_executable(muhtari-test-ym2151 ${CMAKE_CURRENT_LIST_DIR}/test_ym2151.c
   ${CMAKE_CURRENT_LIST_DIR}/../cart/images.c)
