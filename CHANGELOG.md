@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.4](https://github.com/szTheory/muhtari/compare/v0.19.3...v0.19.4) (2026-12-18)
+
+
+### Bug Fixes
+
+* **frontend:** keep the re-derived job timeout provisional ([#147](https://github.com/szTheory/muhtari/issues/147)) ([34a59ce](https://github.com/szTheory/muhtari/commit/34a59cef5b5412f4b1da2c5f842b24c4f244a2ff))
+
 ## [0.19.3](https://github.com/szTheory/muhtari/compare/v0.19.2...v0.19.3) (2026-12-18)
 
 
