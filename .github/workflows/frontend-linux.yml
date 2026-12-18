@@ -97,10 +97,10 @@ jobs:
           # reads the same squashfs, so a refusal falls back without FUSE.
           if (cd RetroArch-Linux-x86_64 && ./RetroArch-Linux-x86_64.AppImage --appimage-extract > /dev/null 2>&1) \
             && [ -x RetroArch-Linux-x86_64/squashfs-root/usr/bin/retroarch ]; then
-            echo "appimage extraction: --appimage-extract" >> "$GITHUB_STEP_SUMMARY"
+            echo "appimage extraction: --appimage-extract" | tee -a "$GITHUB_STEP_SUMMARY"
           else
             (cd RetroArch-Linux-x86_64 && 7z x -y RetroArch-Linux-x86_64.AppImage > /dev/null)
-            echo "appimage extraction: 7z squashfs fallback (--appimage-extract refused)" >> "$GITHUB_STEP_SUMMARY"
+            echo "appimage extraction: 7z squashfs fallback (--appimage-extract refused)" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
           if [ -x RetroArch-Linux-x86_64/squashfs-root/usr/bin/retroarch ]; then
             ln -sfn RetroArch-Linux-x86_64/squashfs-root squashfs-root
@@ -136,12 +136,15 @@ jobs:
           unzip -q "$RUNNER_TEMP/release/muhtari-runner-linux-x64.zip" -d "$RUNNER_TEMP/release/runner"
           unzip -q "$RUNNER_TEMP/release/muhtari-libretro-linux-x64.zip" -d "$RUNNER_TEMP/release/libretro"
       - name: Launch the pinned frontend headless
+        env:
+          TAG: ${{ inputs.tag }}
         run: |
           set -eu
           mkdir -p "$RUNNER_TEMP/saves"
           cmake -DRETROARCH="$RUNNER_TEMP/pins/retroarch/squashfs-root/usr/bin/retroarch" \
             -DCORE="$RUNNER_TEMP/release/libretro/cores/muhtari_libretro.so" \
             -DINFO="$RUNNER_TEMP/release/libretro/info/muhtari_libretro.info" \
+            -DVERSION="${TAG#v}" \
             -DTEMPLATE=tests/release-linux/linux.cfg.in \
             -DRA_DIR="$RUNNER_TEMP/ra" -DFRAMES=120 -DROM=tests/diag/dma.a78 \
             -DSHOT="$RUNNER_TEMP/dma-shot.png" -DSAVE_DIR="$RUNNER_TEMP/saves" \

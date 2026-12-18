@@ -1,19 +1,24 @@
 # One isolated, bounded Linux frontend launch, run as
-#   cmake -DRETROARCH=... -DCORE=... -DINFO=... -DTEMPLATE=... -DRA_DIR=...
-#         -DFRAMES=... -DROM=... -DSHOT=... -DSAVE_DIR=... -DTIMEOUT=... -P run_frontend.cmake
+#   cmake -DRETROARCH=... -DCORE=... -DINFO=... -DVERSION=... -DTEMPLATE=...
+#         -DRA_DIR=... -DFRAMES=... -DROM=... -DSHOT=... -DSAVE_DIR=...
+#         -DTIMEOUT=... -P run_frontend.cmake
 # Fault prevented: a launch whose exit status hides a core that never loaded.
 # RetroArch can fall through to its menu and still exit 0, so the evidence is
-# the log: it must name the core file and the version the .info declares, and
-# it must not contain a load failure. All state lives under RA_DIR, which is
-# recreated on every run; TIMEOUT bounds the frontend itself.
+# the log: it must name the core file and the core's own log line, the .info's
+# declared version must match the dispatched release, and the log must not
+# contain a load failure. All state lives under RA_DIR, which is recreated on
+# every run; TIMEOUT bounds the frontend itself.
 cmake_minimum_required(VERSION 3.25)
-foreach(var RETROARCH CORE INFO TEMPLATE RA_DIR FRAMES ROM SHOT SAVE_DIR TIMEOUT)
+foreach(var RETROARCH CORE INFO VERSION TEMPLATE RA_DIR FRAMES ROM SHOT SAVE_DIR TIMEOUT)
   if("${${var}}" STREQUAL "")
     message(FATAL_ERROR "run_frontend: -D${var} is required")
   endif()
 endforeach()
 if(NOT TIMEOUT MATCHES "^[1-9][0-9]*$")
   message(FATAL_ERROR "run_frontend: -DTIMEOUT must be a positive integer, not '${TIMEOUT}'")
+endif()
+if(NOT VERSION MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+$")
+  message(FATAL_ERROR "run_frontend: -DVERSION must be a release version, not '${VERSION}'")
 endif()
 if(NOT FRAMES MATCHES "^[1-9][0-9]*$")
   message(FATAL_ERROR "run_frontend: -DFRAMES must be a positive integer, not '${FRAMES}'")
@@ -46,7 +51,7 @@ if(NOT core_stem STREQUAL info_stem)
 endif()
 
 # The expected version comes from the release's own .info, never from a
-# release string hardcoded here.
+# release string hardcoded here, and it must name the dispatched release.
 file(STRINGS "${INFO}" version_lines REGEX "^display_version[ \t]*=")
 list(LENGTH version_lines version_count)
 if(NOT version_count EQUAL 1)
@@ -56,6 +61,23 @@ list(GET version_lines 0 version_line)
 string(REGEX REPLACE "^display_version[ \t]*=[ \t]*\"([^\"]*)\".*$" "\\1" display_version "${version_line}")
 if(display_version STREQUAL version_line OR display_version STREQUAL "")
   message(FATAL_ERROR "run_frontend: ${INFO} has a malformed display_version line: ${version_line}")
+endif()
+if(NOT display_version STREQUAL VERSION)
+  message(FATAL_ERROR "run_frontend: ${INFO} declares ${display_version}, dispatched ${VERSION}")
+endif()
+
+# The log never prints display_version, so the core's identity is its own
+# [libretro INFO] <corename>: line, observed on the hosted run. The corename
+# comes from the same .info as the version asserted above.
+file(STRINGS "${INFO}" corename_lines REGEX "^corename[ \t]*=")
+list(LENGTH corename_lines corename_count)
+if(NOT corename_count EQUAL 1)
+  message(FATAL_ERROR "run_frontend: ${INFO} must declare exactly one corename, found ${corename_count}")
+endif()
+list(GET corename_lines 0 corename_line)
+string(REGEX REPLACE "^corename[ \t]*=[ \t]*\"([^\"]*)\".*$" "\\1" corename "${corename_line}")
+if(corename STREQUAL corename_line OR corename STREQUAL "")
+  message(FATAL_ERROR "run_frontend: ${INFO} has a malformed corename line: ${corename_line}")
 endif()
 
 file(REMOVE_RECURSE "${RA_DIR}")
@@ -96,7 +118,7 @@ if(shot_size EQUAL 0)
 endif()
 
 # Exit status alone is not evidence: require the core file's name and the
-# .info's display_version in the log, and reject the documented load failures.
+# core's own log line, and reject the documented load failures.
 string(REPLACE "\n" ";" log_lines "${log}")
 set(core_path_line "")
 set(core_version_line "")
@@ -108,7 +130,7 @@ foreach(line IN LISTS log_lines)
     endif()
   endif()
   if(core_version_line STREQUAL "")
-    string(FIND "${line}" "${display_version}" version_at)
+    string(FIND "${line}" "[libretro INFO] ${corename}:" version_at)
     if(NOT version_at EQUAL -1)
       set(core_version_line "${line}")
     endif()
@@ -118,7 +140,7 @@ if(core_path_line STREQUAL "")
   message(FATAL_ERROR "run_frontend: the log never names ${core_name}. Its log:\n${log}")
 endif()
 if(core_version_line STREQUAL "")
-  message(FATAL_ERROR "run_frontend: the log never names the core version ${display_version}. Its log:\n${log}")
+  message(FATAL_ERROR "run_frontend: the log never names the core ${corename}. Its log:\n${log}")
 endif()
 foreach(pattern "Failed to load" "Failed to open libretro core" "Failed to load content")
   string(FIND "${log}" "${pattern}" bad_at)
@@ -129,5 +151,6 @@ endforeach()
 
 message(STATUS "core_path_line ${core_path_line}")
 message(STATUS "core_version_line ${core_version_line}")
+message(STATUS "core_display_version ${display_version}")
 message(STATUS "frontend_seconds ${seconds}")
 message(STATUS "run_frontend: ${FRAMES} frames, screenshot ${SHOT} (${shot_size} bytes)")
