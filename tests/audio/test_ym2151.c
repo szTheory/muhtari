@@ -998,12 +998,38 @@ static void ym_profile(void)
     variant[67] = 0x28u; /* YM plus unsupported ADPCM */
     YM_REFUSE(MUHTARI_STATUS_ERR_UNSUPPORTED_DEVICE, MUHTARI_EXPANSION_XM);
     memcpy(variant, ym_image, bytes);
-    variant[67] = 0x0du; /* YM plus conflicting POKEY at $4000 */
-    YM_REFUSE(MUHTARI_STATUS_ERR_UNSUPPORTED_DEVICE, MUHTARI_EXPANSION_XM);
-    memcpy(variant, ym_image, bytes);
     variant[64] = 4u; /* valid Souper mapper */
     YM_REFUSE(MUHTARI_STATUS_ERR_UNSUPPORTED_BOARD, MUHTARI_EXPANSION_XM);
 #undef YM_REFUSE
+
+    /* YM plus a cartridge $4000 chip under XM loads as one POKEY and the YM
+       chip. The $4000 register write drives the primary's raw sources 2-5 and
+       leaves the YM sources 10-11 alone. */
+    memcpy(variant, ym_image, bytes);
+    variant[67] = 0x0du; /* YM + POKEY at $4000 */
+    muhtari *pair = make_machine();
+    CHECK(pair != NULL);
+    if (pair != NULL) {
+        CHECK_EQ_U64(ym_load_variant(pair, variant, bytes, MUHTARI_EXPANSION_XM),
+                     MUHTARI_STATUS_OK);
+        CHECK((pair->cart.info.sound & MUHTARI_SOUND_YM2151) != 0u);
+        CHECK((pair->cart.info.sound & MUHTARI_SOUND_POKEY_4000) != 0u);
+        CHECK((pair->cart.info.devices & MUHTARI_DEVICE_XM) != 0u);
+        CHECK_EQ_HEX(pair->cart.pokey_at[0], 0x4000u);
+        CHECK_EQ_U64(pair->cart.pokey_at[1], 0u);
+        CHECK_EQ_U64(pair->synth.pokeys, 1u);
+        CHECK_EQ_U64(pair->synth.secondary, 0u);
+        CHECK_EQ_U64(pair->synth.ym_installed, 1u);
+        muhtari__bus_write(pair, 1u, 7u); /* lock MEN so $4000 decodes as cart */
+        uint16_t ym_raw_before[2] = {pair->synth.raw[10], pair->synth.raw[11]};
+        for (unsigned ch = 0u; ch < 4u; ch++)
+            muhtari__bus_write(pair, (uint16_t)(0x4000u + 2u * ch + 1u), 0x1Fu);
+        for (unsigned ch = 0u; ch < 4u; ch++)
+            CHECK_EQ_U64(pair->synth.raw[2u + ch], 206u);
+        CHECK_EQ_U64(pair->synth.raw[10], ym_raw_before[0]);
+        CHECK_EQ_U64(pair->synth.raw[11], ym_raw_before[1]);
+        muhtari_destroy(pair);
+    }
 
     /* Selected and auto-detected XM both install the declaration. Plain XM,
        v3, headerless and ignored v4 data never infer a YM or IRQ source. */
