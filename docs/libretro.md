@@ -379,6 +379,16 @@ refuses a different A78 before loading it for this check.
 This recipe exercises Muhtari's native test host. RetroArch and other
 frontends need their own address-route qualification for this position byte.
 
+## Published Linux check
+
+The published-release check launches the published Linux x64 core in the pinned RetroArch 1.22.2 from the libretro
+buildbot. It writes `video_driver = "null"`, `audio_driver = "null"` and `input_driver = "null"` with
+`video_gpu_screenshot` off, so no display, sound device or controller is needed, and runs the committed diagnostic
+for 120 frames. The 320x242 screenshot must equal the published runner's frame 120 at every pixel; when
+graphicsmagick is unavailable the step asserts the pinned screenshot digest instead. The check proves the published
+x64 zip loads and renders the known frame; it does not prove frontend audio, arm64, physical input,
+display output or game compatibility.
+
 ## Portable Emscripten bundle
 
 The architecture-independent libretro ZIP accompanies the native release archives. Its
