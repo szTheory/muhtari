@@ -133,6 +133,15 @@ muhtari_add_test(NAME policy.compat_ratchet.controls
     -P ${CMAKE_SOURCE_DIR}/tests/cmake/compat_ratchet_controls.cmake
   LABELS policy TIMEOUT 30)  # provisional, n=1, local
 
+# The release frontend check stays after publication and on the weekly
+# schedule, and never on the pull-request path. Text-only, so every inventory
+# that registers the policy tests lists it.
+muhtari_add_test(NAME policy.frontend_linux.controls
+  COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR}
+    -DWORK=${CMAKE_BINARY_DIR}/policy/frontend_linux_fixture
+    -P ${CMAKE_CURRENT_LIST_DIR}/frontend_linux.cmake
+  LABELS policy TIMEOUT 10)
+
 if(MUHTARI_INVENTORY STREQUAL "ci")
   # Package setup is a native CI control, not a WASI runtime test. Incomplete
   # updates and installation failures must remain failures.
