@@ -1,6 +1,6 @@
 # The published Linux runner's audio on eightysix, replayed through the same 600-frame movie as
 # tests/audio/tests.cmake (both ProLine buttons held for 60 frames, then released).
-# Source: muhtari-runner-linux-x64.zip from tag v0.19.2, captured by the qualification run
+# Source: muhtari-runner-linux-x64.zip from the release tag dispatched to the qualification run
 # https://github.com/szTheory/muhtari/actions/runs/50352885546; fixture tests/built/eightysix/eightysix.bas.a78.
 # peak_max and rms_min describe the measured input; the runner does not print them.
 # name frames mono_samples rate behaviour_revision synthesis raw_sha256 pcm_sha256 peak_max rms_min
