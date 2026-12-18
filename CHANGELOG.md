@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.3](https://github.com/szTheory/muhtari/compare/v0.19.2...v0.19.3) (2026-12-18)
+
+
+### Bug Fixes
+
+* **frontend:** fail the controls when a failure class is absent ([#144](https://github.com/szTheory/muhtari/issues/144)) ([6b7631e](https://github.com/szTheory/muhtari/commit/6b7631efb24d1ff19ddb5b6c5119dfa3fab157c8))
+
 ## [0.19.2](https://github.com/szTheory/muhtari/compare/v0.19.1...v0.19.2) (2026-12-18)
 
 
