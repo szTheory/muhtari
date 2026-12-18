@@ -1,9 +1,10 @@
-# Reusable Linux frontend qualification: load the published libretro core in
-# the pinned RetroArch 1.22.2 without FUSE and render the diagnostic's frame.
-# Phase 71 calls this after publication and on the weekly schedule, so the job
-# body exists once. The pin is the only frontend source: no fallback URL, apt
-# package, Flatpak, Snap or source build. The GPL binary stays under
-# $RUNNER_TEMP and is never cached, uploaded or committed.
+# Reusable Linux frontend qualification: gate the published release bytes, then
+# load the published libretro core in the pinned RetroArch 1.22.2 without FUSE
+# and render the diagnostic's frame. The release workflow calls this after
+# publication and on the weekly schedule, so the job body exists once. The pin
+# is the only frontend source: no fallback URL, apt package, Flatpak, Snap or
+# source build. The GPL binary stays under $RUNNER_TEMP and is never cached,
+# uploaded or committed.
 name: frontend-linux
 
 on:
@@ -32,6 +33,7 @@ on:
 
 permissions:
   contents: read
+  attestations: read
 
 defaults:
   run:
@@ -50,6 +52,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Use verified GitHub CLI
+        run: |
+          sh scripts/fetch-pin.sh gh-linux-x86_64 "$RUNNER_TEMP/gh"
+          echo "$RUNNER_TEMP/gh/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/gh/bin/gh" --version
       - name: Validate the release tag input
         env:
           TAG: ${{ inputs.tag }}
@@ -88,7 +95,7 @@ jobs:
       - name: Check the required tools
         run: |
           set -eu
-          for tool in 7z sha256sum; do
+          for tool in 7z sha256sum unzip gh; do
             if ! command -v "$tool" > /dev/null; then
               echo "frontend-linux: required tool missing: $tool" >&2
               exit 1
@@ -133,7 +140,7 @@ jobs:
           grep -F -- '--max-frames' "$RUNNER_TEMP/retroarch-help.txt"
           grep -F -- '--max-frames-ss' "$RUNNER_TEMP/retroarch-help.txt"
           grep -F -- '--max-frames-ss-path' "$RUNNER_TEMP/retroarch-help.txt"
-      - name: Download and verify the published core and runner
+      - name: Download the published assets
         env:
           TAG: ${{ inputs.tag }}
           BASE_URL: ${{ inputs.base_url }}
@@ -144,13 +151,84 @@ jobs:
           for asset in muhtari-libretro-linux-x64.zip muhtari-runner-linux-x64.zip SHA256SUMS; do
             curl -fsSL --retry 3 -o "$RUNNER_TEMP/release/$asset" "$base/$asset"
           done
-          matched=$(grep -cE 'muhtari-(libretro|runner)-linux-x64.zip$' SHA256SUMS || true)
+          matched=$(grep -cE 'muhtari-(libretro|runner)-linux-x64.zip$' "$RUNNER_TEMP/release/SHA256SUMS" || true)
+          matched=${matched:-0}
           if [ "$matched" -ne 2 ]; then
             echo "frontend-linux: SHA256SUMS lists $matched of the two expected Linux zips" >&2
             exit 1
           fi
           (cd "$RUNNER_TEMP/release" \
             && grep -E 'muhtari-(libretro|runner)-linux-x64.zip$' SHA256SUMS | sha256sum -c -)
+      - name: Gate the released bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          # Exit status alone is not evidence: a failing gh call inside a
+          # pipeline would be swallowed, so the gate runs with pipefail and
+          # must pass before any asset is extracted or executed.
+          set -euo pipefail
+          : > "$RUNNER_TEMP/gate.txt"
+          for asset in muhtari-libretro-linux-x64.zip muhtari-runner-linux-x64.zip SHA256SUMS; do
+            digest=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" \
+              --jq ".assets[] | select(.name == \"$asset\") | .digest")
+            case "$digest" in
+              sha256:*) ;;
+              *)
+                echo "frontend-linux: $asset has no release asset digest (got '$digest')" >&2
+                exit 1
+                ;;
+            esac
+            got=$(sha256sum "$RUNNER_TEMP/release/$asset" | cut -d' ' -f1)
+            want=${digest#sha256:}
+            if [ "$got" != "$want" ]; then
+              echo "frontend-linux: $asset sha256 $got, release asset digest $want" >&2
+              exit 1
+            fi
+            echo "asset digest: $asset $got" | tee -a "$RUNNER_TEMP/gate.txt"
+          done
+          # The attestation subjects are the zips, not the checksums file.
+          for asset in muhtari-libretro-linux-x64.zip muhtari-runner-linux-x64.zip; do
+            gh attestation verify "$RUNNER_TEMP/release/$asset" \
+              --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+              --source-ref refs/heads/main
+            echo "attestation verify: $asset from refs/heads/main" | tee -a "$RUNNER_TEMP/gate.txt"
+          done
+      - name: Assert the published zip members
+        run: |
+          # The member sets are the archive definition in
+          # tests/cmake/archive_contents.cmake; unzip lists directories as
+          # name/ entries, so the suffix filter leaves the file set comparable.
+          set -euo pipefail
+          : > "$RUNNER_TEMP/members.txt"
+          check_members() {
+            zip=$1
+            shift
+            members=$(unzip -Z1 "$zip" | grep -v '/$' | LC_ALL=C sort || true)
+            expected=$(printf '%s\n' "$@" | LC_ALL=C sort)
+            if [ "$members" != "$expected" ]; then
+              echo "frontend-linux: $zip members differ from the archive definition" >&2
+              echo "missing:" >&2
+              printf '%s\n' "$expected" | while IFS= read -r name; do
+                printf '%s\n' "$members" | grep -qxF "$name" || printf '  %s\n' "$name"
+              done >&2
+              echo "unexpected:" >&2
+              printf '%s\n' "$members" | while IFS= read -r name; do
+                [ -z "$name" ] && continue
+                printf '%s\n' "$expected" | grep -qxF "$name" || printf '  %s\n' "$name"
+              done >&2
+              exit 1
+            fi
+            echo "zip members: $zip exact" | tee -a "$RUNNER_TEMP/members.txt"
+          }
+          check_members "$RUNNER_TEMP/release/muhtari-libretro-linux-x64.zip" \
+            LICENSE THIRD-PARTY-NOTICES.md cores/muhtari_libretro.so info/muhtari_libretro.info
+          check_members "$RUNNER_TEMP/release/muhtari-runner-linux-x64.zip" \
+            LICENSE THIRD-PARTY-NOTICES.md bin/muhtari-run
+      - name: Extract the published assets
+        run: |
+          set -eu
           mkdir -p "$RUNNER_TEMP/release/runner" "$RUNNER_TEMP/release/libretro"
           unzip -q "$RUNNER_TEMP/release/muhtari-runner-linux-x64.zip" -d "$RUNNER_TEMP/release/runner"
           unzip -q "$RUNNER_TEMP/release/muhtari-libretro-linux-x64.zip" -d "$RUNNER_TEMP/release/libretro"
@@ -176,6 +254,7 @@ jobs:
             | tee "$RUNNER_TEMP/runner-hash.txt"
           grep "^diag/dma,.*,title@120=$(cut -d' ' -f4 "$RUNNER_TEMP/runner-hash.txt")," \
             tests/compat/ledger.csv
+          echo "frame expectation: published runner frame 120 matches ledger title@120"
       - name: The screenshot equals the runner's frame at every pixel
         run: |
           set -eu
@@ -265,6 +344,10 @@ jobs:
         if: failure()
         run: |
           set +e
+          echo "== released-bytes gate =="
+          cat "$RUNNER_TEMP/gate.txt"
+          echo "== zip members =="
+          cat "$RUNNER_TEMP/members.txt"
           echo "== frontend log =="
           cat "$RUNNER_TEMP/ra/retroarch.log"
           echo "== runner frame hash =="
