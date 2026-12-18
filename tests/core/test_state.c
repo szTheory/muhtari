@@ -3035,9 +3035,13 @@ static void test_topologies(void)
     muhtari_destroy(m);
 }
 
-/* The accepted-topology baseline: every machine the loader accepts today,
-   pinned by identity and state size so a later loader change cannot move an
-   existing machine silently. Rows are generated in memory; no owner media. */
+/* The accepted-topology baseline: every POKEY and expansion topology the
+   loader accepts today, pinned by identity and state size so a later loader
+   change cannot move an existing machine silently. The rows share one LINEAR,
+   NTSC, 32 KiB, HSC-off, mapper-0 body, so they pin the expansion, POKEY and
+   IRQ identity terms Phase 65 changes; board, RAM, region, battery and mapper
+   identity terms are outside that change and stay covered by the existing
+   board/topology tests. Rows are generated in memory; no owner media. */
 struct baseline_row {
     const char *topology;
     uint8_t version;
@@ -3201,7 +3205,7 @@ static const struct baseline_sweep baseline_sweeps[] = {
 };
 
 static uint8_t baseline_body[IMAGES_HEADER + 32768u];
-static char baseline_sweep_hex[2][8][65];
+static char baseline_sweep_hex[sizeof baseline_sweeps / sizeof baseline_sweeps[0]][8][65];
 
 static const char *baseline_expansion_name(uint32_t expansion)
 {
