@@ -180,6 +180,7 @@ core.set_input.validates	core,portable
 core.souper.cpu	core,portable
 core.souper.lifecycle	core,portable
 core.state.aliases	core,portable
+core.state.baseline	core,portable
 core.state.battery	core,portable
 core.state.equality_report	core,portable
 core.state.fields	core,portable

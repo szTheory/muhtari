@@ -3035,13 +3035,344 @@ static void test_topologies(void)
     muhtari_destroy(m);
 }
 
+/* The accepted-topology baseline: every machine the loader accepts today,
+   pinned by identity and state size so a later loader change cannot move an
+   existing machine silently. Rows are generated in memory; no owner media. */
+struct baseline_row {
+    const char *topology;
+    uint8_t version;
+    uint16_t cart_type;
+    uint8_t xm;
+    uint16_t audio;
+    uint16_t irq;
+    uint32_t expansion;
+    const char *declared_primary;
+    const char *declared_secondary;
+    uint16_t pokey_at_0;
+    uint16_t pokey_at_1;
+    uint8_t pokeys;
+    uint8_t secondary;
+    uint8_t ym_installed;
+    size_t payload_bytes;
+    size_t envelope_bytes;
+    const char *identity;
+};
+
+static const struct baseline_row baseline_rows[] = {
+    {"off-none", 3u, 0x0000u, 0u, 0x0000u, 0u, MUHTARI_EXPANSION_OFF, "none", "none",
+     0x0000u, 0x0000u, 0u, 0u, 0u, 10908u, 10972u,
+     "74861b9865d38c243fa510740e5477bd24e506f2c48cb9abdb59a08807644a75"},
+    {"off-4000", 3u, 0x0001u, 0u, 0x0000u, 0u, MUHTARI_EXPANSION_OFF, "$4000", "none",
+     0x4000u, 0x0000u, 1u, 0u, 0u, 10908u, 10972u,
+     "caa853e3aef536cbb5a9ddbcc5344db6359fd46124bb45063d689580d1c364dc"},
+    {"off-450", 3u, 0x0040u, 0u, 0x0000u, 0u, MUHTARI_EXPANSION_OFF, "$0450", "none",
+     0x0450u, 0x0000u, 1u, 0u, 0u, 10908u, 10972u,
+     "f268456f1e560e252b12b00d953f61111883fc2e3e4d73e0df274bf7597cda9a"},
+    {"off-800", 3u, 0x8000u, 0u, 0x0000u, 0u, MUHTARI_EXPANSION_OFF, "$0800", "none",
+     0x0800u, 0x0000u, 1u, 0u, 0u, 10908u, 10972u,
+     "de5acc995e935f9a1d9673aa5496be9f689a121d0f2992ca42b9607d3fffde86"},
+    {"off-800-440", 3u, 0x8400u, 0u, 0x0000u, 0u, MUHTARI_EXPANSION_OFF, "$0800", "$0440",
+     0x0800u, 0x0440u, 2u, 0u, 0u, 10908u, 10972u,
+     "fde12510125e983ac3b3ca41c29c05470ddf34538844d57d15de32e3f723819f"},
+    {"off-450-440", 3u, 0x0440u, 0u, 0x0000u, 0u, MUHTARI_EXPANSION_OFF, "$0450", "$0440",
+     0x0450u, 0x0440u, 2u, 0u, 0u, 10908u, 10972u,
+     "96c7ae51d56b7eda4af48bf519d756303bd29db3568369a7877081b589abe2e8"},
+    {"off-440", 3u, 0x0400u, 0u, 0x0000u, 0u, MUHTARI_EXPANSION_OFF, "none", "$0440",
+     0x0000u, 0x0440u, 1u, 1u, 0u, 10908u, 10972u,
+     "ae80cf331b6d72206aebb0cde3fc25291641ec5d5cb43a7d01d915b075d180d4"},
+    {"off-4000-440", 3u, 0x0401u, 0u, 0x0000u, 0u, MUHTARI_EXPANSION_OFF, "$4000", "$0440",
+     0x4000u, 0x0440u, 2u, 0u, 0u, 10908u, 10972u,
+     "7b62d696197e2849bf2a03abd054213c3d91a7946eb26848a2f5260592559bee"},
+    {"off-4000-v4", 4u, 0x0000u, 0u, 0x0005u, 0u, MUHTARI_EXPANSION_OFF, "$4000", "none",
+     0x4000u, 0x0000u, 1u, 0u, 0u, 10908u, 10972u,
+     "caa853e3aef536cbb5a9ddbcc5344db6359fd46124bb45063d689580d1c364dc"},
+    {"xboard-none", 3u, 0x0000u, 0u, 0x0000u, 0u, MUHTARI_EXPANSION_XBOARD, "none", "none",
+     0x0450u, 0x0000u, 1u, 0u, 0u, 141980u, 142044u,
+     "fc521f1a2c1b2839ac31d9e7670a85868044d8f84014ca592b9a4759eea2c387"},
+    {"xboard-450", 3u, 0x0040u, 0u, 0x0000u, 0u, MUHTARI_EXPANSION_XBOARD, "$0450", "none",
+     0x0450u, 0x0000u, 1u, 0u, 0u, 141980u, 142044u,
+     "fc521f1a2c1b2839ac31d9e7670a85868044d8f84014ca592b9a4759eea2c387"},
+    {"xboard-450-440", 3u, 0x0440u, 0u, 0x0000u, 0u, MUHTARI_EXPANSION_XBOARD, "$0450", "$0440",
+     0x0450u, 0x0440u, 2u, 0u, 0u, 141980u, 142044u,
+     "f6486846231d8b1e9df7db4f361741a83ea71d50681c4023e2eab5a59561fc2b"},
+    {"xboard-440", 3u, 0x0400u, 0u, 0x0000u, 0u, MUHTARI_EXPANSION_XBOARD, "none", "$0440",
+     0x0450u, 0x0440u, 2u, 0u, 0u, 141980u, 142044u,
+     "f6486846231d8b1e9df7db4f361741a83ea71d50681c4023e2eab5a59561fc2b"},
+    {"xm-none", 3u, 0x0000u, 1u, 0x0000u, 0u, MUHTARI_EXPANSION_XM, "none", "none",
+     0x0450u, 0x0000u, 1u, 0u, 0u, 141980u, 142044u,
+     "ef20605863562468d6abf5427cb177774393ece6f8d7baa041991ca6e9da2263"},
+    {"xm-450", 3u, 0x0040u, 1u, 0x0000u, 0u, MUHTARI_EXPANSION_XM, "$0450", "none",
+     0x0450u, 0x0000u, 1u, 0u, 0u, 141980u, 142044u,
+     "ef20605863562468d6abf5427cb177774393ece6f8d7baa041991ca6e9da2263"},
+    {"xm-450-440", 3u, 0x0440u, 1u, 0x0000u, 0u, MUHTARI_EXPANSION_XM, "$0450", "$0440",
+     0x0450u, 0x0440u, 2u, 0u, 0u, 141980u, 142044u,
+     "88e4574e0d0c137b04e834c649773fb0b1b2f582a863e9e5b4cca0d958d4ff32"},
+    {"xm-440", 3u, 0x0400u, 1u, 0x0000u, 0u, MUHTARI_EXPANSION_XM, "none", "$0440",
+     0x0450u, 0x0440u, 2u, 0u, 0u, 141980u, 142044u,
+     "88e4574e0d0c137b04e834c649773fb0b1b2f582a863e9e5b4cca0d958d4ff32"},
+    {"xm-ym", 4u, 0x0000u, 1u, 0x0008u, 0u, MUHTARI_EXPANSION_XM, "none", "none",
+     0x0450u, 0x0000u, 1u, 0u, 1u, 144450u, 144514u,
+     "10320eb093745aaec393d62325bdaff137d55534f510f375053af4a7686e04cf"},
+    {"xm-450-ym", 4u, 0x0000u, 1u, 0x000Au, 0u, MUHTARI_EXPANSION_XM, "$0450", "none",
+     0x0450u, 0x0000u, 1u, 0u, 1u, 144450u, 144514u,
+     "10320eb093745aaec393d62325bdaff137d55534f510f375053af4a7686e04cf"},
+    {"xm-ym-440", 4u, 0x0000u, 1u, 0x0009u, 0u, MUHTARI_EXPANSION_XM, "none", "$0440",
+     0x0450u, 0x0440u, 2u, 0u, 1u, 144450u, 144514u,
+     "7d4e8b80b8f0421e5e15e9a547784f84e4a7f94530dfd9a03f8476c6eafedc76"},
+    {"xm-450-440-ym", 4u, 0x0000u, 1u, 0x000Bu, 0u, MUHTARI_EXPANSION_XM, "$0450", "$0440",
+     0x0450u, 0x0440u, 2u, 0u, 1u, 144450u, 144514u,
+     "7d4e8b80b8f0421e5e15e9a547784f84e4a7f94530dfd9a03f8476c6eafedc76"},
+};
+
+struct baseline_sweep_value {
+    uint8_t irq;
+    uint8_t mask;
+    size_t payload_bytes;
+    size_t envelope_bytes;
+    const char *identity;
+};
+
+struct baseline_sweep {
+    const char *topology;
+    uint8_t xm;
+    uint16_t audio;
+    uint32_t expansion;
+    uint16_t pokey_at_0;
+    uint16_t pokey_at_1;
+    uint8_t pokeys;
+    uint8_t secondary;
+    uint8_t ym_installed;
+    struct baseline_sweep_value values[8];
+};
+
+/* Every reachable IRQ mask on a topology carrying a primary, a secondary and
+   YM, then the reachable masks on a non-YM primary-plus-secondary topology. */
+static const struct baseline_sweep baseline_sweeps[] = {
+    {"xm-all-three",
+     1u,
+     0x000Bu,
+     MUHTARI_EXPANSION_XM,
+     0x0450u,
+     0x0440u,
+     2u,
+     0u,
+     1u,
+     {{0u, 0u, 144450u, 144514u,
+       "7d4e8b80b8f0421e5e15e9a547784f84e4a7f94530dfd9a03f8476c6eafedc76"},
+      {1u, 1u, 144450u, 144514u,
+       "b3c1e82fbceabea0e26adb0837babc6d70f7dc3600333a96e84c7554655062d2"},
+      {2u, 2u, 144450u, 144514u,
+       "1e2c020cb7a721a9b31c46a4f7c4affa54a020023281664202da6bb57c8a16de"},
+      {3u, 3u, 144450u, 144514u,
+       "ebafd6f741dd0a5e376271e3b7a2a33acad074edc369a22749bf7185a733a123"},
+      {4u, 4u, 144450u, 144514u,
+       "8d9b2803e419140ee164b275cef65ee20ec43e2da0fc803d3dccb78dd4e44f21"},
+      {5u, 5u, 144450u, 144514u,
+       "1e2176175882d8f4631146a1516e65dcbf56bdcfbfd36878ca107ca37bbe86a4"},
+      {6u, 6u, 144450u, 144514u,
+       "f41a1dd05c732e8444b6aea98c163d02c38fdaa6981c5f508b53ac8558b81657"},
+      {7u, 7u, 144450u, 144514u,
+       "08dc664875bc8a8460c0805222a71d21c6cf671bc14bc0ef2c85fda5e09fff45"}}},
+    {"off-primary-secondary",
+     0u,
+     0x0003u,
+     MUHTARI_EXPANSION_OFF,
+     0x0450u,
+     0x0440u,
+     2u,
+     0u,
+     0u,
+     {{0u, 0u, 10908u, 10972u,
+       "96c7ae51d56b7eda4af48bf519d756303bd29db3568369a7877081b589abe2e8"},
+      {1u, 1u, 10908u, 10972u,
+       "d3b6884b040b8bfe456473beec8618beca28045a7e4d969ee3190763ce24d745"},
+      {2u, 2u, 10908u, 10972u,
+       "55f88f431f764e98b1b7233202b55e835d360daee79a641c98e388d873ed9853"},
+      {3u, 3u, 10908u, 10972u,
+       "31dbaf32a33aec5a11d4de2c158f78b1a8786f8a62c1af1d27bd75f72a7b6064"},
+      {4u, 0u, 10908u, 10972u,
+       "96c7ae51d56b7eda4af48bf519d756303bd29db3568369a7877081b589abe2e8"},
+      {5u, 1u, 10908u, 10972u,
+       "d3b6884b040b8bfe456473beec8618beca28045a7e4d969ee3190763ce24d745"},
+      {6u, 2u, 10908u, 10972u,
+       "55f88f431f764e98b1b7233202b55e835d360daee79a641c98e388d873ed9853"},
+      {7u, 3u, 10908u, 10972u,
+       "31dbaf32a33aec5a11d4de2c158f78b1a8786f8a62c1af1d27bd75f72a7b6064"}}},
+};
+
+static uint8_t baseline_body[IMAGES_HEADER + 32768u];
+static char baseline_sweep_hex[2][8][65];
+
+static const char *baseline_expansion_name(uint32_t expansion)
+{
+    switch (expansion) {
+    case MUHTARI_EXPANSION_OFF:
+        return "off";
+    case MUHTARI_EXPANSION_XBOARD:
+        return "xboard";
+    case MUHTARI_EXPANSION_XM:
+        return "xm";
+    default:
+        return "unknown";
+    }
+}
+
+/* One generated 32 KiB body for every row, so identity differences come from
+   the topology, not the ROM bytes. */
+static size_t baseline_image(uint8_t version, uint16_t cart_type, uint8_t xm, uint16_t audio,
+                             uint16_t irq)
+{
+    const uint32_t body = 32768u;
+    images_header(baseline_body, version, "Baseline", body, cart_type);
+    images_fill(baseline_body + IMAGES_HEADER, body, 0x64B45E01u);
+    images_footer(baseline_body + IMAGES_HEADER, body);
+    baseline_body[63] = xm;
+    if (version >= 4u) {
+        baseline_body[66] = (uint8_t)(audio >> 8);
+        baseline_body[67] = (uint8_t)audio;
+        baseline_body[68] = (uint8_t)(irq >> 8);
+        baseline_body[69] = (uint8_t)irq;
+    }
+    return IMAGES_HEADER + body;
+}
+
+static muhtari_status baseline_load(muhtari *m, uint8_t version, uint16_t cart_type, uint8_t xm,
+                                    uint16_t audio, uint16_t irq, uint32_t expansion)
+{
+    size_t bytes = baseline_image(version, cart_type, xm, audio, irq);
+    muhtari_media media = state_media_for_image(baseline_body, bytes);
+    media.expansion = expansion;
+    media.region = MUHTARI_REGION_NTSC;
+    media.hsc_mode = MUHTARI_HSC_OFF;
+    return muhtari_load(m, &media);
+}
+
+static void baseline_check_state_identity(const muhtari *m, size_t payload, size_t envelope,
+                                          size_t pinned_payload, size_t pinned_envelope,
+                                          const char *pinned_identity)
+{
+    char hex[65];
+    muhtari__sha256_hex(m->state_identity, hex);
+    CHECK(strcmp(hex, pinned_identity) == 0);
+    CHECK_EQ_U64(payload, pinned_payload);
+    CHECK_EQ_U64(envelope, pinned_envelope);
+    CHECK(envelope != 0u && envelope <= sizeof public_first);
+    if (envelope == 0u || envelope > sizeof public_first)
+        return;
+    CHECK_EQ_U64(muhtari_save_state(m, public_first, envelope), MUHTARI_STATUS_OK);
+    CHECK(memcmp(public_first + 28u, m->state_identity, sizeof m->state_identity) == 0);
+    CHECK_EQ_U64(get_u32(public_first + 16u), envelope);
+}
+
+static void baseline_check_row(muhtari *m, const struct baseline_row *row)
+{
+    char hex[65];
+    muhtari_info info;
+    memset(&info, 0, sizeof info);
+    info.size = (uint32_t)sizeof info;
+    CHECK_EQ_U64(baseline_load(m, row->version, row->cart_type, row->xm, row->audio, row->irq,
+                               row->expansion),
+                 MUHTARI_STATUS_OK);
+    if (m->loaded == 0u)
+        return;
+    CHECK_EQ_U64(muhtari_get_info(m, &info), MUHTARI_STATUS_OK);
+    CHECK_EQ_U64(info.expansion, row->expansion);
+    CHECK_EQ_HEX(m->cart.pokey_at[0], row->pokey_at_0);
+    CHECK_EQ_HEX(m->cart.pokey_at[1], row->pokey_at_1);
+    CHECK_EQ_U64(m->synth.pokeys, row->pokeys);
+    CHECK_EQ_U64(m->synth.secondary, row->secondary);
+    CHECK_EQ_U64(m->synth.ym_installed, row->ym_installed);
+
+    size_t payload = muhtari__state_payload_size(m);
+    size_t envelope = muhtari_state_size(m);
+    baseline_check_state_identity(m, payload, envelope, row->payload_bytes, row->envelope_bytes,
+                                  row->identity);
+    muhtari__sha256_hex(m->state_identity, hex);
+    printf("%s,%s,%s,%s,%u,%u,%#06x,%#06x,%llu,%llu,%s\n", row->topology,
+           baseline_expansion_name(row->expansion), row->declared_primary, row->declared_secondary,
+           (unsigned)m->synth.pokeys, (unsigned)m->synth.secondary, (unsigned)m->cart.pokey_at[0],
+           (unsigned)m->cart.pokey_at[1], (unsigned long long)payload,
+           (unsigned long long)envelope, hex);
+}
+
+static void baseline_check_sweep(muhtari *m, size_t sweep_index, const struct baseline_sweep *s)
+{
+    for (size_t i = 0u; i < 8u; i++) {
+        const struct baseline_sweep_value *value = &s->values[i];
+        CHECK_EQ_U64(
+            baseline_load(m, 4u, 0x0000u, s->xm, s->audio, value->irq, s->expansion),
+            MUHTARI_STATUS_OK);
+        if (m->loaded == 0u)
+            return;
+        CHECK_EQ_HEX(m->cart.pokey_at[0], s->pokey_at_0);
+        CHECK_EQ_HEX(m->cart.pokey_at[1], s->pokey_at_1);
+        CHECK_EQ_U64(m->synth.pokeys, s->pokeys);
+        CHECK_EQ_U64(m->synth.secondary, s->secondary);
+        CHECK_EQ_U64(m->synth.ym_installed, s->ym_installed);
+        CHECK_EQ_U64(m->cart.irq_mask, value->mask);
+        size_t payload = muhtari__state_payload_size(m);
+        size_t envelope = muhtari_state_size(m);
+        muhtari__sha256_hex(m->state_identity, baseline_sweep_hex[sweep_index][i]);
+        CHECK(strcmp(baseline_sweep_hex[sweep_index][i], value->identity) == 0);
+        CHECK_EQ_U64(payload, value->payload_bytes);
+        CHECK_EQ_U64(envelope, value->envelope_bytes);
+        CHECK(envelope != 0u && envelope <= sizeof public_first);
+        if (envelope == 0u || envelope > sizeof public_first)
+            return;
+        CHECK_EQ_U64(muhtari_save_state(m, public_first, envelope), MUHTARI_STATUS_OK);
+        CHECK(memcmp(public_first + 28u, m->state_identity, sizeof m->state_identity) == 0);
+        CHECK_EQ_U64(get_u32(public_first + 16u), envelope);
+    }
+}
+
+static void test_baseline(void)
+{
+    alloc_counts counts;
+    muhtari *m = state_create(&counts);
+    if (m == NULL)
+        return;
+    printf("topology,expansion,declared_primary,declared_secondary,active_chips,secondary_flag,"
+           "pokey_at_0,pokey_at_1,payload_bytes,envelope_bytes,identity_sha256\n");
+    for (size_t i = 0u; i < sizeof baseline_rows / sizeof baseline_rows[0]; i++)
+        baseline_check_row(m, &baseline_rows[i]);
+
+    /* The v3 cart-type bit and the v4 audio code 5 both resolve a cartridge
+       POKEY at $4000 to one accepted machine. */
+    uint8_t route_identity[sizeof m->state_identity];
+    CHECK_EQ_U64(baseline_load(m, 3u, 0x0001u, 0u, 0x0000u, 0u, MUHTARI_EXPANSION_OFF),
+                 MUHTARI_STATUS_OK);
+    memcpy(route_identity, m->state_identity, sizeof route_identity);
+    CHECK_EQ_U64(baseline_load(m, 4u, 0x0000u, 0u, 0x0005u, 0u, MUHTARI_EXPANSION_OFF),
+                 MUHTARI_STATUS_OK);
+    CHECK(memcmp(route_identity, m->state_identity, sizeof route_identity) == 0);
+
+    for (size_t i = 0u; i < sizeof baseline_sweeps / sizeof baseline_sweeps[0]; i++)
+        baseline_check_sweep(m, i, &baseline_sweeps[i]);
+
+    /* Eight distinct YM masks and four distinct non-YM masks: twelve machines,
+       with the non-YM IRQ words 4 through 7 folding onto masks 0 through 3. */
+    for (size_t i = 0u; i < 8u; i++) {
+        for (size_t j = i + 1u; j < 8u; j++)
+            CHECK(strcmp(baseline_sweep_hex[0][i], baseline_sweep_hex[0][j]) != 0);
+        for (size_t j = i + 1u; j < 4u; j++)
+            CHECK(strcmp(baseline_sweep_hex[1][i], baseline_sweep_hex[1][j]) != 0);
+        for (size_t j = 0u; j < 4u; j++)
+            CHECK(strcmp(baseline_sweep_hex[0][i], baseline_sweep_hex[1][j]) != 0);
+    }
+    for (size_t i = 0u; i < 4u; i++)
+        CHECK(strcmp(baseline_sweep_hex[1][i], baseline_sweep_hex[1][i + 4u]) == 0);
+
+    muhtari_destroy(m);
+}
+
 static const struct {
     const char *name;
     void (*run)(void);
 } cases[] = {{"payload", test_payload}, {"fields", test_fields},
              {"aliases", test_aliases}, {"lifecycle", test_lifecycle},
              {"battery", test_battery}, {"topologies", test_topologies},
-             {"ym", test_ym},           {"souper", test_souper}};
+             {"ym", test_ym},           {"souper", test_souper},
+             {"baseline", test_baseline}};
 
 static void test_equality_report(void)
 {
