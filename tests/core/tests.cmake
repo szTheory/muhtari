@@ -50,11 +50,14 @@ add_executable(muhtari-test-state ${CMAKE_CURRENT_LIST_DIR}/test_state.c
   ${CMAKE_SOURCE_DIR}/tests/cart/images.c ${CMAKE_SOURCE_DIR}/runner/sha256.c)
 target_include_directories(muhtari-test-state PRIVATE ${CMAKE_SOURCE_DIR}/src
   ${CMAKE_SOURCE_DIR}/runner)
+target_compile_definitions(muhtari-test-state PRIVATE
+  MUHTARI_STATE_PINS="${CMAKE_CURRENT_LIST_DIR}/state-pins.txt")
 target_link_libraries(muhtari-test-state PRIVATE muhtari::muhtari)
 set_target_properties(muhtari-test-state PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/tests)
 muhtari_warnings(muhtari-test-state)
-foreach(case IN ITEMS aliases baseline battery fields lifecycle payload souper topologies ym equality_report)
+foreach(case IN ITEMS aliases baseline battery fields lifecycle payload souper topologies ym
+    pins pins.controls pins.load_controls equality_report)
   muhtari_add_test(NAME core.state.${case} COMMAND muhtari-test-state ${case}
     LABELS core portable TIMEOUT 10)
 endforeach()

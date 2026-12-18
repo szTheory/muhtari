@@ -3367,6 +3367,490 @@ static void test_baseline(void)
     muhtari_destroy(m);
 }
 
+/* Layout pins: one checked row per accepted machine topology records the
+   serialized state's format identifier, behaviour revision, byte size and
+   SHA-256 digest together. Fault prevented: a save-state layout change that
+   still passes every round-trip and refusal case fails here, by row name,
+   instead of reaching a release. The row pins the existing format; it does
+   not change it, and the version accessor owns the supported ceiling. */
+#ifndef MUHTARI_STATE_PINS
+#define MUHTARI_STATE_PINS "tests/core/state-pins.txt"
+#endif
+
+enum pin_kind { PIN_CONTINUATION, PIN_YM, PIN_SOUPER, PIN_LARGEST };
+
+struct pin_row {
+    char name[80];
+    uint32_t format;
+    uint32_t revision;
+    size_t bytes;
+    char digest[65];
+};
+
+struct pin_actual {
+    char name[80];
+    uint32_t format;
+    uint32_t revision;
+    size_t bytes;
+    char digest[65];
+};
+
+/* Mirrors continuation_row_run's media construction without seeding memory,
+   input or synthesis state, so the observation is the pristine layout. */
+static muhtari_status pin_load_continuation(muhtari *m, const struct continuation_row *row)
+{
+    size_t image_bytes = continuation_image(row);
+    muhtari_media media;
+    memset(&media, 0, sizeof media);
+    media.size = (uint32_t)sizeof media;
+    media.image = image;
+    media.image_size = image_bytes;
+    media.region = row->region;
+    media.expansion = row->expansion;
+    media.hsc_mode = row->hsc_mode;
+    media.port[0] = row->port[0];
+    media.port[1] = row->port[1];
+    if (row->bios != 0u) {
+        memset(identity_bios, 0xEA, sizeof identity_bios);
+        identity_bios[sizeof identity_bios - 4u] = 0x00u;
+        identity_bios[sizeof identity_bios - 3u] = 0xF0u;
+        media.bios = identity_bios;
+        media.bios_size = sizeof identity_bios;
+    }
+    if (row->firmware != 0u) {
+        memset(identity_firmware, 0x31, sizeof identity_firmware);
+        media.hsc_rom = identity_firmware;
+        media.hsc_rom_size = sizeof identity_firmware;
+    }
+    return muhtari_load(m, &media);
+}
+
+static size_t pin_topology_count(void)
+{
+    return sizeof continuation_rows / sizeof continuation_rows[0] + 3u;
+}
+
+static const char *pin_topology_name(size_t index)
+{
+    size_t rows = sizeof continuation_rows / sizeof continuation_rows[0];
+    if (index < rows)
+        return continuation_rows[index].name;
+    if (index == rows)
+        return "ym-ntsc";
+    if (index == rows + 1u)
+        return "souper-ntsc";
+    return "largest-generated";
+}
+
+static muhtari_status pin_topology_load(muhtari *m, size_t index)
+{
+    size_t rows = sizeof continuation_rows / sizeof continuation_rows[0];
+    if (index < rows)
+        return pin_load_continuation(m, &continuation_rows[index]);
+    if (index == rows) {
+        size_t image_bytes = images_ym2151(image);
+        muhtari_media media = state_media_for_image(image, image_bytes);
+        media.expansion = MUHTARI_EXPANSION_XM;
+        media.port[1] = MUHTARI_PORT_SAVEKEY;
+        media.region = MUHTARI_REGION_NTSC;
+        return muhtari_load(m, &media);
+    }
+    if (index == rows + 1u)
+        return state_load(m, STATE_SOUPER, 0);
+    return state_load(m, STATE_LARGEST_GENERATED, 0);
+}
+
+static void pin_observe(const muhtari *m, const char *name, struct pin_actual *out)
+{
+    memset(out, 0, sizeof *out);
+    snprintf(out->name, sizeof out->name, "%s", name);
+    size_t size = muhtari_state_size(m);
+    CHECK(size != 0u);
+    if (size == 0u || size > sizeof public_first)
+        return;
+    CHECK_EQ_U64(muhtari_save_state(m, public_first, size), MUHTARI_STATUS_OK);
+    out->format = get_u32(public_first + 8u);
+    out->revision = get_u32(public_first + 20u);
+    out->bytes = size;
+    muhtari__sha256 hash;
+    uint8_t digest[32];
+    muhtari__sha256_init(&hash);
+    muhtari__sha256_update(&hash, public_first, size);
+    muhtari__sha256_final(&hash, digest);
+    muhtari__sha256_hex(digest, out->digest);
+}
+
+static int pin_validate(const struct pin_row *pin, const struct pin_actual *actual, char *why,
+                        size_t cap)
+{
+    if (pin->format != actual->format) {
+        snprintf(why, cap, "%s format pinned %u observed %u", actual->name, (unsigned)pin->format,
+                 (unsigned)actual->format);
+        return 0;
+    }
+    if (pin->revision != actual->revision) {
+        snprintf(why, cap, "%s revision pinned %u observed %u", actual->name,
+                 (unsigned)pin->revision, (unsigned)actual->revision);
+        return 0;
+    }
+    if (pin->bytes != actual->bytes) {
+        snprintf(why, cap, "%s bytes pinned %llu observed %llu", actual->name,
+                 (unsigned long long)pin->bytes, (unsigned long long)actual->bytes);
+        return 0;
+    }
+    if (strcmp(pin->digest, actual->digest) != 0) {
+        snprintf(why, cap, "%s digest pinned %s observed %s", actual->name, pin->digest,
+                 actual->digest);
+        return 0;
+    }
+    return 1;
+}
+
+static int pin_uint(const char *text, unsigned long long *out)
+{
+    unsigned long long value = 0u;
+    if (text[0] < '0' || text[0] > '9')
+        return 0;
+    for (const char *c = text; *c != '\0'; c++) {
+        if (*c < '0' || *c > '9')
+            return 0;
+        unsigned digit = (unsigned)(*c - '0');
+        if (value > (UINT64_MAX - digit) / 10u)
+            return 0;
+        value = value * 10u + digit;
+    }
+    *out = value;
+    return 1;
+}
+
+static int pin_digest_valid(const char *text)
+{
+    size_t length = strlen(text);
+    if (length != 64u)
+        return 0;
+    for (size_t i = 0u; i < length; i++) {
+        if (!((text[i] >= '0' && text[i] <= '9') || (text[i] >= 'a' && text[i] <= 'f')))
+            return 0;
+    }
+    return 1;
+}
+
+/* Reads five whitespace-separated fields per row and fails closed on a blank
+   row inside a line, an unknown field count, a non-numeric number, a digest
+   that is not 64 lowercase hex characters, or a duplicate name. */
+static int pin_load_file(const char *path, struct pin_row *rows, size_t cap, size_t *count)
+{
+    *count = 0u;
+    FILE *file = fopen(path, "r");
+    if (file == NULL) {
+        fprintf(stderr, "state pins: cannot open %s\n", path);
+        return 0;
+    }
+    char line[512];
+    int ok = 1;
+    size_t used = 0u;
+    while (ok != 0 && fgets(line, sizeof line, file) != NULL) {
+        if (strchr(line, '\n') == NULL && feof(file) == 0) {
+            fprintf(stderr, "state pins: overlong line in %s\n", path);
+            ok = 0;
+            break;
+        }
+        char *start = line;
+        while (*start == ' ' || *start == '\t')
+            start++;
+        if (*start == '\0' || *start == '\n' || *start == '#')
+            continue;
+        char name[80], format[80], revision[80], bytes[80], digest[80];
+        int consumed = 0;
+        if (sscanf(start, "%79s %79s %79s %79s %79s%n", name, format, revision, bytes, digest,
+                   &consumed) != 5) {
+            fprintf(stderr, "state pins: malformed row in %s: %s", path, start);
+            ok = 0;
+            break;
+        }
+        const char *rest = start + consumed;
+        while (*rest == ' ' || *rest == '\t')
+            rest++;
+        if (*rest != '\n' && *rest != '\0') {
+            fprintf(stderr, "state pins: trailing text in %s: %s", path, start);
+            ok = 0;
+            break;
+        }
+        unsigned long long format_value, revision_value, bytes_value;
+        if (pin_uint(format, &format_value) == 0 || format_value > UINT32_MAX ||
+            pin_uint(revision, &revision_value) == 0 || revision_value > UINT32_MAX ||
+            pin_uint(bytes, &bytes_value) == 0 || bytes_value == 0u ||
+            bytes_value > (unsigned long long)SIZE_MAX || pin_digest_valid(digest) == 0) {
+            fprintf(stderr, "state pins: invalid field in %s: %s", path, start);
+            ok = 0;
+            break;
+        }
+        if (used >= cap) {
+            fprintf(stderr, "state pins: too many rows in %s\n", path);
+            ok = 0;
+            break;
+        }
+        for (size_t i = 0u; i < used; i++) {
+            if (strcmp(rows[i].name, name) == 0) {
+                fprintf(stderr, "state pins: duplicate row %s in %s\n", name, path);
+                ok = 0;
+                break;
+            }
+        }
+        if (ok == 0)
+            break;
+        struct pin_row *row = &rows[used];
+        memset(row, 0, sizeof *row);
+        snprintf(row->name, sizeof row->name, "%s", name);
+        row->format = (uint32_t)format_value;
+        row->revision = (uint32_t)revision_value;
+        row->bytes = (size_t)bytes_value;
+        snprintf(row->digest, sizeof row->digest, "%s", digest);
+        used++;
+    }
+    if (fclose(file) != 0)
+        ok = 0;
+    if (ok == 0)
+        return 0;
+    *count = used;
+    return 1;
+}
+
+static const char pin_control_digest[65] =
+    "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+
+static int pin_write_file(const char *path, const char *text)
+{
+    FILE *file = fopen(path, "wb");
+    if (file == NULL)
+        return 0;
+    int ok = fputs(text, file) >= 0;
+    if (fclose(file) != 0)
+        ok = 0;
+    return ok;
+}
+
+static int pin_rejected(const char *path, const char *text, size_t cap)
+{
+    struct pin_row rows[4];
+    size_t count = 0u;
+    if (pin_write_file(path, text) == 0)
+        return 0;
+    int ok = pin_load_file(path, rows, cap, &count);
+    remove(path);
+    return ok == 0;
+}
+
+/* The loader's rejection branches, each a fixture carrying one fault, so a
+   dropped check would accept it here instead of only on the real pin file. */
+static void test_pins_load_controls(void)
+{
+    char path[] = "state-pins-control.txt";
+    char row[300];
+    struct pin_row rows[4];
+    size_t count = 0u;
+
+    /* A missing file is refused. */
+    remove(path);
+    CHECK(pin_load_file(path, rows, 4u, &count) == 0);
+
+    /* The positive control: one valid row fills every field. */
+    snprintf(row, sizeof row, "ntsc 1 1 100 %s\n", pin_control_digest);
+    CHECK(pin_write_file(path, row) != 0);
+    int loaded = pin_load_file(path, rows, 4u, &count);
+    remove(path);
+    CHECK_EQ_U64(loaded, 1u);
+    CHECK_EQ_U64(count, 1u);
+    CHECK(strcmp(rows[0].name, "ntsc") == 0 && rows[0].format == 1u && rows[0].revision == 1u &&
+          rows[0].bytes == 100u && strcmp(rows[0].digest, pin_control_digest) == 0);
+
+    /* Four fields instead of five. */
+    CHECK(pin_rejected(path, "ntsc 1 1 100\n", 4u));
+
+    /* A non-numeric or zero number is invalid. */
+    snprintf(row, sizeof row, "ntsc x 1 100 %s\n", pin_control_digest);
+    CHECK(pin_rejected(path, row, 4u));
+    snprintf(row, sizeof row, "ntsc 1 1 0 %s\n", pin_control_digest);
+    CHECK(pin_rejected(path, row, 4u));
+
+    /* A digest that is one character short, or not lowercase hex, is invalid. */
+    snprintf(row, sizeof row, "ntsc 1 1 100 %s\n",
+             "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde");
+    CHECK(pin_rejected(path, row, 4u));
+    char bad_digest[300];
+    memset(bad_digest, 'g', 64u);
+    bad_digest[64] = '\0';
+    snprintf(row, sizeof row, "ntsc 1 1 100 %s\n", bad_digest);
+    CHECK(pin_rejected(path, row, 4u));
+
+    /* Text after the fifth field is refused. */
+    snprintf(row, sizeof row, "ntsc 1 1 100 %s extra\n", pin_control_digest);
+    CHECK(pin_rejected(path, row, 4u));
+
+    /* A repeated name is refused. */
+    snprintf(row, sizeof row, "ntsc 1 1 100 %s\nntsc 2 2 200 %s\n", pin_control_digest,
+             pin_control_digest);
+    CHECK(pin_rejected(path, row, 4u));
+
+    /* Rows past the caller's capacity are refused. */
+    snprintf(row, sizeof row, "a 1 1 100 %s\nb 1 1 100 %s\n", pin_control_digest,
+             pin_control_digest);
+    CHECK(pin_rejected(path, row, 1u));
+
+    /* A line that does not end inside the 512-byte buffer is refused. */
+    char overlong[602];
+    memset(overlong, 'a', 600u);
+    overlong[600] = '\n';
+    overlong[601] = '\0';
+    CHECK(pin_rejected(path, overlong, 4u));
+}
+
+/* The generator: one five-field line per accepted topology, in the order the
+   pinned file lists them. A failed load or an empty save prints no row. */
+static void pin_measure(void)
+{
+    for (size_t index = 0u; index < pin_topology_count(); index++) {
+        const char *name = pin_topology_name(index);
+        alloc_counts counts;
+        muhtari *m = state_create(&counts);
+        CHECK(m != NULL);
+        if (m == NULL)
+            continue;
+        muhtari_status status = pin_topology_load(m, index);
+        if (status != MUHTARI_STATUS_OK) {
+            fprintf(stderr, "state pins: topology %s load failed: %u\n", name, (unsigned)status);
+            CHECK_EQ_U64(status, MUHTARI_STATUS_OK);
+        }
+        struct pin_actual actual;
+        pin_observe(m, name, &actual);
+        if (status == MUHTARI_STATUS_OK && actual.bytes != 0u)
+            printf("%s %u %u %llu %s\n", actual.name, (unsigned)actual.format,
+                   (unsigned)actual.revision, (unsigned long long)actual.bytes, actual.digest);
+        muhtari_destroy(m);
+        CHECK_EQ_U64(counts.allocs, counts.frees);
+    }
+}
+
+static const struct pin_row *pin_find_row(const struct pin_row *rows, size_t count,
+                                          const char *name)
+{
+    for (size_t i = 0u; i < count; i++) {
+        if (strcmp(rows[i].name, name) == 0)
+            return &rows[i];
+    }
+    return NULL;
+}
+
+static void test_pins(void)
+{
+    struct pin_row rows[32];
+    size_t count = 0u;
+    if (pin_load_file(MUHTARI_STATE_PINS, rows, sizeof rows / sizeof rows[0], &count) == 0) {
+        CHECK(0);
+        return;
+    }
+    muhtari_versions versions;
+    memset(&versions, 0, sizeof versions);
+    versions.size = (uint32_t)sizeof versions;
+    CHECK_EQ_U64(muhtari_get_versions(&versions), MUHTARI_STATUS_OK);
+    CHECK(versions.state_format > 0u);
+
+    size_t topologies = pin_topology_count();
+    for (size_t index = 0u; index < topologies; index++) {
+        const char *name = pin_topology_name(index);
+        const struct pin_row *row = pin_find_row(rows, count, name);
+        CHECK(row != NULL);
+        if (row == NULL)
+            continue;
+        /* The accessor owns the supported ceiling; no literal format or
+           revision number is written here. */
+        CHECK(row->format <= versions.state_format);
+        CHECK(row->revision <= versions.behaviour_revision);
+
+        alloc_counts counts;
+        muhtari *m = state_create(&counts);
+        CHECK(m != NULL);
+        if (m == NULL)
+            continue;
+        CHECK_EQ_U64(pin_topology_load(m, index), MUHTARI_STATUS_OK);
+        struct pin_actual actual;
+        pin_observe(m, name, &actual);
+        char why[256];
+        why[0] = '\0';
+        if (pin_validate(row, &actual, why, sizeof why) == 0)
+            fprintf(stderr, "state pins: %s\n", why);
+        CHECK(pin_validate(row, &actual, why, sizeof why));
+        muhtari_destroy(m);
+    }
+    /* Fail closed on a pin row no accepted topology produces. */
+    for (size_t i = 0u; i < count; i++) {
+        const struct pin_row *row = &rows[i];
+        size_t index;
+        for (index = 0u; index < topologies; index++) {
+            if (strcmp(pin_topology_name(index), row->name) == 0)
+                break;
+        }
+        if (index == topologies)
+            fprintf(stderr, "state pins: unknown pin row %s\n", row->name);
+        CHECK(index != topologies);
+    }
+}
+
+/* The mutation control: for every topology, the observed actual validates
+   against a matching row, and changing format, revision, bytes or digest one
+   at a time fails naming the topology and field. */
+static void test_pins_controls(void)
+{
+    for (size_t index = 0u; index < pin_topology_count(); index++) {
+        const char *name = pin_topology_name(index);
+        alloc_counts counts;
+        muhtari *m = state_create(&counts);
+        CHECK(m != NULL);
+        if (m == NULL)
+            continue;
+        CHECK_EQ_U64(pin_topology_load(m, index), MUHTARI_STATUS_OK);
+        struct pin_actual actual;
+        pin_observe(m, name, &actual);
+        muhtari_destroy(m);
+
+        struct pin_row row;
+        memset(&row, 0, sizeof row);
+        snprintf(row.name, sizeof row.name, "%s", actual.name);
+        row.format = actual.format;
+        row.revision = actual.revision;
+        row.bytes = actual.bytes;
+        snprintf(row.digest, sizeof row.digest, "%s", actual.digest);
+
+        char why[256];
+        why[0] = '\0';
+        CHECK(pin_validate(&row, &actual, why, sizeof why));
+
+        struct pin_row mutated = row;
+        mutated.format = row.format + 1u;
+        why[0] = '\0';
+        CHECK(pin_validate(&mutated, &actual, why, sizeof why) == 0);
+        CHECK(strstr(why, name) != NULL && strstr(why, "format") != NULL);
+
+        mutated = row;
+        mutated.revision = row.revision + 1u;
+        why[0] = '\0';
+        CHECK(pin_validate(&mutated, &actual, why, sizeof why) == 0);
+        CHECK(strstr(why, name) != NULL && strstr(why, "revision") != NULL);
+
+        mutated = row;
+        mutated.bytes = row.bytes + 1u;
+        why[0] = '\0';
+        CHECK(pin_validate(&mutated, &actual, why, sizeof why) == 0);
+        CHECK(strstr(why, name) != NULL && strstr(why, "bytes") != NULL);
+
+        mutated = row;
+        mutated.digest[0] = row.digest[0] == '0' ? '1' : '0';
+        why[0] = '\0';
+        CHECK(pin_validate(&mutated, &actual, why, sizeof why) == 0);
+        CHECK(strstr(why, name) != NULL && strstr(why, "digest") != NULL);
+    }
+}
+
 static const struct {
     const char *name;
     void (*run)(void);
@@ -3378,7 +3862,10 @@ static const struct {
              {"topologies", test_topologies},
              {"ym", test_ym},
              {"souper", test_souper},
-             {"baseline", test_baseline}};
+             {"baseline", test_baseline},
+             {"pins", test_pins},
+             {"pins.controls", test_pins_controls},
+             {"pins.load_controls", test_pins_load_controls}};
 
 static void test_equality_report(void)
 {
@@ -3435,6 +3922,10 @@ static int state_report_cli(const char *scenario_name)
 
 int main(int argc, char **argv)
 {
+    if (argc == 3 && strcmp(argv[1], "pins") == 0 && strcmp(argv[2], "--measure") == 0) {
+        pin_measure();
+        CHECK_DONE();
+    }
     if (argc == 3 && strcmp(argv[1], "--report") == 0)
         return state_report_cli(argv[2]);
     if (argc != 2) {

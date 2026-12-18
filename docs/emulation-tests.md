@@ -283,10 +283,13 @@ MUHTARI_ROM_DIR=build/ci/built cmake --workflow --preset library
 - `library.ratchet` (`tests/cmake/compat_ratchet.cmake`) fails when the results and the ledger's `pr` rows differ in
   either direction, by status or evidence. A ledger with no rows also fails.
 - With `MUHTARI_LEDGER_BASE` set to a commit at configure time, a row (id, predicate) that was `pass` in that
-  commit's ledger must still be `pass`, and `pr` if it was. A changed predicate or a removed row counts as a fall. The exception is a
+  commit's ledger must still be `pass`, `pr` if it was, and keep the same `evidence` value; an evidence-only change
+  counts as a fall. A changed predicate or a removed row also counts as a fall. The exception is a
   line `<id> <predicate> <expiry YYYY-MM-DD> <reason>` in `tests/compat/allow.txt` whose expiry is between today and
-  60 days on. `unknown` to anything and `fail` to `pass` need no line. A base whose tree has no ledger protects
-  nothing. A base missing from the clone fails.
+  60 days on; a malformed line still fails, and an expired line waives nothing, so the row it was meant to cover
+  still falls. `unknown` to anything and `fail` to `pass` need no line. The comparison reads the stored ledger text
+  at that commit, not a rebuilt base; a base whose tree has no ledger protects nothing, and a base missing from the
+  clone fails.
 - `library.ratchet.self_test` flips the first row's status and expects that row named.
 - `library.compat_doc` runs after the ratchet and fails when `tools/compat_doc.cmake`'s output differs from
   `docs/compatibility.md`.
@@ -518,17 +521,18 @@ sample. A muted control substitutes that zero digest, keeps valid picture/input 
 audio predicate (mask 8). The image, timing, wrong-port and mirror controls remain required. This proves
 non-silence and delivery, not a listening comparison or calibration.
 
-`audio.samples` pins eight built 7800basic sound programs in `tests/audio/expected.txt`: soundtest, soundeffects,
-trackertest, eightysix, pokey, rmtramcompressiondemo, rmtramdemo and rmtromdemo. Each run completes 600 fast-boot
-frames with both port1 ProLine buttons held for frames1–60 and released for61–600. The release starts rmtromdemo's
-song; the press starts soundtest's generic-fire effect. Soundeffects and soundtest are byte-identical in the pinned
-package; both names go through the existing fixture recipe.
+`audio.samples` pins seven built 7800basic sound programs in `tests/audio/expected.txt`: soundtest, trackertest,
+eightysix, pokey, rmtramcompressiondemo, rmtramdemo and rmtromdemo. Each run is 600 fast-boot frames with
+port1 ProLine buttons held frames1–60 and released61–600. The release starts rmtromdemo's song; the press starts
+soundtest's fire effect. Soundeffects duplicates soundtest exactly, so only soundtest is pinned; both
+keep their built and basic tests.
 
-Rows record name, frame count, mono sample count, rate, behavior revision, synthesis identity, raw digest and PCM
-digest. Pins are regression evidence, backed by documentary chip tests and alias-sensitive spectral checks. The
-archive driver compares observed, unobserved and discarded output, repeats the first frame after reset, requires
-non-silence and zero pre-clamp clips, and bounds delivered/pre-clamp peak to 29,204 (−1 dBFS). Wrong-pin controls
-must fail. The runner reproduces every row through a matching movie. No ROM or audio bytes are committed.
+Rows record name, frames, mono samples, rate, behavior revision, synthesis identity, raw digest, PCM digest and
+bounds: an upper peak of 29,204 (−1 dBFS, unclipped) and a lower RMS (non-silent). Silent and clipped buffers must
+each fail by sample name, as must a wrong pin. Pins are regression evidence, backed by documentary chip tests and
+alias-sensitive spectral checks. The archive driver compares observed, unobserved and discarded output, repeats the
+first frame after reset and requires no pre-clamp clips. The runner reproduces each row through a matching movie.
+No ROM or audio bytes are committed.
 
 For an intentional pin update, first run the production spectral/controls, TIA, POKEY and IRQ checks, then
 `muhtari-test-audio-samples --measure ROM NAME unused` from the build's tests directory. Review identity, counts,

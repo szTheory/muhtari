@@ -60,8 +60,8 @@ Emulated test binaries and runner subprocesses use `CMAKE_CROSSCOMPILING_EMULATO
 the build tree at matching guest paths. Configure refuses a missing runtime. WASI outputs have no `.wasm` suffix.
 
 `MUHTARI_TIMEOUT_SCALE`: provisional `asan`/`be32`/`wasm32`/Intel macOS scales 2/13/2/2 (env); same-run Linux x64 duration-sum
-ratios max 1.713/12.127/1.612 (n=4/4/2). `audio.samples`: eight 600-frame driver/runner
-pairs, eight fixtures; 250 s = twice 124.92 s (11 Intel Mac successes, run 39617761785). COST 125 starts it early;
+ratios max 1.713/12.127/1.612 (n=4/4/2). `audio.samples`: seven 600-frame driver/runner
+pairs, seven fixtures; 250 s = twice 124.92 s (11 Intel Mac successes, run 39617761785). COST 125 starts it early;
 builds/basic/coverage use costs 7/10/28 (control 27), basic/coverage bounds 19/55 s (control 53). Movies: 3 s from
 1.05 s maximum (Windows n=7, provisional). Fixtures retain prerequisites; page writers own separate outputs.
 Publisher controls start early (COST 725).
@@ -101,7 +101,7 @@ with the module disabled. Both keep the portable BankSet/XBoard/XM diagnostics a
 
 | Label | Tests |
 |---|---|
-| `core` | The library's behaviour: sizes, allocation, frame/test-card hashes, and state payload, lifecycle, battery, topology and refusal cases. |
+| `core` | The library's behaviour: sizes, allocation, frame/test-card hashes, and state payload, lifecycle, battery, topology and refusal cases. `core.state.pins` pins each accepted topology's serialized state format, revision, size and digest, and `core.state.pins.controls` proves that altering any one of them fails by row name. |
 | `vectors` | SALLY against public tests. `cpu.vectors.<op>`, one per opcode, runs the committed sample, the first 100 SingleStepTests `6502/v1` tests of that opcode, and checks every bus cycle, the final registers and RAM, and the cycle where the instruction polls NMI. `cpu.decimal.clark` runs Bruce Clark's decimal-mode test to `ERROR` = 0. `cpu.unstable.sally_constant` pins the ANE and LXA constant. The rest test the vector tooling: the reader, the converter and the pin. |
 | `vectors-full` | The `vectors-full` lane: the fetch, the sample match, and `cpu.vectors-full.<op>` over all 10,000 tests of each opcode's file. |
 | `sally` | SALLY on the 7800's bus (`docs/hardware/bus.md`): 4- and 6-tick cycles, RDY holding reads only, the HALT gate and its two-cycle latency, and the NMI latch, with `cpu.nmi.*` for the instruction after which an edge is taken. |
