@@ -12,6 +12,7 @@ hygiene.history.self_test	hygiene
 hygiene.no_float	hygiene
 hygiene.no_float.self_test	hygiene
 hygiene.planning_check.self_test	hygiene
+hygiene.share_of_work.self_test	hygiene
 hygiene.timeout_comments	hygiene
 hygiene.timeout_comments.self_test	hygiene
 hygiene.tree	hygiene

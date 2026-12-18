@@ -20,6 +20,14 @@ muhtari_add_test(NAME hygiene.planning_check.self_test
     ${CMAKE_SOURCE_DIR}/scripts/planning.sh ${CMAKE_BINARY_DIR}/hygiene/planning_fixture
   LABELS hygiene TIMEOUT 30)
 
+# The share-of-work report prints all five buckets for a known change set,
+# totals 100.0%, counts only the supplied planning range, and refuses an empty
+# range or an unreadable ref without printing a bucket row.
+muhtari_add_test(NAME hygiene.share_of_work.self_test
+  COMMAND ${MUHTARI_SH} ${CMAKE_CURRENT_LIST_DIR}/share_of_work_control.sh
+    ${CMAKE_SOURCE_DIR}/scripts/share-of-work.sh ${CMAKE_BINARY_DIR}/hygiene/share_of_work_fixture
+  LABELS hygiene TIMEOUT 30)
+
 # Every tracked C file but the vendored libretro.h is formatted as
 # .clang-format says.
 muhtari_add_test(NAME hygiene.format
