@@ -283,10 +283,12 @@ MUHTARI_ROM_DIR=build/ci/built cmake --workflow --preset library
 - `library.ratchet` (`tests/cmake/compat_ratchet.cmake`) fails when the results and the ledger's `pr` rows differ in
   either direction, by status or evidence. A ledger with no rows also fails.
 - With `MUHTARI_LEDGER_BASE` set to a commit at configure time, a row (id, predicate) that was `pass` in that
-  commit's ledger must still be `pass`, and `pr` if it was. A changed predicate or a removed row counts as a fall. The exception is a
+  commit's ledger must still be `pass`, `pr` if it was, and keep the same `evidence` value; an evidence-only change
+  counts as a fall. A changed predicate or a removed row also counts as a fall. The exception is a
   line `<id> <predicate> <expiry YYYY-MM-DD> <reason>` in `tests/compat/allow.txt` whose expiry is between today and
-  60 days on. `unknown` to anything and `fail` to `pass` need no line. A base whose tree has no ledger protects
-  nothing. A base missing from the clone fails.
+  60 days on; a malformed or expired line still fails. `unknown` to anything and `fail` to `pass` need no line. The
+  comparison reads the stored ledger text at that commit, not a rebuilt base; a base whose tree has no ledger
+  protects nothing, and a base missing from the clone fails.
 - `library.ratchet.self_test` flips the first row's status and expects that row named.
 - `library.compat_doc` runs after the ratchet and fails when `tools/compat_doc.cmake`'s output differs from
   `docs/compatibility.md`.
