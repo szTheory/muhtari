@@ -1176,15 +1176,25 @@ static void adapter_controls(void)
 /* Fault prevented: a same-call input off-by-one, where a press the frontend
    supplies before retro_run is applied to the previous frame instead of the
    call that polls it. The late-press control applies the same press one call
-   later and must fail the identical journal assertion. */
-static int frame_shows_press(int late)
+   later, so the identical journal assertion must fail there, and the next
+   call must then show the press. */
+static int frame_shows_press(int late, int *next_shows)
 {
     int shows;
     if (!late)
         pad[0] = 1u << RETRO_DEVICE_ID_JOYPAD_UP;
     p_run();
-    shows = last_entry()[E_SWCHA] == 0xEFu;
+    shows = last_entry()[E_SWCHA] == 0xEFu; /* the frame this call returned */
+    if (!late) {
+        *next_shows = 0;
+    } else {
+        pad[0] = 1u << RETRO_DEVICE_ID_JOYPAD_UP;
+        p_run();
+        *next_shows = last_entry()[E_SWCHA] == 0xEFu;
+    }
     pad[0] = 0u;
+    if (late)
+        p_run(); /* release settles the journal after the control */
     return shows;
 }
 
@@ -1201,7 +1211,12 @@ static void case_input(void)
     CHECK_EQ_HEX(last_entry()[E_SWCHA], 0xEFu);
     pad[0] = 0u;
     p_run(); /* a neutral frame leaves the journal current for the one-call check */
-    CHECK_EQ_U64(frame_shows_press(0), 1u);
+    int next = 0, late_next = 0;
+    CHECK_EQ_U64(frame_shows_press(0, &next), 1u);
+    CHECK_EQ_U64(next, 0u);
+    /* The identical assertion fails when the same press arrives one call later. */
+    CHECK_EQ_U64(frame_shows_press(1, &late_next), 0u);
+    CHECK_EQ_U64(late_next, 1u);
     pad[1] = 1u << RETRO_DEVICE_ID_JOYPAD_UP;
     run_frames(3u);
     CHECK_EQ_HEX(last_entry()[E_SWCHA], 0xFEu);
