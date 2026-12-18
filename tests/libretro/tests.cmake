@@ -216,6 +216,11 @@ if(TARGET muhtari_libretro)
       ${libretro_ym_fixture_dir}/ym2151.a78
     LABELS audio libretro portable TIMEOUT 30)
   set_tests_properties(libretro.host.ym PROPERTIES FIXTURES_REQUIRED ym_carts)
+  muhtari_add_test(NAME libretro.host.pair
+    COMMAND muhtari-test-libretro-host $<TARGET_FILE:muhtari_libretro> pair
+      ${libretro_ym_fixture_dir}/ym2151.a78
+    LABELS audio libretro portable TIMEOUT 5)
+  set_tests_properties(libretro.host.pair PROPERTIES FIXTURES_REQUIRED ym_carts)
   # Fault prevented: a control, device, option or Restart that behaves
   # otherwise than the RetroPad layout and options docs/libretro.md lists.
   foreach(libretro_case IN ITEMS layout devices reset options)

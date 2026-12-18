@@ -3249,11 +3249,11 @@ static void case_ym(void)
             uint8_t *refusal = (uint8_t *)malloc(file_sizes[0]);
             CHECK(refusal != NULL);
             if (refusal != NULL) {
-                static const uint8_t audio_requests[] = {0x18u, 0x28u, 0x0du, 0x0cu, 0x08u};
+                static const uint8_t audio_requests[] = {0x18u, 0x28u, 0x0cu, 0x08u};
                 for (unsigned bad = 0u; bad < sizeof audio_requests; bad++) {
                     memcpy(refusal, files[0], file_sizes[0]);
                     refusal[67] = audio_requests[bad];
-                    if (bad == 4u)
+                    if (audio_requests[bad] == 0x08u)
                         refusal[64] = 4u; /* Souper retains metadata on probe refusal. */
                     struct retro_game_info rejected = {0};
                     rejected.data = refusal;
@@ -3271,6 +3271,29 @@ static void case_ym(void)
                         CHECK(p_load_game(&original));
                         CHECK(p_unserialize(saved, state_bytes));
                     }
+                }
+                /* YM + POKEY $4000 with XM now reloads: the one-chip pair is
+                   accepted, XM save memory attaches, a frame runs and no
+                   unsupported-configuration message is emitted. */
+                memcpy(refusal, files[0], file_sizes[0]);
+                refusal[58] = 0u; /* drop the persistent SaveKey for a 2 KiB HSC save */
+                refusal[67] = 0x0du;
+                struct retro_game_info pair = {0};
+                pair.data = refusal;
+                pair.size = file_sizes[0];
+                message[0] = '\0';
+                CHECK(p_load_game(&pair));
+                CHECK(strstr(message, "unsupported") == NULL);
+                CHECK(p_get_memory_data(RETRO_MEMORY_SAVE_RAM) != NULL);
+                CHECK_EQ_U64(p_get_memory_size(RETRO_MEMORY_SAVE_RAM), 2048u);
+                p_run();
+                CHECK(p_get_memory_data(RETRO_MEMORY_SAVE_RAM) != NULL);
+                { /* Restore the module to the original content and saved state. */
+                    struct retro_game_info original = {0};
+                    original.data = files[0];
+                    original.size = file_sizes[0];
+                    CHECK(p_load_game(&original));
+                    CHECK(p_unserialize(saved, state_bytes));
                 }
                 free(refusal);
             }
@@ -3310,6 +3333,81 @@ static void case_ym(void)
     }
     set_var("muhtari_region", "auto");
     set_var("muhtari_expansion", "auto");
+}
+
+/* YM + $4000 + XM is the one-chip pair the corrected predicate accepts:
+   reload it twice, confirm XM save memory and frame reach, and confirm the
+   retained Covox, ADPCM, XM + $0800, no-XM YM and Souper refusals. */
+static void case_pair(void)
+{
+    unsigned char *image = (unsigned char *)malloc(file_sizes[0]);
+    CHECK(image != NULL);
+    if (image == NULL)
+        return;
+    memcpy(image, files[0], file_sizes[0]);
+    image[58] = 0u;    /* No persistent SaveKey: the XM HSC gives a 2 KiB save. */
+    image[63] = 1u;    /* XM declared. */
+    image[67] = 0x0du; /* YM (8) + cartridge POKEY at $4000 (5). */
+
+    struct retro_game_info game = {0};
+    game.data = image;
+    game.size = file_sizes[0];
+    p_set_environment(env);
+    p_init();
+    p_set_video_refresh(video);
+    p_set_audio_sample(sample);
+    p_set_audio_sample_batch(batch);
+    p_set_input_poll(on_poll);
+    p_set_input_state(input);
+    set_var("muhtari_expansion", "xm");
+    set_var("muhtari_hsc", "auto");
+
+    message[0] = '\0';
+    CHECK(p_load_game(&game));
+    CHECK(strstr(message, "unsupported") == NULL);
+    CHECK(p_get_memory_data(RETRO_MEMORY_SAVE_RAM) != NULL);
+    CHECK_EQ_U64(p_get_memory_size(RETRO_MEMORY_SAVE_RAM), 2048u);
+    video_calls = 0;
+    p_run();
+    CHECK(video_calls >= 1);
+    CHECK(p_get_memory_data(RETRO_MEMORY_SAVE_RAM) != NULL);
+
+    /* A second load replaces the first without a refusal. */
+    message[0] = '\0';
+    CHECK(p_load_game(&game));
+    CHECK(strstr(message, "unsupported") == NULL);
+    CHECK_EQ_U64(p_get_memory_size(RETRO_MEMORY_SAVE_RAM), 2048u);
+    video_calls = 0;
+    p_run();
+    CHECK(video_calls >= 1);
+
+    /* Retained refusals: each leaves the pair running with its save memory. */
+    static const struct {
+        uint8_t audio;
+        uint8_t mapper;
+        uint8_t xm;
+    } refused[] = {{0x18u, 0u, 1u},  /* Covox */
+                   {0x28u, 0u, 1u},  /* ADPCM */
+                   {0x0cu, 0u, 1u},  /* XM + $0800 */
+                   {0x08u, 0u, 0u},  /* YM without XM */
+                   {0x08u, 4u, 1u}}; /* Souper probe refusal */
+    for (unsigned i = 0u; i < sizeof refused / sizeof refused[0]; i++) {
+        memcpy(image, files[0], file_sizes[0]);
+        image[58] = 0u;
+        image[63] = refused[i].xm;
+        image[64] = refused[i].mapper;
+        image[67] = refused[i].audio;
+        struct retro_game_info rejected = {0};
+        rejected.data = image;
+        rejected.size = file_sizes[0];
+        CHECK(!p_load_game(&rejected));
+        CHECK(p_get_memory_data(RETRO_MEMORY_SAVE_RAM) != NULL);
+        CHECK_EQ_U64(p_get_memory_size(RETRO_MEMORY_SAVE_RAM), 2048u);
+    }
+
+    set_var("muhtari_expansion", "auto");
+    set_var("muhtari_hsc", "auto");
+    free(image);
 }
 
 /* A second, independent library instance is the serialization and continuation
@@ -3712,6 +3810,7 @@ int main(int argc, char **argv)
         int files;
     } cases[] = {
         {"ym", case_ym, 1},
+        {"pair", case_pair, 1},
         {"audio", case_audio, 1},
         {"input", case_input, 1},
         {"layout", case_layout, 1},
