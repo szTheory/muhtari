@@ -95,6 +95,10 @@ function(ipf_report)
   if(NOT "${HEAD}" MATCHES "^[1-9][0-9]*$")
     ipf_error("HEAD '${HEAD}' is not a positive instructions-per-frame measurement")
   endif()
+  string(LENGTH "${HEAD}" head_digits)
+  if(head_digits GREATER 18)
+    ipf_error("HEAD ${HEAD} exceeds the checked integer range")
+  endif()
   get_filename_component(workload "${ROM}" NAME)
   ipf_read_base(stored_digest base)
   file(SHA256 "${ROM}" actual_digest)
@@ -185,6 +189,10 @@ function(ipf_controls)
     "-DROM=${rom}" -DHEAD=abc "-DBASE_FILE=${base}")
   ipf_control(zero_head 1 "ipf: error HEAD"
     "-DROM=${rom}" -DHEAD=0 "-DBASE_FILE=${base}")
+  # A HEAD too large for the checked integer range names the input error
+  # rather than surfacing a raw CMake arithmetic failure.
+  ipf_control(huge_head 1 "ipf: error HEAD"
+    "-DROM=${rom}" -DHEAD=99999999999999999999 "-DBASE_FILE=${base}")
   ipf_control(missing_rom 1 "ipf: error ROM"
     "-DROM=${work}/absent.a78" -DHEAD=1000000 "-DBASE_FILE=${base}")
   ipf_control(missing_base 1 "ipf: error BASE_FILE"
@@ -195,7 +203,7 @@ function(ipf_controls)
     "-DROM=${rom}" -DHEAD=1000000 "-DBASE_FILE=${work}/base-duplicate.txt")
   ipf_control(digest_mismatch 1 "ipf: error .*digest"
     "-DROM=${rom}" -DHEAD=1000000 "-DBASE_FILE=${work}/base-mismatch.txt")
-  message(STATUS "ipf controls: 15 cases passed")
+  message(STATUS "ipf controls: 16 cases passed")
 endfunction()
 
 if(MODE STREQUAL "report")
