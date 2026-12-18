@@ -11,11 +11,16 @@
 # Required environment, per control (only the selected controls are validated):
 #   bad-retroarch-digest:   PINS, RA_ARCHIVE, WORK
 #   bad-release-digest:     RELEASE_DIR, WORK
+#   removed-core:           FRONTEND, CORE, INFO, TEMPLATE, FRAMES, ROM, TIMEOUT, WORK
+#   wrong-version:          FRONTEND, CORE, INFO, TEMPLATE, FRAMES, ROM, VERSION, TIMEOUT, WORK
+#   blank-screenshot:       COMPARE, BMP_FIXTURE, WORK
 #   flipped-pixel:          COMPARE, BMP_FIXTURE, WORK
 #   renamed-info:           RELEASE_DIR, WORK
+#   missing-screenshot:     CORE, INFO, TEMPLATE, FRAMES, ROM, VERSION, TIMEOUT, WORK
+#   injected-delay-timeout: CORE, INFO, TEMPLATE, FRAMES, ROM, VERSION, WORK
 set -eu
 
-ALL_CONTROLS='bad-retroarch-digest bad-release-digest flipped-pixel renamed-info'
+ALL_CONTROLS='bad-retroarch-digest bad-release-digest removed-core wrong-version blank-screenshot flipped-pixel renamed-info missing-screenshot injected-delay-timeout'
 
 script_dir=$(cd "$(dirname "$0")" && pwd)
 repo_root=$(cd "$script_dir/../.." && pwd)
@@ -77,6 +82,32 @@ validate_inputs() {
       require_dir RELEASE_DIR
       require_work
       ;;
+    removed-core)
+      require_file FRONTEND
+      require_input_file CORE
+      require_input_file INFO
+      require_input_file TEMPLATE
+      require_input_file ROM
+      require_value FRAMES
+      require_value TIMEOUT
+      require_work
+      ;;
+    wrong-version)
+      require_file FRONTEND
+      require_input_file CORE
+      require_input_file INFO
+      require_input_file TEMPLATE
+      require_input_file ROM
+      require_value FRAMES
+      require_value VERSION
+      require_value TIMEOUT
+      require_work
+      ;;
+    blank-screenshot)
+      require_file COMPARE
+      require_file BMP_FIXTURE
+      require_work
+      ;;
     flipped-pixel)
       require_file COMPARE
       require_file BMP_FIXTURE
@@ -85,6 +116,25 @@ validate_inputs() {
         "" | pass) ;;
         *) echo "faults: FAULTS_SELFTEST must be 'pass' or unset, got '$FAULTS_SELFTEST'" >&2; exit 2 ;;
       esac
+      ;;
+    missing-screenshot)
+      require_input_file CORE
+      require_input_file INFO
+      require_input_file TEMPLATE
+      require_input_file ROM
+      require_value FRAMES
+      require_value VERSION
+      require_value TIMEOUT
+      require_work
+      ;;
+    injected-delay-timeout)
+      require_input_file CORE
+      require_input_file INFO
+      require_input_file TEMPLATE
+      require_input_file ROM
+      require_value FRAMES
+      require_value VERSION
+      require_work
       ;;
     *)
       echo "faults: unknown control '$1'" >&2
@@ -106,6 +156,28 @@ flip_first_byte() {
   inverted=$((255 - byte))
   printf "\\$(printf '%03o' "$inverted")" |
     dd of="$file" bs=1 count=1 conv=notrunc 2>/dev/null
+}
+
+# One bounded run_frontend.cmake invocation, so every frontend control shares
+# the same launch recipe and deadline. The caller asserts on $dir/frontend.log.
+frontend_case() {
+  dir=$1
+  retroarch=$2
+  core=$3
+  info=$4
+  version=$5
+  ra=$6
+  frames=$7
+  rom=$8
+  shot=$9
+  save=${10}
+  deadline=${11}
+  rc=0
+  cmake -DRETROARCH="$retroarch" -DCORE="$core" -DINFO="$info" -DVERSION="$version" \
+    -DTEMPLATE="$TEMPLATE" -DRA_DIR="$ra" -DFRAMES="$frames" -DROM="$rom" \
+    -DSHOT="$shot" -DSAVE_DIR="$save" -DTIMEOUT="$deadline" \
+    -P "$repo_root/tests/release-linux/run_frontend.cmake" > "$dir/frontend.log" 2>&1 || rc=$?
+  return "$rc"
 }
 
 # The pin gate must reject a tampered archive: fetch-pin.sh hashes the copy
@@ -171,6 +243,90 @@ control_bad_release_digest() {
   fi
   if ! grep -qF 'muhtari-runner-linux-x64.zip: OK' "$log"; then
     echo "faults: the untampered runner zip did not pass" >> "$log"
+    return 1
+  fi
+  return 0
+}
+
+# A missing core path must exit non-zero with one of the recorded failure-class
+# lines, exactly as tests/release-linux/controls.sh observes on the hosted run.
+control_removed_core() {
+  dir="$WORK/removed-core"
+  log="$dir/fault.log"
+  rm -rf "$dir"
+  mkdir -p "$dir/ra/cores" "$dir/ra/info" "$dir/ra/home" "$dir/ra/config" \
+    "$dir/ra/data" "$dir/ra/cache" "$dir/ra/tmp" "$dir/ra/states" "$dir/ra/shots" \
+    "$dir/ra/system" "$dir/saves"
+  cp "$CORE" "$dir/ra/cores/"
+  cp "$INFO" "$dir/ra/info/"
+  sed -e "s|@RA_DIR@|$dir/ra|g" -e "s|@SAVE_DIR@|$dir/saves|g" "$TEMPLATE" > "$dir/ra/test.cfg"
+  rc=0
+  env HOME="$dir/ra/home" XDG_CONFIG_HOME="$dir/ra/config" XDG_DATA_HOME="$dir/ra/data" \
+    XDG_CACHE_HOME="$dir/ra/cache" TMPDIR="$dir/ra/tmp" \
+    timeout "$TIMEOUT" "$FRONTEND" --verbose --config "$dir/ra/test.cfg" \
+    -L "$dir/missing.so" "--max-frames=$FRAMES" "$ROM" > "$log" 2>&1 || rc=$?
+  if [ "$rc" -eq 0 ]; then
+    echo "faults: the frontend accepted a missing core" >> "$log"
+    return 1
+  fi
+  if ! grep -m1 -E 'Failed to open libretro core|Frontend is built for dynamic libretro cores|file too short' \
+    "$log" > /dev/null; then
+    echo "faults: the frontend failed without a named class line" >> "$log"
+    return 1
+  fi
+  return 0
+}
+
+# run_frontend.cmake must reject an .info whose display_version disagrees with
+# the dispatched tag before it launches anything. The real frontend path is the
+# pre-launch placeholder and is never executed.
+control_wrong_version() {
+  dir="$WORK/wrong-version"
+  log="$dir/fault.log"
+  rm -rf "$dir"
+  mkdir -p "$dir/info"
+  awk '/^display_version[[:space:]]*=/ { sub(/"[^"]*"/, "\"0.0.0\"") } { print }' "$INFO" \
+    > "$dir/info/muhtari_libretro.info"
+  if ! grep -q 'display_version.*0\.0\.0' "$dir/info/muhtari_libretro.info"; then
+    echo "faults: could not replace display_version in the .info copy" >> "$log"
+    return 1
+  fi
+  if frontend_case "$dir" "$FRONTEND" "$CORE" "$dir/info/muhtari_libretro.info" "$VERSION" \
+    "$dir/ra" "$FRAMES" "$ROM" "$dir/shot.png" "$dir/saves" "$TIMEOUT"; then
+    echo "faults: run_frontend.cmake accepted the wrong version" >> "$log"
+    return 1
+  fi
+  if ! grep -qF "declares 0.0.0, dispatched $VERSION" "$dir/frontend.log"; then
+    echo "faults: run_frontend.cmake failed without the version mismatch line" >> "$log"
+    cat "$dir/frontend.log" >> "$log" 2>/dev/null || true
+    return 1
+  fi
+  return 0
+}
+
+# The comparator must reject a blank, one-colour screenshot against a
+# non-blank frame and name the differing pixel.
+control_blank_screenshot() {
+  dir="$WORK/blank-screenshot"
+  log="$dir/fault.log"
+  rm -rf "$dir"
+  mkdir -p "$dir"
+  if ! "$BMP_FIXTURE" write "$dir/blank.bmp" 320 242 000000 > "$log" 2>&1; then
+    echo "faults: bmp_fixture write failed" >> "$log"
+    return 1
+  fi
+  if ! "$BMP_FIXTURE" flip "$dir/blank.bmp" "$dir/expected.bmp" 160 121 >> "$log" 2>&1; then
+    echo "faults: bmp_fixture flip failed" >> "$log"
+    return 1
+  fi
+  rc=0
+  "$COMPARE" "$dir/expected.bmp" "$dir/blank.bmp" >> "$log" 2>&1 || rc=$?
+  if [ "$rc" -ne 1 ]; then
+    echo "faults: comparator exited $rc on a blank screenshot, expected 1" >> "$log"
+    return 1
+  fi
+  if ! grep -qF 'first difference at' "$log"; then
+    echo "faults: comparator did not name the difference" >> "$log"
     return 1
   fi
   return 0
@@ -267,6 +423,79 @@ control_renamed_info() {
   return 0
 }
 
+# run_frontend.cmake must reject a frontend that exits 0 and writes no
+# screenshot. The shim names the core and the core's log line, so the missing
+# file is the only fault left for the check to find.
+control_missing_screenshot() {
+  dir="$WORK/missing-screenshot"
+  log="$dir/fault.log"
+  rm -rf "$dir"
+  mkdir -p "$dir"
+  shim="$dir/shim"
+  cat > "$shim" <<'SHIM'
+#!/bin/sh
+core=""
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    -L) core=$2; shift 2 ;;
+    *) shift ;;
+  esac
+done
+echo "[INFO] [Core] Loading dynamic libretro core from: \"$core\"."
+echo "[libretro INFO] muhtari: requested devices 0x0, sound 0x0"
+exit 0
+SHIM
+  chmod +x "$shim"
+  if frontend_case "$dir" "$shim" "$CORE" "$INFO" "$VERSION" "$dir/ra" "$FRAMES" "$ROM" \
+    "$dir/shot.png" "$dir/saves" "$TIMEOUT"; then
+    echo "faults: run_frontend.cmake accepted a frontend that wrote no screenshot" >> "$log"
+    return 1
+  fi
+  if ! grep -qF 'the frontend wrote no screenshot' "$dir/frontend.log"; then
+    echo "faults: run_frontend.cmake failed without the missing-screenshot line" >> "$log"
+    cat "$dir/frontend.log" >> "$log" 2>/dev/null || true
+    return 1
+  fi
+  return 0
+}
+
+# run_frontend.cmake must time out a frontend that outlives a two-second
+# deadline. The shim's sleep is bounded, so the control fails rather than
+# stalls.
+control_injected_delay_timeout() {
+  dir="$WORK/injected-delay-timeout"
+  log="$dir/fault.log"
+  rm -rf "$dir"
+  mkdir -p "$dir"
+  shim="$dir/shim"
+  cat > "$shim" <<'SHIM'
+#!/bin/sh
+sleep 3
+core=""
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    -L) core=$2; shift 2 ;;
+    *) shift ;;
+  esac
+done
+echo "[INFO] [Core] Loading dynamic libretro core from: \"$core\"."
+echo "[libretro INFO] muhtari: requested devices 0x0, sound 0x0"
+exit 0
+SHIM
+  chmod +x "$shim"
+  if frontend_case "$dir" "$shim" "$CORE" "$INFO" "$VERSION" "$dir/ra" "$FRAMES" "$ROM" \
+    "$dir/shot.png" "$dir/saves" 2; then
+    echo "faults: run_frontend.cmake accepted a frontend that outlived the deadline" >> "$log"
+    return 1
+  fi
+  if ! grep -qi 'timeout' "$dir/frontend.log"; then
+    echo "faults: run_frontend.cmake failed without naming the timeout" >> "$log"
+    cat "$dir/frontend.log" >> "$log" 2>/dev/null || true
+    return 1
+  fi
+  return 0
+}
+
 run_control() {
   name=$1
   if control_for "$name"; then
@@ -281,8 +510,13 @@ control_for() {
   case "$1" in
     bad-retroarch-digest) control_bad_retroarch_digest ;;
     bad-release-digest) control_bad_release_digest ;;
+    removed-core) control_removed_core ;;
+    wrong-version) control_wrong_version ;;
+    blank-screenshot) control_blank_screenshot ;;
     flipped-pixel) control_flipped_pixel ;;
     renamed-info) control_renamed_info ;;
+    missing-screenshot) control_missing_screenshot ;;
+    injected-delay-timeout) control_injected_delay_timeout ;;
     *) return 1 ;;
   esac
 }
