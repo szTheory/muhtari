@@ -3642,10 +3642,15 @@ static int pin_rejected(const char *path, const char *text, size_t cap)
 }
 
 /* The loader's rejection branches, each a fixture carrying one fault, so a
-   dropped check would accept it here instead of only on the real pin file. */
+   dropped check would accept it here instead of only on the real pin file.
+   The fixture path is absolute and comes from the build: the WASI lane preopens
+   one directory, so a relative path has no writable CWD to resolve against. */
+#ifndef MUHTARI_STATE_PINS_CONTROL
+#define MUHTARI_STATE_PINS_CONTROL "state-pins-control.txt"
+#endif
 static void test_pins_load_controls(void)
 {
-    char path[] = "state-pins-control.txt";
+    char path[] = MUHTARI_STATE_PINS_CONTROL;
     char row[300];
     struct pin_row rows[4];
     size_t count = 0u;
