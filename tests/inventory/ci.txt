@@ -575,6 +575,7 @@ maria.dma_line.line_ram	maria,portable
 maria.dma_line.stats	maria,portable
 maria.dma_line.terminators	maria,portable
 maria.dma_line.widths	maria,portable
+pair.acceptance	audio,portable
 perf.gate.allowed	perf
 perf.gate.identical	perf
 perf.gate.missing	perf
