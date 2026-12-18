@@ -60,9 +60,31 @@ jobs:
           echo "frontend-linux: tag $TAG, base '${BASE_URL:-https://github.com/szTheory/muhtari/releases/download/}'"
       - name: Install the frontend runtime libraries
         run: |
-          scripts/ubuntu-apt.sh libgl1 libegl1 libx11-6 libx11-xcb1 libasound2t64 libdrm2 \
+          set -eu
+          packages="libgl1 libegl1 libx11-6 libx11-xcb1 libasound2t64 libdrm2 \
             libfontconfig1 libfreetype6 libgbm1 libjack-jackd2-0 libwayland-client0 libxcb1 \
-            graphicsmagick
+            graphicsmagick"
+          # 26.04 ships 7zip preinstalled; 24.04 names it p7zip-full. Only the
+          # missing case installs a package.
+          if ! command -v 7z > /dev/null; then
+            packages="$packages 7zip"
+          fi
+          # shellcheck disable=SC2086
+          scripts/ubuntu-apt.sh $packages
+      - name: Check the required tools
+        run: |
+          set -eu
+          for tool in 7z sha256sum; do
+            if ! command -v "$tool" > /dev/null; then
+              echo "frontend-linux: required tool missing: $tool" >&2
+              exit 1
+            fi
+          done
+          if command -v gm > /dev/null; then
+            echo "frontend-linux: graphicsmagick present"
+          else
+            echo "frontend-linux: graphicsmagick missing; the pixel step uses the pinned digest"
+          fi
       - name: RetroArch 1.22.2 from the libretro buildbot
         run: |
           set -eu
@@ -188,4 +210,37 @@ jobs:
           check rate audio_rate "$3"
           check revision audio_behaviour_revision "$4"
           check synthesis audio_synthesis "$5"
+      - name: Missing-core and refused-content failure classes
+        run: |
+          set -eu
+          sh tests/release-linux/controls.sh \
+            "$RUNNER_TEMP/pins/retroarch/squashfs-root/usr/bin/retroarch" \
+            "$RUNNER_TEMP/release/libretro/cores/muhtari_libretro.so" \
+            "$RUNNER_TEMP/release/libretro/info/muhtari_libretro.info" \
+            tests/release-linux/linux.cfg.in \
+            "$RUNNER_TEMP/controls" 120 tests/diag/dma.a78 \
+            "$RUNNER_TEMP/controls-shot.png" "$RUNNER_TEMP/controls-saves"
+      - name: Failure evidence
+        if: failure()
+        run: |
+          set +e
+          echo "== frontend log =="
+          cat "$RUNNER_TEMP/ra/retroarch.log"
+          echo "== runner frame hash =="
+          cat "$RUNNER_TEMP/runner-hash.txt"
+          echo "== pixel comparison =="
+          cat "$RUNNER_TEMP/compare.txt"
+          echo "== controls logs =="
+          cat "$RUNNER_TEMP"/controls/*.log
+          echo "== extracted frontend =="
+          find "$RUNNER_TEMP/pins/retroarch" -maxdepth 2
+          echo "== release bytes =="
+          ls -lR "$RUNNER_TEMP/release"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: frontend-linux-failure
+          path: |
+            ${{ runner.temp }}/ra/retroarch.log
+            ${{ runner.temp }}/dma-shot.png
 
