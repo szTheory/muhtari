@@ -1572,10 +1572,13 @@ muhtari_status muhtari_load_state(muhtari *m, const void *buffer, size_t bytes)
     /* A self-consistent, non-aliasing state of the same format and revision
        but a different topology carries the other machine's identity. Refuse it
        by identity before the size check so expansion-off and XM states refuse
-       each other with ERR_STATE_MISMATCH instead of ERR_INVALID_STATE. Every
-       other mismatch keeps its existing status: a same-size buffer stays on
-       the CRC path (bytes == expected), and truncated, aliasing, magic-failed
-       and different-format buffers fail the terms below. */
+       each other with ERR_STATE_MISMATCH instead of ERR_INVALID_STATE. The
+       header must also carry a valid payload CRC, so a corrupt buffer with an
+       intact header but damaged identity falls through to ERR_INVALID_STATE
+       rather than being misread as a wrong machine. Every other mismatch keeps
+       its existing status: a same-size buffer stays on the CRC path
+       (bytes == expected), and truncated, aliasing, magic-failed and
+       different-format buffers fail the terms below. */
     if (expected != 0u && bytes != expected && bytes >= STATE_HEADER_BYTES && bytes <= UINT32_MAX &&
         state_buffer_disjoint(m, buffer, bytes) != 0) {
         const uint8_t *early = (const uint8_t *)buffer;
@@ -1584,6 +1587,7 @@ muhtari_status muhtari_load_state(muhtari *m, const void *buffer, size_t bytes)
             state_get_u32(early + 16u) == (uint32_t)bytes &&
             state_get_u32(early + 8u) == expected_format &&
             state_get_u32(early + 20u) == expected_revision &&
+            state_get_u32(early + 24u) == state_crc32(early, bytes) &&
             memcmp(early + 28u, m->state_identity, sizeof m->state_identity) != 0)
             return MUHTARI_STATUS_ERR_STATE_MISMATCH;
     }
