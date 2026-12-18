@@ -299,6 +299,64 @@ static void pair_hash_route(muhtari *m)
         CHECK_EQ_U64(m->synth.raw[2u + ch], 206u);
 }
 
+/* The pair is its own machine identity and state size, distinct from the
+   expansion-off $4000 machine and the XM-only machine built from the same
+   body. Cross-configuration states are refused in both directions. */
+static void pair_state(void)
+{
+    static uint8_t saved_pair[142044u];
+    static uint8_t saved_off[142044u];
+    static uint8_t reloaded[142044u];
+    static uint8_t pair_identity[32u];
+    static uint8_t off_identity[32u];
+    static uint8_t xm_identity[32u];
+    muhtari *pair = pair_machine();
+    muhtari *fresh = pair_machine();
+
+    /* The pair with the Phase 64 pinned HSC-off topology. */
+    size_t size = pair_build(3u, 0x0001u, 1u, 0u);
+    CHECK_EQ_U64(pair_load(pair, size, MUHTARI_EXPANSION_XM, MUHTARI_HSC_OFF), MUHTARI_STATUS_OK);
+    CHECK_EQ_U64(muhtari__state_payload_size(pair), 141980u);
+    CHECK_EQ_U64(muhtari_state_size(pair), 142044u);
+    memcpy(pair_identity, pair->state_identity, sizeof pair_identity);
+    CHECK_EQ_U64(muhtari_save_state(pair, saved_pair, sizeof saved_pair), MUHTARI_STATUS_OK);
+
+    /* Round-trip onto a fresh pair machine. */
+    CHECK_EQ_U64(pair_load(fresh, size, MUHTARI_EXPANSION_XM, MUHTARI_HSC_OFF), MUHTARI_STATUS_OK);
+    CHECK_EQ_U64(muhtari_load_state(fresh, saved_pair, 142044u), MUHTARI_STATUS_OK);
+    CHECK_EQ_U64(muhtari_save_state(fresh, reloaded, sizeof reloaded), MUHTARI_STATUS_OK);
+    CHECK(memcmp(saved_pair, reloaded, 142044u) == 0);
+
+    /* The expansion-off $4000 machine has a different identity and size. */
+    size = pair_build(3u, 0x0001u, 0u, 0u);
+    CHECK_EQ_U64(pair_load(pair, size, MUHTARI_EXPANSION_OFF, MUHTARI_HSC_OFF), MUHTARI_STATUS_OK);
+    CHECK_EQ_U64(muhtari_state_size(pair), 10972u);
+    memcpy(off_identity, pair->state_identity, sizeof off_identity);
+    CHECK(memcmp(pair_identity, off_identity, sizeof pair_identity) != 0);
+    CHECK_EQ_U64(muhtari_save_state(pair, saved_off, sizeof saved_off), MUHTARI_STATUS_OK);
+
+    /* The XM-only machine built from the same body has yet another identity. */
+    size = pair_build(3u, 0x0000u, 1u, 0u);
+    CHECK_EQ_U64(pair_load(pair, size, MUHTARI_EXPANSION_XM, MUHTARI_HSC_OFF), MUHTARI_STATUS_OK);
+    memcpy(xm_identity, pair->state_identity, sizeof xm_identity);
+    CHECK(memcmp(pair_identity, xm_identity, sizeof pair_identity) != 0);
+
+    /* Cross-configuration states refuse each other with the named status. */
+    /* An expansion-off state onto the pair machine: sizes differ, so the
+       early identity guard names the mismatch. */
+    size = pair_build(3u, 0x0001u, 1u, 0u);
+    CHECK_EQ_U64(pair_load(pair, size, MUHTARI_EXPANSION_XM, MUHTARI_HSC_OFF), MUHTARI_STATUS_OK);
+    CHECK_EQ_U64(muhtari_load_state(pair, saved_off, 10972u), MUHTARI_STATUS_ERR_STATE_MISMATCH);
+    CHECK_EQ_U64(muhtari_load_state(fresh, saved_off, 10972u), MUHTARI_STATUS_ERR_STATE_MISMATCH);
+    /* A pair state onto the off-4000 machine: the reverse direction. */
+    size = pair_build(3u, 0x0001u, 0u, 0u);
+    CHECK_EQ_U64(pair_load(pair, size, MUHTARI_EXPANSION_OFF, MUHTARI_HSC_OFF), MUHTARI_STATUS_OK);
+    CHECK_EQ_U64(muhtari_load_state(pair, saved_pair, 142044u), MUHTARI_STATUS_ERR_STATE_MISMATCH);
+
+    muhtari_destroy(fresh);
+    muhtari_destroy(pair);
+}
+
 /* The full refusal matrix on the pair: XBoard + $4000, XM + $0800 and the
    three-chip XM + $4000 + $0440 cell refuse before any allocation, while the
    two accepted topologies still load. */
@@ -418,6 +476,8 @@ int main(int argc, char **argv)
         pair_refusals();
     else if (strcmp(argv[1], "irq") == 0)
         pair_irq();
+    else if (strcmp(argv[1], "state") == 0)
+        pair_state();
     else
         return 2;
     CHECK_DONE();
