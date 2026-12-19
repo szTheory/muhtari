@@ -121,8 +121,9 @@ endfunction()
 function(expect_private name text)
   foreach(secret simple.bas not-a-cartridge mirrored-32k two-chip activision-om linear-v3
       bad-magic header-only 2600-4k bankset-a8 audio-ym gone.a78 alias.a78 locked.a78 big.rom
-      empty.bin notes.txt stuck.bios blank-changing-16k "[!]" titles.zip archive-members
-      archive-helper archive-dir bad-archive outside.bin ${WORK} ${PROBE} ${BUILT}
+      empty.bin notes.txt stuck.bios blank-changing-16k "[!]" titles.zip escape.zip
+      duplicate.zip oversize.zip big-member.bin archive-members archive-helper archive-dir
+      bad-archive outside.bin ${WORK} ${PROBE} ${BUILT}
       ${simple_sha} ${refused_sha} ${simple_key} ${mirrored_key} ${two_chip_key}
       ${activision_key} ${refused_key})
     string(FIND "${text}" "${secret}" at)
@@ -617,6 +618,88 @@ expect_counts(bad-archive 0 2 0 0 "${absent_row}" "fixturepresent,boots@120,abse
 set(unread_want ${unread_saved})
 expect_line(bad-archive "local: archives: 1 found, 0 members, 1 refused")
 expect_line(bad-archive "local: archive refused archive-unreadable: 1")
+
+# A path-escape member is refused whole, with its reason, and the archive is
+# left byte-identical. Each drive directory holds only its archive, so no row
+# is present and every ledger row reads absent.
+file(MAKE_DIRECTORY ${WORK}/escape-stage ${WORK}/escape-dir)
+file(COPY ${BUILT}/simple/simple.bas.a78 DESTINATION ${WORK}/escape-stage)
+file(WRITE ${WORK}/escape-outside.bin "outside the archive root\n")
+execute_process(COMMAND ${CMAKE_COMMAND} -E chdir "${WORK}/escape-stage"
+  ${CMAKE_COMMAND} -E tar cf "${WORK}/escape-dir/escape.zip" --format=zip
+  simple.bas.a78 ../escape-outside.bin
+  RESULT_VARIABLE escape_rc OUTPUT_VARIABLE escape_out ERROR_VARIABLE escape_err)
+if(NOT escape_rc STREQUAL "0")
+  message(FATAL_ERROR "local fixture: could not construct the path-escape archive")
+endif()
+file(SHA256 ${WORK}/escape-dir/escape.zip escape_before)
+set(drive_dir ${WORK}/escape-dir)
+set(unread_want 0)
+set(rules "")
+drive(escape archive ${BIOS} ${WORK}/escape.out.csv)
+set(rules "${stub}")
+set(drive_dir ${WORK}/dir)
+expect_counts(escape 0 2 0 0 "${absent_row}" "fixturepresent,boots@120,absent,-,-")
+set(unread_want ${unread_saved})
+expect_line(escape "local: archives: 1 found, 0 members, 1 refused")
+expect_line(escape "local: archive refused archive-unsafe-member: 1")
+file(SHA256 ${WORK}/escape-dir/escape.zip escape_after)
+if(NOT escape_before STREQUAL escape_after)
+  message(FATAL_ERROR "local fixture: escape: the sweep modified the archive")
+endif()
+
+# A duplicate member is the same refusal.
+file(MAKE_DIRECTORY ${WORK}/duplicate-stage ${WORK}/duplicate-dir)
+file(COPY ${BUILT}/simple/simple.bas.a78 DESTINATION ${WORK}/duplicate-stage)
+execute_process(COMMAND ${CMAKE_COMMAND} -E chdir "${WORK}/duplicate-stage"
+  ${CMAKE_COMMAND} -E tar cf "${WORK}/duplicate-dir/duplicate.zip" --format=zip
+  simple.bas.a78 simple.bas.a78
+  RESULT_VARIABLE duplicate_rc OUTPUT_VARIABLE duplicate_out ERROR_VARIABLE duplicate_err)
+if(NOT duplicate_rc STREQUAL "0")
+  message(FATAL_ERROR "local fixture: could not construct the duplicate archive")
+endif()
+file(SHA256 ${WORK}/duplicate-dir/duplicate.zip duplicate_before)
+set(drive_dir ${WORK}/duplicate-dir)
+set(unread_want 0)
+set(rules "")
+drive(duplicate archive ${BIOS} ${WORK}/duplicate.out.csv)
+set(rules "${stub}")
+set(drive_dir ${WORK}/dir)
+expect_counts(duplicate 0 2 0 0 "${absent_row}" "fixturepresent,boots@120,absent,-,-")
+set(unread_want ${unread_saved})
+expect_line(duplicate "local: archives: 1 found, 0 members, 1 refused")
+expect_line(duplicate "local: archive refused archive-unsafe-member: 1")
+file(SHA256 ${WORK}/duplicate-dir/duplicate.zip duplicate_after)
+if(NOT duplicate_before STREQUAL duplicate_after)
+  message(FATAL_ERROR "local fixture: duplicate: the sweep modified the archive")
+endif()
+
+# A member above the image maximum is refused as oversize. Repeated bytes keep
+# the archive itself under the input bound, so compat_files hands it to the
+# driver instead of counting it on the oversize line.
+file(MAKE_DIRECTORY ${WORK}/oversize-stage ${WORK}/oversize-dir)
+file(WRITE ${WORK}/oversize-stage/big-member.bin "${big}")
+file(ARCHIVE_CREATE OUTPUT ${WORK}/oversize-dir/oversize.zip PATHS big-member.bin
+  FORMAT zip WORKING_DIRECTORY ${WORK}/oversize-stage)
+file(SIZE ${WORK}/oversize-dir/oversize.zip oversize_zip_size)
+if(oversize_zip_size GREATER 1048704)
+  message(FATAL_ERROR "local fixture: the oversize archive is ${oversize_zip_size} bytes, above the input bound")
+endif()
+file(SHA256 ${WORK}/oversize-dir/oversize.zip oversize_before)
+set(drive_dir ${WORK}/oversize-dir)
+set(unread_want 0)
+set(rules "")
+drive(oversize archive ${BIOS} ${WORK}/oversize.out.csv)
+set(rules "${stub}")
+set(drive_dir ${WORK}/dir)
+expect_counts(oversize 0 2 0 0 "${absent_row}" "fixturepresent,boots@120,absent,-,-")
+set(unread_want ${unread_saved})
+expect_line(oversize "local: archives: 1 found, 0 members, 1 refused")
+expect_line(oversize "local: archive refused archive-oversize: 1")
+file(SHA256 ${WORK}/oversize-dir/oversize.zip oversize_after)
+if(NOT oversize_before STREQUAL oversize_after)
+  message(FATAL_ERROR "local fixture: oversize: the sweep modified the archive")
+endif()
 
 # The shared rule under the library prefix, through files.cmake's -P entry; the
 # fixture runs it from the source tree, so a fault's call stack names only
