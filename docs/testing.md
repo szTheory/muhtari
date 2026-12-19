@@ -375,6 +375,19 @@ establish the exercised persistence and optional-firmware behavior, not general 
 
 Release archive checks and the rehearsal jobs are in [maintaining](maintaining.md#release-archives).
 
+## Published-release frontend
+
+`frontend-linux` proves the published x64 zip loads and renders the known frame. It downloads the Linux x64 zips by
+immutable tag and checks `SHA256SUMS`, the GitHub asset digest and the attestation from `main` before executing, then
+loads the core in pinned RetroArch 1.22.2 with null video, audio and input drivers and requires the 320x242 screenshot
+to equal the published runner's frame 120. It does not prove frontend audio, arm64, physical input, display output or
+game compatibility. `tests/release-linux/faults.sh` shows the check can fail. It gates the run, not the publication
+that already happened.
+
+| Check | Runs | Proves |
+|---|---|---|
+| `frontend-linux` | `release.yml`, post-publish and weekly | The published x64 zip loads and renders the known frame; it does not prove frontend audio, arm64, physical input, display output or game compatibility. |
+
 ## Supported systems
 
 OS floors are read from binaries, not run. `release.floor`

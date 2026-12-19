@@ -174,14 +174,7 @@ jobs:
           for asset in muhtari-libretro-linux-x64.zip muhtari-runner-linux-x64.zip SHA256SUMS; do
             curl -fsSL --retry 3 -o "$RUNNER_TEMP/release/$asset" "$base/$asset"
           done
-          matched=$(grep -cE 'muhtari-(libretro|runner)-linux-x64.zip$' "$RUNNER_TEMP/release/SHA256SUMS" || true)
-          matched=${matched:-0}
-          if [ "$matched" -ne 2 ]; then
-            echo "frontend-linux: SHA256SUMS lists $matched of the two expected Linux zips" >&2
-            exit 1
-          fi
-          (cd "$RUNNER_TEMP/release" \
-            && grep -E 'muhtari-(libretro|runner)-linux-x64.zip$' SHA256SUMS | sha256sum -c -)
+          sh tests/release-linux/check_checksums.sh "$RUNNER_TEMP/release"
       - name: Gate the released bytes
         env:
           GH_TOKEN: ${{ github.token }}
@@ -220,34 +213,19 @@ jobs:
       - name: Assert the published zip members
         run: |
           # The member sets are the archive definition in
-          # tests/cmake/archive_contents.cmake; unzip lists directories as
-          # name/ entries, so the suffix filter leaves the file set comparable.
+          # tests/cmake/archive_contents.cmake; the comparison itself is
+          # tests/release-linux/check_members.sh, shared with the renamed-info
+          # fault control so the production assertion cannot drift from it.
           set -euo pipefail
           : > "$RUNNER_TEMP/members.txt"
-          check_members() {
-            zip=$1
-            shift
-            members=$(unzip -Z1 "$zip" | grep -v '/$' | LC_ALL=C sort || true)
-            expected=$(printf '%s\n' "$@" | LC_ALL=C sort)
-            if [ "$members" != "$expected" ]; then
-              echo "frontend-linux: $zip members differ from the archive definition" >&2
-              echo "missing:" >&2
-              printf '%s\n' "$expected" | while IFS= read -r name; do
-                printf '%s\n' "$members" | grep -qxF "$name" || printf '  %s\n' "$name"
-              done >&2
-              echo "unexpected:" >&2
-              printf '%s\n' "$members" | while IFS= read -r name; do
-                [ -z "$name" ] && continue
-                printf '%s\n' "$expected" | grep -qxF "$name" || printf '  %s\n' "$name"
-              done >&2
-              exit 1
-            fi
-            echo "zip members: $zip exact" | tee -a "$RUNNER_TEMP/members.txt"
-          }
-          check_members "$RUNNER_TEMP/release/muhtari-libretro-linux-x64.zip" \
-            LICENSE THIRD-PARTY-NOTICES.md cores/muhtari_libretro.so info/muhtari_libretro.info
-          check_members "$RUNNER_TEMP/release/muhtari-runner-linux-x64.zip" \
-            LICENSE THIRD-PARTY-NOTICES.md bin/muhtari-run
+          sh tests/release-linux/check_members.sh \
+            "$RUNNER_TEMP/release/muhtari-libretro-linux-x64.zip" \
+            LICENSE THIRD-PARTY-NOTICES.md cores/muhtari_libretro.so info/muhtari_libretro.info \
+            | tee -a "$RUNNER_TEMP/members.txt"
+          sh tests/release-linux/check_members.sh \
+            "$RUNNER_TEMP/release/muhtari-runner-linux-x64.zip" \
+            LICENSE THIRD-PARTY-NOTICES.md bin/muhtari-run \
+            | tee -a "$RUNNER_TEMP/members.txt"
       - name: Extract the published assets
         run: |
           set -eu
@@ -360,6 +338,31 @@ jobs:
             tests/release-linux/linux.cfg.in \
             "$RUNNER_TEMP/controls" 120 tests/diag/dma.a78 \
             "$RUNNER_TEMP/controls-shot.png" "$RUNNER_TEMP/controls-saves"
+      - name: The check's fault controls
+        env:
+          FRONTEND: ${{ runner.temp }}/pins/retroarch/squashfs-root/usr/bin/retroarch
+          CORE: ${{ runner.temp }}/release/libretro/cores/muhtari_libretro.so
+          INFO: ${{ runner.temp }}/release/libretro/info/muhtari_libretro.info
+          TEMPLATE: tests/release-linux/linux.cfg.in
+          FRAMES: "120"
+          ROM: tests/diag/dma.a78
+          WORK: ${{ runner.temp }}/faults
+          RELEASE_DIR: ${{ runner.temp }}/release
+          RA_ARCHIVE: ${{ runner.temp }}/pins/retroarch/RetroArch.7z
+          PINS: pins.txt
+          TIMEOUT: ${{ env.FRONTEND_DEADLINE_SECONDS }}
+          COMPARE: ${{ runner.temp }}/compare
+          BMP_FIXTURE: ${{ runner.temp }}/bmp_fixture
+        run: |
+          # Each control is expected to reject; one that passes turns this step
+          # red, so a weakened check cannot stay green.
+          set -eu
+          cc -std=c17 -O2 -Wall -Wextra -Werror -o "$COMPARE" \
+            tests/retroarch/bmp.c tests/retroarch/compare.c
+          cc -std=c17 -O2 -Wall -Wextra -Werror -o "$BMP_FIXTURE" \
+            tests/release-linux/bmp_fixture.c
+          export VERSION="${TAG#v}"
+          sh tests/release-linux/faults.sh
       - name: Failure evidence
         if: failure()
         run: |
@@ -376,6 +379,10 @@ jobs:
           cat "$RUNNER_TEMP/compare.txt"
           echo "== controls logs =="
           cat "$RUNNER_TEMP"/controls/*.log
+          echo "== fault logs =="
+          if [ -d "$RUNNER_TEMP/faults" ]; then
+            find "$RUNNER_TEMP/faults" -name '*.log' -exec sh -c 'echo "== $1 =="; cat "$1"' sh {} \;
+          fi
           echo "== extracted frontend =="
           find "$RUNNER_TEMP/pins/retroarch" -maxdepth 2
           echo "== release bytes =="
