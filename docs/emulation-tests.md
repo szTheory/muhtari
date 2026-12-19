@@ -211,7 +211,8 @@ prints it.
   (`docs/embedding.md`, Booting with a BIOS). OpenBIOS shows its Fuji for about 320 frames, so the 300 frames count
   from K.
 - `boots@F`, the weak predicate: in the F frames from the hand-off (frame 1 on the fast boot, K with `--bios`),
-  DMA ran, at least two distinct frames appeared and the CPU did not jam.
+  DMA ran, at least two distinct frames appeared, the CPU did not jam and at least one frame was not a single
+  colour.
 
 BIOS-dependent titles fall back to `boots@F;why=<reason>`. Five samples seed
 `rand` from INTIM, which differs between boot paths (`why=rng-seeded-from-intim`).

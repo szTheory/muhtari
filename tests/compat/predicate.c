@@ -9,7 +9,8 @@
                 and a frame in [K, K + 300) hashes to H.
      boots@F    the weak predicate: from the hand-off (frame 1 on the fast
                 boot, K with --bios) to F frames later, DMA ran, at least
-                two distinct frames appeared and the CPU is not jammed.
+                two distinct frames appeared, the CPU is not jammed and at
+                least one frame was not a single colour.
 
    A ";why=<reason>" suffix is the ledger's note and is not evaluated. A
    frame's hash is the SHA-256 of the selected region's native colour bytes,
@@ -220,6 +221,18 @@ static void frame_hash(char hex[65])
     muhtari__sha256_hex(d, hex);
 }
 
+/* Whether any byte of the frame differs from the first: a non-uniform
+   picture, which is the ladder's draws rung. */
+static int frame_nonuniform(const uint8_t *v, size_t n)
+{
+    for (size_t i = 1u; i < n; i++) {
+        if (v[i] != v[0]) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 /* Whether the last frame's lines ran a DMA burst: a line with DMA off or
    refused keeps zero cost (docs/hardware/maria.md, Statistics). The lines
    scanned are the selected region's, bounded by the statistics array. */
@@ -289,7 +302,7 @@ static int run_window(muhtari *m, uint64_t first, uint64_t last, int (*test)(muh
 static const char *want;
 static char seen[65];
 static char first_hash[65];
-static int saw_dma, saw_two;
+static int saw_dma, saw_two, saw_draw;
 
 /* Stops at the window's last frame. */
 static int at_last(muhtari *m, int last)
@@ -316,6 +329,7 @@ static int boots_test(muhtari *m, int last)
         saw_two = 1;
     }
     saw_dma |= dma_ran(m);
+    saw_draw |= frame_nonuniform(video, frame_bytes);
     return last;
 }
 
@@ -329,13 +343,11 @@ static int evaluate(muhtari *m, const struct predicate *pr, int bios, int pin)
         if (run_window(m, pr->f, pr->f, at_last) == 0) {
             return 1;
         }
-        for (size_t i = 1u; i < frame_bytes; i++) {
-            if (video[i] != video[0]) {
-                char hex[65];
-                frame_hash(hex);
-                printf("title@%lu=%s\n", (unsigned long)pr->f, hex);
-                return 0;
-            }
+        if (frame_nonuniform(video, frame_bytes)) {
+            char hex[65];
+            frame_hash(hex);
+            printf("title@%lu=%s\n", (unsigned long)pr->f, hex);
+            return 0;
         }
         printf("fail single colour %02x at frame %lu\n", (unsigned)video[0], (unsigned long)pr->f);
         return 1;
@@ -362,12 +374,14 @@ static int evaluate(muhtari *m, const struct predicate *pr, int bios, int pin)
     first_hash[0] = '\0';
     saw_dma = 0;
     saw_two = 0;
+    saw_draw = 0;
     if (run_window(m, k, k + pr->f - 1u, boots_test) == 0) {
         return 1;
     }
     const char *why = !saw_dma        ? "no-dma"
                       : !saw_two      ? "one-frame"
                       : m->cpu.jammed ? "jammed"
+                      : !saw_draw     ? "no-draw"
                                       : NULL;
     if (why != NULL) {
         printf("fail %s by frame %llu\n", why, (unsigned long long)m->frames);
@@ -520,11 +534,8 @@ static int climb(struct side side[2], uint8_t *first)
         }
         reach(reached, RUNG_LOADS);
         const uint8_t *v = side[0].video;
-        for (size_t i = 1u; i < frame_bytes; i++) {
-            if (v[i] != v[0]) {
-                reach(reached, RUNG_DRAWS);
-                break;
-            }
+        if (frame_nonuniform(v, frame_bytes)) {
+            reach(reached, RUNG_DRAWS);
         }
         if (f == 1u) {
             memcpy(first, v, frame_bytes);

@@ -79,9 +79,10 @@ foreach(file IN LISTS library_files)
     set(library_sha_${sha} "${file}")
   endif()
 endforeach()
-# The candidates of the local pass: the files it can read in MUHTARI_ROM_DIR.
+# The candidates of the local pass: one per readable file in MUHTARI_ROM_DIR
+# plus one per .zip member, with a refused archive counting as one.
 compat_files(library library_dir_files library_dir_unread "${library_dir}")
-list(LENGTH library_dir_files library_candidates)
+compat_candidate_count(library library_dir_files library_candidates)
 
 set(library_results ${PROJECT_BINARY_DIR}/results)
 file(REMOVE_RECURSE ${library_results})
@@ -187,9 +188,10 @@ set_tests_properties(library.compat_doc PROPERTIES DEPENDS library.ratchet)
 # The local pass (local.cmake): which softlist rows MUHTARI_ROM_DIR holds, and
 # how each fares on the fast boot and through the BIOS, every row counted as
 # pass, fail or absent. It detects files at test time, so configure is the
-# same whatever the directory holds; the bound scales with the files it can
-# read, allowing each four predicate processes at local.cmake's default 30 s
-# bound. Fault: a private run that silently skips or miscounts a row.
+# same whatever the directory holds; the bound scales with the candidates it
+# can read, loose files plus archive members, allowing each four predicate
+# processes at local.cmake's default 30 s bound. Fault: a private run that
+# silently skips or miscounts a row.
 math(EXPR library_local_timeout "60 + 120 * ${library_candidates}")
 muhtari_add_test(NAME library.local
   COMMAND ${CMAKE_COMMAND} -DLEDGER=${compat_ledger}

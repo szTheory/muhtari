@@ -55,6 +55,10 @@ enum {
    7800 BIOS accepts. */
 size_t images_seeded(uint8_t *buf, uint32_t n, uint32_t seed);
 
+/* A 16 KiB image that loads, fetches through MARIA and changes its single
+   background colour every frame, but never draws a non-uniform picture. */
+size_t images_blank_changing(uint8_t *buf);
+
 /* The 32 KiB mirrored body: images_seeded, then the 8 KiB at 16 KiB set to
    the last 8 KiB, as a board that maps one 8 KiB chip twice holds it. */
 size_t images_mirrored(uint8_t *buf);

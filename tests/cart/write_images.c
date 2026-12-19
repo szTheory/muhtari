@@ -6,7 +6,9 @@
    magic-only-128, a header and nothing more, the one length at which the
    headerless hashes cover the whole file although the magic is there, and
    not-a-cartridge-4k, an image the test hash list identifies and the core
-   refuses (the local driver's fixture). The images exist only in the build directory; none is
+   refuses (the local driver's fixture), and blank-changing-16k, a title that
+   changes frames but never draws a non-uniform one (the predicate's no-draw
+   control). The images exist only in the build directory; none is
    tracked. Exit 0 when every file is written, 1 on a write failure, 2 on usage. */
 #include <stdio.h>
 #include <stdlib.h>
@@ -75,6 +77,11 @@ int main(int argc, char **argv)
     if (ok) {
         size_t n = images_seeded(buf, 4u * IMAGES_KIB, IMAGES_SEED_NOT_CART);
         ok = write_one(argv[1], "not-a-cartridge-4k", buf, n);
+        written++;
+    }
+    if (ok) {
+        size_t n = images_blank_changing(buf);
+        ok = write_one(argv[1], "blank-changing-16k", buf, n);
         written++;
     }
     for (uint32_t swapped = 0u; ok && swapped < 2u; swapped++) {

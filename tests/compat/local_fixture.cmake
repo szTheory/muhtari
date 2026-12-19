@@ -121,9 +121,12 @@ endfunction()
 function(expect_private name text)
   foreach(secret simple.bas not-a-cartridge mirrored-32k two-chip activision-om linear-v3
       bad-magic header-only 2600-4k bankset-a8 audio-ym gone.a78 alias.a78 locked.a78 big.rom
-      empty.bin notes.txt stuck.bios "[!]" ${WORK} ${PROBE} ${BUILT} ${simple_sha}
-      ${refused_sha} ${simple_key} ${mirrored_key} ${two_chip_key} ${activision_key}
-      ${refused_key})
+      empty.bin notes.txt stuck.bios blank-changing-16k "[!]" titles.zip escape.zip
+      duplicate.zip oversize.zip big-member.bin archive-members archive-helper archive-dir
+      case.zip case-dir Simple.bas.a78
+      bad-archive outside.bin ${WORK} ${PROBE} ${BUILT}
+      ${simple_sha} ${refused_sha} ${simple_key} ${mirrored_key} ${two_chip_key}
+      ${activision_key} ${refused_key})
     string(FIND "${text}" "${secret}" at)
     if(NOT at EQUAL -1)
       message(FATAL_ERROR "local fixture: ${name}: a file name, a path or a hash is shown")
@@ -170,7 +173,13 @@ function(drive name ledger bios outfile)
         AND NOT line MATCHES
         "^(-- )?local: outside rows: [0-9]+ identified, [0-9]+ unlisted, [0-9]+ refused, [0-9]+ duplicate, [0-9]+ oversize, [0-9]+ empty$"
         AND NOT line MATCHES
-        "^ *local: (the BIOS is unreadable or invalid|cannot write the counts file|fixturepresent: the predicate is malformed|the predicate program cannot run|the predicate program reported an unknown reason|a file name holds an unmatched bracket or a semicolon|the directory name holds a bracket, wildcard or semicolon)$")
+        "^(-- )?local: archives: [0-9]+ found, [0-9]+ members, [0-9]+ refused$"
+        AND NOT line MATCHES "^(-- )?local: archive refused [a-z0-9-]+: [0-9]+$"
+        AND NOT line MATCHES
+        "^(-- )?local: archive members: [0-9]+ identified, [0-9]+ unlisted, [0-9]+ refused, [0-9]+ duplicate, [0-9]+ oversize, [0-9]+ empty$"
+        AND NOT line MATCHES "^(-- )?local: archive member frame-error: [0-9]+$"
+        AND NOT line MATCHES
+        "^ *local: (the BIOS is unreadable or invalid|cannot write the counts file|fixturepresent: the predicate is malformed|the predicate program cannot run|the predicate program reported an unknown reason|a file name holds an unmatched bracket or a semicolon|the directory name holds a bracket, wildcard or semicolon|cannot extract archive members)$")
       message(FATAL_ERROR "local fixture: ${name}: unexpected line: ${line}")
     endif()
   endforeach()
@@ -388,6 +397,36 @@ if(NOT r STREQUAL "1" OR NOT o MATCHES "^fail frame-error ")
   message(FATAL_ERROR "local fixture: frame-error: the program did not report it (${r}: ${o})")
 endif()
 
+# A title that loads, changes frames and never draws a non-uniform one was
+# accepted by the old boots@ predicate. no-draw is reached only after no-dma,
+# one-frame and jammed, so this failure proves the old conditions all held.
+execute_process(COMMAND ${EMULATOR} ${PREDICATE} ${PROBE}/blank-changing-16k boots@120
+  OUTPUT_VARIABLE o ERROR_VARIABLE e RESULT_VARIABLE r)
+if(NOT r STREQUAL "1" OR NOT o MATCHES "^fail no-draw by frame ")
+  message(FATAL_ERROR
+    "local fixture: the blank-but-changing title was not refused as no-draw (${r}: ${o}${e})")
+endif()
+execute_process(COMMAND ${EMULATOR} ${PREDICATE} --ladder ${PROBE}/blank-changing-16k
+  OUTPUT_VARIABLE o ERROR_VARIABLE e RESULT_VARIABLE r)
+if(NOT r STREQUAL "0" OR NOT o MATCHES "rung loads" OR NOT o MATCHES "rung changes"
+   OR o MATCHES "rung draws")
+  message(FATAL_ERROR
+    "local fixture: the blank-but-changing title did not load and change without drawing")
+endif()
+
+# The driver counts an injected no-draw row as its own reason, not an unknown
+# one, and the stub ladder leaves its stage empty.
+write_rows(no-draw "fixturepresent|${simple_key}|boots@120")
+set(drive_dir ${WORK}/two)
+set(unread_want 0)
+set(rules "simple.bas.a78,boots@120|line|fail no-draw by frame 120|1" "${stub}")
+drive(no-draw no-draw ${BIOS} ${WORK}/no-draw.out.csv)
+expect_counts(no-draw 1 2 0 1 "${absent_row}" "fixturepresent,boots@120,fail,-,no-draw")
+expect_line(no-draw "local: reason no-draw: 1")
+set(rules "${stub}")
+set(drive_dir ${WORK}/dir)
+set(unread_want ${unread_saved})
+
 # 16. The reasons no owned image produces, injected, with the passing row
 #     last.
 set(drive_dir ${WORK}/rows)
@@ -539,6 +578,153 @@ expect_ladder(spacephysics loads draws changes sound responds)
 expect_ladder(helloworld loads draws changes)
 message(STATUS "local fixture: the driver runs as expected")
 
+# 22. Archive members are judged by the same path as loose files: a title held
+#     only in a zip reaches the same rungs as the identical loose file, its
+#     members are counted on their own lines, and the archive is unchanged.
+file(MAKE_DIRECTORY ${WORK}/archive-stage ${WORK}/archive-dir)
+file(COPY ${BUILT}/simple/simple.bas.a78 DESTINATION ${WORK}/archive-stage)
+file(ARCHIVE_CREATE OUTPUT ${WORK}/archive-dir/titles.zip PATHS simple.bas.a78
+  FORMAT zip WORKING_DIRECTORY ${WORK}/archive-stage)
+file(SHA256 ${WORK}/archive-dir/titles.zip archive_before)
+write_rows(archive "fixturepresent|${simple_key}|boots@120")
+set(drive_dir ${WORK}/archive-dir)
+set(unread_want 0)
+set(rules "")
+drive(archive archive ${BIOS} ${WORK}/archive.out.csv)
+set(rules "${stub}")
+set(drive_dir ${WORK}/dir)
+expect_counts(archive 1 2 1 0 "${absent_row}"
+  "fixturepresent,boots@120,pass,loads+draws+changes+responds,-")
+set(unread_want ${unread_saved})
+expect_line(archive "local: archives: 1 found, 1 members, 0 refused")
+expect_line(archive
+  "local: archive members: 0 identified, 0 unlisted, 0 refused, 0 duplicate, 0 oversize, 0 empty")
+expect_no_line(archive "local: reason ")
+file(SHA256 ${WORK}/archive-dir/titles.zip archive_after)
+if(NOT archive_before STREQUAL archive_after)
+  message(FATAL_ERROR "local fixture: archive: the sweep modified the archive")
+endif()
+
+# A corrupt archive is a counted reason, not a silent skip, and the row it
+# would hold reads absent.
+file(MAKE_DIRECTORY ${WORK}/bad-archive)
+file(WRITE ${WORK}/bad-archive/titles.zip "not a zip")
+set(drive_dir ${WORK}/bad-archive)
+set(unread_want 0)
+set(rules "")
+drive(bad-archive archive ${BIOS} ${WORK}/bad-archive.out.csv)
+set(rules "${stub}")
+set(drive_dir ${WORK}/dir)
+expect_counts(bad-archive 0 2 0 0 "${absent_row}" "fixturepresent,boots@120,absent,-,-")
+set(unread_want ${unread_saved})
+expect_line(bad-archive "local: archives: 1 found, 0 members, 1 refused")
+expect_line(bad-archive "local: archive refused archive-unreadable: 1")
+
+# A path-escape member is refused whole, with its reason, and the archive is
+# left byte-identical. Each drive directory holds only its archive, so no row
+# is present and every ledger row reads absent.
+file(MAKE_DIRECTORY ${WORK}/escape-stage ${WORK}/escape-dir)
+file(COPY ${BUILT}/simple/simple.bas.a78 DESTINATION ${WORK}/escape-stage)
+file(WRITE ${WORK}/escape-outside.bin "outside the archive root\n")
+execute_process(COMMAND ${CMAKE_COMMAND} -E chdir "${WORK}/escape-stage"
+  ${CMAKE_COMMAND} -E tar cf "${WORK}/escape-dir/escape.zip" --format=zip
+  simple.bas.a78 ../escape-outside.bin
+  RESULT_VARIABLE escape_rc OUTPUT_VARIABLE escape_out ERROR_VARIABLE escape_err)
+if(NOT escape_rc STREQUAL "0")
+  message(FATAL_ERROR "local fixture: could not construct the path-escape archive")
+endif()
+file(SHA256 ${WORK}/escape-dir/escape.zip escape_before)
+set(drive_dir ${WORK}/escape-dir)
+set(unread_want 0)
+set(rules "")
+drive(escape archive ${BIOS} ${WORK}/escape.out.csv)
+set(rules "${stub}")
+set(drive_dir ${WORK}/dir)
+expect_counts(escape 0 2 0 0 "${absent_row}" "fixturepresent,boots@120,absent,-,-")
+set(unread_want ${unread_saved})
+expect_line(escape "local: archives: 1 found, 0 members, 1 refused")
+expect_line(escape "local: archive refused archive-unsafe-member: 1")
+file(SHA256 ${WORK}/escape-dir/escape.zip escape_after)
+if(NOT escape_before STREQUAL escape_after)
+  message(FATAL_ERROR "local fixture: escape: the sweep modified the archive")
+endif()
+
+# A duplicate member is the same refusal.
+file(MAKE_DIRECTORY ${WORK}/duplicate-stage ${WORK}/duplicate-dir)
+file(COPY ${BUILT}/simple/simple.bas.a78 DESTINATION ${WORK}/duplicate-stage)
+execute_process(COMMAND ${CMAKE_COMMAND} -E chdir "${WORK}/duplicate-stage"
+  ${CMAKE_COMMAND} -E tar cf "${WORK}/duplicate-dir/duplicate.zip" --format=zip
+  simple.bas.a78 simple.bas.a78
+  RESULT_VARIABLE duplicate_rc OUTPUT_VARIABLE duplicate_out ERROR_VARIABLE duplicate_err)
+if(NOT duplicate_rc STREQUAL "0")
+  message(FATAL_ERROR "local fixture: could not construct the duplicate archive")
+endif()
+file(SHA256 ${WORK}/duplicate-dir/duplicate.zip duplicate_before)
+set(drive_dir ${WORK}/duplicate-dir)
+set(unread_want 0)
+set(rules "")
+drive(duplicate archive ${BIOS} ${WORK}/duplicate.out.csv)
+set(rules "${stub}")
+set(drive_dir ${WORK}/dir)
+expect_counts(duplicate 0 2 0 0 "${absent_row}" "fixturepresent,boots@120,absent,-,-")
+set(unread_want ${unread_saved})
+expect_line(duplicate "local: archives: 1 found, 0 members, 1 refused")
+expect_line(duplicate "local: archive refused archive-unsafe-member: 1")
+file(SHA256 ${WORK}/duplicate-dir/duplicate.zip duplicate_after)
+if(NOT duplicate_before STREQUAL duplicate_after)
+  message(FATAL_ERROR "local fixture: duplicate: the sweep modified the archive")
+endif()
+
+# Two members differing only in case extract to one file on macOS and Windows,
+# so the second would overwrite the first. The duplicate test folds case.
+file(MAKE_DIRECTORY ${WORK}/case-stage ${WORK}/case-dir)
+file(COPY ${BUILT}/simple/simple.bas.a78 DESTINATION ${WORK}/case-stage)
+file(COPY_FILE ${WORK}/case-stage/simple.bas.a78 ${WORK}/case-stage/Simple.bas.a78)
+execute_process(COMMAND ${CMAKE_COMMAND} -E chdir "${WORK}/case-stage"
+  ${CMAKE_COMMAND} -E tar cf "${WORK}/case-dir/case.zip" --format=zip
+  simple.bas.a78 Simple.bas.a78
+  RESULT_VARIABLE case_rc OUTPUT_VARIABLE case_out ERROR_VARIABLE case_err)
+if(NOT case_rc STREQUAL "0")
+  message(FATAL_ERROR "local fixture: could not construct the case-only duplicate archive")
+endif()
+set(drive_dir ${WORK}/case-dir)
+set(unread_want 0)
+set(rules "")
+drive(caseonly archive ${BIOS} ${WORK}/caseonly.out.csv)
+set(rules "${stub}")
+set(drive_dir ${WORK}/dir)
+expect_counts(caseonly 0 2 0 0 "${absent_row}" "fixturepresent,boots@120,absent,-,-")
+set(unread_want ${unread_saved})
+expect_line(caseonly "local: archives: 1 found, 0 members, 1 refused")
+expect_line(caseonly "local: archive refused archive-unsafe-member: 1")
+
+# A member above the image maximum is refused as oversize. Repeated bytes keep
+# the archive itself under the input bound, so compat_files hands it to the
+# driver instead of counting it on the oversize line.
+file(MAKE_DIRECTORY ${WORK}/oversize-stage ${WORK}/oversize-dir)
+file(WRITE ${WORK}/oversize-stage/big-member.bin "${big}")
+file(ARCHIVE_CREATE OUTPUT ${WORK}/oversize-dir/oversize.zip PATHS big-member.bin
+  FORMAT zip WORKING_DIRECTORY ${WORK}/oversize-stage)
+file(SIZE ${WORK}/oversize-dir/oversize.zip oversize_zip_size)
+if(oversize_zip_size GREATER 1048704)
+  message(FATAL_ERROR "local fixture: the oversize archive is ${oversize_zip_size} bytes, above the input bound")
+endif()
+file(SHA256 ${WORK}/oversize-dir/oversize.zip oversize_before)
+set(drive_dir ${WORK}/oversize-dir)
+set(unread_want 0)
+set(rules "")
+drive(oversize archive ${BIOS} ${WORK}/oversize.out.csv)
+set(rules "${stub}")
+set(drive_dir ${WORK}/dir)
+expect_counts(oversize 0 2 0 0 "${absent_row}" "fixturepresent,boots@120,absent,-,-")
+set(unread_want ${unread_saved})
+expect_line(oversize "local: archives: 1 found, 0 members, 1 refused")
+expect_line(oversize "local: archive refused archive-oversize: 1")
+file(SHA256 ${WORK}/oversize-dir/oversize.zip oversize_after)
+if(NOT oversize_before STREQUAL oversize_after)
+  message(FATAL_ERROR "local fixture: oversize: the sweep modified the archive")
+endif()
+
 # The shared rule under the library prefix, through files.cmake's -P entry; the
 # fixture runs it from the source tree, so a fault's call stack names only
 # source files. Sets out and rc in the caller.
@@ -599,6 +785,66 @@ message(STATUS "local fixture: the library scans as expected")
 # The clause a missing-file error appends: empty when nothing was skipped, the
 # count otherwise.
 include(${compat_dir}/files.cmake)
+
+# The archive helper: a safe zip lists its member, and a corrupt, path-escape,
+# duplicate or oversized zip is one reason, never a printed path. A refused
+# archive still counts as one candidate.
+set(archive_helper ${WORK}/archive-helper)
+file(MAKE_DIRECTORY "${archive_helper}/stage")
+file(COPY "${BUILT}/simple/simple.bas.a78" DESTINATION "${archive_helper}/stage")
+file(ARCHIVE_CREATE OUTPUT "${archive_helper}/safe.zip" PATHS simple.bas.a78
+  FORMAT zip WORKING_DIRECTORY "${archive_helper}/stage")
+file(WRITE "${archive_helper}/bad.zip" "not a zip")
+file(WRITE "${archive_helper}/outside.bin" "outside archive root\n")
+execute_process(COMMAND ${CMAKE_COMMAND} -E chdir "${archive_helper}/stage"
+  ${CMAKE_COMMAND} -E tar cf "${archive_helper}/escape.zip" --format=zip
+  simple.bas.a78 ../outside.bin
+  RESULT_VARIABLE escape_rc OUTPUT_VARIABLE escape_out ERROR_VARIABLE escape_err)
+if(NOT escape_rc STREQUAL "0")
+  message(FATAL_ERROR "local fixture: archive helper: could not construct the path-escape zip")
+endif()
+execute_process(COMMAND ${CMAKE_COMMAND} -E chdir "${archive_helper}/stage"
+  ${CMAKE_COMMAND} -E tar cf "${archive_helper}/duplicate.zip" --format=zip
+  simple.bas.a78 simple.bas.a78
+  RESULT_VARIABLE duplicate_rc OUTPUT_VARIABLE duplicate_out ERROR_VARIABLE duplicate_err)
+if(NOT duplicate_rc STREQUAL "0")
+  message(FATAL_ERROR "local fixture: archive helper: could not construct the duplicate zip")
+endif()
+string(REPEAT "x" 1048705 helper_big)
+file(WRITE "${archive_helper}/stage/big.bin" "${helper_big}")
+file(ARCHIVE_CREATE OUTPUT "${archive_helper}/oversize.zip" PATHS big.bin
+  FORMAT zip WORKING_DIRECTORY "${archive_helper}/stage")
+
+compat_archive_members(local "${archive_helper}/safe.zip" helper_members helper_reason)
+if(NOT helper_reason STREQUAL "" OR NOT helper_members STREQUAL "simple.bas.a78")
+  message(FATAL_ERROR "local fixture: archive helper: the safe zip did not list its member")
+endif()
+compat_archive_members(local "${archive_helper}/bad.zip" helper_members helper_reason)
+if(NOT helper_reason STREQUAL "archive-unreadable")
+  message(FATAL_ERROR "local fixture: archive helper: the corrupt zip is \"${helper_reason}\", not archive-unreadable")
+endif()
+foreach(unsafe escape duplicate)
+  compat_archive_members(local "${archive_helper}/${unsafe}.zip" helper_members helper_reason)
+  if(NOT helper_reason STREQUAL "archive-unsafe-member")
+    message(FATAL_ERROR "local fixture: archive helper: the ${unsafe} zip is \"${helper_reason}\", not archive-unsafe-member")
+  endif()
+endforeach()
+compat_archive_members(local "${archive_helper}/oversize.zip" helper_members helper_reason)
+if(NOT helper_reason STREQUAL "archive-oversize")
+  message(FATAL_ERROR "local fixture: archive helper: the oversized zip is \"${helper_reason}\", not archive-oversize")
+endif()
+set(helper_safe "${archive_helper}/safe.zip")
+compat_candidate_count(local helper_safe helper_count)
+if(NOT helper_count EQUAL 1)
+  message(FATAL_ERROR "local fixture: archive helper: the safe zip is ${helper_count} candidates, not 1")
+endif()
+set(helper_bad "${archive_helper}/bad.zip")
+compat_candidate_count(local helper_bad helper_count)
+if(NOT helper_count EQUAL 1)
+  message(FATAL_ERROR "local fixture: archive helper: the corrupt zip is ${helper_count} candidates, not 1")
+endif()
+message(STATUS "local fixture: the archive helper as expected")
+
 compat_unread_note(unread_note 0)
 if(NOT unread_note STREQUAL "")
   message(FATAL_ERROR "local fixture: unread note: not empty for nothing skipped")
@@ -644,15 +890,18 @@ endfunction()
 # Sets result to an empty string when the text of library.cmake passes and to a
 # fixed one-line reason otherwise. Past the files.cmake include it requires: no
 # file(GLOB), file(GLOB_RECURSE) or file(SIZE); exactly two compat_files(library
-# calls; every loop that runs file(SHA1) over a list that one of those calls
-# returned, with the quoted loop variable as the file(SHA1) operand; and
+# calls; exactly one compat_candidate_count(library ...) call and no
+# list(LENGTH library_dir_files ...) for the local pass's candidate count;
+# every loop that runs file(SHA1) over a list that one of those calls returned,
+# with the quoted loop variable as the file(SHA1) operand; and
 # compat_name_check(library "${library_dir}") before MUHTARI_ROM_DIR is made
 # absolute; and the missing-file error appending the compat_unread_note clause.
 # The script-mode branch before the include is outside the check.
 # Deliberate pins, and how to update them: exactly two compat_files(library
-# calls (change the count here when a scan is added or removed), and file(SHA1)
-# operands that are quoted loop variables only (a new SHA-1 site must loop over
-# a compat_files list).
+# calls (change the count here when a scan is added or removed), exactly one
+# compat_candidate_count(library call (change the count here if the
+# configure-time count moves), and file(SHA1) operands that are quoted loop
+# variables only (a new SHA-1 site must loop over a compat_files list).
 function(library_source_fault text result)
   set(${result} "" PARENT_SCOPE)
   library_normalise("${text}" plain)
@@ -676,6 +925,17 @@ function(library_source_fault text result)
   list(LENGTH calls call_count)
   if(NOT call_count EQUAL 2)
     set(${result} "compat_files(library is called ${call_count} times, not twice" PARENT_SCOPE)
+    return()
+  endif()
+  string(FIND "${region}" "list(length library_dir_files library_candidates)" old_count)
+  if(NOT old_count EQUAL -1)
+    set(${result} "the candidate count still uses list(LENGTH library_dir_files ...)" PARENT_SCOPE)
+    return()
+  endif()
+  string(REGEX MATCHALL "compat_candidate_count\\(library [^ ]+" counts "${region}")
+  list(LENGTH counts count_calls)
+  if(NOT count_calls EQUAL 1)
+    set(${result} "compat_candidate_count(library is called ${count_calls} times, not once" PARENT_SCOPE)
     return()
   endif()
   set(rule_lists "")
@@ -743,13 +1003,15 @@ endif()
 # the loop variable renamed, and a comment that mentions file(SIZE.
 set(call_old [[compat_files(library library_files library_unread ${library_roots})]])
 set(call_new "compat_files(\n  library\n  library_files\n  library_unread\n  \${library_roots}\n)")
+set(count_old [[compat_candidate_count(library library_dir_files library_candidates)]])
+set(count_new "compat_candidate_count(\n  library\n  library_dir_files\n  library_candidates\n)")
 set(name_old [[compat_name_check(library "${library_dir}")]])
 set(name_new [[compat_name_check( library "${library_dir}" )]])
 set(loop_old "foreach(file IN LISTS library_files)\n  file(SHA1 \"\${file}\" sha)")
 set(loop_new "foreach(path IN LISTS library_files)\n  file(SHA1 \"\${path}\" sha)")
 set(sha_old [[file(SHA1 "${file}" sha)]])
 set(sha_new [[file(SHA1 "${file}" sha)  # not file(SIZE ${file} size)]])
-foreach(edit call name loop sha)
+foreach(edit call count name loop sha)
   string(REPLACE "${${edit}_old}" "${${edit}_new}" copy "${library_text}")
   if(copy STREQUAL library_text)
     message(FATAL_ERROR "local fixture: library source: a tolerance copy did not change")
@@ -768,7 +1030,9 @@ set(a_copy "${library_text}\nfile(GLOB_RECURSE extra \"\${library_dir}/*\")\nfor
 string(REPLACE "compat_name_check(library \"\${library_dir}\")" "" b_copy "${library_plain}")
 set(c_copy "${library_text}\nforeach(file IN LISTS library_roots)\n  file(SHA1 \"\${file}\" sha)\nendforeach()\n")
 string(REPLACE "\${library_unread_note}" "" d_copy "${library_plain}")
-foreach(fault_copy a b c d)
+string(REPLACE "compat_candidate_count(library library_dir_files library_candidates)"
+  "list(length library_dir_files library_candidates)" e_copy "${library_plain}")
+foreach(fault_copy a b c d e)
   if(${fault_copy}_copy STREQUAL library_text OR ${fault_copy}_copy STREQUAL library_plain)
     message(FATAL_ERROR "local fixture: library source: a fault copy did not change")
   endif()
