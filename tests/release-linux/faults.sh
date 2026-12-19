@@ -307,8 +307,12 @@ control_wrong_version() {
   return 0
 }
 
-# The comparator must reject a blank, one-colour screenshot against a
-# non-blank frame and name the differing pixel.
+# The comparator must reject a genuinely blank, one-colour screenshot against
+# a detailed expected frame and name the first differing pixel. The expected
+# frame is a deterministic pattern of the same 320x242 size, standing in for
+# the runner's frame (the runner writes PNG, so a BMP needs a converter this
+# control cannot require); it exercises a uniform-versus-detail difference
+# rather than a single flipped pixel.
 control_blank_screenshot() {
   dir="$WORK/blank-screenshot"
   log="$dir/fault.log"
@@ -318,8 +322,8 @@ control_blank_screenshot() {
     echo "faults: bmp_fixture write failed" >> "$log"
     return 1
   fi
-  if ! "$BMP_FIXTURE" flip "$dir/blank.bmp" "$dir/expected.bmp" 160 121 >> "$log" 2>&1; then
-    echo "faults: bmp_fixture flip failed" >> "$log"
+  if ! "$BMP_FIXTURE" pattern "$dir/expected.bmp" 320 242 >> "$log" 2>&1; then
+    echo "faults: bmp_fixture pattern failed" >> "$log"
     return 1
   fi
   rc=0
@@ -328,8 +332,8 @@ control_blank_screenshot() {
     echo "faults: comparator exited $rc on a blank screenshot, expected 1" >> "$log"
     return 1
   fi
-  if ! grep -qF 'first difference at' "$log"; then
-    echo "faults: comparator did not name the difference" >> "$log"
+  if ! grep -qF 'first difference at 0,0:' "$log"; then
+    echo "faults: comparator did not name the first difference" >> "$log"
     return 1
   fi
   return 0

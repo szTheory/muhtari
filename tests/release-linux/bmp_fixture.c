@@ -112,21 +112,9 @@ static int write_file(const char *path, const uint8_t *buf, size_t n)
     return rc == 0 ? 0 : fail("cannot write output");
 }
 
-static int do_write(const char *out, const char *ws, const char *hs, const char *colour)
+static void init_image(uint8_t *b, unsigned long width, unsigned long height, uint64_t stride,
+                       uint64_t size)
 {
-    unsigned long width, height;
-    unsigned rgb;
-    if (parse_dim(ws, &width) != 0 || parse_dim(hs, &height) != 0)
-        return fail("width and height must be 1..16384");
-    if (parse_colour(colour, &rgb) != 0)
-        return fail("colour must be six hex digits");
-    uint64_t stride = ((uint64_t)width * 24u + 31u) / 32u * 4u;
-    uint64_t size = BMP_HEADER + stride * height;
-    if (size > BMP_FILE_LIMIT)
-        return fail("image exceeds the 16 MiB bound");
-    uint8_t *b = calloc((size_t)size, 1u);
-    if (b == NULL)
-        return fail("out of memory");
     b[0] = 'B';
     b[1] = 'M';
     put32(b, 2, (uint32_t)size);
@@ -137,6 +125,33 @@ static int do_write(const char *out, const char *ws, const char *hs, const char 
     put16(b, 26, 1u);
     put16(b, 28, 24u);
     put32(b, 34, (uint32_t)(stride * height));
+}
+
+static uint8_t *alloc_image(unsigned long width, unsigned long height, uint64_t *stride,
+                            uint64_t *size)
+{
+    *stride = ((uint64_t)width * 24u + 31u) / 32u * 4u;
+    *size = BMP_HEADER + *stride * height;
+    if (*size > BMP_FILE_LIMIT)
+        return NULL;
+    uint8_t *b = calloc((size_t)*size, 1u);
+    if (b != NULL)
+        init_image(b, width, height, *stride, *size);
+    return b;
+}
+
+static int do_write(const char *out, const char *ws, const char *hs, const char *colour)
+{
+    unsigned long width, height;
+    unsigned rgb;
+    if (parse_dim(ws, &width) != 0 || parse_dim(hs, &height) != 0)
+        return fail("width and height must be 1..16384");
+    if (parse_colour(colour, &rgb) != 0)
+        return fail("colour must be six hex digits");
+    uint64_t stride, size;
+    uint8_t *b = alloc_image(width, height, &stride, &size);
+    if (b == NULL)
+        return fail("image exceeds the 16 MiB bound or memory ran out");
     uint8_t r = (uint8_t)((rgb >> 16) & 0xFFu);
     uint8_t g = (uint8_t)((rgb >> 8) & 0xFFu);
     uint8_t bl = (uint8_t)(rgb & 0xFFu);
@@ -146,6 +161,30 @@ static int do_write(const char *out, const char *ws, const char *hs, const char 
             row[x * 3u] = bl;
             row[x * 3u + 1u] = g;
             row[x * 3u + 2u] = r;
+        }
+    }
+    int rc = write_file(out, b, (size_t)size);
+    free(b);
+    return rc;
+}
+
+/* A deterministic, detailed frame: every pixel differs from its neighbours and
+ * none is black, so a uniform image differs at the first pixel. */
+static int do_pattern(const char *out, const char *ws, const char *hs)
+{
+    unsigned long width, height;
+    if (parse_dim(ws, &width) != 0 || parse_dim(hs, &height) != 0)
+        return fail("width and height must be 1..16384");
+    uint64_t stride, size;
+    uint8_t *b = alloc_image(width, height, &stride, &size);
+    if (b == NULL)
+        return fail("image exceeds the 16 MiB bound or memory ran out");
+    for (unsigned long y = 0; y < height; y++) {
+        uint8_t *row = b + BMP_HEADER + stride * y;
+        for (unsigned long x = 0; x < width; x++) {
+            row[x * 3u] = (uint8_t)((x * 5u + y * 17u + 0x60u) & 0xFFu);
+            row[x * 3u + 1u] = (uint8_t)((x * 13u + y * 3u + 0x20u) & 0xFFu);
+            row[x * 3u + 2u] = (uint8_t)((x * 7u + y * 11u + 0x40u) & 0xFFu);
         }
     }
     int rc = write_file(out, b, (size_t)size);
@@ -235,9 +274,12 @@ int main(int argc, char **argv)
 {
     if (argc == 6 && strcmp(argv[1], "write") == 0)
         return do_write(argv[2], argv[3], argv[4], argv[5]);
+    if (argc == 5 && strcmp(argv[1], "pattern") == 0)
+        return do_pattern(argv[2], argv[3], argv[4]);
     if (argc == 6 && strcmp(argv[1], "flip") == 0)
         return do_flip(argv[2], argv[3], argv[4], argv[5]);
     fprintf(stderr, "usage: bmp_fixture write OUT WIDTH HEIGHT RRGGBB\n"
+                    "       bmp_fixture pattern OUT WIDTH HEIGHT\n"
                     "       bmp_fixture flip IN OUT X Y\n");
     return 2;
 }
