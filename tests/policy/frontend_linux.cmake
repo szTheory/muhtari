@@ -252,10 +252,17 @@ if(fault_step MATCHES "\n        if:")
   message(FATAL_ERROR "frontend_linux policy: the fault step must not be conditional")
 endif()
 
-# 10. The reusable workflow is never advisory: a failing fault step would make
-# the check look green while proving nothing.
+# 10. No part of the check is advisory: neither the reusable workflow nor
+# either release.yml caller may use continue-on-error, so a failing
+# post-publish check turns the run red.
 if(frontend MATCHES "continue-on-error")
   message(FATAL_ERROR "frontend_linux policy: the reusable workflow must not use continue-on-error")
+endif()
+if(latest MATCHES "continue-on-error")
+  message(FATAL_ERROR "frontend_linux policy: frontend-linux-latest must not use continue-on-error")
+endif()
+if(weekly MATCHES "continue-on-error")
+  message(FATAL_ERROR "frontend_linux policy: frontend-linux-weekly must not use continue-on-error")
 endif()
 
 # A fault fixture run stops here: it asserts the same tree and must be rejected.
@@ -365,6 +372,18 @@ file(READ "${fault_dir}/.github/workflows/frontend-linux.yml" text)
 string(REPLACE "      - name: The check's fault controls\n" "      - name: The check's fault controls\n        if: false\n" text "${text}")
 file(WRITE "${fault_dir}/.github/workflows/frontend-linux.yml" "${text}")
 
+# A release caller that makes the post-publish gate advisory.
+frontend_linux_variant(fault-caller-continue-on-error fault_dir)
+file(READ "${fault_dir}/.github/workflows/release.yml" text)
+string(REPLACE "  frontend-linux-latest:\n" "  frontend-linux-latest:\n    continue-on-error: true\n" text "${text}")
+file(WRITE "${fault_dir}/.github/workflows/release.yml" "${text}")
+
+# A release caller that makes the weekly gate advisory.
+frontend_linux_variant(fault-weekly-continue-on-error fault_dir)
+file(READ "${fault_dir}/.github/workflows/release.yml" text)
+string(REPLACE "  frontend-linux-weekly:\n" "  frontend-linux-weekly:\n    continue-on-error: true\n" text "${text}")
+file(WRITE "${fault_dir}/.github/workflows/release.yml" "${text}")
+
 foreach(case IN ITEMS
     "fault-ci-call|ci.yml must not call the reusable frontend workflow"
     "fault-cleanup|cleanup must need frontend-linux-latest"
@@ -377,6 +396,8 @@ foreach(case IN ITEMS
     "fault-members-removed|the member comparison must run before extraction"
     "fault-fault-step-gutted|the fault step must run the fault suite"
     "fault-fault-step-if|the fault step must not be conditional"
+    "fault-caller-continue-on-error|frontend-linux-latest must not use continue-on-error"
+    "fault-weekly-continue-on-error|frontend-linux-weekly must not use continue-on-error"
     "fault-control-checksums|the bad-release-digest control must run"
     "fault-control-members|the renamed-info control must run check_members.sh")
   string(REPLACE "|" ";" fields "${case}")
