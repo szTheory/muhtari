@@ -31,8 +31,8 @@ if(SELFTEST)
   endif()
 
   # A throwaway repository whose fixture has one bare 100644 call in a literal
-  # block and one in a folded block, beside a sh-prefixed call and a paths:
-  # entry that must pass.
+  # block, one in a folded block and one in a literal block carrying a trailing
+  # comment, beside a sh-prefixed call and a paths: entry that must pass.
   file(REMOVE_RECURSE "${WORK}")
   set(fixture "${WORK}/fixture")
   file(MAKE_DIRECTORY "${fixture}/.github/workflows" "${fixture}/scripts")
@@ -47,8 +47,10 @@ if(SELFTEST)
     "          scripts/exec.sh\n"
     "          scripts/nonexec.sh\n"
     "      - run: >-\n"
-    "          scripts/folded.sh\n")
-  foreach(script exec nonexec folded paths-only)
+    "          scripts/folded.sh\n"
+    "      - run: |  # a trailing comment keeps the block form\n"
+    "          scripts/commented.sh\n")
+  foreach(script exec nonexec folded commented paths-only)
     file(WRITE "${fixture}/scripts/${script}.sh" "#!/bin/sh\n")
   endforeach()
   execute_process(COMMAND "${GIT}" -C "${fixture}" init -q
@@ -68,14 +70,17 @@ if(SELFTEST)
 
   string(REGEX MATCHALL "fixture[.]yml:" fixture_hits "${fixture_out}")
   list(LENGTH fixture_hits fixture_count)
-  if(NOT fixture_count EQUAL 2)
-    message(FATAL_ERROR "workflow_scripts self-test: expected exactly two named fixture faults, got ${fixture_count}:\n${fixture_out}")
+  if(NOT fixture_count EQUAL 3)
+    message(FATAL_ERROR "workflow_scripts self-test: expected exactly three named fixture faults, got ${fixture_count}:\n${fixture_out}")
   endif()
   if(NOT fixture_out MATCHES "fixture[.]yml:[0-9]+: scripts/nonexec[.]sh")
     message(FATAL_ERROR "workflow_scripts self-test: the literal-block fault is not named:\n${fixture_out}")
   endif()
   if(NOT fixture_out MATCHES "fixture[.]yml:[0-9]+: scripts/folded[.]sh")
     message(FATAL_ERROR "workflow_scripts self-test: the folded-block fault is not named:\n${fixture_out}")
+  endif()
+  if(NOT fixture_out MATCHES "fixture[.]yml:[0-9]+: scripts/commented[.]sh")
+    message(FATAL_ERROR "workflow_scripts self-test: the commented-opener fault is not named:\n${fixture_out}")
   endif()
   if(fixture_out MATCHES "scripts/exec[.]sh")
     message(FATAL_ERROR "workflow_scripts self-test: the bare 100755 call was named:\n${fixture_out}")
@@ -160,8 +165,9 @@ foreach(file IN LISTS workflows)
       continue()
     endif()
     # A block opener must name its indicator, so defaults: run: (whose only
-    # child is shell:) is not a command block.
-    if(line MATCHES "^[ ]*(- )?run:[ ]*[|>][-+]?[ ]*$")
+    # child is shell:) is not a command block. A trailing comment and an
+    # explicit indentation indicator (|2) keep the block form.
+    if(line MATCHES "^[ ]*(- )?run:[ ]*[|>][-+]?[0-9]?[ ]*(#.*)?$")
       set(in_run TRUE)
       set(run_indent ${indent_len})
       set(run_number ${number})
