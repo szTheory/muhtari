@@ -783,15 +783,18 @@ endfunction()
 # Sets result to an empty string when the text of library.cmake passes and to a
 # fixed one-line reason otherwise. Past the files.cmake include it requires: no
 # file(GLOB), file(GLOB_RECURSE) or file(SIZE); exactly two compat_files(library
-# calls; every loop that runs file(SHA1) over a list that one of those calls
-# returned, with the quoted loop variable as the file(SHA1) operand; and
+# calls; exactly one compat_candidate_count(library ...) call and no
+# list(LENGTH library_dir_files ...) for the local pass's candidate count;
+# every loop that runs file(SHA1) over a list that one of those calls returned,
+# with the quoted loop variable as the file(SHA1) operand; and
 # compat_name_check(library "${library_dir}") before MUHTARI_ROM_DIR is made
 # absolute; and the missing-file error appending the compat_unread_note clause.
 # The script-mode branch before the include is outside the check.
 # Deliberate pins, and how to update them: exactly two compat_files(library
-# calls (change the count here when a scan is added or removed), and file(SHA1)
-# operands that are quoted loop variables only (a new SHA-1 site must loop over
-# a compat_files list).
+# calls (change the count here when a scan is added or removed), exactly one
+# compat_candidate_count(library call (change the count here if the
+# configure-time count moves), and file(SHA1) operands that are quoted loop
+# variables only (a new SHA-1 site must loop over a compat_files list).
 function(library_source_fault text result)
   set(${result} "" PARENT_SCOPE)
   library_normalise("${text}" plain)
@@ -815,6 +818,17 @@ function(library_source_fault text result)
   list(LENGTH calls call_count)
   if(NOT call_count EQUAL 2)
     set(${result} "compat_files(library is called ${call_count} times, not twice" PARENT_SCOPE)
+    return()
+  endif()
+  string(FIND "${region}" "list(length library_dir_files library_candidates)" old_count)
+  if(NOT old_count EQUAL -1)
+    set(${result} "the candidate count still uses list(LENGTH library_dir_files ...)" PARENT_SCOPE)
+    return()
+  endif()
+  string(REGEX MATCHALL "compat_candidate_count\\(library [^ ]+" counts "${region}")
+  list(LENGTH counts count_calls)
+  if(NOT count_calls EQUAL 1)
+    set(${result} "compat_candidate_count(library is called ${count_calls} times, not once" PARENT_SCOPE)
     return()
   endif()
   set(rule_lists "")
@@ -882,13 +896,15 @@ endif()
 # the loop variable renamed, and a comment that mentions file(SIZE.
 set(call_old [[compat_files(library library_files library_unread ${library_roots})]])
 set(call_new "compat_files(\n  library\n  library_files\n  library_unread\n  \${library_roots}\n)")
+set(count_old [[compat_candidate_count(library library_dir_files library_candidates)]])
+set(count_new "compat_candidate_count(\n  library\n  library_dir_files\n  library_candidates\n)")
 set(name_old [[compat_name_check(library "${library_dir}")]])
 set(name_new [[compat_name_check( library "${library_dir}" )]])
 set(loop_old "foreach(file IN LISTS library_files)\n  file(SHA1 \"\${file}\" sha)")
 set(loop_new "foreach(path IN LISTS library_files)\n  file(SHA1 \"\${path}\" sha)")
 set(sha_old [[file(SHA1 "${file}" sha)]])
 set(sha_new [[file(SHA1 "${file}" sha)  # not file(SIZE ${file} size)]])
-foreach(edit call name loop sha)
+foreach(edit call count name loop sha)
   string(REPLACE "${${edit}_old}" "${${edit}_new}" copy "${library_text}")
   if(copy STREQUAL library_text)
     message(FATAL_ERROR "local fixture: library source: a tolerance copy did not change")
@@ -907,7 +923,9 @@ set(a_copy "${library_text}\nfile(GLOB_RECURSE extra \"\${library_dir}/*\")\nfor
 string(REPLACE "compat_name_check(library \"\${library_dir}\")" "" b_copy "${library_plain}")
 set(c_copy "${library_text}\nforeach(file IN LISTS library_roots)\n  file(SHA1 \"\${file}\" sha)\nendforeach()\n")
 string(REPLACE "\${library_unread_note}" "" d_copy "${library_plain}")
-foreach(fault_copy a b c d)
+string(REPLACE "compat_candidate_count(library library_dir_files library_candidates)"
+  "list(length library_dir_files library_candidates)" e_copy "${library_plain}")
+foreach(fault_copy a b c d e)
   if(${fault_copy}_copy STREQUAL library_text OR ${fault_copy}_copy STREQUAL library_plain)
     message(FATAL_ERROR "local fixture: library source: a fault copy did not change")
   endif()
