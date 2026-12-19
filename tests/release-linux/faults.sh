@@ -67,6 +67,10 @@ require_work() {
   case "$WORK" in
     /) echo "faults: WORK cannot be the filesystem root" >&2; exit 2 ;;
   esac
+  # Controls read and write through $WORK after changing directory, so a
+  # relative WORK would resolve against the wrong place; canonicalize it once.
+  mkdir -p "$WORK"
+  WORK=$(cd "$WORK" && pwd)
 }
 
 # Only the inputs the selected controls use are validated, so a later control
