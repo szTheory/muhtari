@@ -47,9 +47,9 @@ Nobody tags or uploads by hand. `.github/workflows/release.yml` does every step:
    `SHA256SUMS`, the GitHub asset digest and the attestation from `main` before executing, then loads the core in
    pinned RetroArch 1.22.2 with null video, audio and input drivers and requires the 320x242 screenshot to equal the
    published runner's frame 120. It gates the run, not the publication that already happened, and the job is never
-   `continue-on-error`. A red run means the published x64 zip loads and renders the known frame is unproven, so the
-   release is considered under [withdrawing a release](#withdrawing-a-release). It does not prove frontend audio,
-   arm64, physical input, display output or game compatibility.
+   `continue-on-error`. A red run means the claim that the published x64 zip loads and renders the known frame is
+   unproven, so the release is considered under [withdrawing a release](#withdrawing-a-release). It does not prove
+   frontend audio, arm64, physical input, display output or game compatibility.
 
 The single-version check rejects duplicate product versions in source and user docs,
 including the next minor and patch. Root `PROVENANCE.md` is outside that scope:
