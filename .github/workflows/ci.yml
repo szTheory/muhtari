@@ -646,7 +646,7 @@ jobs:
     needs: changes
     if: ${{ !inputs.ref && needs.changes.outputs.heavy == 'true' && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-26.04
-    timeout-minutes: 5  # network floor; max 142 s, n=5, run 50193208596; provisional
+    timeout-minutes: 10  # network floor; max 142 s, n=5, run 50193208596; provisional - 3 runs hit the 5-minute bound under runner load (50421073124, 50426943110 x2) while a re-run passed in 119 s
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
