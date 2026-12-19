@@ -629,6 +629,66 @@ message(STATUS "local fixture: the library scans as expected")
 # The clause a missing-file error appends: empty when nothing was skipped, the
 # count otherwise.
 include(${compat_dir}/files.cmake)
+
+# The archive helper: a safe zip lists its member, and a corrupt, path-escape,
+# duplicate or oversized zip is one reason, never a printed path. A refused
+# archive still counts as one candidate.
+set(archive_helper ${WORK}/archive-helper)
+file(MAKE_DIRECTORY "${archive_helper}/stage")
+file(COPY "${BUILT}/simple/simple.bas.a78" DESTINATION "${archive_helper}/stage")
+file(ARCHIVE_CREATE OUTPUT "${archive_helper}/safe.zip" PATHS simple.bas.a78
+  FORMAT zip WORKING_DIRECTORY "${archive_helper}/stage")
+file(WRITE "${archive_helper}/bad.zip" "not a zip")
+file(WRITE "${archive_helper}/outside.bin" "outside archive root\n")
+execute_process(COMMAND ${CMAKE_COMMAND} -E chdir "${archive_helper}/stage"
+  ${CMAKE_COMMAND} -E tar cf "${archive_helper}/escape.zip" --format=zip
+  simple.bas.a78 ../outside.bin
+  RESULT_VARIABLE escape_rc OUTPUT_VARIABLE escape_out ERROR_VARIABLE escape_err)
+if(NOT escape_rc STREQUAL "0")
+  message(FATAL_ERROR "local fixture: archive helper: could not construct the path-escape zip")
+endif()
+execute_process(COMMAND ${CMAKE_COMMAND} -E chdir "${archive_helper}/stage"
+  ${CMAKE_COMMAND} -E tar cf "${archive_helper}/duplicate.zip" --format=zip
+  simple.bas.a78 simple.bas.a78
+  RESULT_VARIABLE duplicate_rc OUTPUT_VARIABLE duplicate_out ERROR_VARIABLE duplicate_err)
+if(NOT duplicate_rc STREQUAL "0")
+  message(FATAL_ERROR "local fixture: archive helper: could not construct the duplicate zip")
+endif()
+string(REPEAT "x" 1048705 helper_big)
+file(WRITE "${archive_helper}/stage/big.bin" "${helper_big}")
+file(ARCHIVE_CREATE OUTPUT "${archive_helper}/oversize.zip" PATHS big.bin
+  FORMAT zip WORKING_DIRECTORY "${archive_helper}/stage")
+
+compat_archive_members(local "${archive_helper}/safe.zip" helper_members helper_reason)
+if(NOT helper_reason STREQUAL "" OR NOT helper_members STREQUAL "simple.bas.a78")
+  message(FATAL_ERROR "local fixture: archive helper: the safe zip did not list its member")
+endif()
+compat_archive_members(local "${archive_helper}/bad.zip" helper_members helper_reason)
+if(NOT helper_reason STREQUAL "archive-unreadable")
+  message(FATAL_ERROR "local fixture: archive helper: the corrupt zip is \"${helper_reason}\", not archive-unreadable")
+endif()
+foreach(unsafe escape duplicate)
+  compat_archive_members(local "${archive_helper}/${unsafe}.zip" helper_members helper_reason)
+  if(NOT helper_reason STREQUAL "archive-unsafe-member")
+    message(FATAL_ERROR "local fixture: archive helper: the ${unsafe} zip is \"${helper_reason}\", not archive-unsafe-member")
+  endif()
+endforeach()
+compat_archive_members(local "${archive_helper}/oversize.zip" helper_members helper_reason)
+if(NOT helper_reason STREQUAL "archive-oversize")
+  message(FATAL_ERROR "local fixture: archive helper: the oversized zip is \"${helper_reason}\", not archive-oversize")
+endif()
+set(helper_safe "${archive_helper}/safe.zip")
+compat_candidate_count(local helper_safe helper_count)
+if(NOT helper_count EQUAL 1)
+  message(FATAL_ERROR "local fixture: archive helper: the safe zip is ${helper_count} candidates, not 1")
+endif()
+set(helper_bad "${archive_helper}/bad.zip")
+compat_candidate_count(local helper_bad helper_count)
+if(NOT helper_count EQUAL 1)
+  message(FATAL_ERROR "local fixture: archive helper: the corrupt zip is ${helper_count} candidates, not 1")
+endif()
+message(STATUS "local fixture: the archive helper as expected")
+
 compat_unread_note(unread_note 0)
 if(NOT unread_note STREQUAL "")
   message(FATAL_ERROR "local fixture: unread note: not empty for nothing skipped")
