@@ -267,7 +267,8 @@ jobs:
             echo "pixel comparison: graphicsmagick" >> "$GITHUB_STEP_SUMMARY"
           else
             # Documented fallback only: the 1,429-byte PNG is byte-identical
-            # across ubuntu 24.04 and 26.04 for this fixture (STACK.md).
+            # across ubuntu 24.04 and 26.04 for this fixture, measured in the
+            # qualification run 50352885546 and recorded in docs/libretro.md.
             line="pixel comparison: graphicsmagick unavailable; asserting the pinned screenshot digest"
             echo "$line"
             echo "$line" >> "$GITHUB_STEP_SUMMARY"
