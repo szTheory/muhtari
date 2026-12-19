@@ -174,14 +174,7 @@ jobs:
           for asset in muhtari-libretro-linux-x64.zip muhtari-runner-linux-x64.zip SHA256SUMS; do
             curl -fsSL --retry 3 -o "$RUNNER_TEMP/release/$asset" "$base/$asset"
           done
-          matched=$(grep -cE 'muhtari-(libretro|runner)-linux-x64.zip$' "$RUNNER_TEMP/release/SHA256SUMS" || true)
-          matched=${matched:-0}
-          if [ "$matched" -ne 2 ]; then
-            echo "frontend-linux: SHA256SUMS lists $matched of the two expected Linux zips" >&2
-            exit 1
-          fi
-          (cd "$RUNNER_TEMP/release" \
-            && grep -E 'muhtari-(libretro|runner)-linux-x64.zip$' SHA256SUMS | sha256sum -c -)
+          sh tests/release-linux/check_checksums.sh "$RUNNER_TEMP/release"
       - name: Gate the released bytes
         env:
           GH_TOKEN: ${{ github.token }}

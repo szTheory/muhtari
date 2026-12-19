@@ -17,7 +17,8 @@ if(NOT DEFINED CHECK_ONLY AND "${WORK}" STREQUAL "")
 endif()
 
 foreach(relative .github/workflows/ci.yml .github/workflows/release.yml
-    .github/workflows/frontend-linux.yml tests/cmake/archive_contents.cmake)
+    .github/workflows/frontend-linux.yml tests/cmake/archive_contents.cmake
+    tests/release-linux/check_checksums.sh)
   if(NOT EXISTS "${ROOT}/${relative}")
     message(FATAL_ERROR "frontend_linux policy: ${ROOT}/${relative} is missing")
   endif()
@@ -137,11 +138,14 @@ if(NOT step_tag STREQUAL "" OR NOT step_base STREQUAL "")
   message(FATAL_ERROR "frontend_linux policy: TAG and BASE_URL must come from the environment, not a step env")
 endif()
 
-# 6. The released-bytes gate runs before the first extraction: the asset-digest
-# comparison, the attestation check and the exact-member check all precede the
-# unzip, and each is still present.
+# 6. The released-bytes gate runs before the first extraction: the checksum
+# comparison, the asset-digest comparison, the attestation check and the exact
+# member check all precede the unzip, and each is still present. The checksum
+# comparison is the script the bad-release-digest control runs too, so a
+# gutted production gate fails here and in the fault suite.
 string(FIND "${frontend}" "gh attestation verify" gate_at)
 string(FIND "${frontend}" "asset digest:" digest_at)
+string(FIND "${frontend}" "tests/release-linux/check_checksums.sh" checksums_at)
 string(FIND "${frontend}" "zip members:" members_at)
 string(FIND "${frontend}" "unzip -q" extract_at)
 if(gate_at EQUAL -1 OR extract_at EQUAL -1 OR NOT gate_at LESS extract_at)
@@ -149,6 +153,9 @@ if(gate_at EQUAL -1 OR extract_at EQUAL -1 OR NOT gate_at LESS extract_at)
 endif()
 if(digest_at EQUAL -1 OR NOT digest_at LESS extract_at)
   message(FATAL_ERROR "frontend_linux policy: asset digest gate must precede extraction")
+endif()
+if(checksums_at EQUAL -1 OR NOT checksums_at LESS extract_at)
+  message(FATAL_ERROR "frontend_linux policy: the checksum gate must run before extraction")
 endif()
 if(members_at EQUAL -1 OR NOT members_at LESS extract_at)
   message(FATAL_ERROR "frontend_linux policy: member check must precede extraction")
@@ -237,9 +244,11 @@ endif()
 # Build the fixture root from the real files and one fault variant per control.
 set(base "${WORK}/base")
 file(REMOVE_RECURSE "${WORK}")
-file(MAKE_DIRECTORY "${base}/.github/workflows" "${base}/tests/cmake")
+file(MAKE_DIRECTORY "${base}/.github/workflows" "${base}/tests/cmake"
+  "${base}/tests/release-linux")
 foreach(relative .github/workflows/ci.yml .github/workflows/release.yml
-    .github/workflows/frontend-linux.yml tests/cmake/archive_contents.cmake)
+    .github/workflows/frontend-linux.yml tests/cmake/archive_contents.cmake
+    tests/release-linux/check_checksums.sh)
   file(COPY_FILE "${ROOT}/${relative}" "${base}/${relative}")
 endforeach()
 
@@ -296,6 +305,12 @@ file(READ "${fault_dir}/.github/workflows/frontend-linux.yml" text)
 string(REPLACE "      - name: The check's fault controls\n" "      - name: The check's fault controls\n        continue-on-error: true\n" text "${text}")
 file(WRITE "${fault_dir}/.github/workflows/frontend-linux.yml" "${text}")
 
+# A workflow whose checksum gate no longer runs the shared script.
+frontend_linux_variant(fault-checksums-removed fault_dir)
+file(READ "${fault_dir}/.github/workflows/frontend-linux.yml" text)
+string(REPLACE "tests/release-linux/check_checksums.sh" "true" text "${text}")
+file(WRITE "${fault_dir}/.github/workflows/frontend-linux.yml" "${text}")
+
 foreach(case IN ITEMS
     "fault-ci-call|ci.yml must not call the reusable frontend workflow"
     "fault-cleanup|cleanup must need frontend-linux-latest"
@@ -303,7 +318,8 @@ foreach(case IN ITEMS
     "fault-gate-after-extract|attestation gate must precede extraction"
     "fault-digest-after-extract|asset digest gate must precede extraction"
     "fault-fault-step-moved|the fault step must precede failure evidence"
-    "fault-continue-on-error|must not use continue-on-error")
+    "fault-continue-on-error|must not use continue-on-error"
+    "fault-checksums-removed|the checksum gate must run before extraction")
   string(REPLACE "|" ";" fields "${case}")
   list(GET fields 0 name)
   list(GET fields 1 expected)

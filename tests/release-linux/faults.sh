@@ -213,10 +213,11 @@ control_bad_retroarch_digest() {
   return 0
 }
 
-# The workflow's own digest gate must reject a tampered zip: the real
+# The workflow's own checksum gate must reject a tampered zip: the real
 # SHA256SUMS is kept, the copied libretro zip is altered, and the same
-# `grep ... | sha256sum -c -` command must exit non-zero naming that zip. The
-# untampered runner zip still passes, so the verdict is the gate's own.
+# tests/release-linux/check_checksums.sh the workflow runs must exit non-zero
+# naming that zip. The untampered runner zip still passes, so the verdict is
+# the gate's own.
 control_bad_release_digest() {
   dir="$WORK/bad-release-digest"
   log="$dir/fault.log"
@@ -230,9 +231,7 @@ control_bad_release_digest() {
     return 1
   fi
   rc=0
-  (cd "$dir/release" &&
-    grep -E 'muhtari-(libretro|runner)-linux-x64.zip$' SHA256SUMS | sha256sum -c -) \
-    >> "$log" 2>&1 || rc=$?
+  sh "$script_dir/check_checksums.sh" "$dir/release" >> "$log" 2>&1 || rc=$?
   if [ "$rc" -eq 0 ]; then
     echo "faults: the digest gate accepted the tampered zip" >> "$log"
     return 1
