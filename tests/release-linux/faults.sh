@@ -365,10 +365,11 @@ control_flipped_pixel() {
 
 # A rebuilt libretro zip whose .info is renamed must fail the workflow's exact
 # member comparison, naming both the missing and the unexpected member. The
-# workflow's check_members is inline YAML and cannot be sourced, so this is a
-# documented proxy; tests/policy/frontend_linux.cmake pins the production
-# member set against tests/cmake/archive_contents.cmake. The rebuilt zip is
-# listed, never extracted or executed.
+# comparison is tests/release-linux/check_members.sh, which the workflow's
+# member step runs too, so a gutted production comparison fails this control;
+# tests/policy/frontend_linux.cmake pins the member set against
+# tests/cmake/archive_contents.cmake. The rebuilt zip is listed, never
+# extracted or executed.
 control_renamed_info() {
   dir="$WORK/renamed-info"
   log="$dir/fault.log"
@@ -397,25 +398,19 @@ control_renamed_info() {
     echo "faults: cannot rebuild the libretro zip" >> "$log"
     return 1
   fi
-  expected=$(printf '%s\n' LICENSE THIRD-PARTY-NOTICES.md cores/muhtari_libretro.so \
-    info/muhtari_libretro.info | LC_ALL=C sort)
-  members=$(unzip -Z1 "$zip_path" | grep -v '/$' | LC_ALL=C sort || true)
-  if [ "$members" = "$expected" ]; then
+  rc=0
+  sh "$script_dir/check_members.sh" "$zip_path" \
+    LICENSE THIRD-PARTY-NOTICES.md cores/muhtari_libretro.so info/muhtari_libretro.info \
+    >> "$log" 2>&1 || rc=$?
+  if [ "$rc" -eq 0 ]; then
     echo "faults: the member comparison accepted the renamed .info" >> "$log"
     return 1
   fi
-  missing=$(printf '%s\n' "$expected" | while IFS= read -r name; do
-    printf '%s\n' "$members" | grep -qxF "$name" || printf '%s\n' "$name"
-  done)
-  unexpected=$(printf '%s\n' "$members" | while IFS= read -r name; do
-    [ -z "$name" ] && continue
-    printf '%s\n' "$expected" | grep -qxF "$name" || printf '%s\n' "$name"
-  done)
-  if ! printf '%s\n' "$missing" | grep -qxF 'info/muhtari_libretro.info'; then
+  if ! grep -qxF '  info/muhtari_libretro.info' "$log"; then
     echo "faults: the comparison did not name the missing info/muhtari_libretro.info" >> "$log"
     return 1
   fi
-  if ! printf '%s\n' "$unexpected" | grep -qxF 'info/renamed.info'; then
+  if ! grep -qxF '  info/renamed.info' "$log"; then
     echo "faults: the comparison did not name the unexpected info/renamed.info" >> "$log"
     return 1
   fi

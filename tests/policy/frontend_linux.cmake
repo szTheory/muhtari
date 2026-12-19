@@ -18,7 +18,8 @@ endif()
 
 foreach(relative .github/workflows/ci.yml .github/workflows/release.yml
     .github/workflows/frontend-linux.yml tests/cmake/archive_contents.cmake
-    tests/release-linux/check_checksums.sh)
+    tests/release-linux/faults.sh tests/release-linux/check_checksums.sh
+    tests/release-linux/check_members.sh)
   if(NOT EXISTS "${ROOT}/${relative}")
     message(FATAL_ERROR "frontend_linux policy: ${ROOT}/${relative} is missing")
   endif()
@@ -27,6 +28,7 @@ file(READ "${ROOT}/.github/workflows/ci.yml" ci)
 file(READ "${ROOT}/.github/workflows/release.yml" release)
 file(READ "${ROOT}/.github/workflows/frontend-linux.yml" frontend)
 file(READ "${ROOT}/tests/cmake/archive_contents.cmake" archive)
+file(READ "${ROOT}/tests/release-linux/faults.sh" faults)
 
 # The body of one workflow job, from its header to the next key at two spaces.
 function(frontend_linux_job text name out)
@@ -140,13 +142,13 @@ endif()
 
 # 6. The released-bytes gate runs before the first extraction: the checksum
 # comparison, the asset-digest comparison, the attestation check and the exact
-# member check all precede the unzip, and each is still present. The checksum
-# comparison is the script the bad-release-digest control runs too, so a
-# gutted production gate fails here and in the fault suite.
+# member comparison all precede the unzip, and each is still present. The
+# checksum and member comparisons are the scripts the fault controls run too,
+# so a gutted production gate fails here and in the fault suite.
 string(FIND "${frontend}" "gh attestation verify" gate_at)
 string(FIND "${frontend}" "asset digest:" digest_at)
 string(FIND "${frontend}" "tests/release-linux/check_checksums.sh" checksums_at)
-string(FIND "${frontend}" "zip members:" members_at)
+string(FIND "${frontend}" "tests/release-linux/check_members.sh" members_at)
 string(FIND "${frontend}" "unzip -q" extract_at)
 if(gate_at EQUAL -1 OR extract_at EQUAL -1 OR NOT gate_at LESS extract_at)
   message(FATAL_ERROR "frontend_linux policy: attestation gate must precede extraction")
@@ -158,7 +160,7 @@ if(checksums_at EQUAL -1 OR NOT checksums_at LESS extract_at)
   message(FATAL_ERROR "frontend_linux policy: the checksum gate must run before extraction")
 endif()
 if(members_at EQUAL -1 OR NOT members_at LESS extract_at)
-  message(FATAL_ERROR "frontend_linux policy: member check must precede extraction")
+  message(FATAL_ERROR "frontend_linux policy: the member comparison must run before extraction")
 endif()
 
 # 7. Exactly one upload, only on failure, carrying only the log and screenshot.
@@ -206,14 +208,23 @@ frontend_linux_regex_escape("${core}" core_regex)
 frontend_linux_regex_escape("${exe}" exe_regex)
 # Join the continuation lines so the exact member list ends at the line end.
 string(REGEX REPLACE "[ \t]*\\\\\n[ \t]*" " " frontend_flat "${frontend}")
-string(REGEX MATCH "check_members \"\\$RUNNER_TEMP/release/muhtari-libretro-linux-x64[.]zip\" ${notices_regex} ${core_regex} info/muhtari_libretro[.]info\n" libretro_members "${frontend_flat}")
+string(REGEX MATCH "sh tests/release-linux/check_members[.]sh \"\\$RUNNER_TEMP/release/muhtari-libretro-linux-x64[.]zip\" ${notices_regex} ${core_regex} info/muhtari_libretro[.]info \\| tee -a \"\\$RUNNER_TEMP/members[.]txt\"\n" libretro_members "${frontend_flat}")
 if(libretro_members STREQUAL "")
   message(FATAL_ERROR "frontend_linux policy: the libretro member set does not match archive_contents.cmake")
 endif()
-string(REGEX MATCH "check_members \"\\$RUNNER_TEMP/release/muhtari-runner-linux-x64[.]zip\" ${notices_regex} ${exe_regex}\n" runner_members "${frontend_flat}")
+string(REGEX MATCH "sh tests/release-linux/check_members[.]sh \"\\$RUNNER_TEMP/release/muhtari-runner-linux-x64[.]zip\" ${notices_regex} ${exe_regex} \\| tee -a \"\\$RUNNER_TEMP/members[.]txt\"\n" runner_members "${frontend_flat}")
 if(runner_members STREQUAL "")
   message(FATAL_ERROR "frontend_linux policy: the runner member set does not match archive_contents.cmake")
 endif()
+# The renamed-info control runs the same comparison with the same libretro
+# member set, so a gutted production comparison or a drifted control fails.
+string(REGEX REPLACE "[ \t]*\\\\\n[ \t]*" " " faults_flat "${faults}")
+string(REGEX MATCH "sh \"\\$script_dir/check_members[.]sh\" \"\\$zip_path\" ${notices_regex} ${core_regex} info/muhtari_libretro[.]info >> \"\\$log\"" fault_members "${faults_flat}")
+if(fault_members STREQUAL "")
+  message(FATAL_ERROR "frontend_linux policy: the renamed-info control must run check_members.sh")
+endif()
+frontend_linux_contains("${faults}" "sh \"$script_dir/check_checksums.sh\" \"$dir/release\""
+  "the bad-release-digest control must run check_checksums.sh")
 
 # 9. The fault step follows the failure-class controls and precedes failure
 # evidence, and the reusable workflow is never advisory: a moved, removed or
@@ -248,7 +259,8 @@ file(MAKE_DIRECTORY "${base}/.github/workflows" "${base}/tests/cmake"
   "${base}/tests/release-linux")
 foreach(relative .github/workflows/ci.yml .github/workflows/release.yml
     .github/workflows/frontend-linux.yml tests/cmake/archive_contents.cmake
-    tests/release-linux/check_checksums.sh)
+    tests/release-linux/faults.sh tests/release-linux/check_checksums.sh
+    tests/release-linux/check_members.sh)
   file(COPY_FILE "${ROOT}/${relative}" "${base}/${relative}")
 endforeach()
 
@@ -311,6 +323,24 @@ file(READ "${fault_dir}/.github/workflows/frontend-linux.yml" text)
 string(REPLACE "tests/release-linux/check_checksums.sh" "true" text "${text}")
 file(WRITE "${fault_dir}/.github/workflows/frontend-linux.yml" "${text}")
 
+# A workflow whose member comparison no longer runs the shared script.
+frontend_linux_variant(fault-members-removed fault_dir)
+file(READ "${fault_dir}/.github/workflows/frontend-linux.yml" text)
+string(REPLACE "tests/release-linux/check_members.sh" "true" text "${text}")
+file(WRITE "${fault_dir}/.github/workflows/frontend-linux.yml" "${text}")
+
+# A bad-release-digest control that reimplements the checksum gate.
+frontend_linux_variant(fault-control-checksums fault_dir)
+file(READ "${fault_dir}/tests/release-linux/faults.sh" text)
+string(REPLACE "sh \"$script_dir/check_checksums.sh\" \"$dir/release\"" "true" text "${text}")
+file(WRITE "${fault_dir}/tests/release-linux/faults.sh" "${text}")
+
+# A renamed-info control that reimplements the member comparison.
+frontend_linux_variant(fault-control-members fault_dir)
+file(READ "${fault_dir}/tests/release-linux/faults.sh" text)
+string(REPLACE "sh \"$script_dir/check_members.sh\" \"$zip_path\"" "true" text "${text}")
+file(WRITE "${fault_dir}/tests/release-linux/faults.sh" "${text}")
+
 foreach(case IN ITEMS
     "fault-ci-call|ci.yml must not call the reusable frontend workflow"
     "fault-cleanup|cleanup must need frontend-linux-latest"
@@ -319,7 +349,10 @@ foreach(case IN ITEMS
     "fault-digest-after-extract|asset digest gate must precede extraction"
     "fault-fault-step-moved|the fault step must precede failure evidence"
     "fault-continue-on-error|must not use continue-on-error"
-    "fault-checksums-removed|the checksum gate must run before extraction")
+    "fault-checksums-removed|the checksum gate must run before extraction"
+    "fault-members-removed|the member comparison must run before extraction"
+    "fault-control-checksums|the bad-release-digest control must run"
+    "fault-control-members|the renamed-info control must run check_members.sh")
   string(REPLACE "|" ";" fields "${case}")
   list(GET fields 0 name)
   list(GET fields 1 expected)
