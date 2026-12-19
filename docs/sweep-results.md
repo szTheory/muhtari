@@ -54,6 +54,10 @@ local: 141 of 204 present, 138 pass, 3 fail, 63 absent, commit=28e100cc1fd5 tree
 | `no-dma` | 1 | it does not draw this one either |
 | `one-frame` | 2 | both draw only after frame 120, past what the check looks at |
 
+The table's dispositions follow the run's `stage` column: the two `one-frame` rows reach `draws` in the 600-frame
+ladder while their 120-frame predicate window does not, and the `no-dma` row does not reach `draws` at all,
+matching the released reference.
+
 ## Before the correction
 
 Core commit `4a78d456`, tree clean: 132 pass and 9 fail.

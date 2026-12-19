@@ -69,7 +69,7 @@ A crash, a timeout or a failed load is recorded and the run goes on. Each proces
 | `no-handoff`, `handoff-window` | the BIOS never started the cartridge, or started it outside frames 300 to 340 |
 | `frame-error` | the core returned an error while running a frame |
 | `title-unpinned`, `title-mismatch` | the row's title frame is not pinned, or was not shown |
-| `no-dma`, `one-frame`, `jammed` | the picture chip never fetched, the picture never changed, or the CPU jammed |
+| `no-dma`, `one-frame`, `jammed`, `no-draw` | the picture chip never fetched, the picture never changed, the CPU jammed, or every frame was a single colour |
 | `load-error` | the file, or the machine for it, could not be set up |
 | `crash`, `timeout` | the process died or ran past its bound |
 
@@ -98,7 +98,10 @@ carry a ladder reason.
 
 ## Limits
 
-- `boots@F`, the predicate of most rows, is weak: graphics ran, two frames differed and the CPU did not jam.
+- `boots@F`, the predicate of most rows, requires that graphics ran, two frames differed, the CPU did not
+  jam and at least one frame was not a single colour. The last condition is the ladder's `draws` rung, so the
+  two agree by construction. It is still weak: a title that draws one uniform screen fails, and a pass is not
+  evidence that a title is playable.
 - The ladder runs on the fast boot and port 1 only, so a light gun or paddle title may show no response.
 - A rung is not evidence that a title is playable.
 - The `outside rows` counts are files, not titles: two copies of one title outside the rows count twice.
