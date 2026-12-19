@@ -72,6 +72,59 @@ size_t images_seeded(uint8_t *buf, uint32_t n, uint32_t seed)
     return n;
 }
 
+/* A 16 KiB image whose program turns MARIA on over an all-empty display list
+   list, then changes BACKGRND once a frame: the DMA fetch runs and the
+   picture changes, but every frame is one colour. The predicate's no-draw
+   reason and the ladder's draws rung are proven against it.
+
+   INPTCTRL $07 locks the 7800 mapping and enables MARIA (docs/hardware/bus.md,
+   INPTCTRL). DPPH/DPPL $C0/$26 point at the DLL below; CTRL $40 turns DMA on
+   and BACKGRND ($20) is incremented in each VBLANK (docs/hardware/maria.md).
+   The program runs from $C000, this image's first page, which images_footer
+   maps to the reset vector; the NMI and IRQ vectors stay zero and the program
+   runs SEI. */
+size_t images_blank_changing(uint8_t *buf)
+{
+    static const uint8_t program[] = {
+        0x78u,             /* SEI */
+        0xD8u,             /* CLD */
+        0xA9u, 0x07u,      /* LDA #$07 */
+        0x85u, 0x01u,      /* STA INPTCTRL: lock the 7800 mapping, DMA on */
+        0xA2u, 0xFFu,      /* LDX #$FF */
+        0x9Au,             /* TXS */
+        0xA9u, 0xC0u,      /* LDA #$C0 */
+        0x85u, 0x2Cu,      /* STA DPPH */
+        0xA9u, 0x26u,      /* LDA #$26 */
+        0x85u, 0x30u,      /* STA DPPL */
+        0xA9u, 0x00u,      /* LDA #$00 */
+        0x85u, 0x20u,      /* STA BACKGRND */
+        0xA9u, 0x40u,      /* LDA #$40 */
+        0x85u, 0x3Cu,      /* STA CTRL: DMA on */
+        0x24u, 0x28u,      /* BIT MSTAT */
+        0x10u, 0xFCu,      /* BPL: wait for VBLANK */
+        0xE6u, 0x20u,      /* INC BACKGRND: next frame's single colour */
+        0x24u, 0x28u,      /* BIT MSTAT */
+        0x30u, 0xFCu,      /* BMI: wait for VBLANK to end */
+        0x4Cu, 0x19u, 0xC0u /* JMP $C019 */
+    };
+    /* Seventeen DLL entries of empty display lists: sixteen zones of 16 lines
+       and one of 4, each pointing at a zero terminator, then the DLL's own
+       terminator. */
+    static const uint8_t dll[] = {
+        0x0Fu, 0xC0u, 0x59u, 0x0Fu, 0xC0u, 0x59u, 0x0Fu, 0xC0u, 0x59u,
+        0x0Fu, 0xC0u, 0x59u, 0x0Fu, 0xC0u, 0x59u, 0x0Fu, 0xC0u, 0x59u,
+        0x0Fu, 0xC0u, 0x59u, 0x0Fu, 0xC0u, 0x59u, 0x0Fu, 0xC0u, 0x59u,
+        0x0Fu, 0xC0u, 0x59u, 0x0Fu, 0xC0u, 0x59u, 0x0Fu, 0xC0u, 0x59u,
+        0x0Fu, 0xC0u, 0x59u, 0x0Fu, 0xC0u, 0x59u, 0x0Fu, 0xC0u, 0x59u,
+        0x0Fu, 0xC0u, 0x59u, 0x03u, 0xC0u, 0x59u, 0x00u
+    };
+    memset(buf, 0, 16u * IMAGES_KIB);
+    memcpy(buf, program, sizeof program);
+    memcpy(buf + sizeof program, dll, sizeof dll);
+    images_footer(buf, 16u * IMAGES_KIB);
+    return 16u * IMAGES_KIB;
+}
+
 size_t images_mirrored(uint8_t *buf)
 {
     size_t n = images_seeded(buf, 32u * IMAGES_KIB, IMAGES_SEED_MIRRORED);

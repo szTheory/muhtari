@@ -39,7 +39,7 @@ endif()
 set(refusals invalid-image truncated-image unsupported-size unsupported-2600 unsupported-board
   unsupported-region unsupported-device)
 set(failures no-handoff handoff-window frame-error title-unpinned title-mismatch no-dma one-frame
-  jammed)
+  jammed no-draw)
 set(reasons ${refusals} ${failures} load-error crash timeout)
 set(rungs loads draws changes sound responds)
 
