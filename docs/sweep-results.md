@@ -83,6 +83,15 @@ local: 141 of 204 present, 132 pass, 9 fail, 63 absent, commit=4a78d4562ac8 tree
 
 The comparison used `ProSystem 1.3e 8a88014` and the sweep's 600-call input script.
 
+## Later changes
+
+Two later changes do not alter the counts above. The current sweep opens `.zip` archives read-only, extracts each
+regular-file member under the ignored build tree, judges it by the same identification, row and ladder path as a
+loose file, and counts members on their own lines apart from the loose files. `.7z` files are still not opened.
+The predicate now also requires at least one frame that is not a single colour, so a title that changes frames
+without drawing is reported as `no-draw` instead of a pass. The historical counts above are unchanged, and each
+disposition still follows its run's `stage` column.
+
 ## The High Score Cartridge correction
 
 Without firmware, the core supplies a stand-in with the cartridge's detection bytes. Games that found them
@@ -111,5 +120,5 @@ loading and running 120 frames only, and it leaves out the XM's RAM, POKEY and H
 - A rung is not evidence that a title is playable.
 - The ladder runs on the fast boot and port 1 only.
 - The outside counts are files, not titles.
-- Zipped files were counted privately and not swept; 7z files were not opened.
+- The historical runs above did not sweep zipped files; the current sweep does, and 7z files remain unopened.
 - One machine and one reference version. Sound was checked for presence only.
