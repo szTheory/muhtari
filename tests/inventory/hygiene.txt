@@ -37,3 +37,5 @@ policy.softlist_ledger.rename.self_test	hygiene,policy
 policy.softlist_ledger.self_test	hygiene,policy
 policy.softlist_ledger.slot.self_test	hygiene,policy
 policy.title	hygiene,policy
+policy.workflow_scripts	hygiene,policy
+policy.workflow_scripts.self_test	hygiene,policy

@@ -313,6 +313,20 @@ muhtari_add_test(NAME hygiene.timeout_comments.self_test
     -P ${hygiene_scripts}/expect_fail.cmake
   LABELS hygiene TIMEOUT 30)
 
+# A workflow that calls a scripts/*.sh file committed 100644 fails at its
+# first hosted step. The self test's fixture must name the bare calls in a
+# literal and a folded block, ignore a sh-prefixed call and a paths: entry,
+# and fail closed on an export with no .git.
+muhtari_add_test(NAME policy.workflow_scripts
+  COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR} -DGIT=${GIT_EXECUTABLE}
+    -P ${CMAKE_SOURCE_DIR}/tests/policy/workflow_scripts.cmake
+  LABELS hygiene policy TIMEOUT 30)
+muhtari_add_test(NAME policy.workflow_scripts.self_test
+  COMMAND ${CMAKE_COMMAND} -DGIT=${GIT_EXECUTABLE} -DSELFTEST=ON
+    -DWORK=${CMAKE_BINARY_DIR}/policy/workflow_scripts_fixture
+    -P ${CMAKE_SOURCE_DIR}/tests/policy/workflow_scripts.cmake
+  LABELS hygiene policy TIMEOUT 30)
+
 # The release's asset set. The native ZIPs each hold LICENSE; the portable ZIP
 # is a valid synthetic source-bound package with matching producer evidence.
 # Keep the real firmware scan and six build legs' commit.txt receipts in the
