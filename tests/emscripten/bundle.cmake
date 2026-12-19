@@ -99,7 +99,10 @@ function(_muhtari_bundle_normalize root build work root_out build_out work_out)
   endif()
   set(${root_out} "${root_real}" PARENT_SCOPE)
   set(${build_out} "${build_real}" PARENT_SCOPE)
-  set(${work_out} "${work_abs}" PARENT_SCOPE)
+  # Return the resolved WORK too: the CLI dispatch normalizes, then validate
+  # normalizes again with the canonical BUILD. A lexical WORK under a symlinked
+  # ancestor (/var -> /private/var) would otherwise look outside BUILD.
+  set(${work_out} "${work_real}" PARENT_SCOPE)
 endfunction()
 
 function(_muhtari_bundle_members root output)
