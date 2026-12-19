@@ -2,9 +2,9 @@
 
 Three runs of the [local sweep](local-sweep.md) on 2026-12-17 and 2026-12-18, on macOS arm64, over the same 909
 `.a78` and `.bin` files: one before and one after a correction the first run led to, and a third on the shipped
-XM loader. A fourth, on 2026-12-19, judged a wider collection in place. The commit ids are from the development
-branch, before it was squashed onto `main`. The counts are not a compatibility claim, and pinned rows in the
-[compatibility page](compatibility.md) stay not evaluated.
+XM loader. A fourth, on 2026-12-19, judged a wider collection in place. The first three commit ids are from the
+development branch, before it was squashed onto `main`; the fourth is a `main` commit. The counts are not a
+compatibility claim, and pinned rows in the [compatibility page](compatibility.md) stay not evaluated.
 
 ## 2026-12-19
 
@@ -121,7 +121,8 @@ The comparison used `ProSystem 1.3e 8a88014` and the sweep's 600-call input scri
 
 ## Later changes
 
-Two later changes do not re-run the sweep below. The current sweep opens `.zip` archives read-only, extracts each
+The three historical runs above predate these two changes; the 2026-12-19 run is the first under them. The
+current sweep opens `.zip` archives read-only, extracts each
 regular-file member under the ignored build tree, judges it by the same identification, row and ladder path as a
 loose file, and counts members on their own lines apart from the loose files. `.7z` files are still not opened.
 The predicate now also requires at least one frame that is not a single colour, so a title that changes frames
@@ -140,7 +141,7 @@ No firmware was held, so running with `highscre.bin` was not tested.
 
 ## Refused files
 
-The same in both runs.
+The same in the 2026-12-17 before and after runs.
 
 | Code | Files | What it means here |
 | --- | ---: | --- |
