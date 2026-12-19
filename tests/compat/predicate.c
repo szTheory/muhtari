@@ -221,9 +221,6 @@ static void frame_hash(char hex[65])
     muhtari__sha256_hex(d, hex);
 }
 
-/* Whether the last frame's lines ran a DMA burst: a line with DMA off or
-   refused keeps zero cost (docs/hardware/maria.md, Statistics). The lines
-   scanned are the selected region's, bounded by the statistics array. */
 /* Whether any byte of the frame differs from the first: a non-uniform
    picture, which is the ladder's draws rung. */
 static int frame_nonuniform(const uint8_t *v, size_t n)
@@ -236,6 +233,9 @@ static int frame_nonuniform(const uint8_t *v, size_t n)
     return 0;
 }
 
+/* Whether the last frame's lines ran a DMA burst: a line with DMA off or
+   refused keeps zero cost (docs/hardware/maria.md, Statistics). The lines
+   scanned are the selected region's, bounded by the statistics array. */
 static int dma_ran(const muhtari *m)
 {
     uint32_t lines = muhtari__timing(m).lines;
@@ -350,7 +350,8 @@ static int evaluate(muhtari *m, const struct predicate *pr, int bios, int pin)
             return 0;
         }
         printf("fail single colour %02x at frame %lu\n", (unsigned)video[0], (unsigned long)pr->f);
-        return 1;    }
+        return 1;
+    }
     if (pr->title) {
         if (pr->hash[0] == '\0') {
             printf("fail title-unpinned title@%lu\n", (unsigned long)pr->f);

@@ -140,7 +140,14 @@ function(compat_archive_members prefix archive members_var reason_var)
       if(member_total GREATER 1024)
         set(reason archive-oversize)
       else()
-        set(unique ${members})
+        # Fold case for the duplicate test: macOS and Windows extract Foo.bin and
+        # foo.bin to one file, so the second would overwrite the first and the
+        # row keyed to it would read absent rather than be refused.
+        set(unique "")
+        foreach(member IN LISTS members)
+          string(TOLOWER "${member}" folded)
+          list(APPEND unique "${folded}")
+        endforeach()
         list(REMOVE_DUPLICATES unique)
         list(LENGTH unique unique_total)
         if(NOT member_total EQUAL unique_total)

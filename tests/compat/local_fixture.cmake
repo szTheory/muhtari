@@ -123,6 +123,7 @@ function(expect_private name text)
       bad-magic header-only 2600-4k bankset-a8 audio-ym gone.a78 alias.a78 locked.a78 big.rom
       empty.bin notes.txt stuck.bios blank-changing-16k "[!]" titles.zip escape.zip
       duplicate.zip oversize.zip big-member.bin archive-members archive-helper archive-dir
+      case.zip case-dir Simple.bas.a78
       bad-archive outside.bin ${WORK} ${PROBE} ${BUILT}
       ${simple_sha} ${refused_sha} ${simple_key} ${mirrored_key} ${two_chip_key}
       ${activision_key} ${refused_key})
@@ -673,6 +674,29 @@ file(SHA256 ${WORK}/duplicate-dir/duplicate.zip duplicate_after)
 if(NOT duplicate_before STREQUAL duplicate_after)
   message(FATAL_ERROR "local fixture: duplicate: the sweep modified the archive")
 endif()
+
+# Two members differing only in case extract to one file on macOS and Windows,
+# so the second would overwrite the first. The duplicate test folds case.
+file(MAKE_DIRECTORY ${WORK}/case-stage ${WORK}/case-dir)
+file(COPY ${BUILT}/simple/simple.bas.a78 DESTINATION ${WORK}/case-stage)
+file(COPY_FILE ${WORK}/case-stage/simple.bas.a78 ${WORK}/case-stage/Simple.bas.a78)
+execute_process(COMMAND ${CMAKE_COMMAND} -E chdir "${WORK}/case-stage"
+  ${CMAKE_COMMAND} -E tar cf "${WORK}/case-dir/case.zip" --format=zip
+  simple.bas.a78 Simple.bas.a78
+  RESULT_VARIABLE case_rc OUTPUT_VARIABLE case_out ERROR_VARIABLE case_err)
+if(NOT case_rc STREQUAL "0")
+  message(FATAL_ERROR "local fixture: could not construct the case-only duplicate archive")
+endif()
+set(drive_dir ${WORK}/case-dir)
+set(unread_want 0)
+set(rules "")
+drive(caseonly archive ${BIOS} ${WORK}/caseonly.out.csv)
+set(rules "${stub}")
+set(drive_dir ${WORK}/dir)
+expect_counts(caseonly 0 2 0 0 "${absent_row}" "fixturepresent,boots@120,absent,-,-")
+set(unread_want ${unread_saved})
+expect_line(caseonly "local: archives: 1 found, 0 members, 1 refused")
+expect_line(caseonly "local: archive refused archive-unsafe-member: 1")
 
 # A member above the image maximum is refused as oversize. Repeated bytes keep
 # the archive itself under the input bound, so compat_files hands it to the

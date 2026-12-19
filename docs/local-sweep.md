@@ -72,7 +72,7 @@ with its reason:
 | Code | Meaning |
 |------|---------|
 | `archive-unreadable` | the archive could not be listed or extracted |
-| `archive-unsafe-member` | a member name outside letters, digits, `.`, `_`, `-` and `/` (so spaces, parentheses, brackets, semicolons and line breaks are refused), an absolute or drive-letter name, a `.` or `..` component, a backslash, a duplicate, or a member that is not a regular file |
+| `archive-unsafe-member` | a member name outside letters, digits, `.`, `_`, `-` and `/` (so spaces, parentheses, brackets, semicolons and line breaks are refused), an absolute or drive-letter name, a `.` or `..` component, a backslash, a duplicate (case-folded), or a member that is not a regular file |
 | `archive-oversize` | a member, the member count or the uncompressed total is over a bound |
 
 A title held only under a refused name is not judged, and the refusal is counted. A `.zip` above the image maximum,
@@ -91,7 +91,7 @@ A crash, a timeout or a failed load is recorded and the run goes on. Each proces
 | `frame-error` | the core returned an error while running a frame |
 | `title-unpinned`, `title-mismatch` | the row's title frame is not pinned, or was not shown |
 | `no-dma`, `one-frame`, `jammed`, `no-draw` | the picture chip never fetched, the picture never changed, the CPU jammed, or every frame was a single colour |
-| `archive-unreadable`, `archive-unsafe-member`, `archive-oversize` | a zip could not be listed or extracted, held an unsafe or duplicate member, or went over a bound |
+| `archive-unreadable`, `archive-unsafe-member`, `archive-oversize` | a zip could not be listed or extracted (a malformed listing, a name holding a line break, or a broken archive), held an unsafe or duplicate member, or went over a bound |
 | `load-error` | the file, or the machine for it, could not be set up |
 | `crash`, `timeout` | the process died or ran past its bound |
 
@@ -127,8 +127,9 @@ carry a ladder reason.
 
 - `boots@F`, the predicate of most rows, requires that graphics ran, two frames differed, the CPU did not
   jam and at least one frame was not a single colour. The last condition is the ladder's `draws` rung, so the
-  two agree by construction. It is still weak: a title that draws one uniform screen fails, and a pass is not
-  evidence that a title is playable.
+  two use one test. The windows still differ: the predicate looks at frames from the hand-off to `F`, the
+  ladder at 600 frames, so a title can fail one and reach the other. It is still weak: a title that draws one
+  uniform screen fails, and a pass is not evidence that a title is playable.
 - The ladder runs on the fast boot and port 1 only, so a light gun or paddle title may show no response.
 - A rung is not evidence that a title is playable.
 - The `outside rows` counts are files, not titles: two copies of one title outside the rows count twice.
