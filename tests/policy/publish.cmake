@@ -331,6 +331,35 @@ endif()
 message(STATUS "publish: exact 19 ZIPs, repeated preparation and reordered input controls passed")
 publish_profile(valid_preparation)
 
+# Fault prevented: a symlinked ancestor above BUILD (macOS /var -> /private/var)
+# makes a valid WORK look outside BUILD after the second normalization. Place
+# this before the strict control: on the unpatched function the strict control's
+# own validation aborts with "WORK must be a dedicated child of BUILD" first.
+if(NOT WIN32)
+  set(symlink_ancestor "${WORK}/symlink-ancestor")
+  file(MAKE_DIRECTORY "${symlink_ancestor}/real/build")
+  file(COPY "${synthetic_build}/" DESTINATION "${symlink_ancestor}/real/build")
+  file(CREATE_LINK "${symlink_ancestor}/real" "${symlink_ancestor}/link" SYMBOLIC RESULT link_result)
+  if(NOT link_result STREQUAL "0")
+    message(FATAL_ERROR "publish symlink-ancestor control could not create its symlink: ${link_result}")
+  endif()
+  execute_process(COMMAND "${CMAKE_COMMAND}" -DMODE=validate "-DROOT=${ROOT}"
+    "-DBUILD=${symlink_ancestor}/link/build" "-DWORK=${symlink_ancestor}/link/build/validate"
+    "-DEXPECTED_SHA=${synthetic_commit}" "-DARCHIVE=${synthetic_archive}"
+    "-DNATIVE=${synthetic_native}" "-DFIXTURE=${synthetic_fixture}"
+    -P "${ROOT}/tests/emscripten/bundle.cmake"
+    RESULT_VARIABLE link_rc OUTPUT_VARIABLE link_out ERROR_VARIABLE link_err)
+  set(link_output "${link_out}${link_err}")
+  # Unpatched: exit 1 with "WORK must be a dedicated child of BUILD".
+  # Patched:   exit 1 with "runtime notice digest mismatch" (the intended rejection).
+  if(NOT link_rc STREQUAL "1" OR NOT link_output MATCHES "runtime notice digest mismatch"
+     OR link_output MATCHES "dedicated child of BUILD")
+    message(FATAL_ERROR "symlinked WORK ancestor control failed: ${link_rc}: ${link_output}")
+  endif()
+  message(STATUS "publish: symlinked WORK ancestor control passed")
+endif()
+publish_profile(symlink_ancestor)
+
 set(strict_work "${synthetic_build}/strict-validation")
 execute_process(COMMAND "${CMAKE_COMMAND}" -DMODE=validate "-DROOT=${ROOT}"
   "-DBUILD=${synthetic_build}" "-DWORK=${strict_work}" "-DEXPECTED_SHA=${synthetic_commit}"
