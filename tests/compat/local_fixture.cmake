@@ -121,9 +121,9 @@ endfunction()
 function(expect_private name text)
   foreach(secret simple.bas not-a-cartridge mirrored-32k two-chip activision-om linear-v3
       bad-magic header-only 2600-4k bankset-a8 audio-ym gone.a78 alias.a78 locked.a78 big.rom
-      empty.bin notes.txt stuck.bios "[!]" ${WORK} ${PROBE} ${BUILT} ${simple_sha}
-      ${refused_sha} ${simple_key} ${mirrored_key} ${two_chip_key} ${activision_key}
-      ${refused_key})
+      empty.bin notes.txt stuck.bios blank-changing-16k "[!]" ${WORK} ${PROBE} ${BUILT}
+      ${simple_sha} ${refused_sha} ${simple_key} ${mirrored_key} ${two_chip_key}
+      ${activision_key} ${refused_key})
     string(FIND "${text}" "${secret}" at)
     if(NOT at EQUAL -1)
       message(FATAL_ERROR "local fixture: ${name}: a file name, a path or a hash is shown")
@@ -387,6 +387,36 @@ execute_process(COMMAND ${EMULATOR} ${PREDICATE} ${PROBE}/absolute boots@120 --b
 if(NOT r STREQUAL "1" OR NOT o MATCHES "^fail frame-error ")
   message(FATAL_ERROR "local fixture: frame-error: the program did not report it (${r}: ${o})")
 endif()
+
+# A title that loads, changes frames and never draws a non-uniform one was
+# accepted by the old boots@ predicate. no-draw is reached only after no-dma,
+# one-frame and jammed, so this failure proves the old conditions all held.
+execute_process(COMMAND ${EMULATOR} ${PREDICATE} ${PROBE}/blank-changing-16k boots@120
+  OUTPUT_VARIABLE o ERROR_VARIABLE e RESULT_VARIABLE r)
+if(NOT r STREQUAL "1" OR NOT o MATCHES "^fail no-draw by frame ")
+  message(FATAL_ERROR
+    "local fixture: the blank-but-changing title was not refused as no-draw (${r}: ${o}${e})")
+endif()
+execute_process(COMMAND ${EMULATOR} ${PREDICATE} --ladder ${PROBE}/blank-changing-16k
+  OUTPUT_VARIABLE o ERROR_VARIABLE e RESULT_VARIABLE r)
+if(NOT r STREQUAL "0" OR NOT o MATCHES "rung loads" OR NOT o MATCHES "rung changes"
+   OR o MATCHES "rung draws")
+  message(FATAL_ERROR
+    "local fixture: the blank-but-changing title did not load and change without drawing")
+endif()
+
+# The driver counts an injected no-draw row as its own reason, not an unknown
+# one, and the stub ladder leaves its stage empty.
+write_rows(no-draw "fixturepresent|${simple_key}|boots@120")
+set(drive_dir ${WORK}/two)
+set(unread_want 0)
+set(rules "simple.bas.a78,boots@120|line|fail no-draw by frame 120|1" "${stub}")
+drive(no-draw no-draw ${BIOS} ${WORK}/no-draw.out.csv)
+expect_counts(no-draw 1 2 0 1 "${absent_row}" "fixturepresent,boots@120,fail,-,no-draw")
+expect_line(no-draw "local: reason no-draw: 1")
+set(rules "${stub}")
+set(drive_dir ${WORK}/dir)
+set(unread_want ${unread_saved})
 
 # 16. The reasons no owned image produces, injected, with the passing row
 #     last.
