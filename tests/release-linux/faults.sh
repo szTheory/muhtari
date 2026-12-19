@@ -490,8 +490,8 @@ SHIM
     echo "faults: run_frontend.cmake accepted a frontend that outlived the deadline" >> "$log"
     return 1
   fi
-  if ! grep -qi 'timeout' "$dir/frontend.log"; then
-    echo "faults: run_frontend.cmake failed without naming the timeout" >> "$log"
+  if ! grep -qF 'Process terminated due to timeout' "$dir/frontend.log"; then
+    echo "faults: run_frontend.cmake failed without the timeout result" >> "$log"
     cat "$dir/frontend.log" >> "$log" 2>/dev/null || true
     return 1
   fi
