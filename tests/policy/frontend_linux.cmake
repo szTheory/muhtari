@@ -226,10 +226,9 @@ endif()
 frontend_linux_contains("${faults}" "sh \"$script_dir/check_checksums.sh\" \"$dir/release\""
   "the bad-release-digest control must run check_checksums.sh")
 
-# 9. The fault step follows the failure-class controls and precedes failure
-# evidence, and the reusable workflow is never advisory: a moved, removed or
-# continue-on-error fault step would make the check look green while proving
-# nothing.
+# 9. The fault step follows the failure-class controls, precedes failure
+# evidence and actually runs the suite. A moved, removed, gutted or conditional
+# fault step would make the check look green while proving nothing.
 string(FIND "${frontend}" "name: Missing-core and refused-content failure classes" classes_at)
 string(FIND "${frontend}" "name: The check's fault controls" faults_at)
 string(FIND "${frontend}" "name: Failure evidence" evidence_at)
@@ -242,6 +241,19 @@ endif()
 if(NOT faults_at LESS evidence_at)
   message(FATAL_ERROR "frontend_linux policy: the fault step must precede failure evidence")
 endif()
+# The step's own body, from its name to the next step at the same indentation.
+string(REGEX MATCH "\n      - name: The check's fault controls\n((        [^\n]*\n|\n)*)" fault_step "${frontend}")
+if(fault_step STREQUAL "")
+  message(FATAL_ERROR "frontend_linux policy: the fault step block is missing")
+endif()
+frontend_linux_contains("${fault_step}" "sh tests/release-linux/faults.sh"
+  "the fault step must run the fault suite")
+if(fault_step MATCHES "\n        if:")
+  message(FATAL_ERROR "frontend_linux policy: the fault step must not be conditional")
+endif()
+
+# 10. The reusable workflow is never advisory: a failing fault step would make
+# the check look green while proving nothing.
 if(frontend MATCHES "continue-on-error")
   message(FATAL_ERROR "frontend_linux policy: the reusable workflow must not use continue-on-error")
 endif()
@@ -341,6 +353,18 @@ file(READ "${fault_dir}/tests/release-linux/faults.sh" text)
 string(REPLACE "sh \"$script_dir/check_members.sh\" \"$zip_path\"" "true" text "${text}")
 file(WRITE "${fault_dir}/tests/release-linux/faults.sh" "${text}")
 
+# A workflow whose fault step keeps its name but runs nothing.
+frontend_linux_variant(fault-fault-step-gutted fault_dir)
+file(READ "${fault_dir}/.github/workflows/frontend-linux.yml" text)
+string(REPLACE "sh tests/release-linux/faults.sh" "echo skipped" text "${text}")
+file(WRITE "${fault_dir}/.github/workflows/frontend-linux.yml" "${text}")
+
+# A workflow whose fault step is conditional.
+frontend_linux_variant(fault-fault-step-if fault_dir)
+file(READ "${fault_dir}/.github/workflows/frontend-linux.yml" text)
+string(REPLACE "      - name: The check's fault controls\n" "      - name: The check's fault controls\n        if: false\n" text "${text}")
+file(WRITE "${fault_dir}/.github/workflows/frontend-linux.yml" "${text}")
+
 foreach(case IN ITEMS
     "fault-ci-call|ci.yml must not call the reusable frontend workflow"
     "fault-cleanup|cleanup must need frontend-linux-latest"
@@ -351,6 +375,8 @@ foreach(case IN ITEMS
     "fault-continue-on-error|must not use continue-on-error"
     "fault-checksums-removed|the checksum gate must run before extraction"
     "fault-members-removed|the member comparison must run before extraction"
+    "fault-fault-step-gutted|the fault step must run the fault suite"
+    "fault-fault-step-if|the fault step must not be conditional"
     "fault-control-checksums|the bad-release-digest control must run"
     "fault-control-members|the renamed-info control must run check_members.sh")
   string(REPLACE "|" ";" fields "${case}")
