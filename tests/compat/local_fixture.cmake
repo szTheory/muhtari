@@ -121,7 +121,8 @@ endfunction()
 function(expect_private name text)
   foreach(secret simple.bas not-a-cartridge mirrored-32k two-chip activision-om linear-v3
       bad-magic header-only 2600-4k bankset-a8 audio-ym gone.a78 alias.a78 locked.a78 big.rom
-      empty.bin notes.txt stuck.bios blank-changing-16k "[!]" ${WORK} ${PROBE} ${BUILT}
+      empty.bin notes.txt stuck.bios blank-changing-16k "[!]" titles.zip archive-members
+      archive-helper archive-dir bad-archive outside.bin ${WORK} ${PROBE} ${BUILT}
       ${simple_sha} ${refused_sha} ${simple_key} ${mirrored_key} ${two_chip_key}
       ${activision_key} ${refused_key})
     string(FIND "${text}" "${secret}" at)
@@ -170,7 +171,13 @@ function(drive name ledger bios outfile)
         AND NOT line MATCHES
         "^(-- )?local: outside rows: [0-9]+ identified, [0-9]+ unlisted, [0-9]+ refused, [0-9]+ duplicate, [0-9]+ oversize, [0-9]+ empty$"
         AND NOT line MATCHES
-        "^ *local: (the BIOS is unreadable or invalid|cannot write the counts file|fixturepresent: the predicate is malformed|the predicate program cannot run|the predicate program reported an unknown reason|a file name holds an unmatched bracket or a semicolon|the directory name holds a bracket, wildcard or semicolon)$")
+        "^(-- )?local: archives: [0-9]+ found, [0-9]+ members, [0-9]+ refused$"
+        AND NOT line MATCHES "^(-- )?local: archive refused [a-z0-9-]+: [0-9]+$"
+        AND NOT line MATCHES
+        "^(-- )?local: archive members: [0-9]+ identified, [0-9]+ unlisted, [0-9]+ refused, [0-9]+ duplicate, [0-9]+ oversize, [0-9]+ empty$"
+        AND NOT line MATCHES "^(-- )?local: archive member frame-error: [0-9]+$"
+        AND NOT line MATCHES
+        "^ *local: (the BIOS is unreadable or invalid|cannot write the counts file|fixturepresent: the predicate is malformed|the predicate program cannot run|the predicate program reported an unknown reason|a file name holds an unmatched bracket or a semicolon|the directory name holds a bracket, wildcard or semicolon|cannot extract archive members)$")
       message(FATAL_ERROR "local fixture: ${name}: unexpected line: ${line}")
     endif()
   endforeach()
@@ -568,6 +575,48 @@ expect_ladder(simple loads draws changes responds)
 expect_ladder(spacephysics loads draws changes sound responds)
 expect_ladder(helloworld loads draws changes)
 message(STATUS "local fixture: the driver runs as expected")
+
+# 22. Archive members are judged by the same path as loose files: a title held
+#     only in a zip reaches the same rungs as the identical loose file, its
+#     members are counted on their own lines, and the archive is unchanged.
+file(MAKE_DIRECTORY ${WORK}/archive-stage ${WORK}/archive-dir)
+file(COPY ${BUILT}/simple/simple.bas.a78 DESTINATION ${WORK}/archive-stage)
+file(ARCHIVE_CREATE OUTPUT ${WORK}/archive-dir/titles.zip PATHS simple.bas.a78
+  FORMAT zip WORKING_DIRECTORY ${WORK}/archive-stage)
+file(SHA256 ${WORK}/archive-dir/titles.zip archive_before)
+write_rows(archive "fixturepresent|${simple_key}|boots@120")
+set(drive_dir ${WORK}/archive-dir)
+set(unread_want 0)
+set(rules "")
+drive(archive archive ${BIOS} ${WORK}/archive.out.csv)
+set(rules "${stub}")
+set(drive_dir ${WORK}/dir)
+expect_counts(archive 1 2 1 0 "${absent_row}"
+  "fixturepresent,boots@120,pass,loads+draws+changes+responds,-")
+set(unread_want ${unread_saved})
+expect_line(archive "local: archives: 1 found, 1 members, 0 refused")
+expect_line(archive
+  "local: archive members: 0 identified, 0 unlisted, 0 refused, 0 duplicate, 0 oversize, 0 empty")
+expect_no_line(archive "local: reason ")
+file(SHA256 ${WORK}/archive-dir/titles.zip archive_after)
+if(NOT archive_before STREQUAL archive_after)
+  message(FATAL_ERROR "local fixture: archive: the sweep modified the archive")
+endif()
+
+# A corrupt archive is a counted reason, not a silent skip, and the row it
+# would hold reads absent.
+file(MAKE_DIRECTORY ${WORK}/bad-archive)
+file(WRITE ${WORK}/bad-archive/titles.zip "not a zip")
+set(drive_dir ${WORK}/bad-archive)
+set(unread_want 0)
+set(rules "")
+drive(bad-archive archive ${BIOS} ${WORK}/bad-archive.out.csv)
+set(rules "${stub}")
+set(drive_dir ${WORK}/dir)
+expect_counts(bad-archive 0 2 0 0 "${absent_row}" "fixturepresent,boots@120,absent,-,-")
+set(unread_want ${unread_saved})
+expect_line(bad-archive "local: archives: 1 found, 0 members, 1 refused")
+expect_line(bad-archive "local: archive refused archive-unreadable: 1")
 
 # The shared rule under the library prefix, through files.cmake's -P entry; the
 # fixture runs it from the source tree, so a fault's call stack names only
