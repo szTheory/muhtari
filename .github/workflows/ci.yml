@@ -319,7 +319,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.heavy == 'true'
     runs-on: ubuntu-26.04
-    timeout-minutes: 13  # 2 x 390s, n=10, run 50207463578
+    timeout-minutes: 14  # 2 x 401s, n=40, run 50248378852
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
