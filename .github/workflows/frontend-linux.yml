@@ -344,11 +344,8 @@ jobs:
           CORE: ${{ runner.temp }}/release/libretro/cores/muhtari_libretro.so
           INFO: ${{ runner.temp }}/release/libretro/info/muhtari_libretro.info
           TEMPLATE: tests/release-linux/linux.cfg.in
-          RA_DIR: ${{ runner.temp }}/faults/ra
           FRAMES: "120"
           ROM: tests/diag/dma.a78
-          SHOT: ${{ runner.temp }}/faults/shot.png
-          SAVE_DIR: ${{ runner.temp }}/faults/saves
           WORK: ${{ runner.temp }}/faults
           RELEASE_DIR: ${{ runner.temp }}/release
           RA_ARCHIVE: ${{ runner.temp }}/pins/retroarch/RetroArch.7z
