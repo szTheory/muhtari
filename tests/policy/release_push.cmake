@@ -8,8 +8,8 @@
 # the push branch conditioned on !inputs.ref, and the release_push guard on
 # every direct job except changes (ci-required included). It reads release.yml
 # and nightly.yml and requires their triggers and call jobs to stay enabled.
-# The self-test removes the build guard and the !inputs.ref condition and
-# requires each to be named.
+# The self-test requires the unmodified ci.yml to pass, then removes the build
+# guard and the !inputs.ref condition and requires each to be named.
 cmake_minimum_required(VERSION 3.25)
 
 # One top-level job block: its header and every line indented four spaces or
@@ -91,6 +91,14 @@ if(SELFTEST)
     message(FATAL_ERROR "release_push: -DROOT is required with -DSELFTEST=ON")
   endif()
   file(READ "${ROOT}/.github/workflows/ci.yml" workflow)
+
+  # The unmodified workflow must pass: a newly added job without the guard is
+  # caught here, not only by the fault copies below.
+  release_push_problems("${workflow}" "${ROOT}" problems)
+  if(problems)
+    list(JOIN problems "\n  " problems)
+    message(FATAL_ERROR "release_push self-test: the unmodified ci.yml is broken:\n  ${problems}")
+  endif()
 
   # Fixture: the build job loses its guard.
   release_push_block(build "${workflow}" build_block)
