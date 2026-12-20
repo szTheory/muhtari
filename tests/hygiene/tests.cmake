@@ -206,17 +206,31 @@ muhtari_add_test(NAME policy.dependabot.self_test
 
 # The changes job's classifier: heavy=false for planning-only paths, or for
 # exactly the three release-please metadata files when its caller confirms the
-# same-repository release branch. Mismatches fail closed.
+# same-repository release branch; release_push=true only for a release-please
+# merge whose diff is those three files. Mismatches fail closed.
 set(hygiene_classify [=[
 script=$1
 workflow=$2
 jq_filter=$3
 jq=$4
+cases=0
 check() {
+  cases=$((cases + 1))
   got=$(printf '%b' "$2" | sh "$script" "${3-2}" "${4-}")
   if [ "$got" != "heavy=$1" ]
   then
     echo "ci.classify: want heavy=$1, got $got for: $2"
+    exit 1
+  fi
+}
+check_release() {
+  cases=$((cases + 1))
+  got=$(printf '%b' "$2" | sh "$script" "$3" false "$4")
+  want="heavy=${5-true}
+release_push=$1"
+  if [ "$got" != "$want" ]
+  then
+    echo "ci.classify: want heavy=${5-true} release_push=$1, got $got for: $2 subject: $4"
     exit 1
   fi
 }
@@ -241,6 +255,15 @@ check true '.release-please-manifest.json\nCHANGELOG.md\nversion.txt\nversion.tx
 check true '.release-please-manifest.json\nCHANGELOG.md\nversion.txt\n' 4 true
 check true '.planning/STATE.md\n' 1 true
 check true '.release-please-manifest.json\nCHANGELOG.md\nversion.txt\n' 3 false
+check_release true '.release-please-manifest.json\nCHANGELOG.md\nversion.txt\n' 3 'chore(main): release 0.20.0'
+check_release true 'version.txt\n.release-please-manifest.json\nCHANGELOG.md\n' 3 'chore(main): release 0.20.0'
+check_release false '.release-please-manifest.json\nCHANGELOG.md\nversion.txt\n' 3 'chore(main): update the ladder'
+check_release false '.release-please-manifest.json\nCHANGELOG.md\n' 2 'chore(main): release 0.20.0'
+check_release false '.release-please-manifest.json\nCHANGELOG.md\nversion.txt\nsrc/core.c\n' 4 'chore(main): release 0.20.0'
+check_release false '.release-please-manifest.json\n.release-please-manifest.json\nversion.txt\n' 3 'chore(main): release 0.20.0'
+check_release false '.planning/STATE.md\n' 1 'chore(main): release 0.20.0' false
+check_release false '.release-please-manifest.json\nCHANGELOG.md\nsrc/core.c\n' 3 'chore(main): release 0.20.0'
+check_release false '(listing failed)\n' 1 'chore(main): release 0.20.0'
 paths=$(printf '%s' '[{"filename":".release-please-manifest.json\n"},{"filename":"CHANGELOG.md"},{"filename":"version.txt"}]' | "$jq" -r -f "$jq_filter")
 check true "$paths" 3 true
 paths=$(printf '%s' '[{"filename":".release-please-manifest.json\nCHANGELOG.md"},{"filename":"version.txt"},{"filename":"\n"}]' | "$jq" -r -f "$jq_filter")
@@ -250,7 +273,7 @@ check true "$paths" 3 true
 check true '.planning/STATE.md\n' 3001 false
 check false '.planning/STATE.md\n' 1 false
 check true 'src/core.c\n' 1 false
-echo "ci.classify: 27 lists"
+echo "ci.classify: $cases lists"
 if ! grep -F 'RELEASE_METADATA_PR: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == '\''release-please--branches--main'\'' && github.event.pull_request.base.ref == '\''main'\'' }}' "$workflow" > /dev/null
 then
   echo "ci.classify: trusted release guard missing"
