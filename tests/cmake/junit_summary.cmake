@@ -104,6 +104,20 @@ if(SELFTEST)
     endif()
   endforeach()
 
+  # Every problem with the five slowest rows, in order; empty means they match.
+  # The rows are one quoted argument so no list separator is inserted, and each
+  # pipe is escaped so it is a literal table pipe, not regex alternation that
+  # would make the pattern match every string.
+  function(junit_summary_rows_problems observed out)
+    set(expected "| slowest.one | 9.5 |\n| slowest.two | 8.25 |\n| slowest.three | 7 |\n| slowest.four | 6.5 |\n| slowest.five | 5 |\n")
+    string(REPLACE "|" "[|]" expected "${expected}")
+    set(bad "")
+    if(NOT observed MATCHES "${expected}")
+      list(APPEND bad "the five slowest rows are not in order")
+    endif()
+    set(${out} "${bad}" PARENT_SCOPE)
+  endfunction()
+
   # Six testcases: one failure at 9.5 s, five more in known order, one skip.
   set(fixture "${WORK}/asan/junit.xml")
   file(WRITE "${fixture}" [=[
@@ -131,15 +145,13 @@ if(SELFTEST)
   endif()
   file(READ "${summary}" observed)
   # The five slowest names in order, the failure name and the skip count.
-  set(expected_rows "| slowest.one | 9.5 |\n| slowest.two | 8.25 |\n"
-    "| slowest.three | 7 |\n| slowest.four | 6.5 |\n| slowest.five | 5 |\n")
+  set(expected_rows "| slowest.one | 9.5 |\n| slowest.two | 8.25 |\n| slowest.three | 7 |\n| slowest.four | 6.5 |\n| slowest.five | 5 |\n")
   set(problems "")
   if(NOT observed MATCHES "\n\n[|] Test [|] Seconds [|]\n[|] --- [|] ---: [|]\n")
     list(APPEND problems "the table header is missing or malformed")
   endif()
-  if(NOT observed MATCHES "${expected_rows}")
-    list(APPEND problems "the five slowest rows are not in order")
-  endif()
+  junit_summary_rows_problems("${observed}" row_problems)
+  list(APPEND problems ${row_problems})
   if(NOT observed MATCHES "\nFailures: slowest.one\n")
     list(APPEND problems "the failure name is missing")
   endif()
@@ -153,6 +165,41 @@ if(SELFTEST)
     list(JOIN problems "\n  " problems)
     message(FATAL_ERROR "junit_summary self-test: the fixture summary differs:\n  ${problems}\n"
       "expected rows:\n${expected_rows}\nobserved:\n${observed}")
+  endif()
+
+  # The row-order check can fail: a summary whose second and third rows are
+  # swapped must be named, so a pattern that matches everything fails here.
+  string(REPLACE "| slowest.two | 8.25 |\n| slowest.three | 7 |"
+    "| slowest.three | 7 |\n| slowest.two | 8.25 |" reordered "${observed}")
+  if(reordered STREQUAL observed)
+    message(FATAL_ERROR "junit_summary self-test: reordering the fixture rows changed nothing")
+  endif()
+  junit_summary_rows_problems("${reordered}" reordered_problems)
+  if(NOT reordered_problems MATCHES "the five slowest rows are not in order")
+    message(FATAL_ERROR "junit_summary self-test: a reordered summary was not named:\n${reordered}")
+  endif()
+
+  # Equal times are broken by name, not encounter order: tie.beta is listed
+  # first, but tie.alpha must be reported before it.
+  set(tie_fixture "${WORK}/tie/junit.xml")
+  file(WRITE "${tie_fixture}" [=[
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="(empty)" tests="3" failures="0" disabled="0" skipped="0" hostname="" time="7" timestamp="2026-12-19T00:00:00">
+	<testcase name="tie.beta" classname="tie.beta" time="3" status="run"/>
+	<testcase name="tie.alpha" classname="tie.alpha" time="3" status="run"/>
+	<testcase name="tie.gamma" classname="tie.gamma" time="1" status="run"/>
+</testsuite>
+]=])
+  file(WRITE "${summary}" "")
+  execute_process(COMMAND ${CMAKE_COMMAND} "-DJUNIT=${tie_fixture}" "-DSUMMARY=${summary}"
+      -P "${CMAKE_CURRENT_LIST_FILE}"
+    RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE out)
+  if(NOT rc STREQUAL "0")
+    message(FATAL_ERROR "junit_summary self-test: the tie fixture exited ${rc}:\n${out}")
+  endif()
+  file(READ "${summary}" observed)
+  if(NOT observed MATCHES "[|] tie[.]alpha [|] 3 [|]\n[|] tie[.]beta [|] 3 [|]")
+    message(FATAL_ERROR "junit_summary self-test: equal times are not broken by name:\n${observed}")
   endif()
 
   # A missing JUnit appends a note and exits 0, so a failed build adds no
@@ -211,7 +258,7 @@ if(SELFTEST)
     message(FATAL_ERROR "junit_summary self-test: a removed if: always() was not named:\n  ${problems}")
   endif()
 
-  message(STATUS "junit_summary self-test: five slowest, failure, skip, missing note, malformed fault and six lanes")
+  message(STATUS "junit_summary self-test: five slowest, reordered rows, name tie-break, failure, skip, missing note, malformed fault and six lanes")
   return()
 endif()
 
@@ -292,7 +339,7 @@ foreach(round RANGE 1 5)
       set(better TRUE)
     elseif(time GREATER best_time)
       set(better TRUE)
-    elseif(time EQUAL best_time AND name LESS best_name)
+    elseif(time EQUAL best_time AND name STRLESS best_name)
       set(better TRUE)
     endif()
     if(better)
