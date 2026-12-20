@@ -47,7 +47,7 @@ Each lane is one workflow preset: `cmake --workflow --preset <name>`. Its build 
 | `ci-msvc` | The same five steps with MSVC and the static C runtime. | `ci` | all but `release`, then `release` |
 | `asan` | No memory or undefined-behaviour fault, using clang-21 with AddressSanitizer and UndefinedBehaviorSanitizer. Any finding stops the test. Long runs drop from 600 frames to 60 (`MUHTARI_SHORT_RUNS`). | `ci` | all but `abi` and `release`, whose binary-shape checks the instrumentation changes |
 | `nofp` | The core uses no floating point. It is built with GCC's `-mgeneral-regs-only`, which rejects any floating-point type. | `nofp` | `abi` |
-| `hygiene` | The repository is clean: the tree scan, formatting, the integer-only text scan, the analyzer, the pins file, and `src/cartdb.c` equal to `tools/cartdb.cmake`'s output over the two pinned MAME lists. It also runs the document size budgets, the compatibility page freshness check and the control of `scripts/planning.sh check`. Fetch those first with `scripts/fetch-pin.sh mame-a7800-xml build/pins/mame` and `scripts/fetch-pin.sh mame-a2600-xml build/pins/mame`; configure stops with both commands when either is missing. | `hygiene` | `hygiene` |
+| `hygiene` | The repository is clean: the tree scan, formatting, the integer-only text scan, the analyzer, the pins file, and `src/cartdb.c` equal to `tools/cartdb.cmake`'s output over the two pinned MAME lists. It also runs the document size budgets, the compatibility page freshness check and the control of `scripts/planning.sh check`. Needs both `mame-a7800-xml` and `mame-a2600-xml` pins; configure prints the fetch commands when either is missing. | `hygiene` | `hygiene` |
 | `fuzz` | libFuzzer runs `tests/fuzz/loader.c` and `tests/fuzz/run.c` for 60 seconds each with clang-21, AddressSanitizer and UndefinedBehaviorSanitizer, using generated seeds. Inputs stay in `build/fuzz/fuzz/{corpus,run/corpus}`, crashes beside them in `crash/`. Linux with clang-21 only; every other lane replays the same invariants as `fuzz.regress.loader` and `fuzz.regress.run` (`docs/emulation-tests.md`, fuzz). | `fuzz` | `fuzz` |
 | `vectors-full` | SALLY matches all 2,560,000 SingleStepTests 6502 tests at the pinned commit. `cpu.vectors-full.fetch` checks `6502/v1` out sparse and blobless into `build/vectors-full/vectors-full` (`MUHTARI_VECTORS_DIR`; a path in the source tree outside `build/` is refused), verifies each file against `tests/vectors/6502-v1.sha256` and fetches nothing when all verify. `cpu.vectors-full.sample_match` proves the committed sample is the first 100 tests of each file; `cmake -DWRITE=ON ... -P tests/cmake/vectors_sample_match.cmake` rewrites it for a pin bump. A failed fetch leaves the other 257 not run. Needs the network, 1 GiB of disk and 90 s. | `vectors-full` | `vectors-full` |
 | `be32-compile` / `be32-full` | Required PR PowerPC compilation; full nightly native/BE equality under qemu-ppc. | `ci` | compile only / all normal, package, release |
@@ -120,7 +120,7 @@ with the module disabled. Both keep the portable BankSet/XBoard/XM diagnostics a
 | `built` | Samples built from pinned tools (`tests/built/`). `built.<name>` builds one 7800basic 0.41 sample per row of `expected.txt` under wasmtime with our own recipe (`build.cmake`, each stage run with the package mapped to `/b`) in a fresh `build/<preset>/built/<name>/`, and checks the `.a78` and `.bin` SHA-256s in that row. `runner.probe.sample_*` then probe `simple`: the headered `.a78`, the stripped `.bin` found by its footer (reset vector $F4AD), and the `.bin` found by the test hash list through `muhtari-run-testdb`, the runner linked with `tests/cart/test_cartdb.c` in place of `src/cartdb.c`. The built files never leave the build tree. |
 | `basic` | Each built sample's 600 fast-boot frames against the chain pinned in `tests/built/expected.txt` ([emulation tests, basic](emulation-tests.md#basic)). |
 | `diag` | Generated diagnostic mailbox and core-statistics checks ([emulation tests, diag](emulation-tests.md#diag)); Souper also checks cross-process continuation. `diag.rebuild` carries `built`. |
-| `title` | The ledger's title predicates on `simple`, on the fast boot and through OpenBIOS, the pin writer's refusal of a blank screen, and the local driver on public bytes (`title.local.fixture`) ([emulation tests, title](emulation-tests.md#title)). |
+| `title` | The ledger's title predicates on `simple`, on the fast boot and through OpenBIOS, the pin writer's refusal of a blank screen, the local driver on public bytes (`title.local.fixture`), and `ladder.shared_definition`, which proves the runner and predicate share one ladder ([emulation tests, title](emulation-tests.md#title)). |
 | `library` | Each `pr` ledger row, the ratchet (`policy.compat_ratchet.controls`) and the generated page, run by CI's `library` job ([emulation tests, ledger](emulation-tests.md#ledger); [CI](#ci)). |
 | `bench` | The runner's benchmark report. |
 | `libretro` | Host controls, devices, BIOS/options/memory/state; Souper checks module/library state faults and repeated continuation. Also BIOS failures, achievements, `.info` and header checks. |
@@ -151,6 +151,11 @@ output matches the expected message; a crash or a missing file does not count.
 | `diag.expected.self_test` | An `expected.csv` copy with the `null` value changed; the driver must exit 1 failing that record. |
 | `policy.pins.self_test` | A pins row whose digest does not match its file; `fetch-pin.sh` must exit 1 with `sha256 mismatch`. |
 | `policy.cartdb_generated.self_test` | A copy of `src/cartdb.c` with one byte changed; the check must exit 1 with `src/cartdb.c differs from the generator output`. |
+| `policy.inventory_ratchet.controls` | A cap overflow, an unsorted or duplicate row, a removed test, and a base file missing at BASE. |
+| `policy.junit_summary.controls` | A reordered summary, equal times in reverse name order, a missing JUnit and one with no testcases. |
+| `policy.release_push.controls` | A removed build guard and a lost `!inputs.ref` bypass; the unmodified `ci.yml` must pass. |
+| `policy.wasm32_split.controls` | A merged wasm32 job and unequal hash pairs. |
+| `policy.workflow_permissions.controls` | A dropped `actions: read`, a missing call block, and a scalar `permissions:` form. |
 | `hygiene.firmware_scan.self_test` | The same synthetic file tracked in a fixture repository; the tracked-file scan must exit 1 with `matches synthetic (header stripped)`. |
 | `hygiene.history.self_test` | Deleting a listed binary passes; adding an unlisted one fails. |
 | `hygiene.planning_check.self_test` | Throwaway planning clones: missing, without `origin/main`, untracked, modified or with an unpushed commit on any branch. `scripts/planning.sh check` must refuse each and move no ref. |
@@ -210,6 +215,8 @@ cmake -DJUNIT=build/ci/junit-release.xml -DINVENTORY=tests/inventory/ci.txt -DLA
 ```
 
 Each fails unless every selected inventory test appears exactly once, ran, and did not fail, error or skip.
+Every lane's last step also runs `tests/cmake/junit_summary.cmake` under `if: always()` and
+`continue-on-error`, appending its five slowest tests, failures and skip count to the job summary.
 
 ## CI
 
@@ -222,8 +229,8 @@ run `gh workflow run ci.yml --ref <branch>` for platform code.
 
 | Job | Runner | Runs | JUnit check |
 |---|---|---|---|
-| `changes` | `ubuntu-26.04` | classifier on changed paths/count and the release-please exception ([maintaining](maintaining.md#how-a-release-happens)) | none |
-| `hygiene` | `ubuntu-26.04` | preset `hygiene` | `hygiene.txt` |
+| `changes` | `ubuntu-26.04` | classifier on changed paths/count, the release-please exception and the release-push guard ([maintaining](maintaining.md#how-a-release-happens)) | none |
+| `hygiene` | `ubuntu-26.04` | preset `hygiene`; the inventory ratchet on the pull request base SHA | `hygiene.txt` |
 | `title` | `ubuntu-26.04` | pull requests only: `scripts/check-title.sh` on the live title and body | none |
 | `build` ×2 or ×6 | `ubuntu-26.04`, `ubuntu-26.04-arm`, plus `macos-15`, `macos-15-intel`, `windows-2025`, `windows-11-arm` | fetches pinned tools; runs `ci` (`ci-msvc` on Windows); uploads per-lane archives/hashes; Linux x64 adds the portable ZIP; macOS checks the README install line | `ci.txt` without `release`, then `release` |
 | `asan` | `ubuntu-26.04` | fetches wasmtime and 7800basic, then preset `asan` | `ci.txt` without `abi` and `release` |
@@ -243,17 +250,16 @@ policy; no job builds the base for it ([quality evidence](quality.md)).
 Windows loads MSVC via `vswhere` and `vcvarsall`; actions use SHA pins.
 `scripts/ubuntu-apt.sh` prefers kernel.org's signed mirror, preserving Ubuntu fallbacks and keys.
 
-**The roll-up.** The ruleset requires one check, `CI required`. It always runs and passes only when every job it
-needs succeeded, with four exceptions: Linux runs skip `retroarch` (calls with `ref` may not); the heavy jobs may be skipped when `changes` says `heavy=false` for
-planning-only PRs or pushes, or release metadata-only PRs;
-`title` and `perf` may be skipped outside pull
-requests; and `perf` may be skipped in a nested call that passes `ref`. `wasm32-build` and `wasm32-compare` stay advisory: 9 distinct
-successful main executions as of 2026-10-22; ten are required. `library` is required (18, 2026-10-29). Skips, PR/branch controls and duplicate reruns do not count.
+**The roll-up.** The ruleset requires one check, `CI required`, which passes only when every job it needs succeeded. Exceptions: Linux runs skip `retroarch` (calls with `ref` may not); heavy jobs may be skipped when `changes` says `heavy=false` for planning-only or release-metadata-only changes; `title` and `perf` may be skipped outside pull requests; `perf` may be skipped in a nested call with `ref`. `wasm32-build` and `wasm32-compare` stay advisory: 9 distinct successful main executions as of 2026-10-22, ten required. `library` is required (18, 2026-10-29). Skips, PR/branch controls and duplicate reruns do not count.
 
 **Tests of CI itself.** The hygiene lane checks the rules above. `policy.ci_required` reads the roll-up's `jq`
 program from `ci.yml` and runs it, with the step's own arguments, on synthetic results; it also fails when a
 job other than `wasm32-build` and `wasm32-compare` is missing from `CI required`'s needs. `ci.classify` covers planning-only limits and
 rejects mixed/renamed/empty input or an invalid release-please path set, branch flag or count.
+`policy.release_push` requires every direct `ci.yml` job but `changes` to carry the release-push guard,
+`policy.wasm32_split` requires the split's needs, guards and comparison, and `policy.workflow_permissions`
+requires the real release and Nightly callers to grant the called workflows' permission unions. The hygiene
+job's inventory ratchet requires each inventory to stay sorted, unique and within its cap.
 `hygiene.timeout_comments` requires each `timeout-minutes` to carry a
 run/count comment. Bounds: twice the last 40 comparable successful job/runner/workload executions' maximum,
 rounded up to minutes; network/roll-up floor 5 min. n<10 is provisional. Toolchain/image/workload changes reset
@@ -406,7 +412,7 @@ reads what each OS loader enforces. On every system the libretro core exports on
 ## Pinned downloads
 
 `pins.txt` lists every file a build or a CI job downloads, one `name version url sha256` row each.
-`scripts/fetch-pin.sh NAME DEST` downloads the row `NAME` into a temporary directory, checks its SHA-256, and only then unpacks a
+`scripts/fetch-pin.sh NAME DEST` downloads the row `NAME` into a temporary directory, bounded by `--connect-timeout 10 --max-time 120`, checks its SHA-256, and only then unpacks a
 `.tar.xz` or `.tar.gz` into `DEST`, top folder stripped, or copies any other file there. A `.zip` (the Windows wasmtime) is read with `cmake -E tar`, since Git Bash's tar cannot
 read one, and must hold exactly one top folder, which is stripped. `policy.pins` (hygiene lane) requires four fields per row, a unique name, an `https://`
 URL and a 64-digit hex digest. A wrong digest exits 1 with `sha256 mismatch` and leaves `DEST` untouched. `PINS=<file>`
@@ -471,24 +477,5 @@ To check one version by hand: `cmake -DVERSION=<x.y.z> -P tests/cmake/single_ver
 `README.md` 12 KB; `include/muhtari.h` 24 KB; each `docs/*.md`/`docs/hardware/*.md` 40 KB. Raise with a
 same-commit reason. Repo root: `cmake -DROOT=. -P tests/cmake/budgets.cmake`; both `ROOT` forms check the same files.
 
-`audio.stress` runs generated, legal dual-POKEY/TIA CPU programs with fast,
-base, joined and high-pass choices. AUDCTL permits direct clocks only on
-channels1/3; channels2/4 retain base or joined paths (hardware/pokey.md).
-Actual WSYNC, RDY/HALT carry, accepted timer IRQs and JAM remain bounded.
-The recurring check compares normal, discarded and unevenly drained output,
-requires no allocation during frames, zero clips, ≤150 merged kernel additions
-per sample and ≤139 samples after each full frame drain. A partial drain can
-retain current-frame samples too. These are NTSC drain bounds; shared physical
-storage is 1103 FIFO cells, with 962 work samples and at most 141 future PAL samples.
-`core.pal.bounds` exhausts 591149 phases, 4000 alignments and 8000 signed-mass streams.
-Observation registration allocates its bounded private buffer before execution.
-
-`build/ci/tests/muhtari-test-audio-stress --bench 600` measures exact synthesis
-on600 completed legal dual-chip/TIA frames and a matched no-POKEY/TIA baseline.
-It prints target/compiler, sample/raw checks, elapsed nanoseconds and a milli
-ratio. This is whole-core workload cost, including chip/interrupt and private
-observation work. A desktop result is a proxy, not calibrated low-power
-hardware. The >10% fallback trigger applies only to an applicable measured
-low-power target. Production retains exact-q23-16x64-dc20 and never changes
-quality with workload; a future proposal must preserve raw hashes and pass the
-same independent spectral judge.
+Audio stress bounds, the `core.pal.bounds` sweep and the `--bench 600` synthesis
+measurement are in [hardware/audio.md](hardware/audio.md).
