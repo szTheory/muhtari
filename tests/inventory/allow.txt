@@ -1,0 +1,6 @@
+# Dated exceptions to the inventory ratchet
+# (tests/cmake/inventory_ratchet.cmake), one line each:
+#   <inventory> <test> <expiry YYYY-MM-DD> <reason>
+# A line lets the test removed from <inventory> stay removed from the day it
+# is checked through its expiry, which must be at most 60 days away. It is
+# reviewed in the pull request that needs it and removed after that merges.

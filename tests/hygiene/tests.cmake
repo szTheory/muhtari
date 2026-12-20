@@ -322,6 +322,16 @@ muhtari_add_test(NAME policy.wasm32_split.controls
     -P ${CMAKE_SOURCE_DIR}/tests/policy/wasm32_split.cmake
   LABELS hygiene policy TIMEOUT 10)
 
+# The test-inventory ratchet: a test cannot leave an inventory, a count cannot
+# grow past its cap, and a row cannot be unsorted or duplicated, without a
+# named failure. The control runs the real ci.yml assertion and both of its
+# fault copies, then nine fixture cases over a throwaway git repository.
+muhtari_add_test(NAME policy.inventory_ratchet.controls
+  COMMAND ${CMAKE_COMMAND} -DCI_YML=${hygiene_ci} -DGIT=${GIT_EXECUTABLE}
+    -DSELFTEST=ON -DWORK=${CMAKE_BINARY_DIR}/policy/inventory_ratchet_fixture
+    -P ${CMAKE_SOURCE_DIR}/tests/cmake/inventory_ratchet.cmake
+  LABELS hygiene policy TIMEOUT 30)  # provisional, n=1, local
+
 # A workflow that calls a scripts/*.sh file committed 100644 fails at its
 # first hosted step. The self test's fixture must name the bare calls in a
 # literal and a folded block, ignore a sh-prefixed call and a paths: entry,

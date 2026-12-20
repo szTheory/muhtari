@@ -132,6 +132,11 @@ jobs:
       - run: cmake --workflow --preset hygiene
       - name: Every test ran
         run: cmake -DJUNIT=build/hygiene/junit.xml -DINVENTORY=tests/inventory/hygiene.txt -P tests/cmake/check_junit.cmake
+      # The inventory ratchet: no test leaves an inventory and no cap grows
+      # without a dated allow line. On a push the base is empty, so only the
+      # cap, sort and duplicate checks run.
+      - name: Test inventory ratchet
+        run: cmake -DROOT=. -DGIT=git -DBASE="${{ github.event.pull_request.base.sha }}" -P tests/cmake/inventory_ratchet.cmake
       - name: Quality observations
         run: |
           cmake -DROOT=. -DBUILD=build/hygiene -DOUT=build/hygiene/quality-current.json \
