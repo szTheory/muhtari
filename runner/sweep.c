@@ -532,8 +532,8 @@ static int sweep_judge(struct muhtari__sweep_run *run, const char *path,
         int opened = sweep_open(&run->side[i].m, run->image, image_n, &refusal);
         if (opened != 0) {
             *cls = opened == 1 ? MUHTARI__SWEEP_CLASS_REFUSED : MUHTARI__SWEEP_CLASS_FAIL;
-            *reason = opened == 1 ? sweep_reason_from_status(refusal)
-                                  : MUHTARI__SWEEP_REASON_SETUP_ERROR;
+            *reason =
+                opened == 1 ? sweep_reason_from_status(refusal) : MUHTARI__SWEEP_REASON_SETUP_ERROR;
             sweep_destroy(run);
             return 0;
         }
@@ -682,8 +682,7 @@ static int sweep_compare_entry(const void *a, const void *b)
    represented. */
 static char *sweep_wide_to_utf8(const wchar_t *wide)
 {
-    int bytes =
-        WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, wide, -1, NULL, 0, NULL, NULL);
+    int bytes = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, wide, -1, NULL, 0, NULL, NULL);
     if (bytes <= 0)
         return NULL;
     char *text = (char *)malloc((size_t)bytes);
@@ -819,8 +818,7 @@ static int sweep_path_is_directory(const char *path)
         return 0;
     DWORD attributes = GetFileAttributesW(wide);
     free(wide);
-    return attributes != INVALID_FILE_ATTRIBUTES &&
-           (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0u;
+    return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0u;
 #else
     struct stat st;
     return stat(path, &st) == 0 && S_ISDIR(st.st_mode);
