@@ -255,15 +255,15 @@ check true '.release-please-manifest.json\nCHANGELOG.md\nversion.txt\nversion.tx
 check true '.release-please-manifest.json\nCHANGELOG.md\nversion.txt\n' 4 true
 check true '.planning/STATE.md\n' 1 true
 check true '.release-please-manifest.json\nCHANGELOG.md\nversion.txt\n' 3 false
-check_release true '.release-please-manifest.json\nCHANGELOG.md\nversion.txt\n' 3 'chore(main): release 0.20.0'
-check_release true 'version.txt\n.release-please-manifest.json\nCHANGELOG.md\n' 3 'chore(main): release 0.20.0'
+check_release true '.release-please-manifest.json\nCHANGELOG.md\nversion.txt\n' 3 'chore(main): release 9.9.9'
+check_release true 'version.txt\n.release-please-manifest.json\nCHANGELOG.md\n' 3 'chore(main): release 9.9.9'
 check_release false '.release-please-manifest.json\nCHANGELOG.md\nversion.txt\n' 3 'chore(main): update the ladder'
-check_release false '.release-please-manifest.json\nCHANGELOG.md\n' 2 'chore(main): release 0.20.0'
-check_release false '.release-please-manifest.json\nCHANGELOG.md\nversion.txt\nsrc/core.c\n' 4 'chore(main): release 0.20.0'
-check_release false '.release-please-manifest.json\n.release-please-manifest.json\nversion.txt\n' 3 'chore(main): release 0.20.0'
-check_release false '.planning/STATE.md\n' 1 'chore(main): release 0.20.0' false
-check_release false '.release-please-manifest.json\nCHANGELOG.md\nsrc/core.c\n' 3 'chore(main): release 0.20.0'
-check_release false '(listing failed)\n' 1 'chore(main): release 0.20.0'
+check_release false '.release-please-manifest.json\nCHANGELOG.md\n' 2 'chore(main): release 9.9.9'
+check_release false '.release-please-manifest.json\nCHANGELOG.md\nversion.txt\nsrc/core.c\n' 4 'chore(main): release 9.9.9'
+check_release false '.release-please-manifest.json\n.release-please-manifest.json\nversion.txt\n' 3 'chore(main): release 9.9.9'
+check_release false '.planning/STATE.md\n' 1 'chore(main): release 9.9.9' false
+check_release false '.release-please-manifest.json\nCHANGELOG.md\nsrc/core.c\n' 3 'chore(main): release 9.9.9'
+check_release false '(listing failed)\n' 1 'chore(main): release 9.9.9'
 paths=$(printf '%s' '[{"filename":".release-please-manifest.json\n"},{"filename":"CHANGELOG.md"},{"filename":"version.txt"}]' | "$jq" -r -f "$jq_filter")
 check true "$paths" 3 true
 paths=$(printf '%s' '[{"filename":".release-please-manifest.json\nCHANGELOG.md"},{"filename":"version.txt"},{"filename":"\n"}]' | "$jq" -r -f "$jq_filter")
