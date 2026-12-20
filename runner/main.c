@@ -59,6 +59,9 @@
 #include "sha256.h"
 #include "status_text.h"
 #include "stop.h"
+#ifdef MUHTARI__LADDER_CONTROL
+#include "ladder.h"
+#endif
 
 #define WIDTH 320u
 #define HEIGHT 242u
@@ -558,6 +561,116 @@ static uint8_t *read_image(const char *path, size_t *out_n)
     *out_n = n;
     return image;
 }
+
+#ifdef MUHTARI__LADDER_CONTROL
+/* The control-only --ladder form: the runner's own sources as a second
+   consumer of the shared ladder, built only by the test targets. The
+   production binary's source list and definitions never carry
+   MUHTARI__LADDER_CONTROL, so --help and the option parser stay unchanged. */
+
+/* Prints a rung the first time it is reached, flushed so a later crash or
+   timeout keeps the partial output. */
+static void control_rung(void *user, enum muhtari__ladder_rung rung)
+{
+    (void)user;
+    printf("rung %s\n", muhtari__ladder_rung_name(rung));
+    (void)fflush(stdout);
+}
+
+/* Creates an instance in *out and fast-boots image into it. Returns 0, 2 for
+   a setup fault, or 3 after "refused CODE" when the core refuses the image,
+   matching the ledger predicate's open_instance. */
+static int control_open(const char *path, const uint8_t *image, size_t image_n, muhtari **out)
+{
+    muhtari_config cfg;
+    memset(&cfg, 0, sizeof cfg);
+    cfg.size = (uint32_t)sizeof cfg;
+    cfg.allocator.alloc = run_alloc;
+    cfg.allocator.free = run_free;
+    muhtari_media media;
+    memset(&media, 0, sizeof media);
+    media.size = (uint32_t)sizeof media;
+    media.image = image;
+    media.image_size = image_n;
+    *out = NULL;
+    muhtari_status st = muhtari_create(&cfg, out);
+    int created = st == MUHTARI_STATUS_OK;
+    if (st == MUHTARI_STATUS_OK) {
+        st = muhtari_load(*out, &media);
+    }
+    if (st == MUHTARI_STATUS_OK) {
+        return 0;
+    }
+    const char *code = created ? muhtari__ladder_refusal_name(st) : NULL;
+    if (code == NULL) {
+        fprintf(stderr, "muhtari-run: %s: create or load failed with status %lu\n", path,
+                (unsigned long)st);
+        return 2;
+    }
+    printf("refused %s\n", code);
+    return 3;
+}
+
+/* Runs the shared ladder over the image at path and prints its lines. Exit
+   statuses match the ledger predicate: 0 done, 1 frame-error, 2 setup, usage
+   or input-error, 3 refusal. */
+static int run_ladder_control(const char *path)
+{
+    size_t image_n = 0u;
+    uint8_t *image = read_image(path, &image_n);
+    if (image == NULL) {
+        return 2;
+    }
+    /* The ladder may render a PAL frame; both buffers hold the taller region. */
+    size_t video_size =
+        (size_t)MUHTARI__WIDTH * muhtari__timing_for_region(MUHTARI_REGION_PAL).height;
+    const uint32_t audio_capacity = 2u * MUHTARI__MAX_AUDIO_SAMPLES;
+    uint8_t *first = (uint8_t *)malloc(video_size);
+    struct muhtari__ladder_side side[2];
+    memset(side, 0, sizeof side);
+    int status = first != NULL ? 0 : 2;
+    for (int i = 0; i < 2 && status == 0; i++) {
+        side[i].video = (uint8_t *)malloc(video_size);
+        side[i].audio = (int16_t *)malloc((size_t)audio_capacity * sizeof *side[i].audio);
+        side[i].audio_capacity = audio_capacity;
+        status = side[i].video != NULL && side[i].audio != NULL
+                     ? control_open(path, image, image_n, &side[i].m)
+                     : 2;
+    }
+    if (status == 0) {
+        muhtari_info info;
+        memset(&info, 0, sizeof info);
+        info.size = (uint32_t)sizeof info;
+        if (muhtari_get_info(side[0].m, &info) != MUHTARI_STATUS_OK) {
+            status = 2;
+        } else {
+            size_t frame_bytes = (size_t)info.width * info.height;
+            uint64_t frame = 0u;
+            muhtari_status frame_status = MUHTARI_STATUS_OK;
+            enum muhtari__ladder_stop stop = muhtari__ladder_climb(
+                side, first, frame_bytes, control_rung, NULL, &frame, &frame_status);
+            if (stop == MUHTARI__LADDER_STOP_FRAME_ERROR) {
+                printf("fail %s frame %llu status %lu\n", muhtari__ladder_stop_name(stop),
+                       (unsigned long long)frame, (unsigned long)frame_status);
+                status = 1;
+            } else if (stop == MUHTARI__LADDER_STOP_INPUT_ERROR) {
+                status = 2;
+            } else {
+                printf("%s\n", muhtari__ladder_stop_name(stop));
+            }
+        }
+    }
+    for (int i = 0; i < 2; i++) {
+        muhtari_destroy(side[i].m);
+        free(side[i].video);
+        free(side[i].audio);
+    }
+    free(first);
+    free(image);
+    (void)fflush(stdout);
+    return status;
+}
+#endif /* MUHTARI__LADDER_CONTROL */
 
 /* Identifies the image at path and prints what probe found. Returns the
    exit status. */
@@ -2855,6 +2968,12 @@ static int runner_main_utf8(int argc, char **argv)
 {
     options opt;
     memset(&opt, 0, sizeof opt);
+#ifdef MUHTARI__LADDER_CONTROL
+    /* The control-only form takes exactly --ladder and one FILE. */
+    if (argc == 3 && strcmp(argv[1], "--ladder") == 0 && strncmp(argv[2], "--", 2u) != 0) {
+        return run_ladder_control(argv[2]);
+    }
+#endif
     int status = parse_options(argc, argv, &opt);
     if (status == MUHTARI__EXIT_DONE && !opt.printed) {
         int paths_supported = runner_path_arguments_supported(&opt);

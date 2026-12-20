@@ -1,10 +1,13 @@
 # Pins file check, run as
-#   cmake -DPINS=<pins.txt> -P pins.cmake
+#   cmake -DPINS=<pins.txt> [-DSCRIPT=<fetch-pin.sh>] [-DSELFTEST=ON
+#         -DWORK=<scratch dir>] -P pins.cmake
 # Fault prevented: a pins row that scripts/fetch-pin.sh would misread, or that
 # downloads over plain HTTP or with a truncated digest, so a download is not
 # what was pinned. Every row other than a comment or a blank line is exactly
 # "name version url sha256": a unique name, an https:// URL and a 64-digit
-# lower-case hexadecimal SHA-256.
+# lower-case hexadecimal SHA-256. With SCRIPT, the download's curl line must
+# bound the transfer with --connect-timeout 10 and --max-time 120; SELFTEST
+# drops each flag from a copy and requires the check to name it.
 cmake_minimum_required(VERSION 3.25)
 if("${PINS}" STREQUAL "")
   message(FATAL_ERROR "pins: -DPINS is required")
@@ -42,6 +45,65 @@ endforeach()
 if(NOT names)
   list(APPEND bad "no pins")
 endif()
+
+# Every missing bound on the script's one curl download line, one per line.
+function(pins_download_flags script out)
+  set(problems "")
+  if(NOT EXISTS "${script}")
+    set(problems "${script}: the script is missing")
+    set(${out} "${problems}" PARENT_SCOPE)
+    return()
+  endif()
+  file(READ "${script}" text)
+  string(REPLACE ";" "<semicolon>" text "${text}")
+  string(REPLACE "\n" ";" rows "${text}")
+  set(found FALSE)
+  foreach(row IN LISTS rows)
+    if(row MATCHES "(^|[^A-Za-z])curl[ ]")
+      set(found TRUE)
+      string(FIND "${row}" "--connect-timeout 10" at_connect)
+      if(at_connect EQUAL -1)
+        list(APPEND problems "${script}: the download curl line has no --connect-timeout 10")
+      endif()
+      string(FIND "${row}" "--max-time 120" at_max)
+      if(at_max EQUAL -1)
+        list(APPEND problems "${script}: the download curl line has no --max-time 120")
+      endif()
+    endif()
+  endforeach()
+  if(NOT found)
+    list(APPEND problems "${script}: no curl download line")
+  endif()
+  set(${out} "${problems}" PARENT_SCOPE)
+endfunction()
+
+if(NOT "${SCRIPT}" STREQUAL "")
+  pins_download_flags("${SCRIPT}" script_bad)
+  list(APPEND bad ${script_bad})
+endif()
+
+if(SELFTEST)
+  if("${SCRIPT}" STREQUAL "" OR "${WORK}" STREQUAL "")
+    message(FATAL_ERROR "pins: -DSCRIPT and -DWORK are required with -DSELFTEST=ON")
+  endif()
+  file(MAKE_DIRECTORY "${WORK}")
+  file(READ "${SCRIPT}" script_text)
+  foreach(flag IN ITEMS "--connect-timeout 10" "--max-time 120")
+    string(REPLACE " " "_" safe_flag "${flag}")
+    string(REPLACE " ${flag}" "" dropped "${script_text}")
+    if(dropped STREQUAL script_text)
+      message(FATAL_ERROR "pins self-test: could not drop ${flag} from ${SCRIPT}")
+    endif()
+    set(copy "${WORK}/fetch-pin-${safe_flag}.sh")
+    file(WRITE "${copy}" "${dropped}")
+    pins_download_flags("${copy}" fault_bad)
+    if(NOT fault_bad MATCHES "${flag}")
+      message(FATAL_ERROR "pins self-test: dropping ${flag} was not named:\n${fault_bad}")
+    endif()
+    message(STATUS "pins self-test: ${flag} is required and named when absent")
+  endforeach()
+endif()
+
 if(bad)
   list(JOIN bad "\n  " bad)
   message(FATAL_ERROR "pins: ${PINS}:\n  ${bad}")

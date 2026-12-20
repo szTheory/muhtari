@@ -7,7 +7,8 @@ include(${CMAKE_CURRENT_LIST_DIR}/targets.cmake)
 # public samples and needs no private bytes. Fault: a private-file matcher
 # that nothing public exercises.
 add_executable(muhtari-test-predicate-testdb ${CMAKE_CURRENT_LIST_DIR}/predicate.c
-  ${CMAKE_SOURCE_DIR}/runner/sha256.c ${CMAKE_SOURCE_DIR}/tests/cart/test_cartdb.c
+  ${CMAKE_SOURCE_DIR}/runner/ladder.c ${CMAKE_SOURCE_DIR}/runner/sha256.c
+  ${CMAKE_SOURCE_DIR}/tests/cart/test_cartdb.c
   $<TARGET_OBJECTS:muhtari_objs> $<TARGET_OBJECTS:muhtari_cpu>)
 target_include_directories(muhtari-test-predicate-testdb PRIVATE ${CMAKE_SOURCE_DIR}/include
   ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/runner)
@@ -153,3 +154,29 @@ muhtari_add_test(NAME title.local.fixture
   LABELS portable title TIMEOUT 91)
 set_tests_properties(title.local.fixture PROPERTIES
   FIXTURES_REQUIRED "built_simple;built_spacephysics;built_helloworld;built_openbios;probe_images")
+
+# The shared ladder's regression control: renamed variant builds of both
+# consumers move together, and the comment-normalized source scan rejects a
+# consumer that keeps its own copy. Fault: a runner or predicate that drifts
+# onto a second ladder copy and reports a different rung, stop or refusal.
+# The guard is required because this file is included for both ci and wasm32;
+# the wasm32 lane cannot run the native variant builds. On be32 the control
+# runs every built binary through the lane's emulator (compat_emulator), so a
+# PowerPC build runs under qemu-ppc instead of failing to execute.
+if(MUHTARI_INVENTORY STREQUAL "ci")
+  muhtari_add_test(NAME ladder.shared_definition
+    COMMAND ${CMAKE_COMMAND} -DBUILD=${CMAKE_BINARY_DIR} -DCONFIG=$<CONFIG>
+      -DBUILT=${MUHTARI_BUILT_DIR} -DPROBE=${CMAKE_BINARY_DIR}/runner-probe
+      -DROOT=${PROJECT_SOURCE_DIR}
+      -DPREDICATE=$<TARGET_FILE:muhtari-test-predicate>
+      -DCONTROL=$<TARGET_FILE:muhtari-run-ladder-control>
+      -DPREDICATE_VARIANT=$<TARGET_FILE:muhtari-test-predicate-ladder-variant>
+      -DRUNNER_VARIANT=$<TARGET_FILE:muhtari-run-ladder-variant>
+      "-DEMULATOR=${compat_emulator}"
+      "-DLOADS_NAME=${ladder_variant_loads}" "-DDONE_NAME=${ladder_variant_done}"
+      "-DREFUSAL_NAME=${ladder_variant_refusal}" -DFIRST_INPUT=${ladder_variant_first_input}
+      -P ${CMAKE_CURRENT_LIST_DIR}/ladder_controls.cmake
+    LABELS portable title TIMEOUT 180)  # provisional: 180 s; measured 3.13 s locally (macOS arm64, cold variant build), pending a CI lane sample
+  set_tests_properties(ladder.shared_definition PROPERTIES
+    FIXTURES_REQUIRED "built_simple;probe_images" RESOURCE_LOCK build_tree)
+endif()

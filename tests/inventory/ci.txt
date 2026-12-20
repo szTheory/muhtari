@@ -536,6 +536,7 @@ install.consumer.dll_crt	install
 install.consumer.dll_crt.ym	install
 install.consumer.ym	install
 install.stage	install
+ladder.shared_definition	portable,title
 libretro.bios_failures	libretro,portable
 libretro.host.audio	audio,libretro,portable
 libretro.host.battery	libretro,portable

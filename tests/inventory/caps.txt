@@ -1,0 +1,18 @@
+# Reviewed caps for the governed test inventories
+# (tests/cmake/inventory_ratchet.cmake), one line each: name<TAB>cap.
+# A count above the cap fails the hygiene lane. A cap rises only in the
+# commit that adds the reviewed row, so a test cannot leave or grow an
+# inventory unannounced.
+ci	764
+emscripten	7
+fuzz	10
+# hygiene adds policy.inventory_ratchet.controls and
+# policy.workflow_permissions.controls (plan 76-04),
+# policy.release_push.controls (76-05) and policy.junit_summary.controls
+# (76-06), and the real policy.workflow_permissions check (fix round): 40
+# live + 5.
+hygiene	45
+library	47
+nofp	20
+vectors-full	258
+wasm32	721

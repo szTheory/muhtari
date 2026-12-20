@@ -165,7 +165,7 @@ and install evidence; fake transport supplies argument and short-circuit control
   A draft whose tag predates the single-commit quality judge cannot be resumed
   this way: the current workflow runs that tree's older quality scripts, which
   write no base files without the removed flag. Recover with a new patch release.
-  The existing drafts v0.8.0, v0.11.0, v0.13.0 and v0.15.0 are such tags and can
+  The existing drafts v0.8.0, v0.11.0, v0.13.0, v0.15.0 and v0.19.1 are such tags and can
   no longer be resumed by dispatch.
 - **A failed rehearsal:** choose "Re-run all jobs", which takes a fresh `rehearsal-<run id>-<attempt>` tag, or push
   a new commit. A published tag that was deleted can never be reused under immutable releases. If `cleanup` itself

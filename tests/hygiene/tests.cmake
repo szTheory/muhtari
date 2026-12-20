@@ -67,11 +67,16 @@ muhtari_add_test(NAME hygiene.analyzer
     ${CMAKE_SOURCE_DIR} ${MUHTARI_CLANG_TIDY} ${CMAKE_BINARY_DIR}
   LABELS hygiene TIMEOUT 120)
 
-# Every pins.txt row is well formed. The self test runs scripts/fetch-pin.sh
-# on a row whose digest is wrong for its file, which must stop before DEST
-# is touched.
+# Every pins.txt row is well formed, and scripts/fetch-pin.sh bounds its
+# download with --connect-timeout 10 and --max-time 120. The self test drops
+# each flag from a copy and must name it. The separate self test runs
+# scripts/fetch-pin.sh on a row whose digest is wrong for its file, which must
+# stop before DEST is touched.
 muhtari_add_test(NAME policy.pins
-  COMMAND ${CMAKE_COMMAND} -DPINS=${CMAKE_SOURCE_DIR}/pins.txt -P ${hygiene_scripts}/pins.cmake
+  COMMAND ${CMAKE_COMMAND} -DPINS=${CMAKE_SOURCE_DIR}/pins.txt
+    -DSCRIPT=${CMAKE_SOURCE_DIR}/scripts/fetch-pin.sh -DSELFTEST=ON
+    -DWORK=${CMAKE_BINARY_DIR}/hygiene/pins_script_fixture
+    -P ${hygiene_scripts}/pins.cmake
   LABELS hygiene policy TIMEOUT 10)
 set(hygiene_pins ${CMAKE_BINARY_DIR}/hygiene/pins_fixture)
 file(WRITE ${hygiene_pins}/payload.txt "not the pinned bytes\n")
@@ -151,14 +156,14 @@ muhtari_add_test(NAME policy.title
 # through and so fail the case that names it.
 set(hygiene_ci ${CMAKE_SOURCE_DIR}/.github/workflows/ci.yml)
 muhtari_add_test(NAME policy.ci_required
-  COMMAND ${CMAKE_COMMAND} -DCI_YML=${hygiene_ci} -DJQ=${MUHTARI_JQ} -DREPORT_ONLY=wasm32
+  COMMAND ${CMAKE_COMMAND} -DCI_YML=${hygiene_ci} -DJQ=${MUHTARI_JQ} -DREPORT_ONLY=wasm32-build,wasm32-compare
     -P ${hygiene_scripts}/ci_required.cmake
   LABELS hygiene policy TIMEOUT 30)
 file(READ ${hygiene_ci} hygiene_yml)
 string(REPLACE "$heavy == \"false\" and " "" hygiene_yml "${hygiene_yml}")
 file(WRITE ${CMAKE_BINARY_DIR}/hygiene/ci_required_fixture/ci.yml "${hygiene_yml}")
 set(hygiene_cmd ${CMAKE_COMMAND} -DCI_YML=${CMAKE_BINARY_DIR}/hygiene/ci_required_fixture/ci.yml
-  -DJQ=${MUHTARI_JQ} -DREPORT_ONLY=wasm32 -P ${hygiene_scripts}/ci_required.cmake)
+  -DJQ=${MUHTARI_JQ} -DREPORT_ONLY=wasm32-build,wasm32-compare -P ${hygiene_scripts}/ci_required.cmake)
 string(REPLACE ";" "$<SEMICOLON>" hygiene_cmd "${hygiene_cmd}")
 muhtari_add_test(NAME policy.ci_required.self_test
   COMMAND ${CMAKE_COMMAND} "-DCMD=${hygiene_cmd}" -DCODE=1
@@ -172,7 +177,7 @@ foreach(omitted be32 quality library)
   string(REGEX REPLACE ", ${omitted}([] ,])" "\\1" hygiene_yml "${hygiene_yml}")
   file(WRITE ${CMAKE_BINARY_DIR}/hygiene/ci_required_omission/${omitted}.yml "${hygiene_yml}")
   set(hygiene_cmd ${CMAKE_COMMAND} -DCI_YML=${CMAKE_BINARY_DIR}/hygiene/ci_required_omission/${omitted}.yml
-    -DJQ=${MUHTARI_JQ} -DREPORT_ONLY=wasm32 -P ${hygiene_scripts}/ci_required.cmake)
+    -DJQ=${MUHTARI_JQ} -DREPORT_ONLY=wasm32-build,wasm32-compare -P ${hygiene_scripts}/ci_required.cmake)
   execute_process(COMMAND ${CMAKE_COMMAND} "-DCMD=${hygiene_cmd}" -DCODE=1
     "-DREGEX=job ${omitted} is not in CI required" -P ${hygiene_scripts}/expect_fail.cmake
     COMMAND_ERROR_IS_FATAL ANY)
@@ -201,17 +206,31 @@ muhtari_add_test(NAME policy.dependabot.self_test
 
 # The changes job's classifier: heavy=false for planning-only paths, or for
 # exactly the three release-please metadata files when its caller confirms the
-# same-repository release branch. Mismatches fail closed.
+# same-repository release branch; release_push=true only for a release-please
+# merge whose diff is those three files. Mismatches fail closed.
 set(hygiene_classify [=[
 script=$1
 workflow=$2
 jq_filter=$3
 jq=$4
+cases=0
 check() {
+  cases=$((cases + 1))
   got=$(printf '%b' "$2" | sh "$script" "${3-2}" "${4-}")
   if [ "$got" != "heavy=$1" ]
   then
     echo "ci.classify: want heavy=$1, got $got for: $2"
+    exit 1
+  fi
+}
+check_release() {
+  cases=$((cases + 1))
+  got=$(printf '%b' "$2" | sh "$script" "$3" false "$4")
+  want="heavy=${5-true}
+release_push=$1"
+  if [ "$got" != "$want" ]
+  then
+    echo "ci.classify: want heavy=${5-true} release_push=$1, got $got for: $2 subject: $4"
     exit 1
   fi
 }
@@ -236,6 +255,15 @@ check true '.release-please-manifest.json\nCHANGELOG.md\nversion.txt\nversion.tx
 check true '.release-please-manifest.json\nCHANGELOG.md\nversion.txt\n' 4 true
 check true '.planning/STATE.md\n' 1 true
 check true '.release-please-manifest.json\nCHANGELOG.md\nversion.txt\n' 3 false
+check_release true '.release-please-manifest.json\nCHANGELOG.md\nversion.txt\n' 3 'chore(main): release 9.9.9'
+check_release true 'version.txt\n.release-please-manifest.json\nCHANGELOG.md\n' 3 'chore(main): release 9.9.9'
+check_release false '.release-please-manifest.json\nCHANGELOG.md\nversion.txt\n' 3 'chore(main): update the ladder'
+check_release false '.release-please-manifest.json\nCHANGELOG.md\n' 2 'chore(main): release 9.9.9'
+check_release false '.release-please-manifest.json\nCHANGELOG.md\nversion.txt\nsrc/core.c\n' 4 'chore(main): release 9.9.9'
+check_release false '.release-please-manifest.json\n.release-please-manifest.json\nversion.txt\n' 3 'chore(main): release 9.9.9'
+check_release false '.planning/STATE.md\n' 1 'chore(main): release 9.9.9' false
+check_release false '.release-please-manifest.json\nCHANGELOG.md\nsrc/core.c\n' 3 'chore(main): release 9.9.9'
+check_release false '(listing failed)\n' 1 'chore(main): release 9.9.9'
 paths=$(printf '%s' '[{"filename":".release-please-manifest.json\n"},{"filename":"CHANGELOG.md"},{"filename":"version.txt"}]' | "$jq" -r -f "$jq_filter")
 check true "$paths" 3 true
 paths=$(printf '%s' '[{"filename":".release-please-manifest.json\nCHANGELOG.md"},{"filename":"version.txt"},{"filename":"\n"}]' | "$jq" -r -f "$jq_filter")
@@ -245,7 +273,7 @@ check true "$paths" 3 true
 check true '.planning/STATE.md\n' 3001 false
 check false '.planning/STATE.md\n' 1 false
 check true 'src/core.c\n' 1 false
-echo "ci.classify: 27 lists"
+echo "ci.classify: $cases lists"
 if ! grep -F 'RELEASE_METADATA_PR: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == '\''release-please--branches--main'\'' && github.event.pull_request.base.ref == '\''main'\'' }}' "$workflow" > /dev/null
 then
   echo "ci.classify: trusted release guard missing"
@@ -312,6 +340,64 @@ muhtari_add_test(NAME hygiene.timeout_comments.self_test
     "-DREGEX=sample.yml: timeout-minutes: 30.*sample.yml: timeout-minutes: 15 .*a guess.*timeout_comments: 2 lines"
     -P ${hygiene_scripts}/expect_fail.cmake
   LABELS hygiene TIMEOUT 30)
+
+# The wasm32 build starts with `changes` while the compare job waits for the
+# native build; the same comparison rejects a differing hash pair and the
+# merged-job fixture is rejected by name.
+muhtari_add_test(NAME policy.wasm32_split.controls
+  COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR}
+    -DWORK=${CMAKE_BINARY_DIR}/policy/wasm32_split_fixture
+    -P ${CMAKE_SOURCE_DIR}/tests/policy/wasm32_split.cmake
+  LABELS hygiene policy TIMEOUT 10)
+
+# A release-please merge must not run the direct heavy jobs twice: release_push
+# guards every direct job, a call that names a commit is never guarded, and
+# Release and Nightly stay enabled. The control rejects a removed build guard
+# and a lost inputs.ref bypass by name.
+muhtari_add_test(NAME policy.release_push.controls
+  COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR} -DSELFTEST=ON
+    -DWORK=${CMAKE_BINARY_DIR}/policy/release_push_fixture
+    -P ${CMAKE_SOURCE_DIR}/tests/policy/release_push.cmake
+  LABELS hygiene policy TIMEOUT 10)
+
+# The test-inventory ratchet: a test cannot leave an inventory, a count cannot
+# grow past its cap, and a row cannot be unsorted or duplicated, without a
+# named failure. The control runs the real ci.yml assertion and both of its
+# fault copies, then nine fixture cases over a throwaway git repository.
+muhtari_add_test(NAME policy.inventory_ratchet.controls
+  COMMAND ${CMAKE_COMMAND} -DCI_YML=${hygiene_ci} -DGIT=${GIT_EXECUTABLE}
+    -DSELFTEST=ON -DWORK=${CMAKE_BINARY_DIR}/policy/inventory_ratchet_fixture
+    -P ${CMAKE_SOURCE_DIR}/tests/cmake/inventory_ratchet.cmake
+  LABELS hygiene policy TIMEOUT 30)  # provisional, n=1, local
+
+# A lane's JUnit summary names its five slowest tests, its failures and its
+# skip count without gating the job; a missing JUnit is a note and a JUnit
+# with no testcases is a named fault. The control proves the fixture content
+# and, from ci.yml, that every lane that writes a JUnit carries the step.
+muhtari_add_test(NAME policy.junit_summary.controls
+  COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR} -DSELFTEST=ON
+    -DWORK=${CMAKE_BINARY_DIR}/policy/junit_summary_fixture
+    -P ${hygiene_scripts}/junit_summary.cmake
+  LABELS hygiene policy TIMEOUT 10)  # provisional, n=1, local
+
+# A reusable-workflow call must grant at least the called workflow's union of
+# permissions; GitHub validates nested-job permissions at parse time, so an
+# under-granted call makes the whole workflow un-dispatchable. The self test
+# drops actions: read and a whole permissions block from a fixture caller.
+muhtari_add_test(NAME policy.workflow_permissions.controls
+  COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR} -DSELFTEST=ON
+    -DWORK=${CMAKE_BINARY_DIR}/policy/workflow_permissions_fixture
+    -P ${CMAKE_SOURCE_DIR}/tests/policy/workflow_permissions.cmake
+  LABELS hygiene policy TIMEOUT 10)
+
+# The real release.yml and nightly.yml callers must grant the real called
+# workflows' unions. The controls above prove the check can fail; this runs it
+# on the repository, so an under-granted real call is caught here rather than
+# at GitHub's parse-time startup_failure.
+muhtari_add_test(NAME policy.workflow_permissions
+  COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR}
+    -P ${CMAKE_SOURCE_DIR}/tests/policy/workflow_permissions.cmake
+  LABELS hygiene policy TIMEOUT 10)
 
 # A workflow that calls a scripts/*.sh file committed 100644 fails at its
 # first hosted step. The self test's fixture must name the bare calls in a

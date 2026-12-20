@@ -24,11 +24,14 @@ policy.compat_doc_fresh	hygiene,policy
 policy.compat_doc_fresh.self_test	hygiene,policy
 policy.dependabot	hygiene,policy
 policy.dependabot.self_test	hygiene,policy
+policy.inventory_ratchet.controls	hygiene,policy
+policy.junit_summary.controls	hygiene,policy
 policy.pins	hygiene,policy
 policy.pins.self_test	hygiene,policy
 policy.publish_ref	hygiene,policy
 policy.publish_set	hygiene,policy
 policy.publish_set.self_test	hygiene,policy
+policy.release_push.controls	hygiene,policy
 policy.rom_hash_coverage	hygiene,policy
 policy.rom_hash_coverage.self_test	hygiene,policy
 policy.softlist_ledger	hygiene,policy
@@ -37,5 +40,8 @@ policy.softlist_ledger.rename.self_test	hygiene,policy
 policy.softlist_ledger.self_test	hygiene,policy
 policy.softlist_ledger.slot.self_test	hygiene,policy
 policy.title	hygiene,policy
+policy.wasm32_split.controls	hygiene,policy
+policy.workflow_permissions	hygiene,policy
+policy.workflow_permissions.controls	hygiene,policy
 policy.workflow_scripts	hygiene,policy
 policy.workflow_scripts.self_test	hygiene,policy
