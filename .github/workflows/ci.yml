@@ -342,6 +342,7 @@ jobs:
             build/${{ matrix.preset }}/hashes.txt
             build/${{ matrix.preset }}/commit.txt
             build/${{ matrix.preset }}/identity.txt
+            build/${{ matrix.preset }}/sweep-share.txt
           if-no-files-found: error
 
   asan:

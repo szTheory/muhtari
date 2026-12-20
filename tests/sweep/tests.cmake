@@ -485,6 +485,22 @@ if(MUHTARI_INVENTORY STREQUAL "ci")
     LABELS runner portable TIMEOUT 10)
   set_tests_properties(runner.sweep.privacy PROPERTIES FIXTURES_REQUIRED built_simple)
 
+  # The comparison's sweep self test: two summary files one byte apart, so a
+  # lane whose summary differs fails by lane file and content.
+  set(sweep_hashes ${PROJECT_BINARY_DIR}/tests/sweep-hashes)
+  file(MAKE_DIRECTORY ${sweep_hashes})
+  file(WRITE "${sweep_hashes}/a.txt" "sweep: 1 files: 1 done, 0 fail, 0 refused, 0 skipped\n")
+  file(WRITE "${sweep_hashes}/b.txt" "sweep: 1 files: 2 done, 0 fail, 0 refused, 0 skipped\n")
+  set(sweep_compare ${CMAKE_COMMAND} -DMODE=compare "-DFILES=${sweep_hashes}/a.txt" -DCOUNT=1
+    "-DSWEEP_FILES=${sweep_hashes}/a.txt\\;${sweep_hashes}/b.txt"
+    -P ${PROJECT_SOURCE_DIR}/tests/cmake/hashes.cmake)
+  string(REPLACE ";" "$<SEMICOLON>" sweep_compare "${sweep_compare}")
+  muhtari_add_test(NAME runner.hashes_compare.sweep.self_test
+    COMMAND ${CMAKE_COMMAND} "-DCMD=${sweep_compare}" -DCODE=1
+      "-DREGEX=b[.]txt[^/]*sweep[^/]*summary differs"
+      -P ${PROJECT_SOURCE_DIR}/tests/cmake/expect_fail.cmake
+    LABELS runner TIMEOUT 10)
+
   foreach(case IN ITEMS missing usage escape help)
     muhtari_add_test(NAME runner.sweep.${case}
       COMMAND ${sweep_check} -DCASE=runner.sweep.${case} -DDIR=${sweep_probe_dir}
