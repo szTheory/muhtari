@@ -1874,7 +1874,6 @@ add_executable(muhtari-test-runner
   ${PROJECT_SOURCE_DIR}/runner/md5.c
   ${PROJECT_SOURCE_DIR}/runner/clock.c
   ${PROJECT_SOURCE_DIR}/runner/crc32.c
-  ${PROJECT_SOURCE_DIR}/runner/path.c
   ${PROJECT_SOURCE_DIR}/runner/ladder.c
   ${PROJECT_SOURCE_DIR}/runner/movie.c
   ${PROJECT_SOURCE_DIR}/runner/png.c
