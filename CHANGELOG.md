@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.0](https://github.com/szTheory/muhtari/compare/v0.19.5...v0.20.0) (2026-12-20)
+
+
+### Features
+
+* **runner:** judge images and directories with the sweep ([#160](https://github.com/szTheory/muhtari/issues/160)) ([459acd1](https://github.com/szTheory/muhtari/commit/459acd12d11ea83c672f9d856fa503c351393606))
+
 ## [0.19.5](https://github.com/szTheory/muhtari/compare/v0.19.4...v0.19.5) (2026-12-18)
 
 
