@@ -313,6 +313,15 @@ muhtari_add_test(NAME hygiene.timeout_comments.self_test
     -P ${hygiene_scripts}/expect_fail.cmake
   LABELS hygiene TIMEOUT 30)
 
+# The wasm32 build starts with `changes` while the compare job waits for the
+# native build; the same comparison rejects a differing hash pair and the
+# merged-job fixture is rejected by name.
+muhtari_add_test(NAME policy.wasm32_split.controls
+  COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR}
+    -DWORK=${CMAKE_BINARY_DIR}/policy/wasm32_split_fixture
+    -P ${CMAKE_SOURCE_DIR}/tests/policy/wasm32_split.cmake
+  LABELS hygiene policy TIMEOUT 10)
+
 # A workflow that calls a scripts/*.sh file committed 100644 fails at its
 # first hosted step. The self test's fixture must name the bare calls in a
 # literal and a folded block, ignore a sh-prefixed call and a paths: entry,
