@@ -53,7 +53,7 @@ muhtari-run --help | --version
 | `--state-at-frame N:FILE` | Atomically write canonical state after invocation frame N. Repeat at distinct points and paths; N is from 0 through the frame count. |
 | `--hash-state N` | Print the canonical state SHA-256 after invocation frame N. Repeat at distinct points; output is sorted by N. |
 | `--frames0` | Run no frames for a content-loaded state operation. Requires at least one state option and disallows frame/movie-dependent output. |
-| `[--rom] FILE` | Load and run one cartridge image. Automatic PAL selection is supported. A refused image prints `muhtari-run: FILE: <message>` on standard error and runs no frame: a 2600 image or unsupported board exits 77; malformed, truncated or oversized images exit1. |
+| `[--rom] FILE` | Load and run one cartridge image. Automatic PAL selection is supported. A refused image prints `muhtari-run: FILE: <message>` on standard error and runs no frame: a 2600 image or unsupported board exits 77; malformed, truncated or oversized images exit 1. |
 | `--movie FILE` | Replay the movie in FILE, described under [Movies](#movies). The whole file is checked before the first frame runs. |
 | `--port1 D`, `--port2 D` | `auto` (the cartridge's, the default), or an explicit movie2 device below. A value other than `auto` that differs from the movie header is a usage error. Storage attaches before import; moving or adding it requires another load. AtariVox provides EEPROM only, without speech. |
 | `--expansion E` | `auto`, `off`, `xboard` or `xm`. Auto selects XM for an XM-declared image. The qualified YM2151 request is accepted only with its supported XM topology; selecting Off or XBoard for that request exits 77 as an unsupported sound configuration. |

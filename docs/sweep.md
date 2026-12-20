@@ -58,7 +58,7 @@ the order of the table below.
 | `link` | a symbolic link found in the walk; never followed |
 | `not-a-file` | a FIFO, socket or device; never opened |
 | `archive` | a `.zip` or `.7z`, whatever its case; never opened |
-| `unreadable` | a regular file that opened but could not be read; on Windows, a name that cannot be converted to UTF-8 is skipped as this |
+| `unreadable` | a regular file that could not be inspected, opened or read; on Windows, a name that cannot be converted to UTF-8 is skipped as this |
 | `setup-error` | an instance could not be created or loaded for another reason |
 | `frame-error` | the core returned an error while running a frame |
 | `input-error` | the scripted input was refused |
@@ -85,8 +85,8 @@ prints an all-zero summary and exits 0.
 
 ## Bounds
 
-One image is read and judged at a time, in two fast-booted instances: one image read buffer, two PAL-sized
-video buffers and two audio buffers, allocated once for the run. Frames allocate nothing after load, so peak
+One image is read and judged at a time, in two fast-booted instances: one image read buffer, three PAL-sized
+video buffers (the ladder's first frame and one per side) and two audio buffers, allocated once for the run. Frames allocate nothing after load, so peak
 memory is constant per image. The 600-frame climb is the bound; there is no wall-clock watchdog, because the
 core returns from every frame call within a bounded amount of emulated time, and a deadline would add platform
 code and fail valid images on a loaded host. The sorted name list is capped at 65,536 entries and 16 MiB of
