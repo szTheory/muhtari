@@ -6,10 +6,13 @@
 # file name or hash. The workflow's post-publish step and the wrong-sweep fault
 # control both run this script, so a changed expectation reaches both. A
 # mismatch names the field and exits non-zero.
+# In reason mode the fixture must sweep to a refusal, so RUNGS is '-' (a
+# refused image reaches no rung) and the expected class is refused.
 set -eu
 
 if [ "$#" -lt 4 ]; then
   echo "usage: check_sweep.sh RUNNER FIXTURE RUNGS EXIT [REASON]" >&2
+  echo "       RUNGS is '-' when REASON is given: a refused image reaches no rung" >&2
   exit 2
 fi
 runner=$1
