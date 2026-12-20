@@ -593,9 +593,9 @@ static int sweep_status(const struct muhtari__sweep_counts *counts)
     return MUHTARI__EXIT_DONE;
 }
 
-/* Joins a and b with '/', adding it only when a does not already end in '/'
+/* Joins a and b with sep, adding it only when a does not already end in '/'
    or '\\'. Sets *size to the allocation's byte count, for sweep_free. */
-static char *sweep_path_join(const char *a, const char *b, size_t *size)
+static char *sweep_path_join_sep(const char *a, const char *b, char sep, size_t *size)
 {
     size_t al = strlen(a), bl = strlen(b);
     int separator = al > 0u && a[al - 1u] != '/' && a[al - 1u] != '\\';
@@ -607,10 +607,36 @@ static char *sweep_path_join(const char *a, const char *b, size_t *size)
     memcpy(path, a, al);
     size_t offset = al;
     if (separator)
-        path[offset++] = '/';
+        path[offset++] = sep;
     memcpy(path + offset, b, bl + 1u);
     *size = length;
     return path;
+}
+
+/* Joins a and b into the relative or display path: '/' joins every platform's
+   components, so the output and its order are the same everywhere. */
+static char *sweep_path_join(const char *a, const char *b, size_t *size)
+{
+    return sweep_path_join_sep(a, b, '/', size);
+}
+
+/* Joins a and b into a filesystem path. On Windows it uses '\\' and turns any
+   '/' in a into '\\', because an extended-length root (\\?\C:\...) rejects
+   '/', so its children must be built with '\\' too. */
+static char *sweep_fs_path_join(const char *a, const char *b, size_t *size)
+{
+#ifdef _WIN32
+    char *path = sweep_path_join_sep(a, b, '\\', size);
+    if (path != NULL) {
+        for (char *p = path; *p != '\0'; p++) {
+            if (*p == '/')
+                *p = '\\';
+        }
+    }
+    return path;
+#else
+    return sweep_path_join_sep(a, b, '/', size);
+#endif
 }
 
 /* Whether name ends in suffix, folding ASCII case. */
@@ -743,7 +769,7 @@ static int sweep_walk_windows(struct muhtari__sweep_run *run, const char *dir_pa
         }
         size_t rel_size = 0u, full_size = 0u;
         char *child_rel = sweep_path_join(prefix, name, &rel_size);
-        char *child_full = sweep_path_join(dir_path, name, &full_size);
+        char *child_full = sweep_fs_path_join(dir_path, name, &full_size);
         free(name);
         if (child_rel == NULL || child_full == NULL) {
             sweep_free(NULL, child_rel, rel_size);
@@ -785,7 +811,7 @@ static int sweep_walk_posix(struct muhtari__sweep_run *run, const char *dir_path
             continue;
         size_t rel_size = 0u, full_size = 0u;
         char *child_rel = sweep_path_join(prefix, entry->d_name, &rel_size);
-        char *child_full = sweep_path_join(dir_path, entry->d_name, &full_size);
+        char *child_full = sweep_fs_path_join(dir_path, entry->d_name, &full_size);
         if (child_rel == NULL || child_full == NULL) {
             sweep_free(NULL, child_rel, rel_size);
             sweep_free(NULL, child_full, full_size);
@@ -878,7 +904,7 @@ static int sweep_run_directory(struct muhtari__sweep_run *run, const char *root)
         }
         const char *relative = run->entries.items[i];
         size_t full_size = 0u, display_size = 0u;
-        char *full = sweep_path_join(root, relative, &full_size);
+        char *full = sweep_fs_path_join(root, relative, &full_size);
         char *display = run->share == 0 ? sweep_path_join(root, relative, &display_size) : NULL;
         if (full == NULL || (run->share == 0 && display == NULL)) {
             sweep_free(NULL, full, full_size);
