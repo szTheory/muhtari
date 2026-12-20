@@ -37,6 +37,66 @@ function(junit_summary_lane spec out)
   endif()
 endfunction()
 
+# One top-level job block: its header and every line indented four spaces or
+# more, up to the next job or key.
+function(junit_summary_block name content out)
+  string(REGEX MATCH "\n  ${name}:\n((    [^\n]*\n|\n)*)" block "${content}")
+  set(${out} "${block}" PARENT_SCOPE)
+endfunction()
+
+# Every problem with the six always-on summary steps, one per line; empty
+# means it holds. content is ci.yml's text so a fixture can pass a copy.
+function(junit_summary_workflow_problems content out)
+  set(bad "")
+  set(dollar "$")
+  set(build_spec "build/${dollar}{{ matrix.preset }}/junit*.xml")
+  set(lanes
+    "build|${build_spec}"
+    "asan|build/asan/junit.xml"
+    "nofp|build/nofp/junit.xml"
+    "wasm32-build|build/wasm32/junit.xml"
+    "library|build/library/junit.xml"
+    "hygiene|build/hygiene/junit.xml")
+  foreach(entry IN LISTS lanes)
+    string(REPLACE "|" ";" pair "${entry}")
+    list(GET pair 0 lane)
+    list(GET pair 1 spec)
+    junit_summary_block("${lane}" "${content}" block)
+    if(block STREQUAL "")
+      list(APPEND bad "job ${lane} is missing")
+      continue()
+    endif()
+    # The summary step is the one that runs the script; its header, its two
+    # non-gating keys and its JUNIT value sit in that step only.
+    string(FIND "${block}" "tests/cmake/junit_summary.cmake" at)
+    if(at EQUAL -1)
+      list(APPEND bad "job ${lane} is missing the always-on test summary step")
+      continue()
+    endif()
+    string(SUBSTRING "${block}" 0 ${at} head)
+    string(FIND "${head}" "\n      - " step_at REVERSE)
+    if(step_at EQUAL -1)
+      list(APPEND bad "job ${lane} is missing the always-on test summary step")
+      continue()
+    endif()
+    string(SUBSTRING "${head}" ${step_at} -1 step)
+    string(FIND "${step}" "-DJUNIT=${spec}" spec_at)
+    if(spec_at EQUAL -1)
+      list(APPEND bad "job ${lane} summary step must read ${spec}")
+    endif()
+    if(NOT step MATCHES "if: always\\(\\)")
+      list(APPEND bad "job ${lane} summary step must be if: always()")
+    endif()
+    if(NOT step MATCHES "continue-on-error: true")
+      list(APPEND bad "job ${lane} summary step must be continue-on-error: true")
+    endif()
+    if(NOT block MATCHES "-P tests/cmake/junit_summary\\.cmake")
+      list(APPEND bad "job ${lane} summary step must run tests/cmake/junit_summary.cmake")
+    endif()
+  endforeach()
+  set(${out} "${bad}" PARENT_SCOPE)
+endfunction()
+
 if(SELFTEST)
   foreach(var ROOT WORK)
     if("${${var}}" STREQUAL "")
@@ -127,7 +187,31 @@ if(SELFTEST)
   endif()
 
   # Every lane that writes a JUnit carries the step with its non-gating keys.
-  message(STATUS "junit_summary self-test: five slowest, failure, skip, missing note and malformed fault")
+  file(READ "${ROOT}/.github/workflows/ci.yml" workflow)
+  junit_summary_workflow_problems("${workflow}" problems)
+  if(problems)
+    list(JOIN problems "\n  " problems)
+    message(FATAL_ERROR "junit_summary self-test: the CI lanes are broken:\n  ${problems}")
+  endif()
+
+  # The control can fail: the asan step losing its if: always() must be named.
+  junit_summary_block(asan "${workflow}" asan_block)
+  set(gated "        if: always()\n        continue-on-error: true\n        run: >-\n          cmake \"-DJUNIT=build/asan/junit.xml\"")
+  if(NOT asan_block MATCHES "if: always\\(\\)\n        continue-on-error: true\n        run: >-\n          cmake \"-DJUNIT=build/asan/junit.xml\"")
+    message(FATAL_ERROR "junit_summary self-test: the asan summary step has no if: always() to remove")
+  endif()
+  string(REPLACE "${gated}" "        continue-on-error: true\n        run: >-\n          cmake \"-DJUNIT=build/asan/junit.xml\"" ungated "${asan_block}")
+  if(ungated STREQUAL asan_block)
+    message(FATAL_ERROR "junit_summary self-test: removing the asan if: always() changed nothing")
+  endif()
+  string(REPLACE "${asan_block}" "${ungated}" fixture "${workflow}")
+  junit_summary_workflow_problems("${fixture}" problems)
+  list(JOIN problems "\n  " problems)
+  if(NOT problems MATCHES "job asan summary step must be if: always\\(\\)")
+    message(FATAL_ERROR "junit_summary self-test: a removed if: always() was not named:\n  ${problems}")
+  endif()
+
+  message(STATUS "junit_summary self-test: five slowest, failure, skip, missing note, malformed fault and six lanes")
   return()
 endif()
 

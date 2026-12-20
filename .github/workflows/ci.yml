@@ -143,6 +143,12 @@ jobs:
       - run: cmake --workflow --preset hygiene
       - name: Every test ran
         run: cmake -DJUNIT=build/hygiene/junit.xml -DINVENTORY=tests/inventory/hygiene.txt -P tests/cmake/check_junit.cmake
+      - name: Slowest tests
+        if: always()
+        continue-on-error: true
+        run: >-
+          cmake "-DJUNIT=build/hygiene/junit.xml" -DSUMMARY="$GITHUB_STEP_SUMMARY"
+          -P tests/cmake/junit_summary.cmake
       # The inventory ratchet: no test leaves an inventory and no cap grows
       # without a dated allow line. On a push the base is empty, so only the
       # cap, sort and duplicate checks run.
@@ -290,6 +296,12 @@ jobs:
         run: >-
           cmake -DJUNIT=build/${{ matrix.preset }}/junit-release.xml -DINVENTORY=tests/inventory/ci.txt
           -DLABELS=release -P tests/cmake/check_junit.cmake
+      - name: Slowest tests
+        if: always()
+        continue-on-error: true
+        run: >-
+          cmake "-DJUNIT=build/${{ matrix.preset }}/junit*.xml" -DSUMMARY="$GITHUB_STEP_SUMMARY"
+          -P tests/cmake/junit_summary.cmake
       - name: README install line
         if: matrix.os == 'macos' && matrix.arch == 'arm64'
         run: cmake -DREADME=README.md "-DBASE_URL=file://$PWD/build/ci/" -P tests/cmake/install_line.cmake
@@ -358,6 +370,12 @@ jobs:
         run: >-
           cmake -DJUNIT=build/asan/junit.xml -DINVENTORY=tests/inventory/ci.txt
           "-DEXCLUDE=abi|release" -P tests/cmake/check_junit.cmake
+      - name: Slowest tests
+        if: always()
+        continue-on-error: true
+        run: >-
+          cmake "-DJUNIT=build/asan/junit.xml" -DSUMMARY="$GITHUB_STEP_SUMMARY"
+          -P tests/cmake/junit_summary.cmake
       - name: Quality observations
         run: |
           cmake -DROOT=. -DBUILD=build/asan -DOUT=build/asan/quality-current.json \
@@ -391,6 +409,12 @@ jobs:
       - run: cmake --workflow --preset nofp
       - name: Every test ran
         run: cmake -DJUNIT=build/nofp/junit.xml -DINVENTORY=tests/inventory/nofp.txt -P tests/cmake/check_junit.cmake
+      - name: Slowest tests
+        if: always()
+        continue-on-error: true
+        run: >-
+          cmake "-DJUNIT=build/nofp/junit.xml" -DSUMMARY="$GITHUB_STEP_SUMMARY"
+          -P tests/cmake/junit_summary.cmake
 
   # Required PowerPC compilation; full execution/equality runs nightly and on releases.
   be32:
@@ -458,6 +482,12 @@ jobs:
         run: >-
           cmake -DJUNIT=build/wasm32/junit.xml -DINVENTORY=tests/inventory/wasm32.txt
           -DLABELS=portable -P tests/cmake/check_junit.cmake
+      - name: Slowest tests
+        if: always()
+        continue-on-error: true
+        run: >-
+          cmake "-DJUNIT=build/wasm32/junit.xml" -DSUMMARY="$GITHUB_STEP_SUMMARY"
+          -P tests/cmake/junit_summary.cmake
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: hashes-wasm32
@@ -517,6 +547,12 @@ jobs:
         run: cmake --workflow --preset library
       - name: Every test ran
         run: cmake -DJUNIT=build/library/junit.xml -DINVENTORY=tests/inventory/library.txt -P tests/cmake/check_junit.cmake
+      - name: Slowest tests
+        if: always()
+        continue-on-error: true
+        run: >-
+          cmake "-DJUNIT=build/library/junit.xml" -DSUMMARY="$GITHUB_STEP_SUMMARY"
+          -P tests/cmake/junit_summary.cmake
 
   # A real frontend shows the frames the runner hashes: RetroArch from the
   # pinned DMG runs the built core with no content and on the dma diagnostic
