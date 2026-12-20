@@ -89,6 +89,25 @@ playability claim or a compatibility claim, and a sweep never edits a compatibil
 bug. The limits are the same for every reader: archives are not opened, there is no wall-clock watchdog, and the
 entry list is capped at 65,536 names and 16 MiB of name bytes.
 
+### Homebrew developers
+
+The same ladder runs on every supported platform, so `--sweep` on a build's directory triages it: one result
+line per image and a summary of the rungs reached and the reason codes, which name the first stop. A rung is
+not a correctness claim; it says the image booted and responded to the scripted input, not that its logic,
+timing or output is right.
+
+`--share` prints ids and counts only, with no path, file name or image hash, so a build can record the summary
+without publishing its layout. The limits are the same as for a player: archives are not opened, there is no
+wall-clock watchdog, and the entry list is capped.
+
+### Integrators
+
+The stable command is `muhtari-run --sweep PATH [--share]`. `--share` output is path-free, deterministic and
+compared byte for byte across the six native CI lanes, so a host can capture it and diff it between builds. The
+exit statuses are 0/1/2/77: 0 for every image done, 1 for a failed or unreadable image, 2 for a usage error and
+77 when no image failed but at least one was refused. The limits hold here too: archives are not opened, there
+is no wall-clock watchdog, and the entry list is capped.
+
 ## Directory rules
 
 The walk is recursive and sorted by the relative path bytes with `/` separators, so the order is the same on
