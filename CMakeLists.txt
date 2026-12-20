@@ -207,11 +207,14 @@ add_executable(muhtari-run
   runner/bench.c
   runner/clock.c
   runner/crc32.c
+  runner/io.c
+  runner/ladder.c
   runner/md5.c
   runner/movie.c
   runner/png.c
   runner/sha256.c
-  runner/stop.c)
+  runner/stop.c
+  runner/sweep.c)
 target_include_directories(muhtari-run PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(muhtari-run PRIVATE muhtari::muhtari muhtari_host)
 target_compile_definitions(muhtari-run PRIVATE _POSIX_C_SOURCE=200809L _XOPEN_SOURCE=700)
