@@ -41,7 +41,7 @@ endif()
 
 # The number of assertions this script must pass. A silently skipped
 # assertion prints a shorter count and fails instead of passing quietly.
-set(expected_assertions 18)
+set(expected_assertions 20)
 
 set(assertions 0)
 function(ladder_pass name)
@@ -184,6 +184,96 @@ if(NOT ctl_out MATCHES "rung responds")
   ladder_fail("normal control runner responds with input" "observed:\n${ctl_out}")
 endif()
 ladder_pass("normal control runner responds with input")
+
+# The source scan. A consumer that keeps its own ladder copy drifts silently,
+# so the scan reads the module's own header and source, strips block and line
+# comments, and rejects any unprefixed identifier or exact rung, stop or
+# refusal name literal in the consumers. The API prefix muhtari__ladder_ is
+# the shared interface and is allowed. One named allowance covers the runner's
+# pre-existing hardware identity label at runner/main.c:493: an exact "sound"
+# literal beside print_bits and MUHTARI__BITS_SOUND is not a ladder copy. The
+# allowance cannot hide a real copy, which is a name table of several exact
+# rung-name literals or a RUNG_/LADDER_/ladder_script identifier, none of
+# which carries that context.
+file(READ "${ROOT}/runner/ladder.h" ladder_header)
+file(READ "${ROOT}/runner/ladder.c" ladder_source)
+set(ladder_module "${ladder_header}\n${ladder_source}")
+set(ladder_identifiers ladder_script LADDER_FRAMES LADDER_FIRST_INPUT
+  RUNG_LOADS RUNG_DRAWS RUNG_CHANGES RUNG_SOUND RUNG_RESPONDS RUNG_COUNT)
+foreach(identifier IN LISTS ladder_identifiers)
+  string(FIND "${ladder_module}" "${identifier}" at)
+  if(at EQUAL -1)
+    message(FATAL_ERROR "ladder control: the module no longer defines ${identifier}; update the scan list")
+  endif()
+endforeach()
+set(ladder_names loads draws changes sound responds
+  done frame-error input-error
+  invalid-image truncated-image unsupported-size unsupported-2600
+  unsupported-board unsupported-region unsupported-device)
+foreach(name IN LISTS ladder_names)
+  string(FIND "${ladder_module}" "\"${name}\"" at)
+  if(at EQUAL -1)
+    message(FATAL_ERROR "ladder control: the module no longer prints \"${name}\"; update the scan list")
+  endif()
+endforeach()
+
+file(GLOB ladder_consumers "${ROOT}/runner/*.c")
+list(REMOVE_ITEM ladder_consumers "${ROOT}/runner/ladder.c")
+list(APPEND ladder_consumers "${ROOT}/tests/compat/predicate.c")
+list(LENGTH ladder_consumers ladder_consumer_count)
+
+function(ladder_scan out_hits)
+  set(hits "")
+  foreach(file IN LISTS ARGN)
+    file(READ "${file}" text)
+    string(REGEX REPLACE "/\\*([^*]|\\*+[^*/])*\\*+/" "" text "${text}")
+    string(REPLACE ";" "<semi>" text "${text}")
+    string(REPLACE "\n" ";" lines "${text}")
+    set(number 0)
+    foreach(line IN LISTS lines)
+      math(EXPR number "${number} + 1")
+      string(REPLACE "<semi>" ";" line "${line}")
+      string(REGEX REPLACE "//.*$" "" code "${line}")
+      foreach(identifier IN LISTS ladder_identifiers)
+        if(code MATCHES "(^|[^A-Za-z0-9_])${identifier}([^A-Za-z0-9_]|$)")
+          list(APPEND hits "${file}:${number}: identifier ${identifier}")
+        endif()
+      endforeach()
+      foreach(name IN LISTS ladder_names)
+        if(code MATCHES "\"${name}\"")
+          if(NOT (name STREQUAL "sound" AND code MATCHES "print_bits" AND code MATCHES "MUHTARI__BITS_SOUND"))
+            list(APPEND hits "${file}:${number}: literal \"${name}\"")
+          endif()
+        endif()
+      endforeach()
+    endforeach()
+  endforeach()
+  set(${out_hits} "${hits}" PARENT_SCOPE)
+endfunction()
+
+ladder_scan(ladder_hits ${ladder_consumers})
+if(NOT ladder_hits STREQUAL "")
+  ladder_fail("the consumers keep no ladder copy" "hits:\n${ladder_hits}")
+endif()
+message(STATUS "ladder control: scanned ${ladder_consumer_count} files, 0 hits")
+ladder_pass("the consumers keep no ladder copy")
+
+# The fixture proves a genuine copy is still rejected by file and line, and
+# that the "sound" allowance does not swallow it.
+set(ladder_fixture "${BUILD}/ladder-control/copied_names.c")
+file(MAKE_DIRECTORY "${BUILD}/ladder-control")
+file(WRITE "${ladder_fixture}"
+  "// a consumer that keeps its own rung table\nstatic const char *const names[] = {\"loads\", \"draws\", \"changes\", \"sound\", \"responds\"};\n")
+ladder_scan(ladder_fixture_hits "${ladder_fixture}")
+set(ladder_want_loads "${ladder_fixture}:2: literal \"loads\"")
+set(ladder_want_sound "${ladder_fixture}:2: literal \"sound\"")
+string(FIND "${ladder_fixture_hits}" "${ladder_want_loads}" ladder_loads_at)
+string(FIND "${ladder_fixture_hits}" "${ladder_want_sound}" ladder_sound_at)
+if(ladder_loads_at EQUAL -1 OR ladder_sound_at EQUAL -1)
+  ladder_fail("the fixture copy is rejected by file and line" "hits:\n${ladder_fixture_hits}")
+endif()
+message(STATUS "ladder control: fixture rejected at ${ladder_fixture}:2")
+ladder_pass("the fixture copy is rejected by file and line")
 
 if(assertions LESS expected_assertions)
   message(FATAL_ERROR "ladder control: ${assertions} assertions passed, expected at least ${expected_assertions}")
