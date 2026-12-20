@@ -720,7 +720,12 @@ runner.state.options	portable,runner
 runner.state.roundtrip	portable,runner
 runner.stop	portable,runner
 runner.supergame_motion_replay	portable,runner
+runner.sweep.escape	portable,runner
+runner.sweep.help	portable,runner
+runner.sweep.missing	portable,runner
+runner.sweep.refused	portable,runner
 runner.sweep.single	portable,runner
+runner.sweep.usage	portable,runner
 runner.trace.arguments	portable,runner
 runner.trace.bounds	portable,runner
 runner.trace.disabled_config	portable,runner

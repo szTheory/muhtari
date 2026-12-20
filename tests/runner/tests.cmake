@@ -1874,9 +1874,12 @@ add_executable(muhtari-test-runner
   ${PROJECT_SOURCE_DIR}/runner/md5.c
   ${PROJECT_SOURCE_DIR}/runner/clock.c
   ${PROJECT_SOURCE_DIR}/runner/crc32.c
+  ${PROJECT_SOURCE_DIR}/runner/io.c
+  ${PROJECT_SOURCE_DIR}/runner/ladder.c
   ${PROJECT_SOURCE_DIR}/runner/movie.c
   ${PROJECT_SOURCE_DIR}/runner/png.c
-  ${PROJECT_SOURCE_DIR}/runner/sha256.c)
+  ${PROJECT_SOURCE_DIR}/runner/sha256.c
+  ${PROJECT_SOURCE_DIR}/runner/sweep.c)
 target_include_directories(muhtari-test-runner PRIVATE ${PROJECT_SOURCE_DIR}/src)
 target_link_libraries(muhtari-test-runner PRIVATE muhtari::muhtari muhtari_host)
 target_compile_definitions(muhtari-test-runner PRIVATE _POSIX_C_SOURCE=200809L _XOPEN_SOURCE=700
@@ -1938,9 +1941,10 @@ set_tests_properties(runner.audio.contract PROPERTIES FIXTURES_REQUIRED built_so
 
 add_executable(muhtari-test-audio-runner ${CMAKE_CURRENT_LIST_DIR}/test_audio.c
   ${PROJECT_SOURCE_DIR}/runner/bench.c ${PROJECT_SOURCE_DIR}/runner/clock.c
-  ${PROJECT_SOURCE_DIR}/runner/crc32.c ${PROJECT_SOURCE_DIR}/runner/md5.c
+  ${PROJECT_SOURCE_DIR}/runner/crc32.c ${PROJECT_SOURCE_DIR}/runner/io.c
+  ${PROJECT_SOURCE_DIR}/runner/ladder.c ${PROJECT_SOURCE_DIR}/runner/md5.c
   ${PROJECT_SOURCE_DIR}/runner/movie.c ${PROJECT_SOURCE_DIR}/runner/png.c
-  ${PROJECT_SOURCE_DIR}/runner/sha256.c)
+  ${PROJECT_SOURCE_DIR}/runner/sha256.c ${PROJECT_SOURCE_DIR}/runner/sweep.c)
 target_include_directories(muhtari-test-audio-runner PRIVATE ${PROJECT_SOURCE_DIR}/src)
 target_link_libraries(muhtari-test-audio-runner PRIVATE muhtari::muhtari muhtari_host)
 target_compile_definitions(muhtari-test-audio-runner PRIVATE _POSIX_C_SOURCE=200809L _XOPEN_SOURCE=700
@@ -1952,9 +1956,10 @@ muhtari_add_test(NAME runner.audio.stop_failure COMMAND muhtari-test-audio-runne
 
 add_executable(muhtari-test-save-runner ${CMAKE_CURRENT_LIST_DIR}/test_save.c
   ${PROJECT_SOURCE_DIR}/runner/bench.c ${PROJECT_SOURCE_DIR}/runner/clock.c
-  ${PROJECT_SOURCE_DIR}/runner/crc32.c ${PROJECT_SOURCE_DIR}/runner/md5.c
-  ${PROJECT_SOURCE_DIR}/runner/movie.c ${PROJECT_SOURCE_DIR}/runner/png.c
-  ${PROJECT_SOURCE_DIR}/runner/sha256.c)
+  ${PROJECT_SOURCE_DIR}/runner/crc32.c ${PROJECT_SOURCE_DIR}/runner/ladder.c
+  ${PROJECT_SOURCE_DIR}/runner/md5.c ${PROJECT_SOURCE_DIR}/runner/movie.c
+  ${PROJECT_SOURCE_DIR}/runner/png.c ${PROJECT_SOURCE_DIR}/runner/sha256.c
+  ${PROJECT_SOURCE_DIR}/runner/sweep.c)
 target_include_directories(muhtari-test-save-runner PRIVATE ${PROJECT_SOURCE_DIR}/src)
 target_link_libraries(muhtari-test-save-runner PRIVATE muhtari::muhtari muhtari_host)
 target_compile_definitions(muhtari-test-save-runner PRIVATE _POSIX_C_SOURCE=200809L _XOPEN_SOURCE=700

@@ -4,6 +4,7 @@
  *   muhtari-run --bench N [--hash-frame N]... [--dump-frame N:FILE]... [[--rom] FILE]
  *   muhtari-run --frames N --boot bios --bios FILE [--hash-frame N]... [--rom] FILE
  *   muhtari-run --probe FILE
+ *   muhtari-run --sweep PATH [--share]
  *   muhtari-run --help | --version
  *
  * Runs N frames of one instance, with the cartridge FILE loaded through
@@ -25,6 +26,10 @@
  * --probe FILE identifies a cartridge image with muhtari_probe and prints
  * its fields and eight hashes as "key value" lines; it runs no frames.
  * docs/runner.md lists the lines and their formats.
+ *
+ * --sweep PATH judges one image, or every image in a directory, on the
+ * shared 600-frame ladder and prints, per image, the rungs it reached and
+ * the first reason it stopped; --share prints the summary only.
  *
  * Exit statuses are listed in exit_status.h and printed by --help.
  */
@@ -118,6 +123,7 @@ static const char synopsis[] =
     "                   [--dump-frame N:FILE]... [[--rom] FILE]\n"
     "       muhtari-run --frames N --boot bios --bios FILE [--hash-frame N]... [--rom] FILE\n"
     "       muhtari-run --probe FILE\n"
+    "       muhtari-run --sweep PATH [--share]\n"
     "       muhtari-run --help | --version\n"
     "  --frames N           run N frames (N >= 1)\n"
     "  --bench N            run N frames and report the time per frame\n"
@@ -150,6 +156,8 @@ static const char synopsis[] =
     "  --hash-state N      print the canonical state SHA-256 at completed frame N\n"
     "  --frames0           run no frames; use only with content and state options\n"
     "  --probe FILE         print the cartridge image's fields and hashes\n"
+    "  --sweep PATH         judge one image or a directory on the fixed ladder\n"
+    "  --share              print the summary only, with no path, file name or hash\n"
     "  --help               print this text and the exit statuses\n"
     "  --version            print the version\n";
 

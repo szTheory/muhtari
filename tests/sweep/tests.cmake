@@ -2,10 +2,19 @@
 #
 # This file is also the checks themselves, run as
 #   cmake -DRUN=<muhtari-run> [-DEMULATOR=<list>] -DCASE=<name> [-DDIR=<image dir>]
-#     -P tests/sweep/tests.cmake
+#     [-DOUT=<scratch dir>] -P tests/sweep/tests.cmake
 # EMULATOR is the build's CMAKE_CROSSCOMPILING_EMULATOR, so an emulated lane
 # runs its own guest binary.
 if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
+  # Runs muhtari-run with ARGN through expect_fail.cmake: exit code and
+  # output matching regex, or the test fails.
+  function(expect_exit code regex)
+    set(CMD ${EMULATOR} "${RUN}" ${ARGN})
+    set(CODE ${code})
+    set(REGEX "${regex}")
+    include(${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../cmake/expect_fail.cmake)
+  endfunction()
+
   if(CASE STREQUAL "runner.sweep.single")
     # Fault prevented: the single-image path drops or reorders a rung, names
     # the wrong stop, or prints a summary that disagrees with the one image
@@ -22,6 +31,108 @@ if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
     endif()
     return()
   endif()
+  if(CASE STREQUAL "runner.sweep.refused")
+    # Fault prevented: a malformed, truncated or oversized image, or a 2600
+    # cartridge, is reported as a failure or with the wrong shared-ladder
+    # reason. The sweep names every one of them and exits 77, unlike --probe.
+    function(expect_refused image reason)
+      execute_process(COMMAND ${EMULATOR} "${RUN}" --sweep "${image}"
+        OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE rc)
+      if(NOT rc STREQUAL "77" OR NOT err STREQUAL "" OR
+          NOT out MATCHES "^image refused - ${reason} path [^\n]*\n" OR
+          NOT out MATCHES "\nsweep: 1 files: 0 done, 0 fail, 1 refused, 0 skipped\n")
+        message(FATAL_ERROR "sweep refused ${image}: expected exit 77 and ${reason}\n"
+          "got exit ${rc}\n${out}${err}")
+      endif()
+    endfunction()
+    expect_refused("${DIR}/bad-magic-1000" "invalid-image")
+    expect_refused("${DIR}/header-only" "truncated-image")
+    expect_refused("${DIR}/2600-4k" "unsupported-2600")
+    file(MAKE_DIRECTORY "${OUT}")
+    string(REPEAT "x" 1048705 oversized)
+    file(WRITE "${OUT}/oversized" "${oversized}")
+    expect_refused("${OUT}/oversized" "unsupported-size")
+    return()
+  endif()
+  if(CASE STREQUAL "runner.sweep.missing")
+    # Fault prevented: a missing path prints an image line or a summary, or
+    # exits as a refusal, instead of one standard-error line and exit 1. The
+    # shareable form names no path.
+    execute_process(COMMAND ${EMULATOR} "${RUN}" --sweep "${DIR}/no-such-image"
+      OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE rc)
+    if(NOT rc STREQUAL "1" OR NOT out STREQUAL "" OR
+        NOT err MATCHES "^muhtari-run: [^\n]*/no-such-image: cannot open\n$")
+      message(FATAL_ERROR "sweep missing: expected exit 1, no output and one message\n"
+        "got exit ${rc}\n${out}${err}")
+    endif()
+    execute_process(COMMAND ${EMULATOR} "${RUN}" --sweep "${DIR}/no-such-image" --share
+      OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE rc)
+    if(NOT rc STREQUAL "1" OR NOT out STREQUAL "" OR NOT err STREQUAL "muhtari-run: cannot open\n")
+      message(FATAL_ERROR "sweep missing --share: expected a path-free message\n"
+        "got exit ${rc}\n${out}${err}")
+    endif()
+    return()
+  endif()
+  if(CASE STREQUAL "runner.sweep.usage")
+    # Fault prevented: another option rides along with --sweep, a second PATH
+    # is accepted, or --share stands alone, so a script cannot tell a typo
+    # from a run.
+    expect_exit(2 "--sweep takes one PATH and no other option" --sweep)
+    expect_exit(2 "--sweep takes one PATH and no other option" --sweep "${DIR}/a.a78" --frames 1)
+    expect_exit(2 "--sweep takes one PATH and no other option" --sweep "${DIR}/a.a78" "${DIR}/b.a78")
+    expect_exit(2 "--sweep takes one PATH and no other option" --sweep --help)
+    expect_exit(2 "--sweep takes one PATH and no other option" --frames 1 --sweep "${DIR}/a.a78")
+    expect_exit(2 "--share needs --sweep PATH" --share)
+    return()
+  endif()
+  if(CASE STREQUAL "runner.sweep.escape")
+    # Fault prevented: a name holding a newline, a tab, a backslash or a
+    # control byte breaks the line or injects terminal control. Windows
+    # cannot create these names, so the check passes there with a status
+    # line.
+    if(CMAKE_HOST_WIN32)
+      message(STATUS "runner.sweep.escape: skipped on this host")
+      return()
+    endif()
+    file(MAKE_DIRECTORY "${OUT}")
+    string(ASCII 1 ctrl)
+    set(name "weird${ctrl}name\nline\ttab\\slash")
+    file(WRITE "${OUT}/${name}" "not an image")
+    execute_process(COMMAND ${EMULATOR} "${RUN}" --sweep "${name}"
+      WORKING_DIRECTORY "${OUT}" OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE rc)
+    string(REGEX MATCHALL "[^\n]+" lines "${out}")
+    list(LENGTH lines count)
+    set(image_lines 0)
+    foreach(line IN LISTS lines)
+      if(line MATCHES "^image ")
+        math(EXPR image_lines "${image_lines} + 1")
+      endif()
+    endforeach()
+    string(FIND "${out}" "\\n" has_newline)
+    string(FIND "${out}" "\\t" has_tab)
+    string(FIND "${out}" "\\\\" has_backslash)
+    string(FIND "${out}" "\\x01" has_control)
+    if(NOT rc STREQUAL "77" OR NOT err STREQUAL "" OR NOT count EQUAL 3 OR
+        NOT image_lines EQUAL 1 OR has_newline EQUAL -1 OR has_tab EQUAL -1 OR
+        has_backslash EQUAL -1 OR has_control EQUAL -1)
+      message(FATAL_ERROR "sweep escape: expected one physical image line with "
+        "escaped \\n, \\t, \\\\ and \\x01, got exit ${rc} and ${count} lines\n${out}${err}")
+    endif()
+    return()
+  endif()
+  if(CASE STREQUAL "runner.sweep.help")
+    # Fault prevented: --help drops the --sweep synopsis line or one of its
+    # two option rows, so the command is undocumented.
+    execute_process(COMMAND ${EMULATOR} "${RUN}" --help
+      OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE rc)
+    if(NOT rc STREQUAL "0" OR NOT err STREQUAL "" OR
+        NOT out MATCHES "muhtari-run --sweep PATH \\[--share\\]" OR
+        NOT out MATCHES "\n  --sweep PATH +judge one image or a directory on the fixed ladder\n" OR
+        NOT out MATCHES "\n  --share +print the summary only, with no path, file name or hash\n")
+      message(FATAL_ERROR "sweep help: expected the synopsis line and both option rows\n${out}${err}")
+    endif()
+    return()
+  endif()
   message(FATAL_ERROR "unknown CASE '${CASE}'")
 endif()
 
@@ -33,6 +144,8 @@ if(MUHTARI_INVENTORY STREQUAL "ci")
   string(REPLACE ";" "$<SEMICOLON>" sweep_emulator "${CMAKE_CROSSCOMPILING_EMULATOR}")
   set(sweep_check ${CMAKE_COMMAND} "-DRUN=$<TARGET_FILE:muhtari-run>"
     "-DEMULATOR=${sweep_emulator}")
+  set(sweep_probe_dir ${CMAKE_BINARY_DIR}/runner-probe)
+  set(sweep_work ${PROJECT_BINARY_DIR}/tests/sweep)
 
   muhtari_add_test(NAME runner.sweep.single
     COMMAND ${sweep_check} -DCASE=runner.sweep.single -P ${CMAKE_CURRENT_LIST_FILE}
@@ -40,4 +153,17 @@ if(MUHTARI_INVENTORY STREQUAL "ci")
   set_tests_properties(runner.sweep.single PROPERTIES
     WORKING_DIRECTORY ${MUHTARI_BUILT_DIR}/simple
     FIXTURES_REQUIRED built_simple)
+
+  muhtari_add_test(NAME runner.sweep.refused
+    COMMAND ${sweep_check} -DCASE=runner.sweep.refused -DDIR=${sweep_probe_dir}
+      -DOUT=${sweep_work}/refused -P ${CMAKE_CURRENT_LIST_FILE}
+    LABELS runner portable TIMEOUT 10)
+  set_tests_properties(runner.sweep.refused PROPERTIES FIXTURES_REQUIRED probe_images)
+
+  foreach(case IN ITEMS missing usage escape help)
+    muhtari_add_test(NAME runner.sweep.${case}
+      COMMAND ${sweep_check} -DCASE=runner.sweep.${case} -DDIR=${sweep_probe_dir}
+        -DOUT=${sweep_work}/${case} -P ${CMAKE_CURRENT_LIST_FILE}
+      LABELS runner portable TIMEOUT 10)
+  endforeach()
 endif()
