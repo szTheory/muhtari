@@ -34,7 +34,7 @@ want=$4
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 file=$tmp/${url##*/}
-curl -fsSL --retry 3 -o "$file" "$url"
+curl -fsSL --retry 3 --connect-timeout 10 --max-time 120 -o "$file" "$url"
 if command -v sha256sum >/dev/null 2>&1; then
   got=$(sha256sum "$file")
 else

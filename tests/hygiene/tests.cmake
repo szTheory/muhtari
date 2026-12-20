@@ -67,11 +67,16 @@ muhtari_add_test(NAME hygiene.analyzer
     ${CMAKE_SOURCE_DIR} ${MUHTARI_CLANG_TIDY} ${CMAKE_BINARY_DIR}
   LABELS hygiene TIMEOUT 120)
 
-# Every pins.txt row is well formed. The self test runs scripts/fetch-pin.sh
-# on a row whose digest is wrong for its file, which must stop before DEST
-# is touched.
+# Every pins.txt row is well formed, and scripts/fetch-pin.sh bounds its
+# download with --connect-timeout 10 and --max-time 120. The self test drops
+# each flag from a copy and must name it. The separate self test runs
+# scripts/fetch-pin.sh on a row whose digest is wrong for its file, which must
+# stop before DEST is touched.
 muhtari_add_test(NAME policy.pins
-  COMMAND ${CMAKE_COMMAND} -DPINS=${CMAKE_SOURCE_DIR}/pins.txt -P ${hygiene_scripts}/pins.cmake
+  COMMAND ${CMAKE_COMMAND} -DPINS=${CMAKE_SOURCE_DIR}/pins.txt
+    -DSCRIPT=${CMAKE_SOURCE_DIR}/scripts/fetch-pin.sh -DSELFTEST=ON
+    -DWORK=${CMAKE_BINARY_DIR}/hygiene/pins_script_fixture
+    -P ${hygiene_scripts}/pins.cmake
   LABELS hygiene policy TIMEOUT 10)
 set(hygiene_pins ${CMAKE_BINARY_DIR}/hygiene/pins_fixture)
 file(WRITE ${hygiene_pins}/payload.txt "not the pinned bytes\n")
