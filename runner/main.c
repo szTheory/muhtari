@@ -647,9 +647,8 @@ static int run_ladder_control(const char *path)
             size_t frame_bytes = (size_t)info.width * info.height;
             uint64_t frame = 0u;
             muhtari_status frame_status = MUHTARI_STATUS_OK;
-            enum muhtari__ladder_stop stop =
-                muhtari__ladder_climb(side, first, frame_bytes, control_rung, NULL, &frame,
-                                      &frame_status);
+            enum muhtari__ladder_stop stop = muhtari__ladder_climb(
+                side, first, frame_bytes, control_rung, NULL, &frame, &frame_status);
             if (stop == MUHTARI__LADDER_STOP_FRAME_ERROR) {
                 printf("fail %s frame %llu status %lu\n", muhtari__ladder_stop_name(stop),
                        (unsigned long long)frame, (unsigned long)frame_status);
