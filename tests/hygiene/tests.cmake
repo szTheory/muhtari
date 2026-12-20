@@ -337,6 +337,16 @@ muhtari_add_test(NAME policy.inventory_ratchet.controls
     -P ${CMAKE_SOURCE_DIR}/tests/cmake/inventory_ratchet.cmake
   LABELS hygiene policy TIMEOUT 30)  # provisional, n=1, local
 
+# A reusable-workflow call must grant at least the called workflow's union of
+# permissions; GitHub validates nested-job permissions at parse time, so an
+# under-granted call makes the whole workflow un-dispatchable. The self test
+# drops actions: read and a whole permissions block from a fixture caller.
+muhtari_add_test(NAME policy.workflow_permissions.controls
+  COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR} -DSELFTEST=ON
+    -DWORK=${CMAKE_BINARY_DIR}/policy/workflow_permissions_fixture
+    -P ${CMAKE_SOURCE_DIR}/tests/policy/workflow_permissions.cmake
+  LABELS hygiene policy TIMEOUT 10)
+
 # A workflow that calls a scripts/*.sh file committed 100644 fails at its
 # first hosted step. The self test's fixture must name the bare calls in a
 # literal and a folded block, ignore a sh-prefixed call and a paths: entry,
