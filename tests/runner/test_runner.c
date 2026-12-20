@@ -178,6 +178,7 @@ int runner_entry(int argc, char **argv);
 #define muhtari_set_input_ex movie_input
 #define muhtari_run_frame movie_frame
 #include "../../runner/main.c"
+#include "../../runner/path.c"
 #undef muhtari_run_frame
 #undef muhtari_set_input_ex
 #undef muhtari_load
