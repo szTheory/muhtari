@@ -39,7 +39,9 @@ enum muhtari__sweep_class {
 
 /* The reasons a summary line counts, in the fixed order it prints them. The
    ladder's own stop and refusal names come from its accessors, so this module
-   holds only the walk's skip codes and the two setup faults as literals. */
+   holds only the walk's skip codes and the two setup faults as literals. The
+   refusals are one contiguous range sized from the ladder's own count, so a
+   refusal added there cannot be missed here. */
 enum muhtari__sweep_reason {
     MUHTARI__SWEEP_REASON_LINK,
     MUHTARI__SWEEP_REASON_NOT_A_FILE,
@@ -48,14 +50,10 @@ enum muhtari__sweep_reason {
     MUHTARI__SWEEP_REASON_SETUP_ERROR,
     MUHTARI__SWEEP_REASON_FRAME_ERROR,
     MUHTARI__SWEEP_REASON_INPUT_ERROR,
-    MUHTARI__SWEEP_REASON_INVALID_IMAGE,
-    MUHTARI__SWEEP_REASON_TRUNCATED_IMAGE,
-    MUHTARI__SWEEP_REASON_UNSUPPORTED_SIZE,
-    MUHTARI__SWEEP_REASON_UNSUPPORTED_2600,
-    MUHTARI__SWEEP_REASON_UNSUPPORTED_BOARD,
-    MUHTARI__SWEEP_REASON_UNSUPPORTED_REGION,
-    MUHTARI__SWEEP_REASON_UNSUPPORTED_DEVICE,
-    MUHTARI__SWEEP_REASON_COUNT
+    /* The ladder's refusals, in its order, one reason per named status. */
+    MUHTARI__SWEEP_REASON_REFUSAL_BASE,
+    MUHTARI__SWEEP_REASON_COUNT =
+        MUHTARI__SWEEP_REASON_REFUSAL_BASE + (int)MUHTARI__LADDER_REFUSAL_COUNT
 };
 
 /* The run's tallies, in the summary's fixed order. */
@@ -303,27 +301,16 @@ static int sweep_open(muhtari **out, const uint8_t *image, size_t image_n, muhta
     return 2;
 }
 
-/* The refusal status a reasoned refusal came from, as the reason enum. */
+/* The refusal status a reasoned refusal came from, as the reason enum. The
+   ladder's table is the single source: a status it names maps to that entry's
+   index, so a refusal added to the ladder is counted under its own reason
+   rather than drifting into setup-error. */
 static enum muhtari__sweep_reason sweep_reason_from_status(muhtari_status st)
 {
-    switch (st) {
-    case MUHTARI_STATUS_ERR_INVALID_IMAGE:
-        return MUHTARI__SWEEP_REASON_INVALID_IMAGE;
-    case MUHTARI_STATUS_ERR_TRUNCATED_IMAGE:
-        return MUHTARI__SWEEP_REASON_TRUNCATED_IMAGE;
-    case MUHTARI_STATUS_ERR_UNSUPPORTED_SIZE:
-        return MUHTARI__SWEEP_REASON_UNSUPPORTED_SIZE;
-    case MUHTARI_STATUS_ERR_UNSUPPORTED_2600:
-        return MUHTARI__SWEEP_REASON_UNSUPPORTED_2600;
-    case MUHTARI_STATUS_ERR_UNSUPPORTED_BOARD:
-        return MUHTARI__SWEEP_REASON_UNSUPPORTED_BOARD;
-    case MUHTARI_STATUS_ERR_UNSUPPORTED_REGION:
-        return MUHTARI__SWEEP_REASON_UNSUPPORTED_REGION;
-    case MUHTARI_STATUS_ERR_UNSUPPORTED_DEVICE:
-        return MUHTARI__SWEEP_REASON_UNSUPPORTED_DEVICE;
-    default:
+    int index = muhtari__ladder_refusal_index(st);
+    if (index < 0)
         return MUHTARI__SWEEP_REASON_SETUP_ERROR;
-    }
+    return (enum muhtari__sweep_reason)(MUHTARI__SWEEP_REASON_REFUSAL_BASE + index);
 }
 
 /* Records a rung the first time the ladder reaches it. */
@@ -406,6 +393,9 @@ static const char *sweep_class_name(enum muhtari__sweep_class cls)
    literals here. */
 static const char *sweep_reason_name(enum muhtari__sweep_reason reason)
 {
+    if (reason >= MUHTARI__SWEEP_REASON_REFUSAL_BASE && reason < MUHTARI__SWEEP_REASON_COUNT)
+        return muhtari__ladder_refusal_name_at(
+            (size_t)(reason - MUHTARI__SWEEP_REASON_REFUSAL_BASE));
     switch (reason) {
     case MUHTARI__SWEEP_REASON_LINK:
         return "link";
@@ -421,20 +411,7 @@ static const char *sweep_reason_name(enum muhtari__sweep_reason reason)
         return muhtari__ladder_stop_name(MUHTARI__LADDER_STOP_FRAME_ERROR);
     case MUHTARI__SWEEP_REASON_INPUT_ERROR:
         return muhtari__ladder_stop_name(MUHTARI__LADDER_STOP_INPUT_ERROR);
-    case MUHTARI__SWEEP_REASON_INVALID_IMAGE:
-        return muhtari__ladder_refusal_name(MUHTARI_STATUS_ERR_INVALID_IMAGE);
-    case MUHTARI__SWEEP_REASON_TRUNCATED_IMAGE:
-        return muhtari__ladder_refusal_name(MUHTARI_STATUS_ERR_TRUNCATED_IMAGE);
-    case MUHTARI__SWEEP_REASON_UNSUPPORTED_SIZE:
-        return muhtari__ladder_refusal_name(MUHTARI_STATUS_ERR_UNSUPPORTED_SIZE);
-    case MUHTARI__SWEEP_REASON_UNSUPPORTED_2600:
-        return muhtari__ladder_refusal_name(MUHTARI_STATUS_ERR_UNSUPPORTED_2600);
-    case MUHTARI__SWEEP_REASON_UNSUPPORTED_BOARD:
-        return muhtari__ladder_refusal_name(MUHTARI_STATUS_ERR_UNSUPPORTED_BOARD);
-    case MUHTARI__SWEEP_REASON_UNSUPPORTED_REGION:
-        return muhtari__ladder_refusal_name(MUHTARI_STATUS_ERR_UNSUPPORTED_REGION);
-    case MUHTARI__SWEEP_REASON_UNSUPPORTED_DEVICE:
-        return muhtari__ladder_refusal_name(MUHTARI_STATUS_ERR_UNSUPPORTED_DEVICE);
+    case MUHTARI__SWEEP_REASON_REFUSAL_BASE:
     case MUHTARI__SWEEP_REASON_COUNT:
         break;
     }
