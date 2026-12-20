@@ -207,7 +207,7 @@ add_executable(muhtari-run
   runner/bench.c
   runner/clock.c
   runner/crc32.c
-  runner/io.c
+  runner/path.c
   runner/ladder.c
   runner/md5.c
   runner/movie.c

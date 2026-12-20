@@ -55,7 +55,7 @@
 #include "crc32.h"
 #include "exit_status.h"
 #include "internal.h"
-#include "io.h"
+#include "path.h"
 #include "md5.h"
 #include "movie.h"
 #include "muhtari.h"

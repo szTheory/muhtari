@@ -384,7 +384,7 @@ static int test_png_row(muhtari__png *png, const uint8_t *rgb);
 #define muhtari_destroy test_destroy
 #define muhtari__png_row test_png_row
 #include "../../runner/main.c"
-#include "../../runner/io.c"
+#include "../../runner/path.c"
 #undef muhtari_destroy
 #undef muhtari_run_frame
 #undef muhtari__png_row

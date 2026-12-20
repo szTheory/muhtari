@@ -23,7 +23,7 @@
 
 #include "exit_status.h"
 #include "internal.h"
-#include "io.h"
+#include "path.h"
 #include "ladder.h"
 #include "muhtari.h"
 #include "stop.h"

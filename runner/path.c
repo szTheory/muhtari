@@ -1,7 +1,7 @@
 /* The runner's path helpers, moved out of main.c unchanged: UTF-8 strings
    stay byte based in the runner, while every Windows filesystem call crosses
    into UTF-16 without ACP loss. */
-#include "io.h"
+#include "path.h"
 
 #include <errno.h>
 #include <stdint.h>

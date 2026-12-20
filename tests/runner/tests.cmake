@@ -1874,7 +1874,7 @@ add_executable(muhtari-test-runner
   ${PROJECT_SOURCE_DIR}/runner/md5.c
   ${PROJECT_SOURCE_DIR}/runner/clock.c
   ${PROJECT_SOURCE_DIR}/runner/crc32.c
-  ${PROJECT_SOURCE_DIR}/runner/io.c
+  ${PROJECT_SOURCE_DIR}/runner/path.c
   ${PROJECT_SOURCE_DIR}/runner/ladder.c
   ${PROJECT_SOURCE_DIR}/runner/movie.c
   ${PROJECT_SOURCE_DIR}/runner/png.c
@@ -1941,7 +1941,7 @@ set_tests_properties(runner.audio.contract PROPERTIES FIXTURES_REQUIRED built_so
 
 add_executable(muhtari-test-audio-runner ${CMAKE_CURRENT_LIST_DIR}/test_audio.c
   ${PROJECT_SOURCE_DIR}/runner/bench.c ${PROJECT_SOURCE_DIR}/runner/clock.c
-  ${PROJECT_SOURCE_DIR}/runner/crc32.c ${PROJECT_SOURCE_DIR}/runner/io.c
+  ${PROJECT_SOURCE_DIR}/runner/crc32.c ${PROJECT_SOURCE_DIR}/runner/path.c
   ${PROJECT_SOURCE_DIR}/runner/ladder.c ${PROJECT_SOURCE_DIR}/runner/md5.c
   ${PROJECT_SOURCE_DIR}/runner/movie.c ${PROJECT_SOURCE_DIR}/runner/png.c
   ${PROJECT_SOURCE_DIR}/runner/sha256.c ${PROJECT_SOURCE_DIR}/runner/sweep.c)

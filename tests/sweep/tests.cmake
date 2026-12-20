@@ -483,7 +483,7 @@ if(MUHTARI_INVENTORY STREQUAL "ci")
     ${CMAKE_CURRENT_LIST_DIR}/test_sweep.c
     ${PROJECT_SOURCE_DIR}/runner/sweep.c
     ${PROJECT_SOURCE_DIR}/runner/ladder.c
-    ${PROJECT_SOURCE_DIR}/runner/io.c
+    ${PROJECT_SOURCE_DIR}/runner/path.c
     ${PROJECT_SOURCE_DIR}/runner/stop.c)
   target_include_directories(muhtari-test-sweep PRIVATE
     ${PROJECT_SOURCE_DIR}/src ${PROJECT_SOURCE_DIR}/runner)
