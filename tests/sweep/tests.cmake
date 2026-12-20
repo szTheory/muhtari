@@ -203,8 +203,9 @@ if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
   if(CASE STREQUAL "runner.sweep.directory")
     # Fault prevented: the walk drops an entry, follows a link, opens an
     # archive, misses a dotfile or a nested file, sorts on the platform's
-    # separator instead of the relative bytes, or misstates the class counts
-    # or the failure-over-refusal status.
+    # separator instead of the relative bytes, misstates the class counts or
+    # the failure-over-refusal status, or joins a directory name ending in a
+    # backslash without the separator it needs.
     file(REMOVE_RECURSE "${WORK}" "${WORK}-stage" "${WORK}-empty")
     file(MAKE_DIRECTORY "${WORK}/sub" "${WORK}-stage" "${WORK}-empty")
     file(COPY_FILE "${BUILT}/simple/simple.bas.a78" "${WORK}/.hidden.a78")
@@ -256,6 +257,33 @@ if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
         NOT empty_out MATCHES "sweep: 0 files: 0 done, 0 fail, 0 refused, 0 skipped\n" OR
         NOT empty_out MATCHES "sweep: rungs loads=0 draws=0 changes=0 sound=0 responds=0\n")
       message(FATAL_ERROR "sweep directory: expected an empty summary and exit 0, got exit ${empty_rc}\n${empty_out}${empty_err}")
+    endif()
+    # On POSIX a name may end in a backslash, an ordinary byte rather than a
+    # separator, so the walk and the per-image path must still join with '/'.
+    # Windows cannot create such a name, so this sub-check is skipped there.
+    if(NOT CMAKE_HOST_WIN32)
+      # CMake's file() commands normalise a trailing '\\' away, so create and
+      # remove the directory through execute_process, which keeps the literal
+      # name byte. The printer escapes the '\\' in the path as '\\\\' on the
+      # image line, so the expected display carries two backslashes.
+      execute_process(COMMAND rm -rf "${WORK}-backslash")
+      set(bs_dir "${WORK}-backslash/back\\")
+      execute_process(COMMAND mkdir -p "${bs_dir}" RESULT_VARIABLE bs_mkdir)
+      execute_process(COMMAND ${CMAKE_COMMAND} -E copy
+        "${BUILT}/simple/simple.bas.a78" "${bs_dir}/x.a78" RESULT_VARIABLE bs_copy)
+      if(NOT bs_mkdir STREQUAL "0" OR NOT bs_copy STREQUAL "0")
+        message(FATAL_ERROR "sweep directory: cannot create the backslash-suffixed "
+          "fixture: mkdir ${bs_mkdir}, copy ${bs_copy}")
+      endif()
+      execute_process(COMMAND ${EMULATOR} "${RUN}" --sweep "${WORK}-backslash"
+        OUTPUT_VARIABLE bs_out ERROR_VARIABLE bs_err RESULT_VARIABLE bs_rc)
+      set(bs_want "image done loads+draws+changes+responds - path ${WORK}-backslash/back\\\\/x.a78\n")
+      string(FIND "${bs_out}" "${bs_want}" bs_at)
+      if(NOT bs_rc STREQUAL "0" OR NOT bs_err STREQUAL "" OR bs_at EQUAL -1 OR
+          NOT bs_out MATCHES "sweep: 1 files: 1 done, 0 fail, 0 refused, 0 skipped\n")
+        message(FATAL_ERROR "sweep directory: expected one done image under a "
+          "backslash-suffixed directory and exit 0, got exit ${bs_rc}\n${bs_out}${bs_err}")
+      endif()
     endif()
     return()
   endif()

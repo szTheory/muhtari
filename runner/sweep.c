@@ -570,12 +570,14 @@ static int sweep_status(const struct muhtari__sweep_counts *counts)
     return MUHTARI__EXIT_DONE;
 }
 
-/* Joins a and b with sep, adding it only when a does not already end in '/'
-   or '\\'. Sets *size to the allocation's byte count, for sweep_free. */
+/* Joins a and b with sep, adding it unless a already ends in sep (or, when sep
+   is '\\', in '/'). '\\' is a separator only for the Windows form, so on POSIX
+   a directory name ending in '\\' still gets the '/' it needs. Sets *size to
+   the allocation's byte count, for sweep_free. */
 static char *sweep_path_join_sep(const char *a, const char *b, char sep, size_t *size)
 {
     size_t al = strlen(a), bl = strlen(b);
-    int separator = al > 0u && a[al - 1u] != '/' && a[al - 1u] != '\\';
+    int separator = al > 0u && a[al - 1u] != sep && !(sep == '\\' && a[al - 1u] == '/');
     size_t length = al + (size_t)separator + bl + 1u;
     char *path = sweep_alloc(NULL, length);
     *size = 0u;
