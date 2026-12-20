@@ -2922,7 +2922,7 @@ static int runner_main_utf8(int argc, char **argv)
     free(opt.dump_paths);
     free(opt.state_outputs);
     free(opt.hash_state_frames);
-    if (fflush(stdout) != 0) {
+    if (fflush(stdout) != 0 || ferror(stdout) != 0) {
         fprintf(stderr, "muhtari-run: cannot write output\n");
         return MUHTARI__EXIT_FAILURE;
     }

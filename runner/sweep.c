@@ -962,6 +962,11 @@ int muhtari__sweep_run(const char *path, int share, FILE *out)
     }
     int status = sweep_path_is_directory(path) ? sweep_run_directory(&run, path)
                                                : sweep_run_single(&run, path);
+    /* A broken pipe or a full disk sets the stream's error flag without
+       aborting the run, so the status would otherwise report success after
+       delivering nothing. */
+    if (ferror(out) != 0)
+        status = MUHTARI__EXIT_FAILURE;
     sweep_free_run(&run);
     return status;
 }
