@@ -289,6 +289,18 @@ if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
     endif()
     return()
   endif()
+  if(CASE STREQUAL "runner.sweep.bounds")
+    # Fault prevented: a jammed or hostile collection hangs, grows memory
+    # without bound, leaks the run's buffers, or lets the entry list cross a
+    # cap. The program writes its own fixtures and checks the counters.
+    file(MAKE_DIRECTORY "${WORK}")
+    execute_process(COMMAND ${EMULATOR} "${TEST}" "${WORK}"
+      OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE rc)
+    if(NOT rc STREQUAL "0")
+      message(FATAL_ERROR "sweep bounds: exit ${rc}\n${out}${err}")
+    endif()
+    return()
+  endif()
   if(CASE STREQUAL "runner.sweep.help")
     # Fault prevented: --help drops the --sweep synopsis line or one of its
     # two option rows, so the command is undocumented.
@@ -352,6 +364,28 @@ if(MUHTARI_INVENTORY STREQUAL "ci")
     LABELS runner portable TIMEOUT 60)
   set_tests_properties(runner.sweep.interrupt PROPERTIES
     FIXTURES_REQUIRED "built_simple;probe_images")
+
+  add_executable(muhtari-test-sweep
+    ${CMAKE_CURRENT_LIST_DIR}/test_sweep.c
+    ${PROJECT_SOURCE_DIR}/runner/sweep.c
+    ${PROJECT_SOURCE_DIR}/runner/ladder.c
+    ${PROJECT_SOURCE_DIR}/runner/io.c
+    ${PROJECT_SOURCE_DIR}/runner/stop.c)
+  target_include_directories(muhtari-test-sweep PRIVATE
+    ${PROJECT_SOURCE_DIR}/src ${PROJECT_SOURCE_DIR}/runner)
+  target_link_libraries(muhtari-test-sweep PRIVATE muhtari::muhtari muhtari_host)
+  target_compile_definitions(muhtari-test-sweep PRIVATE
+    _POSIX_C_SOURCE=200809L _XOPEN_SOURCE=700
+    MUHTARI_TRACE_LOOP=0 MUHTARI__SWEEP_MEM_CONTROL=1
+    $<$<C_COMPILER_ID:MSVC>:_CRT_SECURE_NO_WARNINGS>)
+  set_target_properties(muhtari-test-sweep PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/tests)
+  muhtari_warnings(muhtari-test-sweep)
+  muhtari_add_test(NAME runner.sweep.bounds
+    COMMAND ${CMAKE_COMMAND} -DCASE=runner.sweep.bounds -DTEST=$<TARGET_FILE:muhtari-test-sweep>
+      "-DEMULATOR=${sweep_emulator}" -DWORK=${PROJECT_BINARY_DIR}/tests/sweep-bounds
+      -P ${CMAKE_CURRENT_LIST_FILE}
+    LABELS runner portable TIMEOUT 60)
 
   muhtari_add_test(NAME runner.sweep.refused
     COMMAND ${sweep_check} -DCASE=runner.sweep.refused -DDIR=${sweep_probe_dir}
