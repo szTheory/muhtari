@@ -112,7 +112,7 @@ if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
     string(FIND "${out}" "\\t" has_tab)
     string(FIND "${out}" "\\\\" has_backslash)
     string(FIND "${out}" "\\x01" has_control)
-    if(NOT rc STREQUAL "77" OR NOT err STREQUAL "" OR NOT count EQUAL 3 OR
+    if(NOT rc STREQUAL "77" OR NOT err STREQUAL "" OR NOT count EQUAL 4 OR
         NOT image_lines EQUAL 1 OR has_newline EQUAL -1 OR has_tab EQUAL -1 OR
         has_backslash EQUAL -1 OR has_control EQUAL -1)
       message(FATAL_ERROR "sweep escape: expected one physical image line with "
@@ -159,11 +159,133 @@ if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
     if(NOT rc STREQUAL "77" OR NOT err STREQUAL "" OR NOT got STREQUAL want)
       message(FATAL_ERROR "sweep directory: expected exit 77 and\n${want}\ngot exit ${rc}\n${got}\n${err}")
     endif()
+    if(count LESS 10)
+      message(FATAL_ERROR "sweep directory: expected at least 10 lines, got ${count}\n${out}${err}")
+    endif()
+    list(SUBLIST lines 7 3 tail)
+    set(want_tail
+      "sweep: rungs loads=3 draws=3 changes=3 sound=0 responds=3"
+      "sweep: reason archive: 1"
+      "sweep: reason invalid-image: 2")
+    if(NOT tail STREQUAL want_tail)
+      message(FATAL_ERROR "sweep directory: expected summary tail\n${want_tail}\ngot\n${tail}\n${err}")
+    endif()
     execute_process(COMMAND ${EMULATOR} "${RUN}" --sweep "${WORK}-empty"
       OUTPUT_VARIABLE empty_out ERROR_VARIABLE empty_err RESULT_VARIABLE empty_rc)
     if(NOT empty_rc STREQUAL "0" OR NOT empty_err STREQUAL "" OR
-        NOT empty_out MATCHES "sweep: 0 files: 0 done, 0 fail, 0 refused, 0 skipped\n")
+        NOT empty_out MATCHES "sweep: 0 files: 0 done, 0 fail, 0 refused, 0 skipped\n" OR
+        NOT empty_out MATCHES "sweep: rungs loads=0 draws=0 changes=0 sound=0 responds=0\n")
       message(FATAL_ERROR "sweep directory: expected an empty summary and exit 0, got exit ${empty_rc}\n${empty_out}${empty_err}")
+    endif()
+    return()
+  endif()
+  if(CASE STREQUAL "runner.sweep.exit")
+    # Fault prevented: a directory's status is a pass when an image failed or
+    # was refused, or a refusal when every image passed.
+    file(REMOVE_RECURSE "${WORK}-refused" "${WORK}-done" "${WORK}-empty")
+    file(MAKE_DIRECTORY "${WORK}-refused" "${WORK}-done" "${WORK}-empty")
+    file(COPY_FILE "${BUILT}/simple/simple.bas.a78" "${WORK}-refused/a.a78")
+    file(COPY_FILE "${PROBE}/bad-magic-1000" "${WORK}-refused/b.a78")
+    file(COPY_FILE "${BUILT}/simple/simple.bas.a78" "${WORK}-done/a.a78")
+    execute_process(COMMAND ${EMULATOR} "${RUN}" --sweep "${WORK}-refused"
+      OUTPUT_QUIET ERROR_VARIABLE refused_err RESULT_VARIABLE refused_rc)
+    execute_process(COMMAND ${EMULATOR} "${RUN}" --sweep "${WORK}-done"
+      OUTPUT_QUIET ERROR_VARIABLE done_err RESULT_VARIABLE done_rc)
+    execute_process(COMMAND ${EMULATOR} "${RUN}" --sweep "${WORK}-empty"
+      OUTPUT_QUIET ERROR_VARIABLE empty_err RESULT_VARIABLE empty_rc)
+    if(NOT refused_rc STREQUAL "77" OR NOT done_rc STREQUAL "0" OR NOT empty_rc STREQUAL "0")
+      message(FATAL_ERROR "sweep exit: expected 77, 0 and 0, got ${refused_rc}, ${done_rc} and ${empty_rc}\n${refused_err}${done_err}${empty_err}")
+    endif()
+    return()
+  endif()
+  if(CASE STREQUAL "runner.sweep.skips")
+    # Fault prevented: a link is followed, a FIFO or device is opened, an
+    # unreadable file is counted as a pass, or an unreadable directory stops
+    # the run. Windows cannot make these entries, so the check passes there
+    # with a status line.
+    if(CMAKE_HOST_WIN32)
+      message(STATUS "runner.sweep.skips: skipped on this host")
+      return()
+    endif()
+    file(REMOVE_RECURSE "${WORK}")
+    file(MAKE_DIRECTORY "${WORK}" "${WORK}/locked-dir")
+    file(COPY_FILE "${BUILT}/simple/simple.bas.a78" "${WORK}/target.a78")
+    file(CREATE_LINK "${WORK}/target.a78" "${WORK}/alias.a78" SYMBOLIC RESULT link_rc)
+    if(NOT link_rc STREQUAL "0")
+      message(FATAL_ERROR "sweep skips: cannot create a symbolic link: ${link_rc}")
+    endif()
+    execute_process(COMMAND mkfifo "${WORK}/pipe"
+      OUTPUT_VARIABLE fifo_out ERROR_VARIABLE fifo_err RESULT_VARIABLE fifo_rc)
+    if(NOT fifo_rc STREQUAL "0")
+      message(FATAL_ERROR "sweep skips: cannot create a FIFO: ${fifo_rc}\n${fifo_out}${fifo_err}")
+    endif()
+    file(WRITE "${WORK}/notes.txt" "not an image\n")
+    file(WRITE "${WORK}/locked.a78" "locked file\n")
+    file(CHMOD "${WORK}/locked.a78" PERMISSIONS OWNER_WRITE)
+    file(CHMOD "${WORK}/locked-dir" PERMISSIONS OWNER_WRITE)
+    if(IS_READABLE "${WORK}/locked.a78")
+      set(locked_readable TRUE)
+    else()
+      set(locked_readable FALSE)
+    endif()
+    execute_process(COMMAND ${EMULATOR} "${RUN}" --sweep "${WORK}"
+      OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE rc)
+    # file(CHMOD) refuses a write-only file, so restore through chmod itself.
+    execute_process(COMMAND chmod 700 "${WORK}/locked-dir")
+    execute_process(COMMAND chmod 600 "${WORK}/locked.a78")
+    if(NOT out MATCHES "image skipped - link path [^\n]*alias[.]a78\n" OR
+        NOT out MATCHES "image skipped - not-a-file path [^\n]*pipe\n")
+      message(FATAL_ERROR "sweep skips: expected a link and a non-regular skip\n${out}${err}")
+    endif()
+    if(locked_readable)
+      if(NOT rc STREQUAL "77")
+        message(FATAL_ERROR "sweep skips: expected exit 77 on a host that reads the locked file, got ${rc}\n${out}${err}")
+      endif()
+    else()
+      if(NOT rc STREQUAL "1" OR
+          NOT out MATCHES "image fail - unreadable path [^\n]*locked[.]a78\n" OR
+          NOT out MATCHES "sweep: 1 directories unread\n")
+        message(FATAL_ERROR "sweep skips: expected fail unreadable, one unread directory and exit 1, got ${rc}\n${out}${err}")
+      endif()
+    endif()
+    return()
+  endif()
+  if(CASE STREQUAL "runner.sweep.interrupt")
+    # Fault prevented: SIGINT between images is treated as a failure, or the
+    # run never prints the summary it has so far. Waiting for the first judged
+    # image and holding 256 copies keeps the signal window open on a fast host
+    # and on the emulated be32 lane. Windows forwards no such signal, so the
+    # check passes there with a status line.
+    if(CMAKE_HOST_WIN32)
+      message(STATUS "runner.sweep.interrupt: skipped on this host")
+      return()
+    endif()
+    file(REMOVE_RECURSE "${WORK}" "${WORK}.out" "${WORK}.err")
+    file(MAKE_DIRECTORY "${WORK}")
+    file(COPY_FILE "${PROBE}/bad-magic-1000" "${WORK}/a-bad.a78")
+    foreach(i RANGE 0 255)
+      file(COPY_FILE "${BUILT}/simple/simple.bas.a78" "${WORK}/b-${i}.a78")
+    endforeach()
+    set(out_file "${WORK}.out")
+    set(err_file "${WORK}.err")
+    # A background subshell watches for the first judged image and signals the
+    # main shell's PID; exec then makes that PID the runner, which keeps the
+    # default SIGINT disposition a foreground process has (POSIX sh ignores
+    # SIGINT in a plain background job).
+    set(script "out=$1; err=$2; shift 2; ( i=0; while [ \"$i\" -lt 300 ]; do if grep -q '^image ' \"$out\" 2>/dev/null; then break; fi; sleep 0.1; i=$((i+1)); done; kill -INT $$ 2>/dev/null ) >/dev/null 2>&1 & exec \"$@\" > \"$out\" 2>\"$err\"")
+    execute_process(COMMAND sh -c "${script}" sh "${out_file}" "${err_file}"
+      ${EMULATOR} "${RUN}" --sweep "${WORK}"
+      OUTPUT_QUIET ERROR_VARIABLE script_err RESULT_VARIABLE rc)
+    if(NOT rc STREQUAL "0")
+      message(FATAL_ERROR "sweep interrupt: expected exit 0 after SIGINT, got ${rc}\n${script_err}")
+    endif()
+    file(READ "${out_file}" out)
+    if(NOT out MATCHES "sweep: [0-9]+ files: [0-9]+ done, [0-9]+ fail, [0-9]+ refused, [0-9]+ skipped\n")
+      message(FATAL_ERROR "sweep interrupt: expected a summary line after SIGINT\n${out}${script_err}")
+    endif()
+    string(REGEX MATCH "sweep: [0-9]+ files: [0-9]+ done, [0-9]+ fail, ([0-9]+) refused, [0-9]+ skipped" row "${out}")
+    if(CMAKE_MATCH_1 LESS 1)
+      message(FATAL_ERROR "sweep interrupt: expected at least one refusal before the stop\n${out}${script_err}")
     endif()
     return()
   endif()
@@ -207,6 +329,28 @@ if(MUHTARI_INVENTORY STREQUAL "ci")
       -P ${CMAKE_CURRENT_LIST_FILE}
     LABELS runner portable TIMEOUT 30)
   set_tests_properties(runner.sweep.directory PROPERTIES
+    FIXTURES_REQUIRED "built_simple;probe_images")
+
+  muhtari_add_test(NAME runner.sweep.exit
+    COMMAND ${sweep_check} -DCASE=runner.sweep.exit -DBUILT=${MUHTARI_BUILT_DIR}
+      -DPROBE=${sweep_probe_dir} -DWORK=${sweep_work}/exit
+      -P ${CMAKE_CURRENT_LIST_FILE}
+    LABELS runner portable TIMEOUT 30)
+  set_tests_properties(runner.sweep.exit PROPERTIES
+    FIXTURES_REQUIRED "built_simple;probe_images")
+
+  muhtari_add_test(NAME runner.sweep.skips
+    COMMAND ${sweep_check} -DCASE=runner.sweep.skips -DBUILT=${MUHTARI_BUILT_DIR}
+      -DWORK=${sweep_work}/skips -P ${CMAKE_CURRENT_LIST_FILE}
+    LABELS runner portable TIMEOUT 30)
+  set_tests_properties(runner.sweep.skips PROPERTIES FIXTURES_REQUIRED built_simple)
+
+  muhtari_add_test(NAME runner.sweep.interrupt
+    COMMAND ${sweep_check} -DCASE=runner.sweep.interrupt -DBUILT=${MUHTARI_BUILT_DIR}
+      -DPROBE=${sweep_probe_dir} -DWORK=${sweep_work}/interrupt
+      -P ${CMAKE_CURRENT_LIST_FILE}
+    LABELS runner portable TIMEOUT 60)
+  set_tests_properties(runner.sweep.interrupt PROPERTIES
     FIXTURES_REQUIRED "built_simple;probe_images")
 
   muhtari_add_test(NAME runner.sweep.refused

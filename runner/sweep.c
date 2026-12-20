@@ -470,6 +470,11 @@ static void sweep_print_summary(const struct muhtari__sweep_run *run)
             (unsigned long long)c->classes[MUHTARI__SWEEP_CLASS_REFUSED],
             (unsigned long long)c->classes[MUHTARI__SWEEP_CLASS_SKIPPED]);
     (void)fflush(run->out);
+    if (c->directories_unread != 0u) {
+        fprintf(run->out, "sweep: %llu directories unread\n",
+                (unsigned long long)c->directories_unread);
+        (void)fflush(run->out);
+    }
     fprintf(run->out, "sweep: rungs %s=%llu %s=%llu %s=%llu %s=%llu %s=%llu\n",
             muhtari__ladder_rung_name(MUHTARI__LADDER_RUNG_LOADS),
             (unsigned long long)c->rungs[MUHTARI__LADDER_RUNG_LOADS],
@@ -482,6 +487,14 @@ static void sweep_print_summary(const struct muhtari__sweep_run *run)
             muhtari__ladder_rung_name(MUHTARI__LADDER_RUNG_RESPONDS),
             (unsigned long long)c->rungs[MUHTARI__LADDER_RUNG_RESPONDS]);
     (void)fflush(run->out);
+    for (int r = 0; r < MUHTARI__SWEEP_REASON_COUNT; r++) {
+        if (c->reasons[r] != 0u) {
+            fprintf(run->out, "sweep: reason %s: %llu\n",
+                    sweep_reason_name((enum muhtari__sweep_reason)r),
+                    (unsigned long long)c->reasons[r]);
+            (void)fflush(run->out);
+        }
+    }
 }
 
 /* Destroys both instances, which muhtari_destroy accepts as NULL. */
@@ -858,9 +871,12 @@ static int sweep_run_directory(struct muhtari__sweep_run *run, const char *root)
         return MUHTARI__EXIT_FAILURE;
     }
     qsort(run->entries.items, run->entries.count, sizeof(char *), sweep_compare_entry);
+    int stopped = 0;
     for (size_t i = 0; i < run->entries.count; i++) {
-        if (muhtari__stop_requested() != 0)
+        if (muhtari__stop_requested() != 0) {
+            stopped = 1;
             break;
+        }
         const char *relative = run->entries.items[i];
         size_t full_size = 0u, display_size = 0u;
         char *full = sweep_path_join(root, relative, &full_size);
@@ -905,7 +921,7 @@ static int sweep_run_directory(struct muhtari__sweep_run *run, const char *root)
         sweep_free(NULL, display, display_size);
     }
     sweep_print_summary(run);
-    return sweep_status(&run->counts);
+    return stopped != 0 ? MUHTARI__EXIT_DONE : sweep_status(&run->counts);
 }
 
 int muhtari__sweep_run(const char *path, int share, FILE *out)

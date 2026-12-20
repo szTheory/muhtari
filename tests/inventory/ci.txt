@@ -722,10 +722,13 @@ runner.stop	portable,runner
 runner.supergame_motion_replay	portable,runner
 runner.sweep.directory	portable,runner
 runner.sweep.escape	portable,runner
+runner.sweep.exit	portable,runner
 runner.sweep.help	portable,runner
+runner.sweep.interrupt	portable,runner
 runner.sweep.missing	portable,runner
 runner.sweep.refused	portable,runner
 runner.sweep.single	portable,runner
+runner.sweep.skips	portable,runner
 runner.sweep.usage	portable,runner
 runner.trace.arguments	portable,runner
 runner.trace.bounds	portable,runner
