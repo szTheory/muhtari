@@ -45,6 +45,9 @@ jobs:
   # heavy=false only for planning-only PRs or pushes to main, or the exact
   # generated release-please metadata diff on its same-repository main release branch. The latter
   # still gets full exact-source CI from release.yml before publication.
+  # release_push=true only for a release-please push to main: every direct job
+  # is guarded on it, so that push allocates no duplicate direct heavy run,
+  # while release.yml still runs the whole CI on the exact commit.
   changes:
     runs-on: ubuntu-26.04
     timeout-minutes: 5  # network floor; max 7 s, n=4, run 39611531779; provisional
@@ -53,6 +56,7 @@ jobs:
       pull-requests: read
     outputs:
       heavy: ${{ steps.classify.outputs.heavy }}
+      release_push: ${{ steps.classify.outputs.release_push }}
       full: ${{ steps.platforms.outputs.full }}
       build: ${{ steps.platforms.outputs.build }}
       lanes: ${{ steps.platforms.outputs.lanes }}
@@ -89,8 +93,10 @@ jobs:
           NUMBER: ${{ github.event.pull_request.number }}
           CHANGED: ${{ github.event.pull_request.changed_files }}
           RELEASE_METADATA_PR: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'release-please--branches--main' && github.event.pull_request.base.ref == 'main' }}
-          # A push to main is classified from the commits it adds. A call from
-          # release.yml (inputs.ref set) and every other event stay heavy.
+          # A push to main is classified from the commits it adds, and the
+          # head subject decides the release-push guard. A call from
+          # release.yml (inputs.ref set) and every other event stay heavy and
+          # never compute a release push.
           PUSH_RANGE: ${{ github.event_name == 'push' && !inputs.ref && format('{0}...{1}', github.event.before, github.sha) || '' }}
         run: |
           if [ -z "$NUMBER" ] && [ -n "$PUSH_RANGE" ]; then
@@ -98,22 +104,27 @@ jobs:
             if compare=$(gh api "repos/$GITHUB_REPOSITORY/compare/$PUSH_RANGE" --jq '.files // []'); then
               CHANGED=$(printf '%s' "$compare" | jq 'if length < 300 then length else 3001 end') || CHANGED=
               { printf '%s' "$compare" | jq -r -f scripts/classify-pr-paths.jq || echo '(listing failed)'; } |
-                sh scripts/classify-changes.sh "$CHANGED" false | tee -a "$GITHUB_OUTPUT"
+                sh scripts/classify-changes.sh "$CHANGED" false "$(git log -1 --pretty=%s)" | tee -a "$GITHUB_OUTPUT"
             else
               echo heavy=true | tee -a "$GITHUB_OUTPUT"
+              echo release_push=false | tee -a "$GITHUB_OUTPUT"
             fi
             exit 0
           fi
           if [ -z "$NUMBER" ]; then
             echo heavy=true | tee -a "$GITHUB_OUTPUT"
+            echo release_push=false | tee -a "$GITHUB_OUTPUT"
             exit 0
           fi
           { gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/files" |
               jq -r -f scripts/classify-pr-paths.jq || echo '(listing failed)'; } |
             sh scripts/classify-changes.sh "$CHANGED" "$RELEASE_METADATA_PR" | tee -a "$GITHUB_OUTPUT"
+          echo release_push=false | tee -a "$GITHUB_OUTPUT"
 
   # The image has clang-format-21, clang-tidy-21 and jq; configure finds them.
   hygiene:
+    needs: changes
+    if: needs.changes.outputs.release_push != 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 5  # network floor; max 40 s, n=4, run 39531241714; provisional
     steps:
@@ -155,7 +166,8 @@ jobs:
   # The squash commit takes the pull request's title and body, so the check
   # reads them live: an edit reruns it (the edited trigger) without a commit.
   title:
-    if: github.event_name == 'pull_request'
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.release_push != 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 5  # network floor; max 6 s, n=3, run 39617860376; provisional
     permissions:
@@ -177,7 +189,7 @@ jobs:
 
   build:
     needs: changes
-    if: needs.changes.outputs.heavy == 'true'
+    if: needs.changes.outputs.heavy == 'true' && needs.changes.outputs.release_push != 'true'
     name: build (${{ matrix.os }}-${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: ${{ startsWith(matrix.os, 'windows') && 68 || matrix.os == 'macos' && matrix.arch == 'x64' && 28 || 19 }}  # 2 x 13m41s, n=24, run 43330805500; sized for two builds, not yet re-derived
@@ -322,7 +334,7 @@ jobs:
 
   asan:
     needs: changes
-    if: needs.changes.outputs.heavy == 'true'
+    if: needs.changes.outputs.heavy == 'true' && needs.changes.outputs.release_push != 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 14  # 2 x 401s, n=40, run 50248378852
     steps:
@@ -363,7 +375,7 @@ jobs:
 
   nofp:
     needs: changes
-    if: needs.changes.outputs.heavy == 'true'
+    if: needs.changes.outputs.heavy == 'true' && needs.changes.outputs.release_push != 'true'
     name: nofp (${{ matrix.runner }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 5  # network floor; max 24/40 s, x64 n=3/arm64 n=9, runs 39617761785/39614799435; provisional
@@ -383,7 +395,7 @@ jobs:
   # Required PowerPC compilation; full execution/equality runs nightly and on releases.
   be32:
     needs: changes
-    if: needs.changes.outputs.heavy == 'true'
+    if: needs.changes.outputs.heavy == 'true' && needs.changes.outputs.release_push != 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 15  # provisional slow archive fetch censored at300s, run 39875580833; compile-only max33s
     steps:
@@ -405,7 +417,7 @@ jobs:
   # diagnostics from runner.hashes_file; WASM reports on its own.
   hash-equality:
     needs: [changes, build]
-    if: needs.changes.outputs.heavy == 'true'
+    if: needs.changes.outputs.heavy == 'true' && needs.changes.outputs.release_push != 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 5  # roll-up floor; max 6 s, n=3, run 39614799435; provisional
     steps:
@@ -427,7 +439,7 @@ jobs:
   # compare waits for the Linux x64 hash file it checks against.
   wasm32-build:
     needs: changes
-    if: needs.changes.outputs.heavy == 'true'
+    if: needs.changes.outputs.heavy == 'true' && needs.changes.outputs.release_push != 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 9  # ceil(2 x 241 s / 60), run 50152035165; n=5; run 50159038148 passed 300 s; provisional
     steps:
@@ -455,7 +467,7 @@ jobs:
   # Report-only. No checkout: the comparison needs only the two artifacts.
   wasm32-compare:
     needs: [changes, build, wasm32-build]
-    if: needs.changes.outputs.heavy == 'true'
+    if: needs.changes.outputs.heavy == 'true' && needs.changes.outputs.release_push != 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 5  # network floor; provisional pending the first split-run measurement
     steps:
@@ -478,7 +490,7 @@ jobs:
   # 2026-10-29, newest run 40854285272; ten were needed.
   library:
     needs: changes
-    if: needs.changes.outputs.heavy == 'true'
+    if: needs.changes.outputs.heavy == 'true' && needs.changes.outputs.release_push != 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 5  # network floor; max 31 s, n=3, run 39617761785; local max 9.2 s with library.local (+0.2 s), n=3, margin 290 s; provisional
     steps:
@@ -512,7 +524,7 @@ jobs:
   # the runner's frame, whose dma hash is the ledger's. A CI step, not a CTest.
   retroarch:
     needs: [changes, build]
-    if: needs.changes.outputs.heavy == 'true' && needs.changes.outputs.full == 'true'
+    if: needs.changes.outputs.heavy == 'true' && needs.changes.outputs.full == 'true' && needs.changes.outputs.release_push != 'true'
     runs-on: macos-15
     timeout-minutes: 5  # network floor; max 31 s, n=9, run 39614799435; provisional
     steps:
@@ -663,7 +675,7 @@ jobs:
   # inputs.ref. On workflow_dispatch it measures one commit three times.
   perf:
     needs: changes
-    if: ${{ !inputs.ref && needs.changes.outputs.heavy == 'true' && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') }}
+    if: ${{ !inputs.ref && needs.changes.outputs.heavy == 'true' && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.release_push != 'true' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 10  # network floor; max 147 s, n=20, run 50395901455; 3 censored cancellations at the 5-minute bound were apt-setup stalls in the Cachegrind step (50421073124, 50426943110 x2; re-run 119 s), so the rule's 5-minute result is not adopted
     steps:
@@ -878,7 +890,7 @@ jobs:
   # One threshold authority consumes exact, same-run producer artifacts.
   quality:
     needs: [changes, hygiene, build, asan, perf]
-    if: ${{ !cancelled() && needs.changes.outputs.heavy == 'true' }}
+    if: ${{ !cancelled() && needs.changes.outputs.heavy == 'true' && needs.changes.outputs.release_push != 'true' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 5  # roll-up/network floor; provisional until hosted acceptance
     steps:
@@ -919,10 +931,12 @@ jobs:
   # result to be success, except: retroarch skipped on a Linux-only run, which
   # a call that names a commit may never be; a heavy job skipped when changes said
   # heavy=false; title and perf skipped outside pull requests; and perf
-  # skipped in a nested call that passes ref (release.yml's).
+  # skipped in a nested call that passes ref (release.yml's). A release-please
+  # push skips this job with every direct job; release.yml's called CI still
+  # validates the exact commit before publication.
   ci-required:
     name: CI required
-    if: always()
+    if: always() && needs.changes.outputs.release_push != 'true'
     needs: [changes, hygiene, title, build, asan, nofp, be32, hash-equality, library, retroarch, perf, quality]
     runs-on: ubuntu-26.04
     timeout-minutes: 5  # roll-up floor; max 4 s, n=4, run 39617860376; provisional
