@@ -3,7 +3,7 @@
 # a ROM, on the fast boot or through a BIOS; it includes src/internal.h to
 # read the hand-off frame K, the CPU's jam flag and MARIA's line statistics.
 add_executable(muhtari-test-predicate ${CMAKE_CURRENT_LIST_DIR}/predicate.c
-  ${CMAKE_SOURCE_DIR}/runner/sha256.c)
+  ${CMAKE_SOURCE_DIR}/runner/ladder.c ${CMAKE_SOURCE_DIR}/runner/sha256.c)
 target_include_directories(muhtari-test-predicate PRIVATE ${CMAKE_SOURCE_DIR}/src
   ${CMAKE_SOURCE_DIR}/runner)
 target_link_libraries(muhtari-test-predicate PRIVATE muhtari::muhtari)

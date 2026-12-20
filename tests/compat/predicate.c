@@ -49,6 +49,7 @@
 
 #include "cartdb.h"
 #include "internal.h"
+#include "ladder.h"
 #include "sha256.h"
 
 #define AUDIO_CAPACITY (2u * MUHTARI__MAX_AUDIO_SAMPLES)
@@ -61,25 +62,6 @@
 #define K_MAX 340u
 #define K_LIMIT 600u
 #define TITLE_WINDOW 300u
-
-/* The ladder's length, and the first frame on which its script presses
-   anything. Pause is not scripted: it freezes a title, so every later input
-   would read as no response. */
-#define LADDER_FRAMES 600u
-#define LADDER_FIRST_INPUT 121u
-
-static const struct {
-    uint32_t first, last, buttons, switches;
-} ladder_script[] = {
-    {LADDER_FIRST_INPUT, 130u, 0u, MUHTARI_SWITCH_SELECT},
-    {181u, 190u, 0u, MUHTARI_SWITCH_RESET},
-    {241u, 250u, MUHTARI_BUTTON_1, 0u},
-    {301u, 310u, MUHTARI_BUTTON_2, 0u},
-    {361u, 420u, MUHTARI_BUTTON_RIGHT, 0u},
-    {421u, 480u, MUHTARI_BUTTON_LEFT, 0u},
-    {481u, 540u, MUHTARI_BUTTON_UP, 0u},
-    {541u, 600u, MUHTARI_BUTTON_DOWN, 0u},
-};
 
 /* The largest F a predicate may name. */
 #define F_MAX 100000u
@@ -207,8 +189,9 @@ static muhtari_status frame(muhtari *m)
 
 static void print_frame_error(const muhtari *m, muhtari_status st)
 {
-    printf("fail frame-error frame %llu status %lu\n", (unsigned long long)m->frames + 1u,
-           (unsigned long)st);
+    printf("fail %s frame %llu status %lu\n",
+           muhtari__ladder_stop_name(MUHTARI__LADDER_STOP_FRAME_ERROR),
+           (unsigned long long)m->frames + 1u, (unsigned long)st);
 }
 
 static void frame_hash(char hex[65])
@@ -391,30 +374,6 @@ static int evaluate(muhtari *m, const struct predicate *pr, int bios, int pin)
     return 0;
 }
 
-/* The code for a refusal of the image itself, or NULL for a fault of the
-   arguments, the BIOS or the instance. */
-static const char *refusal_code(muhtari_status st)
-{
-    switch (st) {
-    case MUHTARI_STATUS_ERR_INVALID_IMAGE:
-        return "invalid-image";
-    case MUHTARI_STATUS_ERR_TRUNCATED_IMAGE:
-        return "truncated-image";
-    case MUHTARI_STATUS_ERR_UNSUPPORTED_SIZE:
-        return "unsupported-size";
-    case MUHTARI_STATUS_ERR_UNSUPPORTED_2600:
-        return "unsupported-2600";
-    case MUHTARI_STATUS_ERR_UNSUPPORTED_BOARD:
-        return "unsupported-board";
-    case MUHTARI_STATUS_ERR_UNSUPPORTED_REGION:
-        return "unsupported-region";
-    case MUHTARI_STATUS_ERR_UNSUPPORTED_DEVICE:
-        return "unsupported-device";
-    default:
-        return NULL;
-    }
-}
-
 /* Creates an instance in *out and loads rom, with bios when it is not NULL,
    setting frame_bytes. Returns 0, 3 after "refused CODE" when the core
    refuses the image, or 2; the caller destroys *out in every case. */
@@ -451,7 +410,7 @@ static int open_instance(const char *name, const uint8_t *rom, size_t rom_n, con
     }
     fprintf(stderr, "muhtari-test-predicate: %s: create or load failed with status %lu\n", name,
             (unsigned long)st);
-    const char *code = created ? refusal_code(st) : NULL;
+    const char *code = created ? muhtari__ladder_refusal_name(st) : NULL;
     if (code == NULL) {
         return 2;
     }
@@ -473,92 +432,13 @@ static int run_path(const char *name, const uint8_t *rom, size_t rom_n, const ui
     return status;
 }
 
-/* The ladder's rungs, in the order docs/local-sweep.md lists them. */
-enum { RUNG_LOADS, RUNG_DRAWS, RUNG_CHANGES, RUNG_SOUND, RUNG_RESPONDS, RUNG_COUNT };
-
 /* Prints a rung the first time it is reached, flushed so that a crash or a
    timeout later in the run keeps it. */
-static void reach(int *reached, int rung)
+static void print_rung(void *user, enum muhtari__ladder_rung rung)
 {
-    static const char *const names[RUNG_COUNT] = {"loads", "draws", "changes", "sound", "responds"};
-    if (!reached[rung]) {
-        reached[rung] = 1;
-        printf("rung %s\n", names[rung]);
-        (void)fflush(stdout);
-    }
-}
-
-/* Sets port 1 and the switches as the script holds them on frame f, or all
-   released when scripted is 0. */
-static muhtari_status ladder_input(muhtari *m, uint32_t f, int scripted)
-{
-    muhtari_input in;
-    memset(&in, 0, sizeof in);
-    in.size = (uint32_t)sizeof in;
-    for (size_t i = 0u; scripted && i < sizeof ladder_script / sizeof ladder_script[0]; i++) {
-        if (f >= ladder_script[i].first && f <= ladder_script[i].last) {
-            in.buttons[0] = ladder_script[i].buttons;
-            in.switches = ladder_script[i].switches;
-        }
-    }
-    return muhtari_set_input(m, &in);
-}
-
-/* One side of the ladder: an instance and the frame it last produced. */
-struct side {
-    muhtari *m;
-    uint8_t *video;
-    int16_t *audio;
-    uint32_t samples;
-};
-
-/* Runs both sides in lockstep, side 0 scripted and side 1 released, keeping
-   frame 1 of side 0 in first. Returns 0 after "done", 1 after a failure
-   line, or 2. */
-static int climb(struct side side[2], uint8_t *first)
-{
-    int reached[RUNG_COUNT] = {0};
-    int heard = 0;
-    int16_t first_sample = 0;
-    for (uint32_t f = 1u; f <= LADDER_FRAMES; f++) {
-        for (int i = 0; i < 2; i++) {
-            if (ladder_input(side[i].m, f, i == 0) != MUHTARI_STATUS_OK) {
-                return 2;
-            }
-            muhtari_status st =
-                frame_into(side[i].m, side[i].video, side[i].audio, &side[i].samples);
-            if (st != MUHTARI_STATUS_OK) {
-                print_frame_error(side[i].m, st);
-                return 1;
-            }
-        }
-        reach(reached, RUNG_LOADS);
-        const uint8_t *v = side[0].video;
-        if (frame_nonuniform(v, frame_bytes)) {
-            reach(reached, RUNG_DRAWS);
-        }
-        if (f == 1u) {
-            memcpy(first, v, frame_bytes);
-        } else if (memcmp(first, v, frame_bytes) != 0) {
-            reach(reached, RUNG_CHANGES);
-        }
-        for (uint32_t i = 0u; i < side[0].samples; i++) {
-            if (!heard) {
-                heard = 1;
-                first_sample = side[0].audio[i];
-            } else if (side[0].audio[i] != first_sample) {
-                reach(reached, RUNG_SOUND);
-                break;
-            }
-        }
-        if (f >= LADDER_FIRST_INPUT &&
-            (side[0].samples != side[1].samples || memcmp(v, side[1].video, frame_bytes) != 0 ||
-             memcmp(side[0].audio, side[1].audio, side[0].samples * sizeof *side[0].audio) != 0)) {
-            reach(reached, RUNG_RESPONDS);
-        }
-    }
-    printf("done\n");
-    return 0;
+    (void)user;
+    printf("rung %s\n", muhtari__ladder_rung_name(rung));
+    (void)fflush(stdout);
 }
 
 /* The --ladder form. */
@@ -569,18 +449,31 @@ static int run_ladder(const char *path)
     size_t video_size =
         (size_t)MUHTARI__WIDTH * muhtari__timing_for_region(MUHTARI_REGION_PAL).height;
     uint8_t *first = (uint8_t *)malloc(video_size);
-    struct side side[2];
+    struct muhtari__ladder_side side[2];
     memset(side, 0, sizeof side);
     int status = rom != NULL && first != NULL ? 0 : 2;
     for (int i = 0; i < 2 && status == 0; i++) {
         side[i].video = (uint8_t *)malloc(video_size);
         side[i].audio = (int16_t *)malloc(AUDIO_CAPACITY * sizeof *side[i].audio);
+        side[i].audio_capacity = AUDIO_CAPACITY;
         status = side[i].video != NULL && side[i].audio != NULL
                      ? open_instance(path, rom, rom_n, NULL, 0u, &side[i].m)
                      : 2;
     }
     if (status == 0) {
-        status = climb(side, first);
+        uint64_t frame = 0u;
+        muhtari_status frame_status = MUHTARI_STATUS_OK;
+        enum muhtari__ladder_stop stop = muhtari__ladder_climb(side, first, frame_bytes, print_rung,
+                                                               NULL, &frame, &frame_status);
+        if (stop == MUHTARI__LADDER_STOP_FRAME_ERROR) {
+            printf("fail %s frame %llu status %lu\n", muhtari__ladder_stop_name(stop),
+                   (unsigned long long)frame, (unsigned long)frame_status);
+            status = 1;
+        } else if (stop == MUHTARI__LADDER_STOP_INPUT_ERROR) {
+            status = 2;
+        } else {
+            printf("%s\n", muhtari__ladder_stop_name(stop));
+        }
     }
     for (int i = 0; i < 2; i++) {
         muhtari_destroy(side[i].m);

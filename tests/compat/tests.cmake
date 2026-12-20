@@ -7,7 +7,8 @@ include(${CMAKE_CURRENT_LIST_DIR}/targets.cmake)
 # public samples and needs no private bytes. Fault: a private-file matcher
 # that nothing public exercises.
 add_executable(muhtari-test-predicate-testdb ${CMAKE_CURRENT_LIST_DIR}/predicate.c
-  ${CMAKE_SOURCE_DIR}/runner/sha256.c ${CMAKE_SOURCE_DIR}/tests/cart/test_cartdb.c
+  ${CMAKE_SOURCE_DIR}/runner/ladder.c ${CMAKE_SOURCE_DIR}/runner/sha256.c
+  ${CMAKE_SOURCE_DIR}/tests/cart/test_cartdb.c
   $<TARGET_OBJECTS:muhtari_objs> $<TARGET_OBJECTS:muhtari_cpu>)
 target_include_directories(muhtari-test-predicate-testdb PRIVATE ${CMAKE_SOURCE_DIR}/include
   ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/runner)
