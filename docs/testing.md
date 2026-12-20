@@ -230,7 +230,7 @@ run `gh workflow run ci.yml --ref <branch>` for platform code.
 | `nofp` ×2 | `ubuntu-26.04`, `ubuntu-26.04-arm` | preset `nofp` | `nofp.txt` |
 | `be32` | `ubuntu-26.04` | preset `be32-compile`; full execution/equality runs nightly and on releases | none |
 | `hash-equality` | `ubuntu-26.04` | compares the lanes' `hashes.txt` files | none |
-| `wasm32` | `ubuntu-26.04` | fetches wasmtime and 7800basic, then preset `wasm32`; compares its `hashes.txt` with Linux x64 | `wasm32.txt`, label `portable` |
+| `wasm32-build`, `wasm32-compare` | `ubuntu-26.04` | fetches wasmtime and 7800basic, then preset `wasm32`; compares its `hashes.txt` with Linux x64 | `wasm32.txt`, label `portable` |
 | `retroarch` | `macos-15` | full runs: built core in RetroArch; see "Hosted RetroArch" | none |
 | `library` | `ubuntu-26.04` | full history; builds the `ci` preset's samples and OpenBIOS (`-L '^built$'`), then preset `library` over `build/ci/built` with the pull request's base for the ratchet | `library.txt` |
 | `perf` | `ubuntu-26.04` | pull requests and dispatches only: Cachegrind instructions per frame of runners built with `MUHTARI_TESTS` OFF; see "Performance" | none |
@@ -247,12 +247,12 @@ Windows loads MSVC via `vswhere` and `vcvarsall`; actions use SHA pins.
 needs succeeded, with four exceptions: Linux runs skip `retroarch` (calls with `ref` may not); the heavy jobs may be skipped when `changes` says `heavy=false` for
 planning-only PRs or pushes, or release metadata-only PRs;
 `title` and `perf` may be skipped outside pull
-requests; and `perf` may be skipped in a nested call that passes `ref`. `wasm32` stays advisory: 9 distinct
+requests; and `perf` may be skipped in a nested call that passes `ref`. `wasm32-build` and `wasm32-compare` stay advisory: 9 distinct
 successful main executions as of 2026-10-22; ten are required. `library` is required (18, 2026-10-29). Skips, PR/branch controls and duplicate reruns do not count.
 
 **Tests of CI itself.** The hygiene lane checks the rules above. `policy.ci_required` reads the roll-up's `jq`
 program from `ci.yml` and runs it, with the step's own arguments, on synthetic results; it also fails when a
-job other than `wasm32` is missing from `CI required`'s needs. `ci.classify` covers planning-only limits and
+job other than `wasm32-build` and `wasm32-compare` is missing from `CI required`'s needs. `ci.classify` covers planning-only limits and
 rejects mixed/renamed/empty input or an invalid release-please path set, branch flag or count.
 `hygiene.timeout_comments` requires each `timeout-minutes` to carry a
 run/count comment. Bounds: twice the last 40 comparable successful job/runner/workload executions' maximum,

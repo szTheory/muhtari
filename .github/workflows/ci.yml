@@ -418,8 +418,10 @@ jobs:
           cmake "-DLANES=${{ needs.changes.outputs.lanes }}" -DDIRECTORY=hashes "-DEXPECTED_SHA=$(git rev-parse HEAD)" -DMODE=compare -P tests/cmake/hashes.cmake
 
   # Report-only: 9/10 distinct successful main executions as of 2026-10-22.
-  wasm32:
-    needs: [changes, build]
+  # The build needs nothing from the matrix, so it starts with `changes`; the
+  # compare waits for the Linux x64 hash file it checks against.
+  wasm32-build:
+    needs: changes
     if: needs.changes.outputs.heavy == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 9  # ceil(2 x 241 s / 60), run 50152035165; n=5; run 50159038148 passed 300 s; provisional
@@ -444,12 +446,24 @@ jobs:
           name: hashes-wasm32
           path: build/wasm32/hashes.txt
           if-no-files-found: error
+
+  # Report-only. No checkout: the comparison needs only the two artifacts.
+  wasm32-compare:
+    needs: [changes, build, wasm32-build]
+    if: needs.changes.outputs.heavy == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5  # network floor; provisional pending the first split-run measurement
+    steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: hashes-linux-x64
           path: hashes-linux-x64
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: hashes-wasm32
+          path: hashes-wasm32
       - name: Same hashes as Linux x64
-        run: cmp hashes-linux-x64/hashes.txt build/wasm32/hashes.txt
+        run: cmp hashes-linux-x64/hashes.txt hashes-wasm32/hashes.txt
 
   # The compatibility ledger judged afresh: every pr-tier row on its built
   # sample or diagnostic, on the fast boot and through OpenBIOS, then the
