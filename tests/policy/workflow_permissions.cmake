@@ -10,9 +10,11 @@
 # and every job-level permissions block per scope (none < read < write) and
 # requires every uses: ./.github/workflows/<file> call job in release.yml and
 # nightly.yml to grant at least that union, naming the caller, job and scope on
-# failure. A call job with no explicit permissions block is rejected. The
-# self-test drops actions: read and a whole block from a fixture caller and
-# requires each to be named.
+# failure. A call job with no explicit permissions block is rejected, and a
+# scalar permissions form (read-all, write-all, {}) is a named fault rather
+# than an empty union that a caller passes. The self-test drops actions: read
+# and a whole block from a fixture caller, breaks a scalar form, and requires
+# each to be named.
 cmake_minimum_required(VERSION 3.25)
 
 # rank(none)=0 < rank(read)=1 < rank(write)=2; anything else is the floor.
@@ -36,6 +38,7 @@ function(workflow_permissions_union file out)
   set(in_jobs FALSE)
   set(perm_indent -1)
   set(scopes "")
+  set(scalars "")
   foreach(line IN LISTS lines)
     if(line MATCHES "^[ ]*$")
       continue()
@@ -47,8 +50,15 @@ function(workflow_permissions_union file out)
     endif()
     if(n EQUAL 0)
       set(in_jobs FALSE)
-      if(line MATCHES "^permissions:[ ]*$")
-        set(perm_indent 0)
+      if(line MATCHES "^permissions:(.*)$")
+        set(rest "${CMAKE_MATCH_1}")
+        string(REGEX REPLACE "[ ]*#.*$" "" rest "${rest}")
+        string(STRIP "${rest}" rest)
+        if(rest STREQUAL "")
+          set(perm_indent 0)
+        else()
+          list(APPEND scalars "${rest}")
+        endif()
       elseif(line MATCHES "^jobs:[ ]*$")
         set(in_jobs TRUE)
       endif()
@@ -73,11 +83,24 @@ function(workflow_permissions_union file out)
       endif()
       continue()
     endif()
-    if(in_jobs AND n EQUAL 4 AND line MATCHES "^    permissions:[ ]*$")
-      set(perm_indent 4)
+    if(in_jobs AND n EQUAL 4 AND line MATCHES "^    permissions:(.*)$")
+      set(rest "${CMAKE_MATCH_1}")
+      string(REGEX REPLACE "[ ]*#.*$" "" rest "${rest}")
+      string(STRIP "${rest}" rest)
+      if(rest STREQUAL "")
+        set(perm_indent 4)
+      else()
+        list(APPEND scalars "${rest}")
+      endif()
     endif()
   endforeach()
   set(result "")
+  # A scalar form (read-all, write-all, {}) is not expanded: its full scope set
+  # is not enumerable here, so it is carried to the caller as a named fault
+  # rather than yielding an empty union that a caller passes.
+  foreach(scalar IN LISTS scalars)
+    list(APPEND result "!scalar=${scalar}")
+  endforeach()
   foreach(scope IN LISTS scopes)
     set(key "value_${scope}")
     list(APPEND result "${scope}=${${key}}")
@@ -192,6 +215,10 @@ function(workflow_permissions_check root out)
       endif()
       string(REPLACE "," ";" got_scopes "${perms}")
       foreach(required_entry IN LISTS ${union_key})
+        if(required_entry MATCHES "^!scalar=(.*)$")
+          list(APPEND bad "${caller}: job ${job}: ${uses} must use the block form, not ${CMAKE_MATCH_1}")
+          continue()
+        endif()
         string(REPLACE "=" ";" required_pair "${required_entry}")
         list(GET required_pair 0 scope)
         list(GET required_pair 1 required)
@@ -269,7 +296,38 @@ if(SELFTEST)
     message(FATAL_ERROR "workflow_permissions self-test: a missing block was not named:\n  ${bad}")
   endif()
 
-  message(STATUS "workflow_permissions self-test: an under-granted call and a missing block are named")
+  # A trailing comment on the permissions line keeps it a block form.
+  file(WRITE "${fixture}/.github/workflows/ci.yml"
+    "permissions:  # granted at the top level\n"
+    "  contents: read\n"
+    "jobs:\n"
+    "  build:\n"
+    "    runs-on: ubuntu-26.04\n")
+  file(WRITE "${fixture}/.github/workflows/release.yml"
+    "jobs:\n"
+    "  ci:\n"
+    "    uses: ./.github/workflows/ci.yml\n"
+    "    permissions:\n"
+    "      contents: read\n")
+  workflow_permissions_check("${fixture}" bad)
+  if(bad)
+    list(JOIN bad "\n  " bad)
+    message(FATAL_ERROR "workflow_permissions self-test: a trailing comment broke the block form:\n  ${bad}")
+  endif()
+
+  # A scalar permissions form is rejected rather than silently ignored.
+  file(WRITE "${fixture}/.github/workflows/ci.yml"
+    "permissions: read-all\n"
+    "jobs:\n"
+    "  build:\n"
+    "    runs-on: ubuntu-26.04\n")
+  workflow_permissions_check("${fixture}" bad)
+  list(JOIN bad "\n  " bad)
+  if(NOT bad MATCHES "release[.]yml: job ci: ci[.]yml must use the block form, not read-all")
+    message(FATAL_ERROR "workflow_permissions self-test: a scalar permissions form was not named:\n  ${bad}")
+  endif()
+
+  message(STATUS "workflow_permissions self-test: an under-granted call, a missing block and a scalar form are named")
   return()
 endif()
 
