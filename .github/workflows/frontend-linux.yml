@@ -253,6 +253,10 @@ jobs:
           grep "^diag/dma,.*,title@120=$(cut -d' ' -f4 "$RUNNER_TEMP/runner-hash.txt")," \
             tests/compat/ledger.csv
           echo "frame expectation: published runner frame 120 matches ledger title@120"
+      - name: The published runner's sweep judges a committed image
+        run: |
+          set -eu
+          sh tests/release-linux/check_sweep.sh "$RUNNER_TEMP/release/runner/bin/muhtari-run" tests/diag/pal.a78 "loads+draws+changes+sound" 0
       - name: The screenshot equals the runner's frame at every pixel
         run: |
           set -eu
