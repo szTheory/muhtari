@@ -73,6 +73,86 @@ if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
     endif()
     return()
   endif()
+  if(CASE STREQUAL "runner.sweep.privacy")
+    # Fault prevented: --share names the file, its directory or its image
+    # hash, prints an image line, or a missing root names the path, so a
+    # pasted summary leaks what the user judged.
+    file(REMOVE_RECURSE "${WORK}")
+    file(MAKE_DIRECTORY "${WORK}/secret-collection")
+    file(COPY_FILE "${BUILT}/simple/simple.bas.a78" "${WORK}/secret-collection/secret-game.a78")
+    file(SHA256 "${WORK}/secret-collection/secret-game.a78" image_sha)
+    execute_process(COMMAND ${EMULATOR} "${RUN}" --sweep "${WORK}/secret-collection" --share
+      OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE rc)
+    if(NOT rc STREQUAL "0")
+      message(FATAL_ERROR "sweep privacy: expected exit 0, got ${rc}\n${out}${err}")
+    endif()
+    foreach(secret secret simple.bas.a78 ${WORK} ${image_sha})
+      string(FIND "${out}${err}" "${secret}" at)
+      if(NOT at EQUAL -1)
+        message(FATAL_ERROR "sweep privacy: '${secret}' appears in shareable output\n${out}${err}")
+      endif()
+    endforeach()
+    string(REGEX MATCHALL "[^\n]+" lines "${out}")
+    foreach(line IN LISTS lines)
+      if(NOT line MATCHES "^sweep: ")
+        message(FATAL_ERROR "sweep privacy: unexpected shareable line: ${line}")
+      endif()
+    endforeach()
+    execute_process(COMMAND ${EMULATOR} "${RUN}" --sweep "${WORK}/no-such-collection" --share
+      OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE rc)
+    if(NOT rc STREQUAL "1" OR NOT out STREQUAL "" OR
+        NOT err STREQUAL "muhtari-run: cannot open\n")
+      message(FATAL_ERROR "sweep privacy: expected exit 1 and a path-free message\n"
+        "got exit ${rc}\n${out}${err}")
+    endif()
+    return()
+  endif()
+  if(CASE STREQUAL "runner.sweep.determinism")
+    # Fault prevented: the shareable summary depends on the host, the walk
+    # order or a timing value, so two runs differ and the cross-lane artifact
+    # cannot be compared. The first run's bytes become the artifact, written
+    # with LF newlines on every platform.
+    file(REMOVE_RECURSE "${WORK}" "${WORK}-stage")
+    file(MAKE_DIRECTORY "${WORK}/sub" "${WORK}-stage")
+    file(COPY_FILE "${DIAG}/cpu.a78" "${WORK}/cpu.a78")
+    file(COPY_FILE "${DIAG}/dma.a78" "${WORK}/dma.a78")
+    file(COPY_FILE "${DIAG}/cpu.a78" "${WORK}/sub/nested.a78")
+    file(WRITE "${WORK}/notes.txt" "not an image\n")
+    file(COPY_FILE "${DIAG}/cpu.a78" "${WORK}-stage/titles.a78")
+    execute_process(COMMAND ${CMAKE_COMMAND} -E chdir "${WORK}-stage"
+      ${CMAKE_COMMAND} -E tar cf "${WORK}/titles.zip" --format=zip titles.a78
+      RESULT_VARIABLE zip_rc OUTPUT_VARIABLE zip_out ERROR_VARIABLE zip_err)
+    if(NOT zip_rc STREQUAL "0")
+      message(FATAL_ERROR "sweep determinism: could not build titles.zip: ${zip_rc}\n${zip_out}${zip_err}")
+    endif()
+    file(REMOVE_RECURSE "${WORK}-stage")
+    execute_process(COMMAND ${EMULATOR} "${RUN}" --sweep "${WORK}" --share
+      OUTPUT_VARIABLE first_out ERROR_VARIABLE first_err RESULT_VARIABLE first_rc)
+    execute_process(COMMAND ${EMULATOR} "${RUN}" --sweep "${WORK}" --share
+      OUTPUT_VARIABLE second_out ERROR_VARIABLE second_err RESULT_VARIABLE second_rc)
+    if(NOT first_rc STREQUAL second_rc OR NOT first_out STREQUAL second_out OR
+        NOT first_err STREQUAL second_err)
+      message(FATAL_ERROR "sweep determinism: two runs differ\n"
+        "first exit ${first_rc}\n${first_out}${first_err}"
+        "second exit ${second_rc}\n${second_out}${second_err}")
+    endif()
+    if(NOT first_err STREQUAL "")
+      message(FATAL_ERROR "sweep determinism: expected no standard error\n${first_err}")
+    endif()
+    file(CONFIGURE OUTPUT "${OUT}/sweep-share.txt" NEWLINE_STYLE UNIX
+      CONTENT "${first_out}" @ONLY)
+    file(SIZE "${OUT}/sweep-share.txt" size)
+    if(size EQUAL 0)
+      message(FATAL_ERROR "sweep determinism: the artifact is empty")
+    endif()
+    string(REGEX MATCHALL "[^\n]+" lines "${first_out}")
+    foreach(line IN LISTS lines)
+      if(NOT line MATCHES "^sweep: ")
+        message(FATAL_ERROR "sweep determinism: unexpected shareable line: ${line}")
+      endif()
+    endforeach()
+    return()
+  endif()
   if(CASE STREQUAL "runner.sweep.usage")
     # Fault prevented: another option rides along with --sweep, a second PATH
     # is accepted, or --share stands alone, so a script cannot tell a typo
@@ -343,6 +423,12 @@ if(MUHTARI_INVENTORY STREQUAL "ci")
   set_tests_properties(runner.sweep.directory PROPERTIES
     FIXTURES_REQUIRED "built_simple;probe_images")
 
+  muhtari_add_test(NAME runner.sweep.determinism
+    COMMAND ${sweep_check} -DCASE=runner.sweep.determinism -DDIAG=${PROJECT_SOURCE_DIR}/tests/diag
+      -DWORK=${sweep_work}/determinism -DOUT=${PROJECT_BINARY_DIR}
+      -P ${CMAKE_CURRENT_LIST_FILE}
+    LABELS runner portable TIMEOUT 30)
+
   muhtari_add_test(NAME runner.sweep.exit
     COMMAND ${sweep_check} -DCASE=runner.sweep.exit -DBUILT=${MUHTARI_BUILT_DIR}
       -DPROBE=${sweep_probe_dir} -DWORK=${sweep_work}/exit
@@ -392,6 +478,12 @@ if(MUHTARI_INVENTORY STREQUAL "ci")
       -DOUT=${sweep_work}/refused -P ${CMAKE_CURRENT_LIST_FILE}
     LABELS runner portable TIMEOUT 10)
   set_tests_properties(runner.sweep.refused PROPERTIES FIXTURES_REQUIRED probe_images)
+
+  muhtari_add_test(NAME runner.sweep.privacy
+    COMMAND ${sweep_check} -DCASE=runner.sweep.privacy -DBUILT=${MUHTARI_BUILT_DIR}
+      -DWORK=${sweep_work}/privacy -P ${CMAKE_CURRENT_LIST_FILE}
+    LABELS runner portable TIMEOUT 10)
+  set_tests_properties(runner.sweep.privacy PROPERTIES FIXTURES_REQUIRED built_simple)
 
   foreach(case IN ITEMS missing usage escape help)
     muhtari_add_test(NAME runner.sweep.${case}
