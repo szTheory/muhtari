@@ -57,21 +57,26 @@ reset_fixture
 expect_exit 0 sh "$driver" valgrind gcc-powerpc-linux-gnu
 printf 'https://mirrors.edge.kernel.org/ubuntu/\tpriority:0\nhttp://azure.archive.ubuntu.com/ubuntu/\tpriority:1\nhttps://archive.ubuntu.com/ubuntu/\tpriority:2\nhttps://security.ubuntu.com/ubuntu/\tpriority:3\n' > "$work/expected-mirrors"
 cmp "$APT_FIXTURE" "$work/expected-mirrors"
-printf '%s\n' -o Acquire::Retries=2 update --error-on=any \
-  -o Acquire::Retries=2 install -y --no-install-recommends valgrind gcc-powerpc-linux-gnu > "$work/expected-calls"
+printf '%s\n' -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
+  update --error-on=any \
+  -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
+  install -y --no-install-recommends valgrind gcc-powerpc-linux-gnu > "$work/expected-calls"
 cmp "$APT_CALLS" "$work/expected-calls"
 
 reset_fixture
 export APT_FAILURE=update
 expect_exit 42 sh "$driver" valgrind
-printf '%s\n' -o Acquire::Retries=2 update --error-on=any > "$work/expected-calls"
+printf '%s\n' -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
+  update --error-on=any > "$work/expected-calls"
 cmp "$APT_CALLS" "$work/expected-calls"
 
 reset_fixture
 export APT_FAILURE=install
 expect_exit 42 sh "$driver" valgrind
-printf '%s\n' -o Acquire::Retries=2 update --error-on=any \
-  -o Acquire::Retries=2 install -y --no-install-recommends valgrind > "$work/expected-calls"
+printf '%s\n' -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
+  update --error-on=any \
+  -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
+  install -y --no-install-recommends valgrind > "$work/expected-calls"
 cmp "$APT_CALLS" "$work/expected-calls"
 unset APT_FAILURE
 
