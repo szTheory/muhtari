@@ -350,6 +350,16 @@ muhtari_add_test(NAME policy.wasm32_split.controls
     -P ${CMAKE_SOURCE_DIR}/tests/policy/wasm32_split.cmake
   LABELS hygiene policy TIMEOUT 10)
 
+# A release-please merge must not run the direct heavy jobs twice: release_push
+# guards every direct job, a call that names a commit is never guarded, and
+# Release and Nightly stay enabled. The control rejects a removed build guard
+# and a lost inputs.ref bypass by name.
+muhtari_add_test(NAME policy.release_push.controls
+  COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR} -DSELFTEST=ON
+    -DWORK=${CMAKE_BINARY_DIR}/policy/release_push_fixture
+    -P ${CMAKE_SOURCE_DIR}/tests/policy/release_push.cmake
+  LABELS hygiene policy TIMEOUT 10)
+
 # The test-inventory ratchet: a test cannot leave an inventory, a count cannot
 # grow past its cap, and a row cannot be unsorted or duplicated, without a
 # named failure. The control runs the real ci.yml assertion and both of its
