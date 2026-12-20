@@ -320,3 +320,27 @@ Actual ordinary/stress native and Wasm timings use complete restored windows;
 they establish observed-host cost, not a worst-case speed guarantee or calibrated
 XM analog gain. All 32 OPM operators and eight channels remain instance-owned;
 no C++ or audio-device runtime is linked into products.
+
+## Stress measurement
+
+`audio.stress` runs generated, legal dual-POKEY/TIA CPU programs with fast,
+base, joined and high-pass choices. AUDCTL permits direct clocks only on
+channels 1/3; channels 2/4 retain base or joined paths (this page, POKEY).
+Actual WSYNC, RDY/HALT carry, accepted timer IRQs and JAM remain bounded.
+The recurring check compares normal, discarded and unevenly drained output,
+requires no allocation during frames, zero clips, ≤150 merged kernel additions
+per sample and ≤139 samples after each full frame drain. A partial drain can
+retain current-frame samples too. These are NTSC drain bounds; shared physical
+storage is 1103 FIFO cells, with 962 work samples and at most 141 future PAL samples.
+`core.pal.bounds` exhausts 591149 phases, 4000 alignments and 8000 signed-mass streams.
+Observation registration allocates its bounded private buffer before execution.
+
+`build/ci/tests/muhtari-test-audio-stress --bench 600` measures exact synthesis
+on 600 completed legal dual-chip/TIA frames and a matched no-POKEY/TIA baseline.
+It prints target/compiler, sample/raw checks, elapsed nanoseconds and a milli
+ratio. This is whole-core workload cost, including chip/interrupt and private
+observation work. A desktop result is a proxy, not calibrated low-power
+hardware. The >10% fallback trigger applies only to an applicable measured
+low-power target. Production retains exact-q23-16x64-dc20 and never changes
+quality with workload; a future proposal must preserve raw hashes and pass the
+same independent spectral judge.
