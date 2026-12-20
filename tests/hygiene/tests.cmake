@@ -390,6 +390,15 @@ muhtari_add_test(NAME policy.workflow_permissions.controls
     -P ${CMAKE_SOURCE_DIR}/tests/policy/workflow_permissions.cmake
   LABELS hygiene policy TIMEOUT 10)
 
+# The real release.yml and nightly.yml callers must grant the real called
+# workflows' unions. The controls above prove the check can fail; this runs it
+# on the repository, so an under-granted real call is caught here rather than
+# at GitHub's parse-time startup_failure.
+muhtari_add_test(NAME policy.workflow_permissions
+  COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR}
+    -P ${CMAKE_SOURCE_DIR}/tests/policy/workflow_permissions.cmake
+  LABELS hygiene policy TIMEOUT 10)
+
 # A workflow that calls a scripts/*.sh file committed 100644 fails at its
 # first hosted step. The self test's fixture must name the bare calls in a
 # literal and a folded block, ignore a sh-prefixed call and a paths: entry,
