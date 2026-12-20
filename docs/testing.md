@@ -258,7 +258,10 @@ rejects mixed/renamed/empty input or an invalid release-please path set, branch 
 run/count comment. Bounds: twice the last 40 comparable successful job/runner/workload executions' maximum,
 rounded up to minutes; network/roll-up floor 5 min. n<10 is provisional. Toolchain/image/workload changes reset
 cohorts; direct/called CI stay separate. Timeouts are censored; skips and copied rerun timestamps add no samples.
-Historical bounds without current evidence say n=0.
+Historical bounds without current evidence say n=0. CTest presets run at CTest's default concurrency: `jobs: ""`
+overrides `CTEST_PARALLEL_LEVEL` (CMake 4.4.3: 27.91 sec*proc in 13.01 s with `ci` versus 17.27 s at `-j 1`), so
+host load inflates a wall-clock duration; a load-inflated run is censored, not comparable, and bounds need
+`ctest --preset <p> -j 1` or an idle host.
 
 **The title.** The squash commit on `main` takes the pull request's title and body, and release-please reads its
 type. `title` passes a Conventional Commit title with a lower-case subject, such as `fix(runner): exit 2 on a
