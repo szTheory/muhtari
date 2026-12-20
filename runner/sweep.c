@@ -1,6 +1,6 @@
 /* The runner's sweep: one image, or a whole directory, judged on the shared
    ladder, the rungs reached and the first reason each stopped, as one escaped
-   line per image plus a summary (docs/local-sweep.md). The ladder itself lives
+   line per image plus a summary (docs/sweep.md). The ladder itself lives
    in ladder.c; this module owns the walk, the read, the two fast-booted
    instances and the output. */
 #include "sweep.h"

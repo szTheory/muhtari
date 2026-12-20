@@ -1,5 +1,5 @@
 /* The runner's sweep: judge images on the shared ladder and print the rungs
-   each reached and the first reason it stopped (docs/local-sweep.md). The
+   each reached and the first reason it stopped (docs/sweep.md). The
    whole command line is --sweep PATH [--share]. Runner-only; not installed. */
 #ifndef MUHTARI_RUNNER_SWEEP_H
 #define MUHTARI_RUNNER_SWEEP_H
