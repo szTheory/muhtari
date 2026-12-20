@@ -868,7 +868,8 @@ static int sweep_run_directory(struct muhtari__sweep_run *run, const char *root)
         sweep_print_summary(run);
         return MUHTARI__EXIT_FAILURE;
     }
-    qsort(run->entries.items, run->entries.count, sizeof(char *), sweep_compare_entry);
+    if (run->entries.count > 1u)
+        qsort(run->entries.items, run->entries.count, sizeof(char *), sweep_compare_entry);
     int stopped = 0;
     for (size_t i = 0; i < run->entries.count; i++) {
         if (muhtari__stop_requested() != 0) {
