@@ -19,8 +19,9 @@ phase and does not show them in a published package.
 Compatibility claims are tied to specific evidence. In the current pinned list of 204 titles, none has a verified
 pass: 201 have not been tested and 3 are skipped. Passing diagnostic tests show particular hardware-model behavior;
 they do not establish that a retail game works from start to finish. See the [compatibility ledger](compatibility.md)
-for the evidence and its limits. A [local sweep](sweep-results.md) of the
-held titles publishes counts and one correction it led to; it verifies no title.
+for the evidence and its limits. A [local sweep](sweep-results.md) publishes per-run counts from the files it held,
+names the pinned titles it could not judge, and publishes the aggregate rungs the held titles reached in a short input
+script; it verifies no title and is not a compatibility claim.
 
 ## Still missing
 
