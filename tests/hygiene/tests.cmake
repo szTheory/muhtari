@@ -370,6 +370,15 @@ muhtari_add_test(NAME policy.inventory_ratchet.controls
     -P ${CMAKE_SOURCE_DIR}/tests/cmake/inventory_ratchet.cmake
   LABELS hygiene policy TIMEOUT 30)  # provisional, n=1, local
 
+# The ratchet itself over the live inventories: a row that leaves a cap, loses
+# its sort or repeats a name fails locally, before a push reaches hosted
+# hygiene. The base-diff half (added and removed rows against the pull
+# request's base) still needs a git base and stays hosted.
+muhtari_add_test(NAME policy.inventory_ratchet
+  COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR}
+    -P ${CMAKE_SOURCE_DIR}/tests/cmake/inventory_ratchet.cmake
+  LABELS hygiene policy TIMEOUT 10)
+
 # A lane's JUnit summary names its five slowest tests, its failures and its
 # skip count without gating the job; a missing JUnit is a note and a JUnit
 # with no testcases is a named fault. The control proves the fixture content
