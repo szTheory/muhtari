@@ -25,6 +25,7 @@ policy.compat_doc_fresh.self_test	hygiene,policy
 policy.dependabot	hygiene,policy
 policy.dependabot.self_test	hygiene,policy
 policy.inventory_ratchet.controls	hygiene,policy
+policy.junit_summary.controls	hygiene,policy
 policy.pins	hygiene,policy
 policy.pins.self_test	hygiene,policy
 policy.publish_ref	hygiene,policy

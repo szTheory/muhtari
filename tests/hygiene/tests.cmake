@@ -370,6 +370,16 @@ muhtari_add_test(NAME policy.inventory_ratchet.controls
     -P ${CMAKE_SOURCE_DIR}/tests/cmake/inventory_ratchet.cmake
   LABELS hygiene policy TIMEOUT 30)  # provisional, n=1, local
 
+# A lane's JUnit summary names its five slowest tests, its failures and its
+# skip count without gating the job; a missing JUnit is a note and a JUnit
+# with no testcases is a named fault. The control proves the fixture content
+# and, from ci.yml, that every lane that writes a JUnit carries the step.
+muhtari_add_test(NAME policy.junit_summary.controls
+  COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR} -DSELFTEST=ON
+    -DWORK=${CMAKE_BINARY_DIR}/policy/junit_summary_fixture
+    -P ${hygiene_scripts}/junit_summary.cmake
+  LABELS hygiene policy TIMEOUT 10)  # provisional, n=1, local
+
 # A reusable-workflow call must grant at least the called workflow's union of
 # permissions; GitHub validates nested-job permissions at parse time, so an
 # under-granted call makes the whole workflow un-dispatchable. The self test
