@@ -720,6 +720,7 @@ runner.state.options	portable,runner
 runner.state.roundtrip	portable,runner
 runner.stop	portable,runner
 runner.supergame_motion_replay	portable,runner
+runner.sweep.directory	portable,runner
 runner.sweep.escape	portable,runner
 runner.sweep.help	portable,runner
 runner.sweep.missing	portable,runner

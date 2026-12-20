@@ -120,6 +120,53 @@ if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
     endif()
     return()
   endif()
+  if(CASE STREQUAL "runner.sweep.directory")
+    # Fault prevented: the walk drops an entry, follows a link, opens an
+    # archive, misses a dotfile or a nested file, sorts on the platform's
+    # separator instead of the relative bytes, or misstates the class counts
+    # or the failure-over-refusal status.
+    file(REMOVE_RECURSE "${WORK}" "${WORK}-stage" "${WORK}-empty")
+    file(MAKE_DIRECTORY "${WORK}/sub" "${WORK}-stage" "${WORK}-empty")
+    file(COPY_FILE "${BUILT}/simple/simple.bas.a78" "${WORK}/.hidden.a78")
+    file(COPY_FILE "${BUILT}/simple/simple.bas.a78" "${WORK}/a.a78")
+    file(COPY_FILE "${PROBE}/bad-magic-1000" "${WORK}/b.a78")
+    file(COPY_FILE "${BUILT}/simple/simple.bas.a78" "${WORK}/sub/c.a78")
+    file(WRITE "${WORK}/notes.txt" "not an image\n")
+    file(COPY_FILE "${BUILT}/simple/simple.bas.a78" "${WORK}-stage/simple.bas.a78")
+    execute_process(COMMAND ${CMAKE_COMMAND} -E chdir "${WORK}-stage"
+      ${CMAKE_COMMAND} -E tar cf "${WORK}/titles.zip" --format=zip simple.bas.a78
+      RESULT_VARIABLE zip_rc OUTPUT_VARIABLE zip_out ERROR_VARIABLE zip_err)
+    if(NOT zip_rc STREQUAL "0")
+      message(FATAL_ERROR "sweep directory: could not build titles.zip: ${zip_rc}\n${zip_out}${zip_err}")
+    endif()
+    file(REMOVE_RECURSE "${WORK}-stage")
+    execute_process(COMMAND ${EMULATOR} "${RUN}" --sweep "${WORK}"
+      OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE rc)
+    string(REGEX MATCHALL "[^\n]+" lines "${out}")
+    list(LENGTH lines count)
+    set(want
+      "image done loads+draws+changes+responds - path ${WORK}/.hidden.a78"
+      "image done loads+draws+changes+responds - path ${WORK}/a.a78"
+      "image refused - invalid-image path ${WORK}/b.a78"
+      "image refused - invalid-image path ${WORK}/notes.txt"
+      "image done loads+draws+changes+responds - path ${WORK}/sub/c.a78"
+      "image skipped - archive path ${WORK}/titles.zip"
+      "sweep: 6 files: 3 done, 0 fail, 2 refused, 1 skipped")
+    if(count LESS 7)
+      message(FATAL_ERROR "sweep directory: expected at least 7 lines, got ${count}\n${out}${err}")
+    endif()
+    list(SUBLIST lines 0 7 got)
+    if(NOT rc STREQUAL "77" OR NOT err STREQUAL "" OR NOT got STREQUAL want)
+      message(FATAL_ERROR "sweep directory: expected exit 77 and\n${want}\ngot exit ${rc}\n${got}\n${err}")
+    endif()
+    execute_process(COMMAND ${EMULATOR} "${RUN}" --sweep "${WORK}-empty"
+      OUTPUT_VARIABLE empty_out ERROR_VARIABLE empty_err RESULT_VARIABLE empty_rc)
+    if(NOT empty_rc STREQUAL "0" OR NOT empty_err STREQUAL "" OR
+        NOT empty_out MATCHES "sweep: 0 files: 0 done, 0 fail, 0 refused, 0 skipped\n")
+      message(FATAL_ERROR "sweep directory: expected an empty summary and exit 0, got exit ${empty_rc}\n${empty_out}${empty_err}")
+    endif()
+    return()
+  endif()
   if(CASE STREQUAL "runner.sweep.help")
     # Fault prevented: --help drops the --sweep synopsis line or one of its
     # two option rows, so the command is undocumented.
@@ -153,6 +200,14 @@ if(MUHTARI_INVENTORY STREQUAL "ci")
   set_tests_properties(runner.sweep.single PROPERTIES
     WORKING_DIRECTORY ${MUHTARI_BUILT_DIR}/simple
     FIXTURES_REQUIRED built_simple)
+
+  muhtari_add_test(NAME runner.sweep.directory
+    COMMAND ${sweep_check} -DCASE=runner.sweep.directory -DBUILT=${MUHTARI_BUILT_DIR}
+      -DPROBE=${sweep_probe_dir} -DWORK=${sweep_work}/directory
+      -P ${CMAKE_CURRENT_LIST_FILE}
+    LABELS runner portable TIMEOUT 30)
+  set_tests_properties(runner.sweep.directory PROPERTIES
+    FIXTURES_REQUIRED "built_simple;probe_images")
 
   muhtari_add_test(NAME runner.sweep.refused
     COMMAND ${sweep_check} -DCASE=runner.sweep.refused -DDIR=${sweep_probe_dir}

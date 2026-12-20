@@ -7,6 +7,28 @@
 #include <stddef.h>
 #include <stdio.h>
 
+/* The sorted name list's caps: entries and the bytes their names take. A run
+   that would cross either prints a path-free error and the summary so far. */
+#define MUHTARI__SWEEP_MAX_ENTRIES 65536u
+#define MUHTARI__SWEEP_MAX_NAME_BYTES (16u * 1024u * 1024u)
+
+/* One run's walk output: the relative paths, joined with '/', and the bytes
+   they take. Sorted by the path bytes before any image is judged. */
+struct muhtari__sweep_entries {
+    char **items;
+    size_t count;
+    size_t capacity;
+    size_t name_bytes;
+};
+
+/* Starts an empty list and frees every name it holds. */
+void muhtari__sweep_entries_init(struct muhtari__sweep_entries *entries);
+void muhtari__sweep_entries_free(struct muhtari__sweep_entries *entries);
+
+/* Appends one relative path. Returns 0, or -1 when the entry count or the
+   name-byte cap would be crossed; nothing is appended on -1. */
+int muhtari__sweep_entry_append(struct muhtari__sweep_entries *entries, const char *name);
+
 #ifdef MUHTARI__SWEEP_MEM_CONTROL
 /* The sweep allocator's live and peak byte counts, for the memory control. */
 extern size_t muhtari__sweep_peak_bytes;
