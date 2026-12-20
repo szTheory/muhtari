@@ -13,8 +13,9 @@ fuzz	10
 # policy.workflow_permissions.controls (plan 76-04),
 # policy.release_push.controls (76-05) and policy.junit_summary.controls
 # (76-06), and the real policy.workflow_permissions check (fix round): 40
-# live + 5.
-hygiene	45
+# live + 5. The v33.0 close adds the live policy.inventory_ratchet check:
+# 45 live + 1.
+hygiene	46
 library	47
 nofp	20
 vectors-full	258
