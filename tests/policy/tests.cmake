@@ -437,16 +437,18 @@ foreach(case valid sha config empty missing extra duplicate difference
 endforeach()
 endforeach()
 # The real six-native consumer requires exactly the existing named artifacts,
-# each with the same three members as native/PowerPC evidence.
+# each with four members; native/PowerPC evidence keeps its three.
 set(native "${producer}/native-artifacts")
 foreach(case valid relative missing_artifact extra_artifact wrong_lane missing_member extra_member
-    source configuration fixture empty partial duplicate_file)
+    source configuration fixture empty partial duplicate_file missing_sweep sweep_difference)
   file(REMOVE_RECURSE "${native}")
   foreach(lane linux-arm64 linux-x64 macos-arm64 macos-x64 windows-arm64 windows-x64)
     set(dir "${native}/hashes-${lane}")
     file(CONFIGURE OUTPUT "${dir}/hashes.txt" CONTENT "${hashes}" @ONLY NEWLINE_STYLE UNIX)
     file(CONFIGURE OUTPUT "${dir}/commit.txt" CONTENT "${sha}\n" @ONLY NEWLINE_STYLE UNIX)
     file(CONFIGURE OUTPUT "${dir}/identity.txt" CONTENT "${identity}" @ONLY NEWLINE_STYLE UNIX)
+    file(CONFIGURE OUTPUT "${dir}/sweep-share.txt"
+      CONTENT "sweep: 1 files: 1 done, 0 fail, 0 refused, 0 skipped\n" @ONLY NEWLINE_STYLE UNIX)
   endforeach()
   set(dir "${native}/hashes-linux-x64")
   if(case STREQUAL missing_artifact)
@@ -480,6 +482,11 @@ foreach(case valid relative missing_artifact extra_artifact wrong_lane missing_m
     foreach(lane linux-arm64 linux-x64 macos-arm64 macos-x64 windows-arm64 windows-x64)
       file(CONFIGURE OUTPUT "${native}/hashes-${lane}/hashes.txt" CONTENT "${bad}" @ONLY NEWLINE_STYLE UNIX)
     endforeach()
+  elseif(case STREQUAL missing_sweep)
+    file(REMOVE "${dir}/sweep-share.txt")
+  elseif(case STREQUAL sweep_difference)
+    file(WRITE "${dir}/sweep-share.txt"
+      "sweep: 0 files: 0 done, 0 fail, 0 refused, 0 skipped\n")
   endif()
   set(cmd "${CMAKE_COMMAND}" -DDIRECTORY=${native} -DEXPECTED_SHA=${sha} -DMODE=compare
     -P "${ROOT}/tests/cmake/hashes.cmake")

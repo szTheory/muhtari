@@ -414,8 +414,8 @@ acceptance changes before that run; its later planning receipt records the accep
 claim that a subsequent metadata commit was independently tested.
 
 For final semantic acceptance, take a full run (a release or `ci.yml` dispatch), download all six `hashes-<os>-<arch>` artifacts and
-`lane-equality` from that exact commit. Each native artifact and each native/PowerPC
-lane contains exactly `commit.txt`, `hashes.txt`, `identity.txt`. The identity is
+`lane-equality` from that exact commit. Each native artifact contains exactly `commit.txt`, `hashes.txt`, `identity.txt`,
+`sweep-share.txt`; each native/PowerPC lane contains exactly `commit.txt`, `hashes.txt`, `identity.txt`. The identity is
 the source commit's existing fixture/configuration Git tree plus the full Release
 options; both consumers reject matching forged identities. Native comparison uses
 `cmake -DDIRECTORY=hashes -DEXPECTED_SHA=FULL_COMMIT_SHA -DMODE=compare -P tests/cmake/hashes.cmake`.

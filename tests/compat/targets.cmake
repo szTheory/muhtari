@@ -22,8 +22,7 @@ muhtari_warnings(muhtari-test-predicate)
 # drifts from the shared definition.
 if(MUHTARI_INVENTORY STREQUAL "ci")
   get_target_property(compat_runner_sources muhtari-run SOURCES)
-  add_executable(muhtari-run-ladder-control
-    ${compat_runner_sources} ${CMAKE_SOURCE_DIR}/runner/ladder.c)
+  add_executable(muhtari-run-ladder-control ${compat_runner_sources})
   target_include_directories(muhtari-run-ladder-control PRIVATE ${CMAKE_SOURCE_DIR}/src)
   target_link_libraries(muhtari-run-ladder-control PRIVATE muhtari::muhtari muhtari_host)
   target_compile_definitions(muhtari-run-ladder-control PRIVATE
@@ -59,8 +58,7 @@ if(MUHTARI_INVENTORY STREQUAL "ci")
     RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/tests)
   muhtari_warnings(muhtari-test-predicate-ladder-variant)
 
-  add_executable(muhtari-run-ladder-variant
-    ${compat_runner_sources} ${CMAKE_SOURCE_DIR}/runner/ladder.c)
+  add_executable(muhtari-run-ladder-variant ${compat_runner_sources})
   target_include_directories(muhtari-run-ladder-variant PRIVATE ${CMAKE_SOURCE_DIR}/src)
   target_link_libraries(muhtari-run-ladder-variant PRIVATE muhtari::muhtari muhtari_host)
   target_compile_definitions(muhtari-run-ladder-variant PRIVATE

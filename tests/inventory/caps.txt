@@ -3,7 +3,10 @@
 # A count above the cap fails the hygiene lane. A cap rises only in the
 # commit that adds the reviewed row, so a test cannot leave or grow an
 # inventory unannounced.
-ci	764
+# Phase 77 adds fourteen runner.sweep rows (single, refused, missing, usage,
+# escape, help, directory, exit, skips, interrupt, bounds, privacy,
+# determinism) and the hashes comparison self-test: 764 live + 14.
+ci	778
 emscripten	7
 fuzz	10
 # hygiene adds policy.inventory_ratchet.controls and

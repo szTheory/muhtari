@@ -14,6 +14,9 @@ v11.0 delivery receipt, kept in the maintainer's private records,
 covers the exact historical tag, source and publication evidence. It predates the corrections in this
 phase and does not show them in a published package.
 
+The runner can sweep an image or a directory on the fixed boot-and-response ladder and print a path-free
+summary; see [sweeping images](sweep.md). A rung is not a compatibility claim.
+
 ## Compatibility
 
 Compatibility claims are tied to specific evidence. In the current pinned list of 204 titles, none has a verified

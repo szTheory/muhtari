@@ -71,6 +71,20 @@ const char *muhtari__ladder_stop_name(enum muhtari__ladder_stop stop);
    arguments, the BIOS or the instance. */
 const char *muhtari__ladder_refusal_name(muhtari_status st);
 
+/* The number of refusal statuses the ladder names. ladder.c asserts its
+   refusal table has exactly this many entries, and a consumer sizes its own
+   per-refusal tallies from it, so a refusal added to the table keeps the
+   summary in step. */
+#define MUHTARI__LADDER_REFUSAL_COUNT 7u
+
+/* The index of st in the ladder's refusal table, in the order the summary
+   counts them, or -1 when the ladder does not name st as a refusal. */
+int muhtari__ladder_refusal_index(muhtari_status st);
+
+/* The refusal name at index, in the ladder's counting order; index is below
+   MUHTARI__LADDER_REFUSAL_COUNT. */
+const char *muhtari__ladder_refusal_name_at(size_t index);
+
 /* One side of the ladder: an instance, the buffers it renders into and the
    audio buffer's capacity. samples is the last frame's audio count. */
 struct muhtari__ladder_side {

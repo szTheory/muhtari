@@ -4,6 +4,7 @@
  *   muhtari-run --bench N [--hash-frame N]... [--dump-frame N:FILE]... [[--rom] FILE]
  *   muhtari-run --frames N --boot bios --bios FILE [--hash-frame N]... [--rom] FILE
  *   muhtari-run --probe FILE
+ *   muhtari-run --sweep PATH [--share]
  *   muhtari-run --help | --version
  *
  * Runs N frames of one instance, with the cartridge FILE loaded through
@@ -25,6 +26,10 @@
  * --probe FILE identifies a cartridge image with muhtari_probe and prints
  * its fields and eight hashes as "key value" lines; it runs no frames.
  * docs/runner.md lists the lines and their formats.
+ *
+ * --sweep PATH judges one image, or every image in a directory, on the
+ * shared 600-frame ladder and prints, per image, the rungs it reached and
+ * the first reason it stopped; --share prints the summary only.
  *
  * Exit statuses are listed in exit_status.h and printed by --help.
  */
@@ -50,6 +55,7 @@
 #include "crc32.h"
 #include "exit_status.h"
 #include "internal.h"
+#include "path.h"
 #include "md5.h"
 #include "movie.h"
 #include "muhtari.h"
@@ -59,6 +65,7 @@
 #include "sha256.h"
 #include "status_text.h"
 #include "stop.h"
+#include "sweep.h"
 #ifdef MUHTARI__LADDER_CONTROL
 #include "ladder.h"
 #endif
@@ -86,141 +93,6 @@ _Static_assert(TRACE_LIMIT_MAX *TRACE_RECORD_MAX_BYTES <= TRACE_OUTPUT_BODY_MAX,
                "hard trace cap fits the runner output objective");
 _Static_assert(TRACE_RECORD_MAX_BYTES <= TRACE_LINE_MAX,
                "trace line capacity covers every fixed-width numeric field");
-
-#ifdef _WIN32
-/* Runner path strings use UTF-8 internally so option parsing stays byte based,
-   while every Windows filesystem call crosses into UTF-16 without ACP loss. */
-static wchar_t *runner_path_to_wide(const char *path)
-{
-    if (path == NULL) {
-        errno = EINVAL;
-        return NULL;
-    }
-    size_t bytes = strlen(path);
-    if (bytes >= (size_t)INT_MAX) {
-        errno = ENAMETOOLONG;
-        return NULL;
-    }
-    int capacity =
-        MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, (int)bytes + 1, NULL, 0);
-    if (capacity <= 0 || (size_t)capacity > SIZE_MAX / sizeof(wchar_t)) {
-        errno = EINVAL;
-        return NULL;
-    }
-    wchar_t *wide = (wchar_t *)malloc((size_t)capacity * sizeof *wide);
-    if (wide == NULL) {
-        errno = ENOMEM;
-        return NULL;
-    }
-    if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, (int)bytes + 1, wide, capacity) !=
-        capacity) {
-        int error = GetLastError();
-        free(wide);
-        SetLastError((DWORD)error);
-        errno = EINVAL;
-        return NULL;
-    }
-    return wide;
-}
-
-static int runner_utf8_mode(const char *mode, wchar_t wide[8])
-{
-    size_t i = 0u;
-    for (; mode[i] != '\0' && i + 1u < 8u; i++) {
-        if ((unsigned char)mode[i] > 0x7fu)
-            return 0;
-        wide[i] = (wchar_t)(unsigned char)mode[i];
-    }
-    if (mode[i] != '\0')
-        return 0;
-    wide[i] = L'\0';
-    return 1;
-}
-
-static FILE *runner_path_open(const char *path, const char *mode)
-{
-    wchar_t *wide_path = runner_path_to_wide(path);
-    wchar_t wide_mode[8];
-    if (wide_path == NULL)
-        return NULL;
-    if (!runner_utf8_mode(mode, wide_mode)) {
-        free(wide_path);
-        errno = EINVAL;
-        return NULL;
-    }
-    FILE *stream = _wfopen(wide_path, wide_mode);
-    int error = errno;
-    free(wide_path);
-    errno = error;
-    return stream;
-}
-
-static int runner_path_open_fd(const char *path, int flags, int mode)
-{
-    wchar_t *wide_path = runner_path_to_wide(path);
-    if (wide_path == NULL)
-        return -1;
-    int fd = _wopen(wide_path, flags, mode);
-    int error = errno;
-    free(wide_path);
-    errno = error;
-    return fd;
-}
-
-static int runner_path_remove(const char *path)
-{
-    wchar_t *wide_path = runner_path_to_wide(path);
-    if (wide_path == NULL)
-        return -1;
-    int rc = _wremove(wide_path);
-    int error = errno;
-    free(wide_path);
-    errno = error;
-    return rc;
-}
-
-static int runner_path_replace(const char *temporary, const char *destination)
-{
-    wchar_t *wide_temporary = runner_path_to_wide(temporary);
-    wchar_t *wide_destination = runner_path_to_wide(destination);
-    if (wide_temporary == NULL || wide_destination == NULL) {
-        free(wide_temporary);
-        free(wide_destination);
-        return -1;
-    }
-    BOOL replaced = MoveFileExW(wide_temporary, wide_destination,
-                                MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
-    int error = (int)GetLastError();
-    free(wide_temporary);
-    free(wide_destination);
-    if (!replaced) {
-        SetLastError((DWORD)error);
-        errno = EIO;
-        return -1;
-    }
-    return 0;
-}
-#else
-static FILE *runner_path_open(const char *path, const char *mode)
-{
-    return fopen(path, mode);
-}
-
-static int runner_path_open_fd(const char *path, int flags, int mode)
-{
-    return open(path, flags, (mode_t)mode);
-}
-
-static int runner_path_remove(const char *path)
-{
-    return remove(path);
-}
-
-static int runner_path_replace(const char *temporary, const char *destination)
-{
-    return rename(temporary, destination);
-}
-#endif
 
 typedef struct state_output {
     uint32_t frame;
@@ -251,6 +123,7 @@ static const char synopsis[] =
     "                   [--dump-frame N:FILE]... [[--rom] FILE]\n"
     "       muhtari-run --frames N --boot bios --bios FILE [--hash-frame N]... [--rom] FILE\n"
     "       muhtari-run --probe FILE\n"
+    "       muhtari-run --sweep PATH [--share]\n"
     "       muhtari-run --help | --version\n"
     "  --frames N           run N frames (N >= 1)\n"
     "  --bench N            run N frames and report the time per frame\n"
@@ -283,6 +156,8 @@ static const char synopsis[] =
     "  --hash-state N      print the canonical state SHA-256 at completed frame N\n"
     "  --frames0           run no frames; use only with content and state options\n"
     "  --probe FILE         print the cartridge image's fields and hashes\n"
+    "  --sweep PATH         judge one image or a directory on the fixed ladder\n"
+    "  --share              print the summary only, with no path, file name or hash\n"
     "  --help               print this text and the exit statuses\n"
     "  --version            print the version\n";
 
@@ -537,7 +412,7 @@ static uint8_t *read_image(const char *path, size_t *out_n)
         fprintf(stderr, "muhtari-run: out of memory\n");
         return NULL;
     }
-    FILE *f = runner_path_open(path, "rb");
+    FILE *f = muhtari__runner_path_open(path, "rb");
     if (f == NULL) {
         fprintf(stderr, "muhtari-run: %s: cannot open\n", path);
         free(image);
@@ -775,6 +650,8 @@ typedef struct options {
     uint32_t hash_state_count;
     const char *load_state;
     const char *probe; /* --probe FILE, the whole command line */
+    const char *sweep; /* --sweep PATH, the whole command line */
+    int sweep_share;   /* --share, only with --sweep */
     const char *rom;   /* [--rom] FILE, or NULL for no content */
     const char *movie; /* --movie FILE, or NULL */
     uint32_t port[2];  /* --port1, --port2: 0 for auto, else MUHTARI_PORT_* */
@@ -1118,7 +995,7 @@ typedef char runner_path_char;
 static runner_path_char *runner_normalized_target_path(const char *path)
 {
 #ifdef _WIN32
-    wchar_t *wide_path = runner_path_to_wide(path);
+    wchar_t *wide_path = muhtari__runner_path_to_wide(path);
     if (wide_path == NULL)
         return NULL;
     int extended = runner_windows_extended_prefix(wide_path);
@@ -1287,8 +1164,8 @@ static int runner_paths_equal(const char *left, const char *right)
         return 0;
     }
 #elif defined(_WIN32)
-    wchar_t *wide_left = runner_path_to_wide(left);
-    wchar_t *wide_right = runner_path_to_wide(right);
+    wchar_t *wide_left = muhtari__runner_path_to_wide(left);
+    wchar_t *wide_right = muhtari__runner_path_to_wide(right);
     if (wide_left == NULL || wide_right == NULL) {
         free(wide_left);
         free(wide_right);
@@ -1456,6 +1333,23 @@ static int parse_options(int argc, char **argv, options *o)
     if (argc == 3 && strcmp(argv[1], "--probe") == 0 && strncmp(argv[2], "--", 2u) != 0) {
         o->probe = argv[2];
         return MUHTARI__EXIT_DONE;
+    }
+    /* --sweep is the whole command line too: one PATH, and optionally
+       --share. Any other spelling is a usage error, including --share on its
+       own or --sweep after another option. */
+    if (argc >= 2 && strcmp(argv[1], "--sweep") == 0) {
+        if (argc == 3 && strncmp(argv[2], "--", 2u) != 0) {
+            o->sweep = argv[2];
+            return MUHTARI__EXIT_DONE;
+        }
+        if (argc == 4 && strncmp(argv[2], "--", 2u) != 0 && strcmp(argv[3], "--share") == 0) {
+            o->sweep = argv[2];
+            o->sweep_share = 1;
+            return MUHTARI__EXIT_DONE;
+        }
+        if (argc >= 3 && strcmp(argv[2], "--share") == 0)
+            return usage("--share needs --sweep PATH");
+        return usage("--sweep takes one PATH and no other option");
     }
     /* Every other option takes one value; an argument that is not an
        option is the cartridge FILE, given at most once. */
@@ -1630,6 +1524,10 @@ static int parse_options(int argc, char **argv, options *o)
                                                       : MUHTARI_HSC_AUTO;
         } else if (strcmp(arg, "--probe") == 0) {
             return usage("--probe takes one file and no other option");
+        } else if (strcmp(arg, "--sweep") == 0) {
+            return usage("--sweep takes one PATH and no other option");
+        } else if (strcmp(arg, "--share") == 0) {
+            return usage("--share needs --sweep PATH");
         } else if (strcmp(arg, "--help") == 0 || strcmp(arg, "--version") == 0) {
             return usage("--help and --version take no other arguments");
         } else {
@@ -1644,7 +1542,7 @@ static int runner_windows_path_supported(const char *path)
 {
     if (path == NULL)
         return 1;
-    wchar_t *wide = runner_path_to_wide(path);
+    wchar_t *wide = muhtari__runner_path_to_wide(path);
     if (wide == NULL)
         return errno == ENOMEM ? -1 : 0;
     int supported = 1;
@@ -1686,7 +1584,7 @@ static int runner_windows_path_supported(const char *path)
 static int runner_path_arguments_supported(const options *opt)
 {
 #ifdef _WIN32
-    const char *paths[] = {opt->probe,   opt->rom,        opt->movie,    opt->bios,
+    const char *paths[] = {opt->probe,   opt->sweep,      opt->rom,      opt->movie,     opt->bios,
                            opt->hsc_rom, opt->load_state, opt->save_dir, opt->trace_file};
     for (size_t i = 0u; i < sizeof paths / sizeof paths[0]; i++) {
         int supported = runner_windows_path_supported(paths[i]);
@@ -1876,7 +1774,7 @@ static int check_options(options *o, const muhtari__movie_header *h, uint32_t mo
 static uint8_t *read_movie_file(const char *path, size_t *out_n)
 {
     const size_t cap = (size_t)MUHTARI__MOVIE_BYTES_MAX + 1u;
-    FILE *f = runner_path_open(path, "rb");
+    FILE *f = muhtari__runner_path_open(path, "rb");
     if (f == NULL) {
         fprintf(stderr, "muhtari-run: %s: cannot open\n", path);
         return NULL;
@@ -2047,7 +1945,7 @@ typedef struct save_context {
 static int save_directory(const char *path)
 {
 #ifdef _WIN32
-    wchar_t *wide_path = runner_path_to_wide(path);
+    wchar_t *wide_path = muhtari__runner_path_to_wide(path);
     if (wide_path == NULL)
         return 0;
     struct _stat64 st;
@@ -2064,7 +1962,7 @@ static int save_directory(const char *path)
 static FILE *save_read_open(const char *path)
 {
 #ifdef _WIN32
-    wchar_t *wide_path = runner_path_to_wide(path);
+    wchar_t *wide_path = muhtari__runner_path_to_wide(path);
     if (wide_path == NULL)
         return NULL;
     struct _stat64 st;
@@ -2169,9 +2067,9 @@ static int save_import(save_context *save, muhtari *m, const options *opt)
 static int save_replace(const char *temporary, const char *destination)
 {
 #ifdef _WIN32
-    return runner_path_replace(temporary, destination);
+    return muhtari__runner_path_replace(temporary, destination);
 #else
-    return runner_path_replace(temporary, destination);
+    return muhtari__runner_path_replace(temporary, destination);
 #endif
 }
 
@@ -2205,10 +2103,10 @@ static int write_sibling_atomic_stream(const char *destination, sibling_writer w
 #endif
         (void)snprintf(temporary, len + 48u, "%s.tmp.%lu.%u", destination, pid, attempt);
 #ifdef _WIN32
-        int fd = runner_path_open_fd(temporary, _O_CREAT | _O_EXCL | _O_WRONLY | _O_BINARY,
-                                     _S_IREAD | _S_IWRITE);
+        int fd = muhtari__runner_path_open_fd(temporary, _O_CREAT | _O_EXCL | _O_WRONLY | _O_BINARY,
+                                              _S_IREAD | _S_IWRITE);
 #else
-        int fd = runner_path_open_fd(temporary, O_CREAT | O_EXCL | O_WRONLY, 0600);
+        int fd = muhtari__runner_path_open_fd(temporary, O_CREAT | O_EXCL | O_WRONLY, 0600);
 #endif
         if (fd < 0) {
             if (errno == EEXIST)
@@ -2244,7 +2142,7 @@ static int write_sibling_atomic_stream(const char *destination, sibling_writer w
     if (!bad && save_replace(temporary, destination) != 0)
         bad = 1;
     if (owned && bad)
-        (void)runner_path_remove(temporary);
+        (void)muhtari__runner_path_remove(temporary);
     free(temporary);
     return bad ? -1 : 0;
 }
@@ -2986,6 +2884,9 @@ static int runner_main_utf8(int argc, char **argv)
     }
     if (status == MUHTARI__EXIT_DONE && opt.probe != NULL) {
         status = probe(opt.probe);
+    } else if (status == MUHTARI__EXIT_DONE && opt.sweep != NULL) {
+        muhtari__stop_install();
+        status = muhtari__sweep_run(opt.sweep, opt.sweep_share, stdout);
     } else if (status == MUHTARI__EXIT_DONE && !opt.printed) {
         replay mv;
         memset(&mv, 0, sizeof mv);
@@ -3021,7 +2922,7 @@ static int runner_main_utf8(int argc, char **argv)
     free(opt.dump_paths);
     free(opt.state_outputs);
     free(opt.hash_state_frames);
-    if (fflush(stdout) != 0) {
+    if (fflush(stdout) != 0 || ferror(stdout) != 0) {
         fprintf(stderr, "muhtari-run: cannot write output\n");
         return MUHTARI__EXIT_FAILURE;
     }

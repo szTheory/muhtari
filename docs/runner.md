@@ -1,10 +1,9 @@
 # muhtari-run
 
-`muhtari-run` runs a fixed frame count without a window, audio or input device. It prints hashes, writes PNGs or
-reports frame times for scripts and CI.
+`muhtari-run` runs a fixed frame count without a window, audio or input device. It prints hashes, PNGs or frame times.
 
 Cartridges start at the fast-boot hand-off, where the BIOS jumps to them, or through a BIOS at power-on with
-`--boot bios --bios FILE`. Without content, the runner shows its built-in [test card](#test-card).
+`--boot bios --bios FILE`. Without content it shows its built-in [test card](#test-card).
 `--movie` replays recorded controller and console-switch input, one line per frame (see [Movies](#movies));
 `--probe` reports image metadata and hashes without running it (see [Probing an image](#probing-an-image)).
 Identification does not establish execution support. Atari 2600 images can be identified but are not supported;
@@ -13,7 +12,7 @@ emulation belongs to the sibling project
 
 Header/hash-selected PAL and `--region pal` allocate output from successful-load info. Native hashes cover 93440
 bytes; PNGs are 320×292. Audio has 960 samples in the fast first call and 961/962 per full frame. PNGs use the
-selected region's warm palette. Embedding callers must requery info after each successful load.
+selected region's warm palette. Callers must requery info after each successful load.
 
 ## Synopsis
 
@@ -31,6 +30,7 @@ muhtari-run --movie FILE --frames N [--load-state FILE] [--state-at-frame N:FILE
 muhtari-run --frames0 [--load-state FILE] [--state-at-frame N:FILE]... [--hash-state N]... FILE
 muhtari-run --frames N --boot bios --bios FILE [--hash-frame N]... [--rom] FILE
 muhtari-run --probe FILE
+muhtari-run --sweep PATH [--share]
 muhtari-run --help | --version
 ```
 
@@ -53,7 +53,7 @@ muhtari-run --help | --version
 | `--state-at-frame N:FILE` | Atomically write canonical state after invocation frame N. Repeat at distinct points and paths; N is from 0 through the frame count. |
 | `--hash-state N` | Print the canonical state SHA-256 after invocation frame N. Repeat at distinct points; output is sorted by N. |
 | `--frames0` | Run no frames for a content-loaded state operation. Requires at least one state option and disallows frame/movie-dependent output. |
-| `[--rom] FILE` | Load and run one cartridge image, with or without `--rom`. Automatic PAL selection is supported. A refused image prints `muhtari-run: FILE: <message>` on standard error and runs no frame: a 2600 image or unsupported board exits 77; malformed, truncated or oversized images exit1. |
+| `[--rom] FILE` | Load and run one cartridge image. Automatic PAL selection is supported. A refused image prints `muhtari-run: FILE: <message>` on standard error and runs no frame: a 2600 image or unsupported board exits 77; malformed, truncated or oversized images exit 1. |
 | `--movie FILE` | Replay the movie in FILE, described under [Movies](#movies). The whole file is checked before the first frame runs. |
 | `--port1 D`, `--port2 D` | `auto` (the cartridge's, the default), or an explicit movie2 device below. A value other than `auto` that differs from the movie header is a usage error. Storage attaches before import; moving or adding it requires another load. AtariVox provides EEPROM only, without speech. |
 | `--expansion E` | `auto`, `off`, `xboard` or `xm`. Auto selects XM for an XM-declared image. The qualified YM2151 request is accepted only with its supported XM topology; selecting Off or XBoard for that request exits 77 as an unsupported sound configuration. |
@@ -66,10 +66,12 @@ muhtari-run --help | --version
 | `--hsc auto\|on\|off` | Auto attaches for an HSC request or effective XM; On forces attachment, Off suppresses it. Requires a cartridge. |
 | `--hsc-rom FILE` | Supply an exact 4,096-byte HSC firmware file, copied at load. A 2600 image, an unsupported board or declared unsupported sound exits 77 with its usual message whatever `--hsc` says, and its firmware file is not read. A 52 KiB BankSet set is refused the same way (exit 77, firmware file not read) only when HSC attaches; HSC attaches with `--hsc on`, or with `--hsc auto` (the default) when the image uses the XM expansion or its header declares an HSC, and `--hsc off` detaches it, so the set is accepted and `--hsc-rom` exits 1. For any other image, an HSC that does not attach (such as explicit `--hsc off`), an unreadable file or a size other than 4,096 bytes exits 1 before import or execution. |
 | `--probe FILE` | Identify the cartridge image in FILE and print its fields and hashes. It takes exactly one file and no other option. |
-| `--help` | Print the usage text and the exit statuses. It takes no other arguments. |
-| `--version` | Print `muhtari-run` and the version. It takes no other arguments. |
+| `--sweep PATH` | Judge one image or a directory on the fixed ladder; see [Sweeping](sweep.md). |
+| `--share` | With `--sweep`, print the summary only, with no path, name or hash. |
+| `--help` | Print the usage text and the exit statuses; no other arguments. |
+| `--version` | Print `muhtari-run` and the version; no other arguments. |
 
-Anything else on the command line, including a second file name, is a usage error.
+Anything else on the command line, including a second file, is a usage error.
 
 ## State files
 
@@ -253,7 +255,7 @@ The default is 65,536 events (1.5 MiB); hard maximum: 131,072 (3 MiB), 149 bytes
 19,529,920 bytes per file. The source-derived PAL maximum is 81,416 events including instruction/interrupt
 overshoot.
 
-Only a successful selected frame is atomically published. Frame refusal or output failure preserves an old
+Only a successful selected frame is atomically published; a refusal or output failure preserves an old
 file or creates none. Failures exit `1` (a refusal may exit `77`); invalid arguments exit `2`;
 `MUHTARI_TRACE_LOOP=OFF` rejects trace requests with `77`. This is CPU-only: no MARIA DMA/other masters,
 peeks, symbols, stepping, scripts, GUI or host validation. It adds no bus access or serialized state.
@@ -276,7 +278,7 @@ NTSC reports `ntsc`, 320, 242, 39375000, 656711, 6, 7 and `warm_ntsc`, respectiv
 Argument order does not change the report. It describes the effective successful session.
 After the palette line, `requested_devices` and `requested_sound` retain the probe requests, `expansion` reports `off`, `xboard` or `xm`, and `hsc_attached` reports physical attachment as 0/1. These fields do not describe volatile CPU decode.
 
-`--probe` continues to describe the file. Without `--info`, ordinary output is unchanged.
+`--probe` still describes the file; without `--info`, ordinary output is unchanged.
 
 `--diagnostic` prints exactly `diagnostic `, 512 lowercase hexadecimal digits,
 then a newline. The digits encode the 256 bytes at CPU $2200-$22FF in address

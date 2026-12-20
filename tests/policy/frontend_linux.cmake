@@ -19,7 +19,7 @@ endif()
 foreach(relative .github/workflows/ci.yml .github/workflows/release.yml
     .github/workflows/frontend-linux.yml tests/cmake/archive_contents.cmake
     tests/release-linux/faults.sh tests/release-linux/check_checksums.sh
-    tests/release-linux/check_members.sh)
+    tests/release-linux/check_members.sh tests/release-linux/check_sweep.sh)
   if(NOT EXISTS "${ROOT}/${relative}")
     message(FATAL_ERROR "frontend_linux policy: ${ROOT}/${relative} is missing")
   endif()
@@ -170,6 +170,25 @@ if(members_at EQUAL -1 OR NOT members_at LESS extract_at)
   message(FATAL_ERROR "frontend_linux policy: the member comparison must run before extraction")
 endif()
 
+# 6b. The released-archive first-use check: the sweep step runs after
+# extraction on the committed fixture with the exact rungs and exit, and its
+# call is the shared checker script, so a moved, commented or drifted call
+# fails here. The anchored call fragment rejects a commented-out line.
+string(FIND "${frontend}" "name: The published runner's sweep judges a committed image" sweep_step_at)
+if(sweep_step_at EQUAL -1)
+  message(FATAL_ERROR "frontend_linux policy: the sweep check step is missing")
+endif()
+string(FIND "${frontend}" "\n          sh tests/release-linux/check_sweep.sh" sweep_call_at)
+if(sweep_call_at EQUAL -1)
+  message(FATAL_ERROR "frontend_linux policy: the sweep check call is missing")
+endif()
+frontend_linux_contains("${frontend}"
+  "sh tests/release-linux/check_sweep.sh \"\$RUNNER_TEMP/release/runner/bin/muhtari-run\" tests/diag/pal.a78 \"loads+draws+changes+sound\" 0"
+  "the sweep expectation must name tests/diag/pal.a78, loads+draws+changes+sound and 0")
+if(NOT extract_at LESS sweep_step_at)
+  message(FATAL_ERROR "frontend_linux policy: the sweep check must run after extraction")
+endif()
+
 # 7. Exactly one upload, only on failure, carrying only the log and screenshot.
 string(REGEX MATCHALL "uses: actions/upload-artifact" uploads "${frontend}")
 list(LENGTH uploads upload_count)
@@ -235,6 +254,19 @@ if(NOT faults MATCHES "\n  sh \"\\$script_dir/check_checksums[.]sh\" \"\\$dir/re
   message(FATAL_ERROR "the bad-release-digest control must run check_checksums.sh")
 endif()
 
+# 8b. The wrong-sweep control must be listed and must run the shared checker,
+# so a removed or gutted control fails here.
+string(REGEX MATCH "ALL_CONTROLS='([^']*)'" _ "${faults}")
+set(all_controls "${CMAKE_MATCH_1}")
+string(FIND "${all_controls}" "wrong-sweep" wrong_sweep_listed)
+if(wrong_sweep_listed EQUAL -1)
+  message(FATAL_ERROR "frontend_linux policy: the wrong-sweep control must be listed")
+endif()
+string(FIND "${faults_flat}" "sh \"\$script_dir/check_sweep.sh\"" wrong_sweep_run)
+if(wrong_sweep_run EQUAL -1)
+  message(FATAL_ERROR "frontend_linux policy: the wrong-sweep control must run check_sweep.sh")
+endif()
+
 # 9. The fault step follows the failure-class controls, precedes failure
 # evidence and actually runs the suite. A moved, removed, gutted or conditional
 # fault step would make the check look green while proving nothing.
@@ -289,7 +321,7 @@ file(MAKE_DIRECTORY "${base}/.github/workflows" "${base}/tests/cmake"
 foreach(relative .github/workflows/ci.yml .github/workflows/release.yml
     .github/workflows/frontend-linux.yml tests/cmake/archive_contents.cmake
     tests/release-linux/faults.sh tests/release-linux/check_checksums.sh
-    tests/release-linux/check_members.sh)
+    tests/release-linux/check_members.sh tests/release-linux/check_sweep.sh)
   file(COPY_FILE "${ROOT}/${relative}" "${base}/${relative}")
 endforeach()
 
@@ -411,6 +443,39 @@ file(READ "${fault_dir}/.github/workflows/release.yml" text)
 string(REPLACE "  frontend-linux-weekly:\n" "  frontend-linux-weekly:\n    continue-on-error: true\n" text "${text}")
 file(WRITE "${fault_dir}/.github/workflows/release.yml" "${text}")
 
+# A workflow whose sweep check call is commented out: a presence check that
+# ignores the leading comment would accept it.
+frontend_linux_variant(fault-sweep-commented fault_dir)
+file(READ "${fault_dir}/.github/workflows/frontend-linux.yml" text)
+string(REPLACE "\n          sh tests/release-linux/check_sweep.sh" "\n          # sh tests/release-linux/check_sweep.sh" text "${text}")
+file(WRITE "${fault_dir}/.github/workflows/frontend-linux.yml" "${text}")
+
+# A workflow whose sweep step is moved before extraction, so the first
+# occurrence of the step is before the unzip.
+frontend_linux_variant(fault-sweep-before-extract fault_dir)
+file(READ "${fault_dir}/.github/workflows/frontend-linux.yml" text)
+set(sweep_step "      - name: The published runner's sweep judges a committed image\n        run: |\n          set -eu\n          sh tests/release-linux/check_sweep.sh \"\$RUNNER_TEMP/release/runner/bin/muhtari-run\" tests/diag/pal.a78 \"loads+draws+changes+sound\" 0\n")
+string(PREPEND text "${sweep_step}")
+file(WRITE "${fault_dir}/.github/workflows/frontend-linux.yml" "${text}")
+
+# A workflow whose sweep expectation names the wrong rungs.
+frontend_linux_variant(fault-sweep-rungs fault_dir)
+file(READ "${fault_dir}/.github/workflows/frontend-linux.yml" text)
+string(REPLACE "loads+draws+changes+sound" "loads+draws+changes" text "${text}")
+file(WRITE "${fault_dir}/.github/workflows/frontend-linux.yml" "${text}")
+
+# A fault suite whose wrong-sweep control is no longer listed.
+frontend_linux_variant(fault-wrong-sweep-removed fault_dir)
+file(READ "${fault_dir}/tests/release-linux/faults.sh" text)
+string(REPLACE " wrong-sweep'" "'" text "${text}")
+file(WRITE "${fault_dir}/tests/release-linux/faults.sh" "${text}")
+
+# A wrong-sweep control that no longer runs the shared checker.
+frontend_linux_variant(fault-wrong-sweep-gutted fault_dir)
+file(READ "${fault_dir}/tests/release-linux/faults.sh" text)
+string(REPLACE "sh \"$script_dir/check_sweep.sh\"" "true" text "${text}")
+file(WRITE "${fault_dir}/tests/release-linux/faults.sh" "${text}")
+
 foreach(case IN ITEMS
     "fault-ci-call|ci.yml must not call the reusable frontend workflow"
     "fault-cleanup|cleanup must need frontend-linux-latest"
@@ -429,7 +494,12 @@ foreach(case IN ITEMS
     "fault-caller-continue-on-error|frontend-linux-latest must not use continue-on-error"
     "fault-weekly-continue-on-error|frontend-linux-weekly must not use continue-on-error"
     "fault-control-checksums|the bad-release-digest control must run"
-    "fault-control-members|the renamed-info control must run check_members.sh")
+    "fault-control-members|the renamed-info control must run check_members.sh"
+    "fault-sweep-commented|the sweep check call is missing"
+    "fault-sweep-before-extract|the sweep check must run after extraction"
+    "fault-sweep-rungs|the sweep expectation must name"
+    "fault-wrong-sweep-removed|the wrong-sweep control must be listed"
+    "fault-wrong-sweep-gutted|the wrong-sweep control must run check_sweep.sh")
   string(REPLACE "|" ";" fields "${case}")
   list(GET fields 0 name)
   list(GET fields 1 expected)

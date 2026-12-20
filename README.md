@@ -83,6 +83,11 @@ configuration can run. A successful run prints a content-dependent `frame 120 sh
 or configurations exit 77, malformed or unreadable input or another failure exits 1, and invalid command usage
 exits 2. See the [full runner reference](docs/runner.md) for output and refusal details.
 
+The runner can also sweep an image on a fixed ladder: `bin/muhtari-run --sweep "game.a78"` climbs 600 fast-boot
+frames of scripted input and reports the rungs reached and the first reason it stopped. A rung is a
+boot-and-response probe, not a playability or compatibility result. The [sweep reference](docs/sweep.md) explains
+the rungs, the shareable summary and the limits.
+
 ## Quick start: C host
 
 Build a ROM-free first frame from the matching installed library ZIP with the

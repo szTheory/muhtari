@@ -2,7 +2,7 @@
 #   cmake -DMODE=write -DRUN=<muhtari-run> -DDRIVER=<muhtari-test-diag>
 #     -DSTATE_TEST=<muhtari-test-state> -DDIAG=<tests/diag> [-DEMULATOR=<list>]
 #     -DOUT=<dir> -P hashes.cmake
-#   cmake -DMODE=compare -DFILES=<list> -DCOUNT=<n> -P hashes.cmake
+#   cmake -DMODE=compare -DFILES=<list> -DCOUNT=<n> [-DSWEEP_FILES=<list>] -P hashes.cmake
 
 # Declared bounded workload, never inferred from files a producer happened to emit.
 function(hashes_memory_cases result)
@@ -321,7 +321,7 @@ function(hashes_lane_identity sha result)
   set(${result} "${identity}" PARENT_SCOPE)
 endfunction()
 
-function(hashes_native_artifacts directory sha result)
+function(hashes_native_artifacts directory sha files_result sweep_result)
   if(DEFINED LANES)
     set(lanes ${LANES})
   else()
@@ -340,11 +340,12 @@ function(hashes_native_artifacts directory sha result)
   endif()
   hashes_lane_identity("${sha}" identity)
   set(files "")
+  set(sweeps "")
   foreach(lane IN LISTS want)
     set(dir "${directory}/${lane}")
     file(GLOB members RELATIVE "${dir}" "${dir}/*")
     list(SORT members)
-    if(NOT members STREQUAL "commit.txt;hashes.txt;identity.txt")
+    if(NOT members STREQUAL "commit.txt;hashes.txt;identity.txt;sweep-share.txt")
       message(FATAL_ERROR "hashes: artifact members ${lane}: ${members}")
     endif()
     file(READ "${dir}/commit.txt" commit)
@@ -353,8 +354,10 @@ function(hashes_native_artifacts directory sha result)
       message(FATAL_ERROR "hashes: artifact source/configuration/fixture mismatch ${lane}")
     endif()
     list(APPEND files "${dir}/hashes.txt")
+    list(APPEND sweeps "${dir}/sweep-share.txt")
   endforeach()
-  set(${result} "${files}" PARENT_SCOPE)
+  set(${files_result} "${files}" PARENT_SCOPE)
+  set(${sweep_result} "${sweeps}" PARENT_SCOPE)
 endfunction()
 
 # Fault prevented: a board hash without its actual numeric mailbox, or a
@@ -884,7 +887,7 @@ if(MODE STREQUAL "write")
     CONTENT "${content}")
 elseif(MODE STREQUAL "compare")
   if(DEFINED DIRECTORY)
-    hashes_native_artifacts("${DIRECTORY}" "${EXPECTED_SHA}" FILES)
+    hashes_native_artifacts("${DIRECTORY}" "${EXPECTED_SHA}" FILES SWEEP_FILES)
     list(LENGTH FILES COUNT)
   endif()
   # Fault prevented: lanes that disagree, or a lane that stops uploading and
@@ -913,6 +916,25 @@ elseif(MODE STREQUAL "compare")
       message(FATAL_ERROR "hashes: ${file} differs from ${first}\n${first}:\n${want}${file}:\n${got}")
     endif()
   endforeach()
+  # Fault prevented: the lanes disagree on the shareable sweep summary, or a
+  # lane stops uploading it. An absent SWEEP_FILES means no sweep comparison,
+  # so a direct -DFILES caller is unaffected.
+  if(DEFINED SWEEP_FILES AND NOT SWEEP_FILES STREQUAL "")
+    list(GET SWEEP_FILES 0 first_sweep)
+    foreach(file IN LISTS SWEEP_FILES)
+      if(NOT EXISTS "${file}")
+        message(FATAL_ERROR "hashes: ${file} does not exist")
+      endif()
+      execute_process(COMMAND ${CMAKE_COMMAND} -E compare_files "${first_sweep}" "${file}"
+        RESULT_VARIABLE rc OUTPUT_QUIET ERROR_QUIET)
+      if(NOT rc EQUAL 0)
+        file(READ "${first_sweep}" want)
+        file(READ "${file}" got)
+        message(FATAL_ERROR
+          "hashes: ${file} sweep summary differs from ${first_sweep}\n${first_sweep}:\n${want}${file}:\n${got}")
+      endif()
+    endforeach()
+  endif()
   file(READ "${first}" content)
   hashes_validate("${content}")
   message(STATUS "hashes: ${n} identical files")

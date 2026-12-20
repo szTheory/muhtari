@@ -40,26 +40,47 @@ const char *muhtari__ladder_stop_name(enum muhtari__ladder_stop stop)
     return "";
 }
 
+/* The refusal statuses the ladder names, in the order the sweep summary
+   counts them. This table is the single source for the names and their order;
+   a refusal added to the ladder is added here, and MUHTARI__LADDER_REFUSAL_COUNT
+   (asserted below) keeps every consumer's tally sized to match. */
+struct muhtari__ladder_refusal_entry {
+    muhtari_status status;
+    const char *name;
+};
+
+static const struct muhtari__ladder_refusal_entry muhtari__ladder_refusals[] = {
+    {MUHTARI_STATUS_ERR_INVALID_IMAGE, MUHTARI__LADDER_REFUSAL_INVALID_IMAGE_NAME},
+    {MUHTARI_STATUS_ERR_TRUNCATED_IMAGE, "truncated-image"},
+    {MUHTARI_STATUS_ERR_UNSUPPORTED_SIZE, "unsupported-size"},
+    {MUHTARI_STATUS_ERR_UNSUPPORTED_2600, "unsupported-2600"},
+    {MUHTARI_STATUS_ERR_UNSUPPORTED_BOARD, "unsupported-board"},
+    {MUHTARI_STATUS_ERR_UNSUPPORTED_REGION, "unsupported-region"},
+    {MUHTARI_STATUS_ERR_UNSUPPORTED_DEVICE, "unsupported-device"},
+};
+
+_Static_assert(sizeof muhtari__ladder_refusals / sizeof muhtari__ladder_refusals[0] ==
+                   (size_t)MUHTARI__LADDER_REFUSAL_COUNT,
+               "MUHTARI__LADDER_REFUSAL_COUNT must match the refusal table");
+
+int muhtari__ladder_refusal_index(muhtari_status st)
+{
+    for (size_t i = 0; i < (size_t)MUHTARI__LADDER_REFUSAL_COUNT; i++) {
+        if (muhtari__ladder_refusals[i].status == st)
+            return (int)i;
+    }
+    return -1;
+}
+
+const char *muhtari__ladder_refusal_name_at(size_t index)
+{
+    return muhtari__ladder_refusals[index].name;
+}
+
 const char *muhtari__ladder_refusal_name(muhtari_status st)
 {
-    switch (st) {
-    case MUHTARI_STATUS_ERR_INVALID_IMAGE:
-        return MUHTARI__LADDER_REFUSAL_INVALID_IMAGE_NAME;
-    case MUHTARI_STATUS_ERR_TRUNCATED_IMAGE:
-        return "truncated-image";
-    case MUHTARI_STATUS_ERR_UNSUPPORTED_SIZE:
-        return "unsupported-size";
-    case MUHTARI_STATUS_ERR_UNSUPPORTED_2600:
-        return "unsupported-2600";
-    case MUHTARI_STATUS_ERR_UNSUPPORTED_BOARD:
-        return "unsupported-board";
-    case MUHTARI_STATUS_ERR_UNSUPPORTED_REGION:
-        return "unsupported-region";
-    case MUHTARI_STATUS_ERR_UNSUPPORTED_DEVICE:
-        return "unsupported-device";
-    default:
-        return NULL;
-    }
+    int index = muhtari__ladder_refusal_index(st);
+    return index < 0 ? NULL : muhtari__ladder_refusals[index].name;
 }
 
 /* Runs one frame into the side's buffers, keeping the audio sample count;
