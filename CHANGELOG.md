@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.1](https://github.com/szTheory/muhtari/compare/v0.20.0...v0.20.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **runner:** include the path module inside the movie owner seam ([#162](https://github.com/szTheory/muhtari/issues/162)) ([d4a6679](https://github.com/szTheory/muhtari/commit/d4a66791b2025428eff248c58dcda3bade6cde90))
+
 ## [0.20.0](https://github.com/szTheory/muhtari/compare/v0.19.5...v0.20.0) (2026-12-20)
 
 
