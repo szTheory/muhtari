@@ -508,8 +508,10 @@ SHIM
 }
 
 # The published runner's sweep check must reject a wrong rung, a wrong exit
-# status and a wrong reason by name. The real checker runs the built or
-# released runner on the committed fixture; a run that accepts any wrong
+# status, a wrong class and a wrong reason by name. The real checker runs the
+# built or released runner on the committed fixture; the reason case runs it on
+# a non-image written under $WORK, which the runner refuses as invalid-image,
+# so the checker reaches its reason comparison. A run that accepts any wrong
 # expectation fails the control, and a named mismatch that is missing fails it
 # too, so a gutted checker cannot stay green.
 control_wrong_sweep() {
@@ -519,11 +521,18 @@ control_wrong_sweep() {
   mkdir -p "$dir"
   runner=${RUNNER:-$RELEASE_DIR/runner/bin/muhtari-run}
   fixture="$repo_root/tests/diag/pal.a78"
+  # A refused fixture never reaches a rung, so its checker arguments are
+  # RUNGS='-' and the refusal's exit status 77.
+  notimage="$dir/notimage"
+  printf 'not an image\n' > "$notimage"
+  # expect_reject WANT FIXTURE RUNGS EXIT [REASON]: the checker must exit
+  # non-zero and name WANT.
   expect_reject() {
     want=$1
-    shift
+    case_fixture=$2
+    shift 2
     rc=0
-    out=$(sh "$script_dir/check_sweep.sh" "$runner" "$fixture" "$@" 2>&1) || rc=$?
+    out=$(sh "$script_dir/check_sweep.sh" "$runner" "$case_fixture" "$@" 2>&1) || rc=$?
     if [ "$rc" -eq 0 ]; then
       echo "faults: check_sweep.sh accepted $want" >> "$log"
       printf '%s\n' "$out" >> "$log"
@@ -536,9 +545,10 @@ control_wrong_sweep() {
     fi
     return 0
   }
-  expect_reject 'check_sweep: rungs:' "loads+draws+changes" 0 || return 1
-  expect_reject 'check_sweep: exit:' "loads+draws+changes+sound" 77 || return 1
-  expect_reject 'check_sweep: class:' "loads+draws+changes+sound" 0 invalid-image || return 1
+  expect_reject 'check_sweep: rungs:' "$fixture" "loads+draws+changes" 0 || return 1
+  expect_reject 'check_sweep: exit:' "$fixture" "loads+draws+changes+sound" 77 || return 1
+  expect_reject 'check_sweep: class:' "$fixture" "loads+draws+changes+sound" 0 invalid-image || return 1
+  expect_reject 'check_sweep: reason:' "$notimage" - 77 truncated-image || return 1
   return 0
 }
 
