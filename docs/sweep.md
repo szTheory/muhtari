@@ -73,6 +73,22 @@ the order of the table below.
 The last seven are the shared ladder's own names. `done` is not `pass`: a rung is not evidence that a title is
 playable.
 
+## What a result means
+
+The ladder is a boot-and-response probe, not a verdict on a game.
+
+### Players
+
+A rung records how far the image got when the ladder booted it and drove a scripted controller. The rungs are
+`loads`, `draws`, `changes`, `sound` and `responds`, in ladder order. `done` is not `pass`; the ladder reaching
+its end says the image booted and answered, not that it is playable. A refusal names the first reason it
+stopped, such as an unsupported board or an image that does not parse. Neither a rung nor a refusal is a
+playability claim or a compatibility claim, and a sweep never edits a compatibility result.
+
+`--share` prints the summary alone, with no path, file name or image hash, so you can paste it into a report or a
+bug. The limits are the same for every reader: archives are not opened, there is no wall-clock watchdog, and the
+entry list is capped at 65,536 names and 16 MiB of name bytes.
+
 ## Directory rules
 
 The walk is recursive and sorted by the relative path bytes with `/` separators, so the order is the same on
