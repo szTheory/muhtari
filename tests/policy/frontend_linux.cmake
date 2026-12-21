@@ -163,8 +163,11 @@ string(FIND "${frontend}" "asset digest:" inline_digest_at)
 if(NOT inline_digest_at EQUAL -1)
   message(FATAL_ERROR "the workflow must not inline an asset-digest loop")
 endif()
-# The released-bytes script still owns the digest and attestation logic.
-foreach(fragment "attestation verify" "asset digest:" "sha256sum")
+# The released-bytes script still owns the digest and attestation logic, and its
+# attestation call keeps the release-provenance pins: the signer workflow and the
+# main source ref that a rehearsal attestation cannot satisfy.
+foreach(fragment "attestation verify" "asset digest:" "sha256sum"
+    "--source-ref refs/heads/main" "--signer-workflow")
   frontend_linux_contains("${release_bytes}" "${fragment}"
     "the released-bytes check is missing '${fragment}'")
 endforeach()
@@ -451,6 +454,19 @@ file(READ "${fault_dir}/tests/release-linux/check_release_bytes.sh" text)
 string(REPLACE "attestation verify" "echo skipped" text "${text}")
 file(WRITE "${fault_dir}/tests/release-linux/check_release_bytes.sh" "${text}")
 
+# A released-bytes script that drops the main source-ref pin, so a rehearsal
+# attestation could count as release provenance.
+frontend_linux_variant(fault-release-bytes-source-ref-removed fault_dir)
+file(READ "${fault_dir}/tests/release-linux/check_release_bytes.sh" text)
+string(REPLACE "--source-ref refs/heads/main" "true" text "${text}")
+file(WRITE "${fault_dir}/tests/release-linux/check_release_bytes.sh" "${text}")
+
+# A released-bytes script that drops the signer-workflow pin.
+frontend_linux_variant(fault-release-bytes-signer-removed fault_dir)
+file(READ "${fault_dir}/tests/release-linux/check_release_bytes.sh" text)
+string(REPLACE "--signer-workflow" "true" text "${text}")
+file(WRITE "${fault_dir}/tests/release-linux/check_release_bytes.sh" "${text}")
+
 # A fault suite that no longer lists a released-bytes control.
 frontend_linux_variant(fault-release-bytes-control-removed fault_dir)
 file(READ "${fault_dir}/tests/release-linux/faults.sh" text)
@@ -605,6 +621,8 @@ foreach(case IN ITEMS
     "fault-release-bytes-commented|the released-bytes gate call is missing"
     "fault-release-bytes-removed|the released-bytes gate call is missing"
     "fault-release-bytes-gutted|the released-bytes check is missing"
+    "fault-release-bytes-source-ref-removed|the released-bytes check is missing '--source-ref"
+    "fault-release-bytes-signer-removed|'--signer-workflow"
     "fault-release-bytes-control-removed|the bad-asset-digest control must be listed"
     "fault-release-bytes-control-gutted|the released-bytes controls must run"
     "fault-fault-step-moved|the fault step must precede failure evidence"

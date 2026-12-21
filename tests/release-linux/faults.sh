@@ -621,8 +621,15 @@ case "$1" in
   attestation)
     case "$mode" in
       bad-attestation) exit 1 ;;
-      *) exit 0 ;;
     esac
+    # The main source-ref is what stops a rehearsal attestation counting as
+    # release provenance, so a verify call without it must fail loudly rather
+    # than pass the good run.
+    case " $* " in
+      *" --source-ref refs/heads/main "*) exit 0 ;;
+    esac
+    echo "gh shim: attestation verify without --source-ref refs/heads/main" >&2
+    exit 1
     ;;
   *) exit 1 ;;
 esac
