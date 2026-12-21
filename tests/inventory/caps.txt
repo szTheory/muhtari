@@ -6,7 +6,8 @@
 # Phase 77 adds fourteen runner.sweep rows (single, refused, missing, usage,
 # escape, help, directory, exit, skips, interrupt, bounds, privacy,
 # determinism) and the hashes comparison self-test: 764 live + 14.
-ci	778
+# Phase 80 adds policy.runner_lanes.controls: 779 and 722.
+ci	779
 emscripten	7
 fuzz	10
 # hygiene adds policy.inventory_ratchet.controls and
@@ -19,4 +20,4 @@ hygiene	46
 library	47
 nofp	20
 vectors-full	258
-wasm32	721
+wasm32	722

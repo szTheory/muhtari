@@ -238,6 +238,65 @@ jobs:
         env:
           MUHTARI_RELEASE_QUICKSTART_PKG_CONFIG: ${{ matrix.runner == 'ubuntu-26.04' && '1' || '0' }}
         run: cmake --workflow --preset ${{ matrix.preset }}
+      # The packaged archive, not the build tree, is what a user downloads, so
+      # each lane executes its own archive before the artifact is uploaded.
+      - name: The packaged runner executes on this platform
+        timeout-minutes: 5  # provisional: local macOS arm64 max 6.16 s (n=2); re-derive from three hosted samples
+        run: |
+          set -eu
+          archive="build/${{ matrix.preset }}/muhtari-runner-${{ matrix.os }}-${{ matrix.arch }}.zip"
+          if [ ! -f "$archive" ]; then
+            echo "the lane packaged no $archive" >&2
+            exit 1
+          fi
+          sh tests/release/check_runner_archive.sh "$archive" "${{ matrix.os }}-${{ matrix.arch }}" "loads+draws+changes+sound" 0
+      # The raw bytes, not a normalizing consumer: a carriage return in the
+      # capture fails the lane, so the cross-platform byte claim is checked.
+      - name: The runner's standard output is LF on Windows
+        if: runner.os == 'Windows'
+        timeout-minutes: 5  # provisional: one 600-frame sweep, local max 2.6 s; re-derive from three hosted samples
+        run: |
+          set -eu
+          capture="$RUNNER_TEMP/sweep-share.raw"
+          build/${{ matrix.preset }}/runner/muhtari-run.exe --sweep tests/diag/pal.a78 --share > "$capture"
+          test -s "$capture"
+          LC_ALL=C tr -d '\r' < "$capture" > "$capture.no-cr"
+          if ! cmp -s "$capture" "$capture.no-cr"; then
+            echo "the runner's standard output carries a carriage return" >&2
+            od -An -tx1 "$capture" >&2 || true
+            exit 1
+          fi
+          echo "raw standard output: $(wc -c < "$capture") bytes, no 0x0D"
+      # A platform-specific assertion that cannot fail proves nothing, so every
+      # non-Linux lane passes a wrong rung list and requires a named rejection.
+      - name: The check can fail on this platform
+        if: matrix.os != 'linux'
+        timeout-minutes: 5  # provisional: one 600-frame sweep, local max 2.6 s; re-derive from three hosted samples
+        run: |
+          set -eu
+          archive="build/${{ matrix.preset }}/muhtari-runner-${{ matrix.os }}-${{ matrix.arch }}.zip"
+          expected="loads+draws+changes+sound"
+          wrong="${expected%+sound}"
+          if [ "$wrong" = "$expected" ]; then
+            echo "tamper not applied: the wrong rungs equal the expected rungs" >&2
+            exit 1
+          fi
+          echo "tamper applied: rungs $wrong"
+          rc=0
+          out=$(sh tests/release/check_runner_archive.sh "$archive" "${{ matrix.os }}-${{ matrix.arch }}" "$wrong" 0 2>&1) || rc=$?
+          if [ "$rc" -eq 0 ]; then
+            echo "fault wrong-rungs: NOT REJECTED" >&2
+            printf '%s\n' "$out" >&2
+            exit 1
+          fi
+          case "$out" in
+            *"check_sweep: rungs:"*) echo "fault wrong-rungs: rejected" ;;
+            *)
+              echo "fault wrong-rungs: rejected without naming rungs" >&2
+              printf '%s\n' "$out" >&2
+              exit 1
+              ;;
+          esac
       - name: Windows path measurements
         if: runner.os == 'Windows'
         shell: pwsh

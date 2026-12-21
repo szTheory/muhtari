@@ -574,6 +574,7 @@ policy.nightly.controls	policy
 policy.no_skip	policy
 policy.no_skip.self_test	policy
 policy.notices	policy
+policy.runner_lanes.controls	policy
 prop.battery_lifecycle	portable,prop
 prop.battery_observers	portable,prop
 prop.input_at_vblank	portable,prop

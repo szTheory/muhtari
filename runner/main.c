@@ -2866,6 +2866,15 @@ static int runner_main_utf8(int argc, char **argv)
 {
     options opt;
     memset(&opt, 0, sizeof opt);
+#ifdef _WIN32
+    /* The Microsoft CRT opens standard output in text mode, which writes CRLF
+       (Microsoft C runtime documentation, "Text and Binary Mode File I/O").
+       Binary mode makes the runner's bytes identical on every platform. */
+    if (_setmode(_fileno(stdout), _O_BINARY) == -1) {
+        fputs("muhtari-run: cannot set standard output to binary mode\n", stderr);
+        return MUHTARI__EXIT_FAILURE;
+    }
+#endif
 #ifdef MUHTARI__LADDER_CONTROL
     /* The control-only form takes exactly --ladder and one FILE. */
     if (argc == 3 && strcmp(argv[1], "--ladder") == 0 && strncmp(argv[2], "--", 2u) != 0) {

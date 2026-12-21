@@ -58,7 +58,16 @@ case "$*" in
       esac ;;
     esac ;;
   'release view '*)
-    case "$*" in *'--json isDraft'*) echo false ;; *) (cd "$PUBLISH_WORK/dist" && printf '%s\n' *) ;; esac ;;
+    case "$*" in
+      *'--json isDraft'*) echo false ;;
+      *digest*)
+        case "${PUBLISH_CASE:-}" in
+          digest-wrong) cat "$PUBLISH_WORK/digests-wrong" ;;
+          digest-missing) cat "$PUBLISH_WORK/digests-missing" ;;
+          *) cat "$PUBLISH_WORK/digests" ;;
+        esac ;;
+      *) (cd "$PUBLISH_WORK/dist" && printf '%s\n' *) ;;
+    esac ;;
   'release verify '*) ;;
   'api repos/example/public/releases/7 --jq .draft')
     [ "$PUBLISH_DRAFT" != failed ] || exit 1
@@ -111,6 +120,31 @@ execute_process(COMMAND sh -c [=[
 if command -v sha256sum > /dev/null 2>&1; then sha256sum -- "$@"; else shasum -a 256 -- "$@"; fi
 ]=] sh ${assets}
   WORKING_DIRECTORY "${WORK}/dist" OUTPUT_FILE "${WORK}/dist/SHA256SUMS" COMMAND_ERROR_IS_FATAL ANY)
+
+# The release asset digests the gh shim serves, computed the way GitHub records
+# them at upload: one "<name> sha256:<hex>" line per asset, SHA256SUMS included.
+file(GLOB digest_assets RELATIVE "${WORK}/dist" "${WORK}/dist/*")
+list(SORT digest_assets)
+set(digest_lines "")
+set(digest_wrong_lines "")
+set(digest_missing_lines "")
+set(digest_zeros "0000000000000000000000000000000000000000000000000000000000000000")
+foreach(asset IN LISTS digest_assets)
+  file(SHA256 "${WORK}/dist/${asset}" asset_hash)
+  set(digest_line "${asset} sha256:${asset_hash}")
+  string(APPEND digest_lines "${digest_line}\n")
+  if(asset STREQUAL "muhtari-library-linux-arm64.zip")
+    string(APPEND digest_wrong_lines "${asset} sha256:${digest_zeros}\n")
+  else()
+    string(APPEND digest_wrong_lines "${digest_line}\n")
+  endif()
+  if(NOT asset STREQUAL "muhtari-library-linux-arm64.zip")
+    string(APPEND digest_missing_lines "${digest_line}\n")
+  endif()
+endforeach()
+file(WRITE "${WORK}/digests" "${digest_lines}")
+file(WRITE "${WORK}/digests-wrong" "${digest_wrong_lines}")
+file(WRITE "${WORK}/digests-missing" "${digest_missing_lines}")
 
 # Shared response queue exercises production command substitutions and conditional callers.
 set(cmd "${CMAKE_COMMAND}" -E env --modify "PATH=path_list_prepend:${WORK}/bin"
@@ -673,7 +707,7 @@ gh api -X PATCH repos/example/public/releases/7 -F draft=false
 foreach(case correct tampered old wrong-signer prefix-signer wrong-ref case-ref failed empty partial nonnumeric unknown prerelease patch minor major
   portable-wrong-signer portable-wrong-ref download-wrong-signer download-prefix-signer
   download-wrong-ref download-case-ref download-portable-wrong-signer download-portable-wrong-ref
-  download-portable-corrupt)
+  download-portable-corrupt digest-wrong digest-missing)
   set(version "gh version 2.102.0 (2026-09-30)")
   set(regex "attestation does not verify")
   if(case STREQUAL "old")
@@ -696,9 +730,13 @@ foreach(case correct tampered old wrong-signer prefix-signer wrong-ref case-ref 
     set(regex "supported stable gh >=2.102.0 required")
   elseif(case STREQUAL "tampered")
     set(regex "copy with its last byte flipped verifies")
+  elseif(case STREQUAL "digest-wrong")
+    set(regex "sha256 .*, release asset digest 0000")
+  elseif(case STREQUAL "digest-missing")
+    set(regex "has no release asset digest")
   endif()
   foreach(entry attested verify)
-    if(case MATCHES "^download-" AND entry STREQUAL "attested")
+    if((case MATCHES "^download-" OR case MATCHES "^digest-") AND entry STREQUAL "attested")
       continue()
     endif()
     if(case MATCHES "^download-")
@@ -723,6 +761,16 @@ foreach(case correct tampered old wrong-signer prefix-signer wrong-ref case-ref 
       file(READ "${WORK}/expected-tampered" expected_hex HEX)
       file(READ "${WORK}/temp/publish-verify/muhtari-library-linux-arm64.zip" actual_hex HEX)
       message(FATAL_ERROR "publish assertion: the corruption control must change only the last byte: expected ${expected_hex}, got ${actual_hex}")
+    endif()
+    if(case STREQUAL "correct" AND entry STREQUAL "verify")
+      # The digest comparison must run after the SHA256SUMS comparison and before
+      # the downloaded-asset attestation verification; moving it later fails here.
+      string(FIND "${calls}" "digest" digest_position)
+      string(FIND "${calls}" "publish-verify/download/" downloaded_attestation_position)
+      if(digest_position LESS 0 OR downloaded_attestation_position LESS 0 OR
+          NOT digest_position LESS downloaded_attestation_position)
+        message(FATAL_ERROR "publish assertion: the asset digest comparison must precede the downloaded-asset attestation verification (digest at ${digest_position}, attestation at ${downloaded_attestation_position})")
+      endif()
     endif()
   else()
     if(NOT rc STREQUAL "1" OR calls MATCHES "api -X PATCH")

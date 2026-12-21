@@ -613,6 +613,7 @@ policy.notices	policy
 policy.publish.controls	policy
 policy.quality.controls	policy
 policy.quality.fixture_identity.controls	policy
+policy.runner_lanes.controls	policy
 policy.ubuntu_apt.controls	policy
 prop.battery_lifecycle	portable,prop
 prop.battery_observers	portable,prop
