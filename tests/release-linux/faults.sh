@@ -622,9 +622,16 @@ case "$1" in
     case "$mode" in
       bad-attestation) exit 1 ;;
     esac
-    # The main source-ref is what stops a rehearsal attestation counting as
-    # release provenance, so a verify call without it must fail loudly rather
-    # than pass the good run.
+    # The signer workflow and main source-ref are what stop a rehearsal
+    # attestation counting as release provenance, so a verify call without
+    # either must fail loudly rather than pass the good run.
+    case " $* " in
+      *" --signer-workflow "*) ;;
+      *)
+        echo "gh shim: attestation verify without --signer-workflow" >&2
+        exit 1
+        ;;
+    esac
     case " $* " in
       *" --source-ref refs/heads/main "*) exit 0 ;;
     esac

@@ -165,10 +165,15 @@ if(NOT inline_digest_at EQUAL -1)
 endif()
 # The released-bytes script still owns the digest and attestation logic, and its
 # attestation call keeps the release-provenance pins: the signer workflow and the
-# main source ref that a rehearsal attestation cannot satisfy.
+# main source ref that a rehearsal attestation cannot satisfy. Search the executed
+# lines, not the comments: the header documents the same command, so a comment
+# must not satisfy a presence check. The signer fragment is anchored to the
+# call's literal argument, so dropping or drifting the pin fails here.
+string(REGEX REPLACE "\n[ \t]*#[^\n]*" "\n" release_bytes_code "${release_bytes}")
 foreach(fragment "attestation verify" "asset digest:" "sha256sum"
-    "--source-ref refs/heads/main" "--signer-workflow")
-  frontend_linux_contains("${release_bytes}" "${fragment}"
+    "--source-ref refs/heads/main"
+    "--signer-workflow \"\$repo/.github/workflows/release.yml\"")
+  frontend_linux_contains("${release_bytes_code}" "${fragment}"
     "the released-bytes check is missing '${fragment}'")
 endforeach()
 # Anchored to the executed line, so a commented-out call does not count.
@@ -467,6 +472,14 @@ file(READ "${fault_dir}/tests/release-linux/check_release_bytes.sh" text)
 string(REPLACE "--signer-workflow" "true" text "${text}")
 file(WRITE "${fault_dir}/tests/release-linux/check_release_bytes.sh" "${text}")
 
+# A released-bytes script that drops the signer pin from the executed call while
+# leaving the header comment that documents it, so a comment cannot satisfy the
+# presence check.
+frontend_linux_variant(fault-release-bytes-signer-call-removed fault_dir)
+file(READ "${fault_dir}/tests/release-linux/check_release_bytes.sh" text)
+string(REPLACE "\n      --signer-workflow \"\$repo/.github/workflows/release.yml\" \\\n" "\n" text "${text}")
+file(WRITE "${fault_dir}/tests/release-linux/check_release_bytes.sh" "${text}")
+
 # A fault suite that no longer lists a released-bytes control.
 frontend_linux_variant(fault-release-bytes-control-removed fault_dir)
 file(READ "${fault_dir}/tests/release-linux/faults.sh" text)
@@ -623,6 +636,7 @@ foreach(case IN ITEMS
     "fault-release-bytes-gutted|the released-bytes check is missing"
     "fault-release-bytes-source-ref-removed|the released-bytes check is missing '--source-ref"
     "fault-release-bytes-signer-removed|'--signer-workflow"
+    "fault-release-bytes-signer-call-removed|'--signer-workflow"
     "fault-release-bytes-control-removed|the bad-asset-digest control must be listed"
     "fault-release-bytes-control-gutted|the released-bytes controls must run"
     "fault-fault-step-moved|the fault step must precede failure evidence"
