@@ -287,6 +287,23 @@ cmake -DREADME=README.md -DBASE_URL=file://$PWD/build/ci/ -P tests/cmake/install
 The checker requires the exact portable ZIP URL and guide link, then runs the native line under a scratch `HOME` and
 checks the core and `.info` paths. After publishing, CI uses the release URL as `BASE_URL`.
 
+## Packaged runner check
+
+Each of the six `build` lanes runs `sh tests/release/check_runner_archive.sh` on its own
+`muhtari-runner-<os>-<arch>.zip` after `Build, test, package` and before the `archives-<os>-<arch>` upload. The
+check extracts `bin/muhtari-run` (`.exe` on Windows) and runs `--sweep tests/diag/pal.a78`, requiring the rungs
+`loads+draws+changes+sound` and exit 0; a mismatch fails the lane by name. The extractor prefers `unzip` and falls
+back to `cmake -E tar xf` when `unzip` is absent (the `windows-2025` image ships none), prints which extractor
+ran, and fails by name only when neither yields the binary. A non-Linux lane passes a wrong rung list and must
+reject it by name, so a platform-specific assertion cannot pass vacuously.
+
+`scripts/publish.sh verify` compares every published asset's SHA-256 with its GitHub release asset digest, so the
+served bytes are identical to the archive the lane executed.
+
+The limits are the headless runner only, on one committed fixture: a boot/response probe, not a playability or
+compatibility claim. It does not cover a frontend or the libretro core on macOS or Windows, and pinned ledger rows
+stay not evaluated. The first release this check gated is recorded in the phase record, not here.
+
 ## Withdrawing a release
 
 A published release cannot be edited, so a bad one is withdrawn and fixed forward:
