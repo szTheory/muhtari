@@ -89,6 +89,12 @@ playability claim or a compatibility claim, and a sweep never edits a compatibil
 bug. The limits are the same for every reader: archives are not opened, there is no wall-clock watchdog, and the
 entry list is capped at 65,536 names and 16 MiB of name bytes.
 
+The published runner archives for Linux x64/arm64, macOS x64/arm64 and Windows x64/arm64 are executed on their own
+platforms in CI, so the runner you download is the build that was tested. That proves it boots and reaches the
+committed fixture's rungs, not that any image is playable or compatible, and it covers no libretro core on any
+platform (the only published-core check is the [Linux x64 core check](libretro.md#published-linux-check)). See the
+[packaged runner check](maintaining.md#packaged-runner-check) for the mechanism and its limits.
+
 ### Homebrew developers
 
 The same ladder runs on every supported platform, so `--sweep` on a build's directory triages it: one result
