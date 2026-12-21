@@ -3,7 +3,7 @@
 #   publish.sh prepare DIR                 exactly 19 zips, one commit, no firmware; SHA256SUMS
 #   publish.sh upload TAG RELEASE_ID DIR   upload to that release, replacing
 #   publish.sh attested DIR                attestations verify; tampered copies do not
-#   publish.sh verify TAG DIR              attested, then the published release
+#   publish.sh verify TAG DIR              attested, then every published asset's release digest
 #   publish.sh rehearsal-create TAG        a draft prerelease at EXPECTED_SHA; prints its ID
 #   publish.sh rehearsal-delete TAG [ID]   delete a rehearsal release and its tag
 #   publish.sh resolve-target ID TAG SHA   validate a stable release before resuming its gates
@@ -157,6 +157,22 @@ verify() {
   done
   cmp -s "$2/SHA256SUMS" "$tmp/download/SHA256SUMS" || fail "the published SHA256SUMS differs"
   (cd "$tmp/download" && sha256 $(names)) | cmp -s - "$2/SHA256SUMS" || fail "a downloaded zip differs"
+  # GitHub records each asset's digest at upload. Comparing the downloaded bytes
+  # with it proves the served archive is the one the lane built, not only that
+  # the zips match a local checksum file that a rebuild could also produce.
+  digests=$(gh release view "$1" --repo "$REPO" --json assets \
+    --jq '.assets[] | "\(.name) \(.digest)"') || fail "$1: cannot read the release asset digests"
+  for n in $(names) SHA256SUMS; do
+    digest=$(printf '%s\n' "$digests" | awk -v n="$n" '$1 == n { print $2 }')
+    case "$digest" in
+      sha256:*) ;;
+      *) fail "$n has no release asset digest (got '$digest')" ;;
+    esac
+    got=$(sha256 "$tmp/download/$n")
+    got=${got%% *}
+    [ "$got" = "${digest#sha256:}" ] || fail "$n sha256 $got, release asset digest ${digest#sha256:}"
+  done
+  echo "publish: every downloaded asset matches its release asset digest"
   for n in $(names); do
     gh attestation verify "$tmp/download/$n" --repo "$REPO" \
       --signer-workflow "$REPO/.github/workflows/release.yml" --source-ref "$SOURCE_REF" > /dev/null ||

@@ -58,7 +58,16 @@ case "$*" in
       esac ;;
     esac ;;
   'release view '*)
-    case "$*" in *'--json isDraft'*) echo false ;; *) (cd "$PUBLISH_WORK/dist" && printf '%s\n' *) ;; esac ;;
+    case "$*" in
+      *'--json isDraft'*) echo false ;;
+      *digest*)
+        case "${PUBLISH_CASE:-}" in
+          digest-wrong) cat "$PUBLISH_WORK/digests-wrong" ;;
+          digest-missing) cat "$PUBLISH_WORK/digests-missing" ;;
+          *) cat "$PUBLISH_WORK/digests" ;;
+        esac ;;
+      *) (cd "$PUBLISH_WORK/dist" && printf '%s\n' *) ;;
+    esac ;;
   'release verify '*) ;;
   'api repos/example/public/releases/7 --jq .draft')
     [ "$PUBLISH_DRAFT" != failed ] || exit 1
@@ -111,6 +120,31 @@ execute_process(COMMAND sh -c [=[
 if command -v sha256sum > /dev/null 2>&1; then sha256sum -- "$@"; else shasum -a 256 -- "$@"; fi
 ]=] sh ${assets}
   WORKING_DIRECTORY "${WORK}/dist" OUTPUT_FILE "${WORK}/dist/SHA256SUMS" COMMAND_ERROR_IS_FATAL ANY)
+
+# The release asset digests the gh shim serves, computed the way GitHub records
+# them at upload: one "<name> sha256:<hex>" line per asset, SHA256SUMS included.
+file(GLOB digest_assets RELATIVE "${WORK}/dist" "${WORK}/dist/*")
+list(SORT digest_assets)
+set(digest_lines "")
+set(digest_wrong_lines "")
+set(digest_missing_lines "")
+set(digest_zeros "0000000000000000000000000000000000000000000000000000000000000000")
+foreach(asset IN LISTS digest_assets)
+  file(SHA256 "${WORK}/dist/${asset}" asset_hash)
+  set(digest_line "${asset} sha256:${asset_hash}")
+  string(APPEND digest_lines "${digest_line}\n")
+  if(asset STREQUAL "muhtari-library-linux-arm64.zip")
+    string(APPEND digest_wrong_lines "${asset} sha256:${digest_zeros}\n")
+  else()
+    string(APPEND digest_wrong_lines "${digest_line}\n")
+  endif()
+  if(NOT asset STREQUAL "muhtari-library-linux-arm64.zip")
+    string(APPEND digest_missing_lines "${digest_line}\n")
+  endif()
+endforeach()
+file(WRITE "${WORK}/digests" "${digest_lines}")
+file(WRITE "${WORK}/digests-wrong" "${digest_wrong_lines}")
+file(WRITE "${WORK}/digests-missing" "${digest_missing_lines}")
 
 # Shared response queue exercises production command substitutions and conditional callers.
 set(cmd "${CMAKE_COMMAND}" -E env --modify "PATH=path_list_prepend:${WORK}/bin"
