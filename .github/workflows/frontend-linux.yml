@@ -256,7 +256,7 @@ jobs:
       - name: The published runner's sweep judges a committed image
         run: |
           set -eu
-          sh tests/release-linux/check_sweep.sh "$RUNNER_TEMP/release/runner/bin/muhtari-run" tests/diag/pal.a78 "loads+draws+changes+sound" 0
+          sh tests/release/check_runner_archive.sh "$RUNNER_TEMP/release/muhtari-runner-linux-x64.zip" linux-x64 "loads+draws+changes+sound" 0
       - name: The screenshot equals the runner's frame at every pixel
         run: |
           set -eu

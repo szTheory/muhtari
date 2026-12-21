@@ -18,7 +18,8 @@
 #   renamed-info:           RELEASE_DIR, WORK
 #   missing-screenshot:     CORE, INFO, TEMPLATE, FRAMES, ROM, VERSION, TIMEOUT, WORK
 #   injected-delay-timeout: CORE, INFO, TEMPLATE, FRAMES, ROM, VERSION, WORK
-#   wrong-sweep:            WORK and either RUNNER or RELEASE_DIR
+#   wrong-sweep:            WORK and either RUNNER (a muhtari-runner-<os>-<arch>.zip
+#                           archive) or RELEASE_DIR
 set -eu
 
 ALL_CONTROLS='bad-retroarch-digest bad-release-digest removed-core wrong-version blank-screenshot flipped-pixel renamed-info missing-screenshot injected-delay-timeout wrong-sweep'
@@ -146,7 +147,7 @@ validate_inputs() {
       if [ -z "${RUNNER:-}" ]; then
         require_dir RELEASE_DIR
       else
-        require_file RUNNER
+        require_input_file RUNNER
       fi
       ;;
     *)
@@ -508,47 +509,79 @@ SHIM
 }
 
 # The published runner's sweep check must reject a wrong rung, a wrong exit
-# status, a wrong class and a wrong reason by name. The real checker runs the
-# built or released runner on the committed fixture; the reason case runs it on
-# a non-image written under $WORK, which the runner refuses as invalid-image,
-# so the checker reaches its reason comparison. A run that accepts any wrong
-# expectation fails the control, and a named mismatch that is missing fails it
-# too, so a gutted checker cannot stay green.
+# status, a wrong class, a wrong reason, a bogus platform, a missing archive and
+# an archive without the expected binary, each by name. The real archive checker
+# runs the built or released runner archive on the committed fixture; the reason
+# case points FIXTURE at a non-image under $WORK, which the runner refuses as
+# invalid-image, so the checker reaches its reason comparison. A run that accepts
+# any wrong expectation fails the control, and a named mismatch that is missing
+# fails it too, so a gutted checker cannot stay green.
 control_wrong_sweep() {
   dir="$WORK/wrong-sweep"
   log="$dir/fault.log"
   rm -rf "$dir"
   mkdir -p "$dir"
-  runner=${RUNNER:-$RELEASE_DIR/runner/bin/muhtari-run}
+  if [ -n "${RUNNER:-}" ]; then
+    archive=$RUNNER
+    case "$(basename "$archive")" in
+      muhtari-runner-linux-x64.zip) platform=linux-x64 ;;
+      muhtari-runner-linux-arm64.zip) platform=linux-arm64 ;;
+      muhtari-runner-macos-x64.zip) platform=macos-x64 ;;
+      muhtari-runner-macos-arm64.zip) platform=macos-arm64 ;;
+      muhtari-runner-windows-x64.zip) platform=windows-x64 ;;
+      muhtari-runner-windows-arm64.zip) platform=windows-arm64 ;;
+      *)
+        echo "faults: RUNNER must name a muhtari-runner-<os>-<arch>.zip archive, got '$(basename "$archive")'" >&2
+        return 1
+        ;;
+    esac
+  else
+    archive="$RELEASE_DIR/muhtari-runner-linux-x64.zip"
+    platform=linux-x64
+    if [ ! -f "$archive" ]; then
+      echo "faults: the released runner archive '$archive' is missing" >&2
+      return 1
+    fi
+  fi
+  # The member-less case runs the real archive with the opposite binary family's
+  # platform, so platform validation passes and extraction finds no expected
+  # binary.
+  case "$platform" in
+    windows-*) other=linux-x64 ;;
+    *) other=windows-x64 ;;
+  esac
   fixture="$repo_root/tests/diag/pal.a78"
   # A refused fixture never reaches a rung, so its checker arguments are
   # RUNGS='-' and the refusal's exit status 77.
   notimage="$dir/notimage"
   printf 'not an image\n' > "$notimage"
-  # expect_reject WANT FIXTURE RUNGS EXIT [REASON]: the checker must exit
-  # non-zero and name WANT.
+  # expect_reject WANT FIXTURE ARGS...: the archive checker must exit non-zero
+  # and name WANT. FIXTURE is exported only to this one child run.
   expect_reject() {
     want=$1
     case_fixture=$2
     shift 2
     rc=0
-    out=$(sh "$script_dir/check_sweep.sh" "$runner" "$case_fixture" "$@" 2>&1) || rc=$?
+    out=$(FIXTURE="$case_fixture" sh "$repo_root/tests/release/check_runner_archive.sh" "$@" 2>&1) || rc=$?
     if [ "$rc" -eq 0 ]; then
-      echo "faults: check_sweep.sh accepted $want" >> "$log"
+      echo "faults: check_runner_archive.sh accepted $want" >> "$log"
       printf '%s\n' "$out" >> "$log"
       return 1
     fi
     if ! printf '%s\n' "$out" | grep -qF "$want"; then
-      echo "faults: check_sweep.sh did not name $want" >> "$log"
+      echo "faults: check_runner_archive.sh did not name $want" >> "$log"
       printf '%s\n' "$out" >> "$log"
       return 1
     fi
     return 0
   }
-  expect_reject 'check_sweep: rungs:' "$fixture" "loads+draws+changes" 0 || return 1
-  expect_reject 'check_sweep: exit:' "$fixture" "loads+draws+changes+sound" 77 || return 1
-  expect_reject 'check_sweep: class:' "$fixture" "loads+draws+changes+sound" 0 invalid-image || return 1
-  expect_reject 'check_sweep: reason:' "$notimage" - 77 truncated-image || return 1
+  expect_reject 'check_sweep: rungs:' "$fixture" "$archive" "$platform" "loads+draws+changes" 0 || return 1
+  expect_reject 'check_sweep: exit:' "$fixture" "$archive" "$platform" "loads+draws+changes+sound" 77 || return 1
+  expect_reject 'check_sweep: class:' "$fixture" "$archive" "$platform" "loads+draws+changes+sound" 0 invalid-image || return 1
+  expect_reject 'check_sweep: reason:' "$notimage" "$archive" "$platform" - 77 truncated-image || return 1
+  expect_reject 'check_runner_archive: platform:' "$fixture" "$archive" bogus "loads+draws+changes+sound" 0 || return 1
+  expect_reject 'check_runner_archive: archive:' "$fixture" "$dir/missing.zip" "$platform" "loads+draws+changes+sound" 0 || return 1
+  expect_reject 'check_runner_archive: member:' "$fixture" "$archive" "$other" "loads+draws+changes+sound" 0 || return 1
   return 0
 }
 

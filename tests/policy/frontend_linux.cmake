@@ -19,7 +19,8 @@ endif()
 foreach(relative .github/workflows/ci.yml .github/workflows/release.yml
     .github/workflows/frontend-linux.yml tests/cmake/archive_contents.cmake
     tests/release-linux/faults.sh tests/release-linux/check_checksums.sh
-    tests/release-linux/check_members.sh tests/release-linux/check_sweep.sh)
+    tests/release-linux/check_members.sh tests/release/check_sweep.sh
+    tests/release/check_runner_archive.sh)
   if(NOT EXISTS "${ROOT}/${relative}")
     message(FATAL_ERROR "frontend_linux policy: ${ROOT}/${relative} is missing")
   endif()
@@ -29,6 +30,7 @@ file(READ "${ROOT}/.github/workflows/release.yml" release)
 file(READ "${ROOT}/.github/workflows/frontend-linux.yml" frontend)
 file(READ "${ROOT}/tests/cmake/archive_contents.cmake" archive)
 file(READ "${ROOT}/tests/release-linux/faults.sh" faults)
+file(READ "${ROOT}/tests/release/check_runner_archive.sh" archive_check)
 
 # The body of one workflow job, from its header to the next key at two spaces.
 function(frontend_linux_job text name out)
@@ -172,22 +174,37 @@ endif()
 
 # 6b. The released-archive first-use check: the sweep step runs after
 # extraction on the committed fixture with the exact rungs and exit, and its
-# call is the shared checker script, so a moved, commented or drifted call
+# call is the shared archive script, so a moved, commented or drifted call
 # fails here. The anchored call fragment rejects a commented-out line.
 string(FIND "${frontend}" "name: The published runner's sweep judges a committed image" sweep_step_at)
 if(sweep_step_at EQUAL -1)
   message(FATAL_ERROR "frontend_linux policy: the sweep check step is missing")
 endif()
-string(FIND "${frontend}" "\n          sh tests/release-linux/check_sweep.sh" sweep_call_at)
+string(FIND "${frontend}" "\n          sh tests/release/check_runner_archive.sh" sweep_call_at)
 if(sweep_call_at EQUAL -1)
   message(FATAL_ERROR "frontend_linux policy: the sweep check call is missing")
 endif()
 frontend_linux_contains("${frontend}"
-  "sh tests/release-linux/check_sweep.sh \"\$RUNNER_TEMP/release/runner/bin/muhtari-run\" tests/diag/pal.a78 \"loads+draws+changes+sound\" 0"
+  "sh tests/release/check_runner_archive.sh \"\$RUNNER_TEMP/release/muhtari-runner-linux-x64.zip\" linux-x64 \"loads+draws+changes+sound\" 0"
   "the sweep expectation must name tests/diag/pal.a78, loads+draws+changes+sound and 0")
 if(NOT extract_at LESS sweep_step_at)
   message(FATAL_ERROR "frontend_linux policy: the sweep check must run after extraction")
 endif()
+
+# 6c. The archive check is one script that extracts and delegates: its body must
+# still make a temp dir, unzip the expected binary, validate the platform and
+# call check_sweep.sh, and it must not carry check_sweep's own expectation
+# strings, so a gutted or reimplemented check fails here.
+foreach(fragment "unzip -q" "mktemp -d" "check_sweep.sh" "platform:")
+  frontend_linux_contains("${archive_check}" "${fragment}"
+    "the archive check is missing '${fragment}'")
+endforeach()
+foreach(fragment "image done \$rungs - path \$fixture" "sweep: 1 files: 1 done, 0 fail")
+  string(FIND "${archive_check}" "${fragment}" reimplemented_at)
+  if(NOT reimplemented_at EQUAL -1)
+    message(FATAL_ERROR "the archive check must not reimplement check_sweep's expectations ('${fragment}')")
+  endif()
+endforeach()
 
 # 7. Exactly one upload, only on failure, carrying only the log and screenshot.
 string(REGEX MATCHALL "uses: actions/upload-artifact" uploads "${frontend}")
@@ -262,9 +279,9 @@ string(FIND "${all_controls}" "wrong-sweep" wrong_sweep_listed)
 if(wrong_sweep_listed EQUAL -1)
   message(FATAL_ERROR "frontend_linux policy: the wrong-sweep control must be listed")
 endif()
-string(FIND "${faults_flat}" "sh \"\$script_dir/check_sweep.sh\"" wrong_sweep_run)
+string(FIND "${faults_flat}" "sh \"\$repo_root/tests/release/check_runner_archive.sh\"" wrong_sweep_run)
 if(wrong_sweep_run EQUAL -1)
-  message(FATAL_ERROR "frontend_linux policy: the wrong-sweep control must run check_sweep.sh")
+  message(FATAL_ERROR "frontend_linux policy: the wrong-sweep control must run check_runner_archive.sh")
 endif()
 
 # 9. The fault step follows the failure-class controls, precedes failure
@@ -317,11 +334,12 @@ endif()
 set(base "${WORK}/base")
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${base}/.github/workflows" "${base}/tests/cmake"
-  "${base}/tests/release-linux")
+  "${base}/tests/release-linux" "${base}/tests/release")
 foreach(relative .github/workflows/ci.yml .github/workflows/release.yml
     .github/workflows/frontend-linux.yml tests/cmake/archive_contents.cmake
     tests/release-linux/faults.sh tests/release-linux/check_checksums.sh
-    tests/release-linux/check_members.sh tests/release-linux/check_sweep.sh)
+    tests/release-linux/check_members.sh tests/release/check_sweep.sh
+    tests/release/check_runner_archive.sh)
   file(COPY_FILE "${ROOT}/${relative}" "${base}/${relative}")
 endforeach()
 
@@ -447,14 +465,14 @@ file(WRITE "${fault_dir}/.github/workflows/release.yml" "${text}")
 # ignores the leading comment would accept it.
 frontend_linux_variant(fault-sweep-commented fault_dir)
 file(READ "${fault_dir}/.github/workflows/frontend-linux.yml" text)
-string(REPLACE "\n          sh tests/release-linux/check_sweep.sh" "\n          # sh tests/release-linux/check_sweep.sh" text "${text}")
+string(REPLACE "\n          sh tests/release/check_runner_archive.sh" "\n          # sh tests/release/check_runner_archive.sh" text "${text}")
 file(WRITE "${fault_dir}/.github/workflows/frontend-linux.yml" "${text}")
 
 # A workflow whose sweep step is moved before extraction, so the first
 # occurrence of the step is before the unzip.
 frontend_linux_variant(fault-sweep-before-extract fault_dir)
 file(READ "${fault_dir}/.github/workflows/frontend-linux.yml" text)
-set(sweep_step "      - name: The published runner's sweep judges a committed image\n        run: |\n          set -eu\n          sh tests/release-linux/check_sweep.sh \"\$RUNNER_TEMP/release/runner/bin/muhtari-run\" tests/diag/pal.a78 \"loads+draws+changes+sound\" 0\n")
+set(sweep_step "      - name: The published runner's sweep judges a committed image\n        run: |\n          set -eu\n          sh tests/release/check_runner_archive.sh \"\$RUNNER_TEMP/release/muhtari-runner-linux-x64.zip\" linux-x64 \"loads+draws+changes+sound\" 0\n")
 string(PREPEND text "${sweep_step}")
 file(WRITE "${fault_dir}/.github/workflows/frontend-linux.yml" "${text}")
 
@@ -470,11 +488,24 @@ file(READ "${fault_dir}/tests/release-linux/faults.sh" text)
 string(REPLACE " wrong-sweep'" "'" text "${text}")
 file(WRITE "${fault_dir}/tests/release-linux/faults.sh" "${text}")
 
-# A wrong-sweep control that no longer runs the shared checker.
+# A wrong-sweep control that no longer runs the shared archive checker.
 frontend_linux_variant(fault-wrong-sweep-gutted fault_dir)
 file(READ "${fault_dir}/tests/release-linux/faults.sh" text)
-string(REPLACE "sh \"$script_dir/check_sweep.sh\"" "true" text "${text}")
+string(REPLACE "sh \"$repo_root/tests/release/check_runner_archive.sh\"" "true" text "${text}")
 file(WRITE "${fault_dir}/tests/release-linux/faults.sh" "${text}")
+
+# An archive check that reimplements check_sweep's expectations instead of
+# delegating to it.
+frontend_linux_variant(fault-archive-reimplemented fault_dir)
+file(READ "${fault_dir}/tests/release/check_runner_archive.sh" text)
+string(APPEND text "\nexpected_line=\"image done \$rungs - path \$fixture\"\n")
+file(WRITE "${fault_dir}/tests/release/check_runner_archive.sh" "${text}")
+
+# An archive check whose extraction is gutted.
+frontend_linux_variant(fault-archive-gutted fault_dir)
+file(READ "${fault_dir}/tests/release/check_runner_archive.sh" text)
+string(REPLACE "unzip -q" "echo extract" text "${text}")
+file(WRITE "${fault_dir}/tests/release/check_runner_archive.sh" "${text}")
 
 foreach(case IN ITEMS
     "fault-ci-call|ci.yml must not call the reusable frontend workflow"
@@ -499,7 +530,9 @@ foreach(case IN ITEMS
     "fault-sweep-before-extract|the sweep check must run after extraction"
     "fault-sweep-rungs|the sweep expectation must name"
     "fault-wrong-sweep-removed|the wrong-sweep control must be listed"
-    "fault-wrong-sweep-gutted|the wrong-sweep control must run check_sweep.sh")
+    "fault-wrong-sweep-gutted|the wrong-sweep control must run"
+    "fault-archive-reimplemented|the archive check must not reimplement"
+    "fault-archive-gutted|the archive check is missing 'unzip -q'")
   string(REPLACE "|" ";" fields "${case}")
   list(GET fields 0 name)
   list(GET fields 1 expected)
