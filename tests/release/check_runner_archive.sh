@@ -11,6 +11,11 @@
 # the expected binary fails by name.
 # In reason mode RUNGS is '-' (a refused image reaches no rung) and the
 # expected class is refused, exactly as check_sweep.sh defines.
+# EXTRACTOR is a fault-control seam: unset or 'auto' prefers unzip and falls
+# back to cmake -E tar xf when unzip is absent (the windows-2025 image ships
+# Git for Windows 2.56.1.windows.2, which has no unzip); 'cmake' forces the
+# fallback. The extractor that ran is printed, and neither extractor yielding
+# the expected binary fails by name, so a missing tool never skips silently.
 set -eu
 
 if [ "$#" -lt 4 ]; then
@@ -48,10 +53,22 @@ esac
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-if ! unzip -q "$archive" "$binary" -d "$tmp"; then
-  echo "check_runner_archive: member: '$archive' lacks $binary" >&2
+extract_rc=0
+if { [ -z "${EXTRACTOR:-}" ] || [ "${EXTRACTOR}" = auto ]; } && command -v unzip > /dev/null 2>&1; then
+  extractor=unzip
+  unzip -q "$archive" "$binary" -d "$tmp" || extract_rc=$?
+else
+  # Copy first so a native cmake on Windows sees a bare file name, not an MSYS
+  # absolute path; scripts/fetch-pin.sh reads its zip the same way.
+  extractor="cmake -E tar"
+  cp "$archive" "$tmp/archive.zip"
+  (cd "$tmp" && "${CMAKE:-cmake}" -E tar xf archive.zip "$binary") || extract_rc=$?
+fi
+if [ "$extract_rc" -ne 0 ] || [ ! -f "$tmp/$binary" ]; then
+  echo "check_runner_archive: member: '$archive' lacks $binary (extractor $extractor)" >&2
   exit 1
 fi
+echo "check_runner_archive: extracted $binary with $extractor"
 chmod +x "$tmp/$binary" 2>/dev/null || true
 
 # The fixture path stays relative to the repo root so the runner echoes the same

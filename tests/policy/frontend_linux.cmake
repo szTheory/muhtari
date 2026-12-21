@@ -216,13 +216,16 @@ if(NOT extract_at LESS sweep_step_at)
 endif()
 
 # 6c. The archive check is one script that extracts and delegates: its body must
-# still make a temp dir, unzip the expected binary, validate the platform,
-# default to the committed image and call check_sweep.sh, and it must not carry
-# check_sweep's own expectation strings, so a gutted, drifted or reimplemented
-# check fails here.
+# still make a temp dir, extract the expected binary through unzip or the
+# cmake -E tar fallback, validate the platform, default to the committed image
+# and call check_sweep.sh, and it must not carry check_sweep's own expectation
+# strings, so a gutted, drifted or reimplemented check fails here. The header
+# documents the same commands, so the fragments match the executed lines only:
+# a full-line comment must not satisfy a presence check.
+string(REGEX REPLACE "\n[ \t]*#[^\n]*" "\n" archive_check_code "${archive_check}")
 foreach(fragment "unzip -q" "mktemp -d" "check_sweep.sh" "platform:"
-    "fixture=\${FIXTURE:-tests/diag/pal.a78}")
-  frontend_linux_contains("${archive_check}" "${fragment}"
+    "fixture=\${FIXTURE:-tests/diag/pal.a78}" "cmake -E tar" "EXTRACTOR")
+  frontend_linux_contains("${archive_check_code}" "${fragment}"
     "the archive check is missing '${fragment}'")
 endforeach()
 foreach(fragment "image done \$rungs - path \$fixture" "sweep: 1 files: 1 done, 0 fail")
@@ -616,6 +619,13 @@ file(READ "${fault_dir}/tests/release/check_runner_archive.sh" text)
 string(REPLACE "unzip -q" "echo extract" text "${text}")
 file(WRITE "${fault_dir}/tests/release/check_runner_archive.sh" "${text}")
 
+# An archive check whose cmake -E tar fallback is gutted while the header
+# comment still names it, so a comment cannot satisfy the presence check.
+frontend_linux_variant(fault-archive-no-fallback fault_dir)
+file(READ "${fault_dir}/tests/release/check_runner_archive.sh" text)
+string(REPLACE "extractor=\"cmake -E tar\"" "extractor=\"true\"" text "${text}")
+file(WRITE "${fault_dir}/tests/release/check_runner_archive.sh" "${text}")
+
 # An archive check whose default fixture drifted from the committed image.
 frontend_linux_variant(fault-archive-fixture fault_dir)
 file(READ "${fault_dir}/tests/release/check_runner_archive.sh" text)
@@ -659,6 +669,7 @@ foreach(case IN ITEMS
     "fault-wrong-sweep-gutted|the wrong-sweep control must run"
     "fault-archive-reimplemented|the archive check must not reimplement"
     "fault-archive-gutted|the archive check is missing 'unzip -q'"
+    "fault-archive-no-fallback|the archive check is missing 'cmake -E tar'"
     "fault-archive-fixture|'fixture=")
   string(REPLACE "|" ";" fields "${case}")
   list(GET fields 0 name)

@@ -238,6 +238,18 @@ jobs:
         env:
           MUHTARI_RELEASE_QUICKSTART_PKG_CONFIG: ${{ matrix.runner == 'ubuntu-26.04' && '1' || '0' }}
         run: cmake --workflow --preset ${{ matrix.preset }}
+      # The packaged archive, not the build tree, is what a user downloads, so
+      # each lane executes its own archive before the artifact is uploaded.
+      - name: The packaged runner executes on this platform
+        timeout-minutes: 5  # provisional: local macOS arm64 max 6.16 s (n=2); re-derive from three hosted samples
+        run: |
+          set -eu
+          archive="build/${{ matrix.preset }}/muhtari-runner-${{ matrix.os }}-${{ matrix.arch }}.zip"
+          if [ ! -f "$archive" ]; then
+            echo "the lane packaged no $archive" >&2
+            exit 1
+          fi
+          sh tests/release/check_runner_archive.sh "$archive" "${{ matrix.os }}-${{ matrix.arch }}" "loads+draws+changes+sound" 0
       - name: Windows path measurements
         if: runner.os == 'Windows'
         shell: pwsh
