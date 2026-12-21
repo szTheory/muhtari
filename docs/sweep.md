@@ -150,9 +150,10 @@ directory on one host are byte-identical, and the same summary is compared byte 
 CI lanes; the wasm32 lane is excluded, as from the other cross-lane hash comparisons.
 
 The invariants that make that hold: the sorted entry order, the fixed rung and reason order, integer
-formatting, LF newlines in the compared artifact (each lane's capture is normalized to LF before the
-comparison), and no timing values, locale-dependent text, host error strings or absolute paths in the
-shareable output. A Windows terminal may show its own line ending for raw `--share` output.
+formatting, LF newlines in the compared artifact, and no timing values, locale-dependent text, host
+error strings or absolute paths in the shareable output. The runner writes LF on every platform: the
+Windows binary sets its standard output to binary mode, so raw `--share` output carries no carriage
+return and compares byte for byte across platforms.
 
 ## Limits
 

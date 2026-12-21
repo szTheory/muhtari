@@ -250,6 +250,23 @@ jobs:
             exit 1
           fi
           sh tests/release/check_runner_archive.sh "$archive" "${{ matrix.os }}-${{ matrix.arch }}" "loads+draws+changes+sound" 0
+      # The raw bytes, not a normalizing consumer: a carriage return in the
+      # capture fails the lane, so the cross-platform byte claim is checked.
+      - name: The runner's standard output is LF on Windows
+        if: runner.os == 'Windows'
+        timeout-minutes: 5  # provisional: one 600-frame sweep, local max 2.6 s; re-derive from three hosted samples
+        run: |
+          set -eu
+          capture="$RUNNER_TEMP/sweep-share.raw"
+          build/${{ matrix.preset }}/runner/muhtari-run.exe --sweep tests/diag/pal.a78 --share > "$capture"
+          test -s "$capture"
+          LC_ALL=C tr -d '\r' < "$capture" > "$capture.no-cr"
+          if ! cmp -s "$capture" "$capture.no-cr"; then
+            echo "the runner's standard output carries a carriage return" >&2
+            od -An -tx1 "$capture" >&2 || true
+            exit 1
+          fi
+          echo "raw standard output: $(wc -c < "$capture") bytes, no 0x0D"
       - name: Windows path measurements
         if: runner.os == 'Windows'
         shell: pwsh
