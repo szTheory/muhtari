@@ -130,7 +130,9 @@ foreach(fragment
     "repos/\$GITHUB_REPOSITORY/releases?per_page=100"
     "select(.draft == false and .prerelease == false)"
     "GITHUB_ENV"
-    "frontend-linux: tag \$TAG, base")
+    "frontend-linux: tag \$TAG, base"
+    "frontend-linux: checker \$(git rev-parse HEAD), release \$TAG"
+    "GITHUB_STEP_SUMMARY")
   frontend_linux_contains("${frontend}" "${fragment}"
     "the resolution step is missing '${fragment}'")
 endforeach()
@@ -403,6 +405,13 @@ file(READ "${fault_dir}/.github/workflows/frontend-linux.yml" text)
 string(REGEX REPLACE "(\n      tag:\n(        [^\n]*\n)*        required: )false" "\\1true" text "${text}")
 file(WRITE "${fault_dir}/.github/workflows/frontend-linux.yml" "${text}")
 
+# A workflow whose resolve step no longer prints the checker commit beside the
+# resolved tag.
+frontend_linux_variant(fault-checker-summary-removed fault_dir)
+file(READ "${fault_dir}/.github/workflows/frontend-linux.yml" text)
+string(REPLACE "echo \"frontend-linux: checker \$(git rev-parse HEAD), release \$TAG\" >> \"\$GITHUB_STEP_SUMMARY\"" "true" text "${text}")
+file(WRITE "${fault_dir}/.github/workflows/frontend-linux.yml" "${text}")
+
 # A workflow whose released-bytes call is moved after extraction.
 frontend_linux_variant(fault-release-bytes-after-extract fault_dir)
 file(READ "${fault_dir}/.github/workflows/frontend-linux.yml" text)
@@ -580,6 +589,7 @@ foreach(case IN ITEMS
     "fault-ci-call|ci.yml must not call the reusable frontend workflow"
     "fault-cleanup|cleanup must need frontend-linux-latest"
     "fault-tag-required|tag input must be optional under both triggers"
+    "fault-checker-summary-removed|the resolution step is missing"
     "fault-release-bytes-after-extract|the released-bytes gate must precede extraction"
     "fault-release-bytes-inline-attest|the workflow must not inline an attestation-verify call"
     "fault-release-bytes-inline-digest|the workflow must not inline an asset-digest loop"

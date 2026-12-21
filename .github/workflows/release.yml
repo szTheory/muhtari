@@ -410,7 +410,11 @@ jobs:
 
   # The same check weekly against the newest stable release. The call passes
   # no tag, so the reusable workflow resolves it; only a schedule reaches this
-  # job, and it has no cleanup dependency.
+  # job, and it has no cleanup dependency. The weekly run checks out the
+  # default branch's checker, not the release's, so a checker or fixture merge
+  # can make the weekly run red against an older release until the next release
+  # publishes; the step summary prints the checker commit beside the resolved
+  # tag.
   frontend-linux-weekly:
     if: github.event_name == 'schedule'
     permissions:

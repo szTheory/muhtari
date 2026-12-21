@@ -105,6 +105,11 @@ jobs:
             echo "BASE_URL=$BASE_URL"
           } >> "$GITHUB_ENV"
           echo "frontend-linux: tag $TAG, base '$BASE_URL'"
+          # The weekly run checks out the default branch's checker, not the
+          # release's, so print the checker commit beside the resolved tag: a
+          # red weekly run after a checker or fixture merge is expected until
+          # the next release publishes.
+          echo "frontend-linux: checker $(git rev-parse HEAD), release $TAG" >> "$GITHUB_STEP_SUMMARY"
       - name: Install the frontend runtime libraries
         run: |
           set -eu
