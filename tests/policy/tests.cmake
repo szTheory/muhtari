@@ -142,6 +142,15 @@ muhtari_add_test(NAME policy.frontend_linux.controls
     -P ${CMAKE_CURRENT_LIST_DIR}/frontend_linux.cmake
   LABELS policy TIMEOUT 10)
 
+# Every build lane executes its own packaged archive before the upload, a
+# non-Linux lane proves the check can fail, and no step is advisory. Text-only,
+# so every inventory that registers the policy tests lists it.
+muhtari_add_test(NAME policy.runner_lanes.controls
+  COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR}
+    -DWORK=${CMAKE_BINARY_DIR}/policy/runner_lanes_fixture
+    -P ${CMAKE_CURRENT_LIST_DIR}/runner_lanes.cmake
+  LABELS policy TIMEOUT 10)
+
 if(MUHTARI_INVENTORY STREQUAL "ci")
   # Package setup is a native CI control, not a WASI runtime test. Incomplete
   # updates and installation failures must remain failures.

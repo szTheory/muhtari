@@ -267,6 +267,36 @@ jobs:
             exit 1
           fi
           echo "raw standard output: $(wc -c < "$capture") bytes, no 0x0D"
+      # A platform-specific assertion that cannot fail proves nothing, so every
+      # non-Linux lane passes a wrong rung list and requires a named rejection.
+      - name: The check can fail on this platform
+        if: matrix.os != 'linux'
+        timeout-minutes: 5  # provisional: one 600-frame sweep, local max 2.6 s; re-derive from three hosted samples
+        run: |
+          set -eu
+          archive="build/${{ matrix.preset }}/muhtari-runner-${{ matrix.os }}-${{ matrix.arch }}.zip"
+          expected="loads+draws+changes+sound"
+          wrong="${expected%+sound}"
+          if [ "$wrong" = "$expected" ]; then
+            echo "tamper not applied: the wrong rungs equal the expected rungs" >&2
+            exit 1
+          fi
+          echo "tamper applied: rungs $wrong"
+          rc=0
+          out=$(sh tests/release/check_runner_archive.sh "$archive" "${{ matrix.os }}-${{ matrix.arch }}" "$wrong" 0 2>&1) || rc=$?
+          if [ "$rc" -eq 0 ]; then
+            echo "fault wrong-rungs: NOT REJECTED" >&2
+            printf '%s\n' "$out" >&2
+            exit 1
+          fi
+          case "$out" in
+            *"check_sweep: rungs:"*) echo "fault wrong-rungs: rejected" ;;
+            *)
+              echo "fault wrong-rungs: rejected without naming rungs" >&2
+              printf '%s\n' "$out" >&2
+              exit 1
+              ;;
+          esac
       - name: Windows path measurements
         if: runner.os == 'Windows'
         shell: pwsh
