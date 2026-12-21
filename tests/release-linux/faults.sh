@@ -562,13 +562,16 @@ control_wrong_sweep() {
   notimage="$dir/notimage"
   printf 'not an image\n' > "$notimage"
   # expect_reject WANT FIXTURE ARGS...: the archive checker must exit non-zero
-  # and name WANT. FIXTURE is exported only to this one child run.
+  # and name WANT. FIXTURE is exported only to this one child run, and
+  # case_extractor forces the checker's extractor when a case needs the fallback.
+  case_extractor=
   expect_reject() {
     want=$1
     case_fixture=$2
     shift 2
     rc=0
-    out=$(FIXTURE="$case_fixture" sh "$repo_root/tests/release/check_runner_archive.sh" "$@" 2>&1) || rc=$?
+    out=$(FIXTURE="$case_fixture" EXTRACTOR="$case_extractor" \
+      sh "$repo_root/tests/release/check_runner_archive.sh" "$@" 2>&1) || rc=$?
     if [ "$rc" -eq 0 ]; then
       echo "faults: check_runner_archive.sh accepted $want" >> "$log"
       printf '%s\n' "$out" >> "$log"
@@ -579,6 +582,11 @@ control_wrong_sweep() {
       printf '%s\n' "$out" >> "$log"
       return 1
     fi
+    # A forced extractor case records its output, so the log shows which
+    # extractor ran.
+    if [ -n "$case_extractor" ]; then
+      printf '%s\n' "$out" >> "$log"
+    fi
     return 0
   }
   expect_reject 'check_sweep: rungs:' "$fixture" "$archive" "$platform" "loads+draws+changes" 0 || return 1
@@ -587,7 +595,15 @@ control_wrong_sweep() {
   expect_reject 'check_sweep: reason:' "$notimage" "$archive" "$platform" - 77 truncated-image || return 1
   expect_reject 'check_runner_archive: platform:' "$fixture" "$archive" bogus "loads+draws+changes+sound" 0 || return 1
   expect_reject 'check_runner_archive: archive:' "$fixture" "$dir/missing.zip" "$platform" "loads+draws+changes+sound" 0 || return 1
+  # Force the cmake -E tar fallback so the seam runs on a host that has unzip,
+  # and keep the case rejecting by name.
+  case_extractor=cmake
   expect_reject 'check_runner_archive: member:' "$fixture" "$archive" "$other" "loads+draws+changes+sound" 0 || return 1
+  if ! grep -qF 'extractor cmake -E tar' "$log"; then
+    echo "faults: the cmake extractor fallback did not run" >> "$log"
+    return 1
+  fi
+  case_extractor=
   return 0
 }
 
