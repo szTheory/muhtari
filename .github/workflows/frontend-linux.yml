@@ -105,6 +105,11 @@ jobs:
             echo "BASE_URL=$BASE_URL"
           } >> "$GITHUB_ENV"
           echo "frontend-linux: tag $TAG, base '$BASE_URL'"
+          # The weekly run checks out the default branch's checker, not the
+          # release's, so print the checker commit beside the resolved tag: a
+          # red weekly run after a checker or fixture merge is expected until
+          # the next release publishes.
+          echo "frontend-linux: checker $(git rev-parse HEAD), release $TAG" >> "$GITHUB_STEP_SUMMARY"
       - name: Install the frontend runtime libraries
         run: |
           set -eu
@@ -181,35 +186,12 @@ jobs:
         run: |
           # Exit status alone is not evidence: a failing gh call inside a
           # pipeline would be swallowed, so the gate runs with pipefail and
-          # must pass before any asset is extracted or executed.
+          # must pass before any asset is extracted or executed. The digest and
+          # attestation logic is tests/release-linux/check_release_bytes.sh,
+          # shared with the released-bytes fault controls.
           set -euo pipefail
           : > "$RUNNER_TEMP/gate.txt"
-          for asset in muhtari-libretro-linux-x64.zip muhtari-runner-linux-x64.zip SHA256SUMS; do
-            digest=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" \
-              --jq ".assets[] | select(.name == \"$asset\") | .digest")
-            case "$digest" in
-              sha256:*) ;;
-              *)
-                echo "frontend-linux: $asset has no release asset digest (got '$digest')" >&2
-                exit 1
-                ;;
-            esac
-            got=$(sha256sum "$RUNNER_TEMP/release/$asset" | cut -d' ' -f1)
-            want=${digest#sha256:}
-            if [ "$got" != "$want" ]; then
-              echo "frontend-linux: $asset sha256 $got, release asset digest $want" >&2
-              exit 1
-            fi
-            echo "asset digest: $asset $got" | tee -a "$RUNNER_TEMP/gate.txt"
-          done
-          # The attestation subjects are the zips, not the checksums file.
-          for asset in muhtari-libretro-linux-x64.zip muhtari-runner-linux-x64.zip; do
-            gh attestation verify "$RUNNER_TEMP/release/$asset" \
-              --repo "$GITHUB_REPOSITORY" \
-              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
-              --source-ref refs/heads/main
-            echo "attestation verify: $asset from refs/heads/main" | tee -a "$RUNNER_TEMP/gate.txt"
-          done
+          sh tests/release-linux/check_release_bytes.sh "$TAG" "$RUNNER_TEMP/release" | tee -a "$RUNNER_TEMP/gate.txt"
       - name: Assert the published zip members
         run: |
           # The member sets are the archive definition in
@@ -256,7 +238,7 @@ jobs:
       - name: The published runner's sweep judges a committed image
         run: |
           set -eu
-          sh tests/release-linux/check_sweep.sh "$RUNNER_TEMP/release/runner/bin/muhtari-run" tests/diag/pal.a78 "loads+draws+changes+sound" 0
+          sh tests/release/check_runner_archive.sh "$RUNNER_TEMP/release/muhtari-runner-linux-x64.zip" linux-x64 "loads+draws+changes+sound" 0
       - name: The screenshot equals the runner's frame at every pixel
         run: |
           set -eu

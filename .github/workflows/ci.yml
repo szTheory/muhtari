@@ -198,7 +198,7 @@ jobs:
     if: needs.changes.outputs.heavy == 'true' && needs.changes.outputs.release_push != 'true'
     name: build (${{ matrix.os }}-${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: ${{ startsWith(matrix.os, 'windows') && 68 || matrix.os == 'macos' && matrix.arch == 'x64' && 28 || 19 }}  # 2 x 13m41s, n=24, run 43330805500; sized for two builds, not yet re-derived
+    timeout-minutes: ${{ startsWith(matrix.os, 'windows') && 39 || matrix.os == 'macos' && matrix.arch == 'x64' && 22 || 11 }}  # post-single-commit: windows 2 x 19m08s (n=30, run 50208773724), macos-x64 2 x 10m53s (n=15, run 50223780293), other 2 x 5m04s (n=40, run 50687615526)
     # Intel macOS test durations vary up to 40x between runs (runs
     # 40753756094, 40759364140); the lane scales its tests' timeouts by 2.
     env:
@@ -349,7 +349,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.heavy == 'true' && needs.changes.outputs.release_push != 'true'
     runs-on: ubuntu-26.04
-    timeout-minutes: 14  # 2 x 401s, n=40, run 50248378852
+    timeout-minutes: 15  # 2 x 422 s, n=40, run 50687615526
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -422,7 +422,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.heavy == 'true' && needs.changes.outputs.release_push != 'true'
     runs-on: ubuntu-26.04
-    timeout-minutes: 15  # provisional slow archive fetch censored at300s, run 39875580833; compile-only max33s
+    timeout-minutes: 15  # provisional; slow archive fetch censored at 300s, run 39875580833; compile-only max 33s; 915/916 s cancellations in runs 50680409690/50671539360 were PowerPC apt stalls, not workload
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -466,7 +466,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.heavy == 'true' && needs.changes.outputs.release_push != 'true'
     runs-on: ubuntu-26.04
-    timeout-minutes: 9  # ceil(2 x 241 s / 60), run 50152035165; n=5; run 50159038148 passed 300 s; provisional
+    timeout-minutes: 17  # 2 x 482 s, n=14, run 50674778544
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -714,7 +714,7 @@ jobs:
     needs: changes
     if: ${{ !inputs.ref && needs.changes.outputs.heavy == 'true' && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.release_push != 'true' }}
     runs-on: ubuntu-26.04
-    timeout-minutes: 10  # network floor; max 147 s, n=20, run 50395901455; 3 censored cancellations at the 5-minute bound were apt-setup stalls in the Cachegrind step (50421073124, 50426943110 x2; re-run 119 s), so the rule's 5-minute result is not adopted
+    timeout-minutes: 10  # max 236 s, n=31, run 50672327942; 164 s of that sample is the Cachegrind apt setup (workload 46 s), so the rule's 8-minute result is not adopted and the recorded exception keeps 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

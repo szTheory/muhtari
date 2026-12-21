@@ -18,10 +18,14 @@
 #   renamed-info:           RELEASE_DIR, WORK
 #   missing-screenshot:     CORE, INFO, TEMPLATE, FRAMES, ROM, VERSION, TIMEOUT, WORK
 #   injected-delay-timeout: CORE, INFO, TEMPLATE, FRAMES, ROM, VERSION, WORK
-#   wrong-sweep:            WORK and either RUNNER or RELEASE_DIR
+#   wrong-sweep:            WORK and either RUNNER (a muhtari-runner-<os>-<arch>.zip
+#                           archive) or RELEASE_DIR
+#   bad-asset-digest:       WORK
+#   missing-asset-digest:   WORK
+#   bad-attestation:        WORK
 set -eu
 
-ALL_CONTROLS='bad-retroarch-digest bad-release-digest removed-core wrong-version blank-screenshot flipped-pixel renamed-info missing-screenshot injected-delay-timeout wrong-sweep'
+ALL_CONTROLS='bad-retroarch-digest bad-release-digest removed-core wrong-version blank-screenshot flipped-pixel renamed-info missing-screenshot injected-delay-timeout wrong-sweep bad-asset-digest missing-asset-digest bad-attestation'
 
 script_dir=$(cd "$(dirname "$0")" && pwd)
 repo_root=$(cd "$script_dir/../.." && pwd)
@@ -146,8 +150,11 @@ validate_inputs() {
       if [ -z "${RUNNER:-}" ]; then
         require_dir RELEASE_DIR
       else
-        require_file RUNNER
+        require_input_file RUNNER
       fi
+      ;;
+    bad-asset-digest | missing-asset-digest | bad-attestation)
+      require_work
       ;;
     *)
       echo "faults: unknown control '$1'" >&2
@@ -508,48 +515,190 @@ SHIM
 }
 
 # The published runner's sweep check must reject a wrong rung, a wrong exit
-# status, a wrong class and a wrong reason by name. The real checker runs the
-# built or released runner on the committed fixture; the reason case runs it on
-# a non-image written under $WORK, which the runner refuses as invalid-image,
-# so the checker reaches its reason comparison. A run that accepts any wrong
-# expectation fails the control, and a named mismatch that is missing fails it
-# too, so a gutted checker cannot stay green.
+# status, a wrong class, a wrong reason, a bogus platform, a missing archive and
+# an archive without the expected binary, each by name. The real archive checker
+# runs the built or released runner archive on the committed fixture; the reason
+# case points FIXTURE at a non-image under $WORK, which the runner refuses as
+# invalid-image, so the checker reaches its reason comparison. A run that accepts
+# any wrong expectation fails the control, and a named mismatch that is missing
+# fails it too, so a gutted checker cannot stay green.
 control_wrong_sweep() {
   dir="$WORK/wrong-sweep"
   log="$dir/fault.log"
   rm -rf "$dir"
   mkdir -p "$dir"
-  runner=${RUNNER:-$RELEASE_DIR/runner/bin/muhtari-run}
+  if [ -n "${RUNNER:-}" ]; then
+    archive=$RUNNER
+    case "$(basename "$archive")" in
+      muhtari-runner-linux-x64.zip) platform=linux-x64 ;;
+      muhtari-runner-linux-arm64.zip) platform=linux-arm64 ;;
+      muhtari-runner-macos-x64.zip) platform=macos-x64 ;;
+      muhtari-runner-macos-arm64.zip) platform=macos-arm64 ;;
+      muhtari-runner-windows-x64.zip) platform=windows-x64 ;;
+      muhtari-runner-windows-arm64.zip) platform=windows-arm64 ;;
+      *)
+        echo "faults: RUNNER must name a muhtari-runner-<os>-<arch>.zip archive, got '$(basename "$archive")'" >&2
+        return 1
+        ;;
+    esac
+  else
+    archive="$RELEASE_DIR/muhtari-runner-linux-x64.zip"
+    platform=linux-x64
+    if [ ! -f "$archive" ]; then
+      echo "faults: the released runner archive '$archive' is missing" >&2
+      return 1
+    fi
+  fi
+  # The member-less case runs the real archive with the opposite binary family's
+  # platform, so platform validation passes and extraction finds no expected
+  # binary.
+  case "$platform" in
+    windows-*) other=linux-x64 ;;
+    *) other=windows-x64 ;;
+  esac
   fixture="$repo_root/tests/diag/pal.a78"
   # A refused fixture never reaches a rung, so its checker arguments are
   # RUNGS='-' and the refusal's exit status 77.
   notimage="$dir/notimage"
   printf 'not an image\n' > "$notimage"
-  # expect_reject WANT FIXTURE RUNGS EXIT [REASON]: the checker must exit
-  # non-zero and name WANT.
+  # expect_reject WANT FIXTURE ARGS...: the archive checker must exit non-zero
+  # and name WANT. FIXTURE is exported only to this one child run.
   expect_reject() {
     want=$1
     case_fixture=$2
     shift 2
     rc=0
-    out=$(sh "$script_dir/check_sweep.sh" "$runner" "$case_fixture" "$@" 2>&1) || rc=$?
+    out=$(FIXTURE="$case_fixture" sh "$repo_root/tests/release/check_runner_archive.sh" "$@" 2>&1) || rc=$?
     if [ "$rc" -eq 0 ]; then
-      echo "faults: check_sweep.sh accepted $want" >> "$log"
+      echo "faults: check_runner_archive.sh accepted $want" >> "$log"
       printf '%s\n' "$out" >> "$log"
       return 1
     fi
     if ! printf '%s\n' "$out" | grep -qF "$want"; then
-      echo "faults: check_sweep.sh did not name $want" >> "$log"
+      echo "faults: check_runner_archive.sh did not name $want" >> "$log"
       printf '%s\n' "$out" >> "$log"
       return 1
     fi
     return 0
   }
-  expect_reject 'check_sweep: rungs:' "$fixture" "loads+draws+changes" 0 || return 1
-  expect_reject 'check_sweep: exit:' "$fixture" "loads+draws+changes+sound" 77 || return 1
-  expect_reject 'check_sweep: class:' "$fixture" "loads+draws+changes+sound" 0 invalid-image || return 1
-  expect_reject 'check_sweep: reason:' "$notimage" - 77 truncated-image || return 1
+  expect_reject 'check_sweep: rungs:' "$fixture" "$archive" "$platform" "loads+draws+changes" 0 || return 1
+  expect_reject 'check_sweep: exit:' "$fixture" "$archive" "$platform" "loads+draws+changes+sound" 77 || return 1
+  expect_reject 'check_sweep: class:' "$fixture" "$archive" "$platform" "loads+draws+changes+sound" 0 invalid-image || return 1
+  expect_reject 'check_sweep: reason:' "$notimage" "$archive" "$platform" - 77 truncated-image || return 1
+  expect_reject 'check_runner_archive: platform:' "$fixture" "$archive" bogus "loads+draws+changes+sound" 0 || return 1
+  expect_reject 'check_runner_archive: archive:' "$fixture" "$dir/missing.zip" "$platform" "loads+draws+changes+sound" 0 || return 1
+  expect_reject 'check_runner_archive: member:' "$fixture" "$archive" "$other" "loads+draws+changes+sound" 0 || return 1
   return 0
+}
+
+# Build a synthetic release directory with the three gated assets and a POSIX sh
+# gh shim beside them. The shim is passed only as GH="$dir/gh"; it is never added
+# to PATH. SHIM_MODE selects the digest and attestation behaviour.
+release_bytes_fixture() {
+  dir=$1
+  mkdir -p "$dir"
+  for asset in muhtari-libretro-linux-x64.zip muhtari-runner-linux-x64.zip SHA256SUMS; do
+    printf 'synthetic %s\n' "$asset" > "$dir/$asset"
+  done
+  shim="$dir/gh"
+  cat > "$shim" <<'SHIM'
+#!/bin/sh
+mode=${SHIM_MODE:-good}
+dir=${SHIM_DIR:?}
+case "$1" in
+  api)
+    jq=$4
+    asset=$(printf '%s\n' "$jq" | sed -n 's/.*\.name == "\([^"]*\)".*/\1/p')
+    case "$mode" in
+      empty-digest) exit 0 ;;
+      wrong-digest) echo "sha256:0000000000000000000000000000000000000000000000000000000000000000" ;;
+      *)
+        sums=$(sha256sum "$dir/$asset")
+        echo "sha256:${sums%% *}"
+        ;;
+    esac
+    ;;
+  attestation)
+    case "$mode" in
+      bad-attestation) exit 1 ;;
+    esac
+    # The signer workflow and main source-ref are what stop a rehearsal
+    # attestation counting as release provenance, so a verify call without
+    # either must fail loudly rather than pass the good run.
+    case " $* " in
+      *" --signer-workflow "*) ;;
+      *)
+        echo "gh shim: attestation verify without --signer-workflow" >&2
+        exit 1
+        ;;
+    esac
+    case " $* " in
+      *" --source-ref refs/heads/main "*) exit 0 ;;
+    esac
+    echo "gh shim: attestation verify without --source-ref refs/heads/main" >&2
+    exit 1
+    ;;
+  *) exit 1 ;;
+esac
+SHIM
+  chmod +x "$shim"
+}
+
+# Run the released-bytes script against the fixture in one shim mode, appending
+# its output to LOG and returning the script's exit status.
+release_bytes_run() {
+  run_dir=$1
+  shim_mode=$2
+  run_log=$3
+  rc=0
+  GH="$run_dir/gh" SHIM_DIR="$run_dir" SHIM_MODE="$shim_mode" GITHUB_REPOSITORY=szTheory/muhtari \
+    sh "$script_dir/check_release_bytes.sh" v-test "$run_dir" >> "$run_log" 2>&1 || rc=$?
+  return "$rc"
+}
+
+# Each released-bytes control runs the same script and shim in a good mode and
+# asserts it passes, then runs a tampered mode and asserts it fails by name, so
+# a check that cannot fail turns this red instead of green.
+release_bytes_control() {
+  control_name=$1
+  tamper_mode=$2
+  want=$3
+  dir="$WORK/$control_name"
+  log="$dir/fault.log"
+  rm -rf "$dir"
+  release_bytes_fixture "$dir"
+  if ! release_bytes_run "$dir" good "$log"; then
+    echo "faults: check_release_bytes.sh rejected the good shim" >> "$log"
+    return 1
+  fi
+  if ! grep -qF 'asset digest:' "$log" || ! grep -qF 'attestation verify:' "$log"; then
+    echo "faults: the good run printed no digest or attestation line" >> "$log"
+    return 1
+  fi
+  if release_bytes_run "$dir" "$tamper_mode" "$log"; then
+    echo "faults: check_release_bytes.sh accepted $want" >> "$log"
+    return 1
+  fi
+  if ! grep -qF "$want" "$log"; then
+    echo "faults: check_release_bytes.sh did not name $want" >> "$log"
+    return 1
+  fi
+  return 0
+}
+
+control_bad_asset_digest() {
+  release_bytes_control bad-asset-digest wrong-digest \
+    'check_release_bytes: muhtari-libretro-linux-x64.zip sha256'
+}
+
+control_missing_asset_digest() {
+  release_bytes_control missing-asset-digest empty-digest \
+    'check_release_bytes: muhtari-libretro-linux-x64.zip has no release asset digest'
+}
+
+control_bad_attestation() {
+  release_bytes_control bad-attestation bad-attestation \
+    'check_release_bytes: muhtari-libretro-linux-x64.zip: attestation does not verify'
 }
 
 run_control() {
@@ -574,6 +723,9 @@ control_for() {
     missing-screenshot) control_missing_screenshot ;;
     injected-delay-timeout) control_injected_delay_timeout ;;
     wrong-sweep) control_wrong_sweep ;;
+    bad-asset-digest) control_bad_asset_digest ;;
+    missing-asset-digest) control_missing_asset_digest ;;
+    bad-attestation) control_bad_attestation ;;
     *) return 1 ;;
   esac
 }

@@ -49,7 +49,9 @@ Nobody tags or uploads by hand. `.github/workflows/release.yml` does every step:
    published runner's frame 120. It gates the run, not the publication that already happened, and the job is never
    `continue-on-error`. A red run means the claim that the published x64 zip loads and renders the known frame is
    unproven, so the release is considered under [withdrawing a release](#withdrawing-a-release). It does not prove
-   frontend audio, arm64, physical input, display output or game compatibility.
+   frontend audio, arm64, physical input, display output or game compatibility. The weekly run checks out the
+   default branch's checker, not the release's, so a checker or fixture merge can make it red against an older
+   release until the next release publishes; its step summary prints the checker commit beside the resolved tag.
 
 The single-version check rejects duplicate product versions in source and user docs,
 including the next minor and patch. Root `PROVENANCE.md` is outside that scope:

@@ -306,7 +306,7 @@ jobs:
     needs: [release-target, release-ci, release-equality]
     if: ${{ !cancelled() && needs.release-target.outputs.release_created == 'true' && needs.release-ci.result == 'success' && needs.release-equality.result == 'success' }}
     runs-on: ubuntu-26.04
-    timeout-minutes: 13  # 2 x 379 s, n=1, run 39533130210; provisional
+    timeout-minutes: 14  # 2 x 402 s, n=7, run 50373128163; provisional
     permissions:
       contents: write
       id-token: write
@@ -410,7 +410,11 @@ jobs:
 
   # The same check weekly against the newest stable release. The call passes
   # no tag, so the reusable workflow resolves it; only a schedule reaches this
-  # job, and it has no cleanup dependency.
+  # job, and it has no cleanup dependency. The weekly run checks out the
+  # default branch's checker, not the release's, so a checker or fixture merge
+  # can make the weekly run red against an older release until the next release
+  # publishes; the step summary prints the checker commit beside the resolved
+  # tag.
   frontend-linux-weekly:
     if: github.event_name == 'schedule'
     permissions:
