@@ -202,16 +202,18 @@ if(sweep_call_at EQUAL -1)
 endif()
 frontend_linux_contains("${frontend}"
   "sh tests/release/check_runner_archive.sh \"\$RUNNER_TEMP/release/muhtari-runner-linux-x64.zip\" linux-x64 \"loads+draws+changes+sound\" 0"
-  "the sweep expectation must name tests/diag/pal.a78, loads+draws+changes+sound and 0")
+  "the sweep expectation must name the released runner archive, linux-x64, loads+draws+changes+sound and 0")
 if(NOT extract_at LESS sweep_step_at)
   message(FATAL_ERROR "frontend_linux policy: the sweep check must run after extraction")
 endif()
 
 # 6c. The archive check is one script that extracts and delegates: its body must
-# still make a temp dir, unzip the expected binary, validate the platform and
-# call check_sweep.sh, and it must not carry check_sweep's own expectation
-# strings, so a gutted or reimplemented check fails here.
-foreach(fragment "unzip -q" "mktemp -d" "check_sweep.sh" "platform:")
+# still make a temp dir, unzip the expected binary, validate the platform,
+# default to the committed image and call check_sweep.sh, and it must not carry
+# check_sweep's own expectation strings, so a gutted, drifted or reimplemented
+# check fails here.
+foreach(fragment "unzip -q" "mktemp -d" "check_sweep.sh" "platform:"
+    "fixture=\${FIXTURE:-tests/diag/pal.a78}")
   frontend_linux_contains("${archive_check}" "${fragment}"
     "the archive check is missing '${fragment}'")
 endforeach()
@@ -585,6 +587,13 @@ file(READ "${fault_dir}/tests/release/check_runner_archive.sh" text)
 string(REPLACE "unzip -q" "echo extract" text "${text}")
 file(WRITE "${fault_dir}/tests/release/check_runner_archive.sh" "${text}")
 
+# An archive check whose default fixture drifted from the committed image.
+frontend_linux_variant(fault-archive-fixture fault_dir)
+file(READ "${fault_dir}/tests/release/check_runner_archive.sh" text)
+string(REPLACE "fixture=\${FIXTURE:-tests/diag/pal.a78}"
+  "fixture=\${FIXTURE:-tests/diag/other.a78}" text "${text}")
+file(WRITE "${fault_dir}/tests/release/check_runner_archive.sh" "${text}")
+
 foreach(case IN ITEMS
     "fault-ci-call|ci.yml must not call the reusable frontend workflow"
     "fault-cleanup|cleanup must need frontend-linux-latest"
@@ -617,7 +626,8 @@ foreach(case IN ITEMS
     "fault-wrong-sweep-removed|the wrong-sweep control must be listed"
     "fault-wrong-sweep-gutted|the wrong-sweep control must run"
     "fault-archive-reimplemented|the archive check must not reimplement"
-    "fault-archive-gutted|the archive check is missing 'unzip -q'")
+    "fault-archive-gutted|the archive check is missing 'unzip -q'"
+    "fault-archive-fixture|'fixture=")
   string(REPLACE "|" ";" fields "${case}")
   list(GET fields 0 name)
   list(GET fields 1 expected)
