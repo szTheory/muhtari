@@ -102,6 +102,14 @@ runner_lanes_contains("${packaged_step}" [=[if [ ! -f "$archive" ]]=]
 if(packaged_step MATCHES "continue-on-error")
   message(FATAL_ERROR "runner_lanes policy: the packaged-archive step must not use continue-on-error")
 endif()
+# Every lane must execute its own archive, so the step carries no `if:` of its
+# own and cannot swallow a failure with `|| true` or `|| :`.
+if(packaged_step MATCHES "\n        if:")
+  message(FATAL_ERROR "runner_lanes policy: the packaged-archive step must run on every lane")
+endif()
+if(packaged_step MATCHES "check_runner_archive\\.sh[^\n]*\\|\\|")
+  message(FATAL_ERROR "runner_lanes policy: the packaged-archive step must not swallow its failure")
+endif()
 
 # 3. The non-Linux fault step runs the same script with a wrong rung list and
 # requires a named rejection, so the check cannot pass vacuously on a platform.
@@ -109,8 +117,9 @@ runner_lanes_step("${build}" "The check can fail on this platform" fault_step)
 if(fault_step STREQUAL "")
   message(FATAL_ERROR "runner_lanes policy: the fault step is missing")
 endif()
-runner_lanes_contains("${fault_step}" "if: matrix.os != 'linux'"
-  "the fault step must run on every non-Linux lane")
+if(NOT fault_step MATCHES "\n        if: matrix\\.os != 'linux'\n")
+  message(FATAL_ERROR "runner_lanes policy: the fault step must run unconditionally on every non-Linux lane")
+endif()
 runner_lanes_contains("${fault_step}" "tamper applied"
   "the fault step must assert tamper applied")
 runner_lanes_contains("${fault_step}" "NOT REJECTED"
@@ -137,8 +146,8 @@ runner_lanes_contains("${lf_step}" "test -s"
   "the LF step must fail on an empty capture")
 runner_lanes_contains("${lf_step}" [=[tr -d '\r']=]
   "the LF step must strip carriage returns before comparing")
-runner_lanes_contains("${lf_step}" "cmp -s"
-  "the LF step must compare the raw bytes with cmp")
+runner_lanes_contains("${lf_step}" [=[cmp -s "$capture" "$capture.no-cr"]=]
+  "the LF step must compare the raw bytes with the CR-stripped copy")
 if(lf_step MATCHES "continue-on-error")
   message(FATAL_ERROR "runner_lanes policy: the LF step must not use continue-on-error")
 endif()
@@ -203,6 +212,21 @@ string(REPLACE "      - name: The packaged runner executes on this platform\n"
   "      - name: The packaged runner executes on this platform\n        continue-on-error: true\n" text "${text}")
 file(WRITE "${fault_dir}/.github/workflows/ci.yml" "${text}")
 
+# A packaged-archive step that runs on one platform only.
+runner_lanes_variant(fault-step-conditional fault_dir)
+file(READ "${fault_dir}/.github/workflows/ci.yml" text)
+string(REPLACE "      - name: The packaged runner executes on this platform\n"
+  "      - name: The packaged runner executes on this platform\n        if: matrix.os == 'linux'\n" text "${text}")
+file(WRITE "${fault_dir}/.github/workflows/ci.yml" "${text}")
+
+# A packaged-archive call whose failure is swallowed.
+runner_lanes_variant(fault-swallowed-failure fault_dir)
+file(READ "${fault_dir}/.github/workflows/ci.yml" text)
+string(REPLACE [=[sh tests/release/check_runner_archive.sh "$archive" "${{ matrix.os }}-${{ matrix.arch }}" "loads+draws+changes+sound" 0]=]
+  [=[sh tests/release/check_runner_archive.sh "$archive" "${{ matrix.os }}-${{ matrix.arch }}" "loads+draws+changes+sound" 0 || true]=]
+  text "${text}")
+file(WRITE "${fault_dir}/.github/workflows/ci.yml" "${text}")
+
 # A second packaged-archive step.
 runner_lanes_variant(fault-step-duplicated fault_dir)
 file(READ "${fault_dir}/.github/workflows/ci.yml" text)
@@ -233,6 +257,13 @@ file(READ "${fault_dir}/.github/workflows/ci.yml" text)
 string(REPLACE "NOT REJECTED" "accepted" text "${text}")
 file(WRITE "${fault_dir}/.github/workflows/ci.yml" "${text}")
 
+# A fault step whose condition disables it on every platform.
+runner_lanes_variant(fault-fault-step-conditional-extra fault_dir)
+file(READ "${fault_dir}/.github/workflows/ci.yml" text)
+string(REPLACE "        if: matrix.os != 'linux'\n"
+  "        if: matrix.os != 'linux' && false\n" text "${text}")
+file(WRITE "${fault_dir}/.github/workflows/ci.yml" "${text}")
+
 # A packaged-archive call commented out: a comment must not satisfy it.
 runner_lanes_variant(fault-step-commented fault_dir)
 file(READ "${fault_dir}/.github/workflows/ci.yml" text)
@@ -255,17 +286,27 @@ file(READ "${fault_dir}/.github/workflows/ci.yml" text)
 string(REPLACE [=[cmp -s "$capture" "$capture.no-cr"]=] "true" text "${text}")
 file(WRITE "${fault_dir}/.github/workflows/ci.yml" "${text}")
 
+# A LF step that compares the capture with itself.
+runner_lanes_variant(fault-lf-step-self-compare fault_dir)
+file(READ "${fault_dir}/.github/workflows/ci.yml" text)
+string(REPLACE [=[cmp -s "$capture" "$capture.no-cr"]=] [=[cmp -s "$capture" "$capture"]=] text "${text}")
+file(WRITE "${fault_dir}/.github/workflows/ci.yml" "${text}")
+
 foreach(case IN ITEMS
     "fault-row-dropped|the six platform lanes are missing the row"
     "fault-script-diverged|the packaged-archive step must call check_runner_archive.sh"
     "fault-continue-on-error|must not use continue-on-error"
+    "fault-step-conditional|the packaged-archive step must run on every lane"
+    "fault-swallowed-failure|the packaged-archive step must not swallow its failure"
     "fault-step-duplicated|exactly once"
     "fault-check-before-build|must follow Build, test, package"
     "fault-check-after-upload|must precede the artifact upload"
     "fault-fault-step-not-rejected|must assert NOT REJECTED"
+    "fault-fault-step-conditional-extra|the fault step must run unconditionally on every non-Linux lane"
     "fault-step-commented|the packaged-archive step must call check_runner_archive.sh"
     "fault-fault-script-diverged|the fault step must call the same check_runner_archive.sh"
-    "fault-lf-step-gutted|the LF step must compare the raw bytes with cmp")
+    "fault-lf-step-gutted|the LF step must compare the raw bytes with the CR-stripped copy"
+    "fault-lf-step-self-compare|the LF step must compare the raw bytes with the CR-stripped copy")
   string(REPLACE "|" ";" fields "${case}")
   list(GET fields 0 name)
   list(GET fields 1 expected)
