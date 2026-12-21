@@ -389,10 +389,9 @@ graphicsmagick is unavailable the step asserts the pinned screenshot digest inst
 x64 zip loads and renders the known frame; it does not prove frontend audio, arm64, physical input,
 display output or game compatibility.
 
-The published runner archives for Linux x64/arm64, macOS x64/arm64 and Windows x64/arm64 are executed on their own
-platforms, which does not prove the libretro core or an embedded host on macOS or Windows; the only published-core
-execution is the Linux x64 check above. Pinned ledger rows stay not evaluated. See the
-[packaged runner check](maintaining.md#packaged-runner-check) for the mechanism and its limits.
+The published runner archives are executed on their own platforms, which does not prove the libretro core or an
+embedded host on macOS or Windows; the only published-core execution is the Linux x64 check above. See the
+[packaged runner check](maintaining.md#packaged-runner-check) for the covered platforms and its limits.
 
 ## Portable Emscripten bundle
 

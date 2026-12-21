@@ -294,15 +294,16 @@ Each of the six `build` lanes runs `sh tests/release/check_runner_archive.sh` on
 check extracts `bin/muhtari-run` (`.exe` on Windows) and runs `--sweep tests/diag/pal.a78`, requiring the rungs
 `loads+draws+changes+sound` and exit 0; a mismatch fails the lane by name. The extractor prefers `unzip` and falls
 back to `cmake -E tar xf` when `unzip` is absent (the `windows-2025` image ships none), prints which extractor
-ran, and fails by name only when neither yields the binary. A non-Linux lane passes a wrong rung list and must
-reject it by name, so a platform-specific assertion cannot pass vacuously.
+ran, and fails by name when the selected extractor does not yield the binary. A non-Linux lane passes a wrong rung
+list and must reject it by name, so a platform-specific assertion cannot pass vacuously.
 
 `scripts/publish.sh verify` compares every published asset's SHA-256 with its GitHub release asset digest, so the
 served bytes are identical to the archive the lane executed.
 
-The limits are the headless runner only, on one committed fixture: a boot/response probe, not a playability or
-compatibility claim. It does not cover a frontend or the libretro core on macOS or Windows, and pinned ledger rows
-stay not evaluated. The first release this check gated is recorded in the phase record, not here.
+The limits are the headless runner only, on one committed fixture: the check asserts the first four rungs (through
+`sound`) and exit 0, not a playability or compatibility claim. It covers no frontend and no libretro core on any
+platform, and pinned ledger rows stay not evaluated. Whether a release has yet been gated by this check is recorded
+in the phase record, not here.
 
 ## Withdrawing a release
 
