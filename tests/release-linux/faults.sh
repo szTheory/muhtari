@@ -20,9 +20,12 @@
 #   injected-delay-timeout: CORE, INFO, TEMPLATE, FRAMES, ROM, VERSION, WORK
 #   wrong-sweep:            WORK and either RUNNER (a muhtari-runner-<os>-<arch>.zip
 #                           archive) or RELEASE_DIR
+#   bad-asset-digest:       WORK
+#   missing-asset-digest:   WORK
+#   bad-attestation:        WORK
 set -eu
 
-ALL_CONTROLS='bad-retroarch-digest bad-release-digest removed-core wrong-version blank-screenshot flipped-pixel renamed-info missing-screenshot injected-delay-timeout wrong-sweep'
+ALL_CONTROLS='bad-retroarch-digest bad-release-digest removed-core wrong-version blank-screenshot flipped-pixel renamed-info missing-screenshot injected-delay-timeout wrong-sweep bad-asset-digest missing-asset-digest bad-attestation'
 
 script_dir=$(cd "$(dirname "$0")" && pwd)
 repo_root=$(cd "$script_dir/../.." && pwd)
@@ -149,6 +152,9 @@ validate_inputs() {
       else
         require_input_file RUNNER
       fi
+      ;;
+    bad-asset-digest | missing-asset-digest | bad-attestation)
+      require_work
       ;;
     *)
       echo "faults: unknown control '$1'" >&2
@@ -585,6 +591,102 @@ control_wrong_sweep() {
   return 0
 }
 
+# Build a synthetic release directory with the three gated assets and a POSIX sh
+# gh shim beside them. The shim is passed only as GH="$dir/gh"; it is never added
+# to PATH. SHIM_MODE selects the digest and attestation behaviour.
+release_bytes_fixture() {
+  dir=$1
+  mkdir -p "$dir"
+  for asset in muhtari-libretro-linux-x64.zip muhtari-runner-linux-x64.zip SHA256SUMS; do
+    printf 'synthetic %s\n' "$asset" > "$dir/$asset"
+  done
+  shim="$dir/gh"
+  cat > "$shim" <<'SHIM'
+#!/bin/sh
+mode=${SHIM_MODE:-good}
+dir=${SHIM_DIR:?}
+case "$1" in
+  api)
+    jq=$4
+    asset=$(printf '%s\n' "$jq" | sed -n 's/.*\.name == "\([^"]*\)".*/\1/p')
+    case "$mode" in
+      empty-digest) exit 0 ;;
+      wrong-digest) echo "sha256:0000000000000000000000000000000000000000000000000000000000000000" ;;
+      *)
+        sums=$(sha256sum "$dir/$asset")
+        echo "sha256:${sums%% *}"
+        ;;
+    esac
+    ;;
+  attestation)
+    case "$mode" in
+      bad-attestation) exit 1 ;;
+      *) exit 0 ;;
+    esac
+    ;;
+  *) exit 1 ;;
+esac
+SHIM
+  chmod +x "$shim"
+}
+
+# Run the released-bytes script against the fixture in one shim mode, appending
+# its output to LOG and returning the script's exit status.
+release_bytes_run() {
+  run_dir=$1
+  shim_mode=$2
+  run_log=$3
+  rc=0
+  GH="$run_dir/gh" SHIM_DIR="$run_dir" SHIM_MODE="$shim_mode" GITHUB_REPOSITORY=szTheory/muhtari \
+    sh "$script_dir/check_release_bytes.sh" v-test "$run_dir" >> "$run_log" 2>&1 || rc=$?
+  return "$rc"
+}
+
+# Each released-bytes control runs the same script and shim in a good mode and
+# asserts it passes, then runs a tampered mode and asserts it fails by name, so
+# a check that cannot fail turns this red instead of green.
+release_bytes_control() {
+  control_name=$1
+  tamper_mode=$2
+  want=$3
+  dir="$WORK/$control_name"
+  log="$dir/fault.log"
+  rm -rf "$dir"
+  release_bytes_fixture "$dir"
+  if ! release_bytes_run "$dir" good "$log"; then
+    echo "faults: check_release_bytes.sh rejected the good shim" >> "$log"
+    return 1
+  fi
+  if ! grep -qF 'asset digest:' "$log" || ! grep -qF 'attestation verify:' "$log"; then
+    echo "faults: the good run printed no digest or attestation line" >> "$log"
+    return 1
+  fi
+  if release_bytes_run "$dir" "$tamper_mode" "$log"; then
+    echo "faults: check_release_bytes.sh accepted $want" >> "$log"
+    return 1
+  fi
+  if ! grep -qF "$want" "$log"; then
+    echo "faults: check_release_bytes.sh did not name $want" >> "$log"
+    return 1
+  fi
+  return 0
+}
+
+control_bad_asset_digest() {
+  release_bytes_control bad-asset-digest wrong-digest \
+    'check_release_bytes: muhtari-libretro-linux-x64.zip sha256'
+}
+
+control_missing_asset_digest() {
+  release_bytes_control missing-asset-digest empty-digest \
+    'check_release_bytes: muhtari-libretro-linux-x64.zip has no release asset digest'
+}
+
+control_bad_attestation() {
+  release_bytes_control bad-attestation bad-attestation \
+    'check_release_bytes: muhtari-libretro-linux-x64.zip: attestation does not verify'
+}
+
 run_control() {
   name=$1
   if control_for "$name"; then
@@ -607,6 +709,9 @@ control_for() {
     missing-screenshot) control_missing_screenshot ;;
     injected-delay-timeout) control_injected_delay_timeout ;;
     wrong-sweep) control_wrong_sweep ;;
+    bad-asset-digest) control_bad_asset_digest ;;
+    missing-asset-digest) control_missing_asset_digest ;;
+    bad-attestation) control_bad_attestation ;;
     *) return 1 ;;
   esac
 }
