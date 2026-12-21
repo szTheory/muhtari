@@ -306,7 +306,7 @@ jobs:
     needs: [release-target, release-ci, release-equality]
     if: ${{ !cancelled() && needs.release-target.outputs.release_created == 'true' && needs.release-ci.result == 'success' && needs.release-equality.result == 'success' }}
     runs-on: ubuntu-26.04
-    timeout-minutes: 13  # 2 x 379 s, n=1, run 39533130210; provisional
+    timeout-minutes: 14  # 2 x 402 s, n=7, run 50373128163; provisional
     permissions:
       contents: write
       id-token: write
