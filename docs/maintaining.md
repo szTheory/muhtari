@@ -53,9 +53,23 @@ Nobody tags or uploads by hand. `.github/workflows/release.yml` does every step:
    default branch's checker, not the release's, so a checker or fixture merge can make it red against an older
    release until the next release publishes; its step summary prints the checker commit beside the resolved tag.
 
-The single-version check rejects duplicate product versions in source and user docs,
-including the next minor and patch. Root `PROVENANCE.md` is outside that scope:
-its upstream release citations are independent of the version in `version.txt`.
+### Version checks
+
+Before pushing, stage new files so Git lists them. From the repository root, run both
+checks against the working tree. They need no build.
+
+```sh
+cmake -P tests/cmake/single_version.cmake
+cmake -DNEXT=ON -P tests/cmake/single_version.cmake
+```
+
+Hygiene and full CI reject duplicate product versions in tracked files. The first
+command checks `version.txt`'s current version. The second checks the next patch and
+minor. If a check names a file and version, remove the duplicate or link to the
+release commit, then rerun both. To check one specific version, pass
+`-DVERSION=<x.y.z>` before `-P` in the first command.
+
+Root `PROVENANCE.md` is exempt because its citations identify upstream releases.
 
 Both Ubuntu publisher jobs fetch the SHA-256-verified GitHub CLI pin before use. Every
 attestation entrypoint rejects an unsupported or malformed version; stable gh 2.102.0

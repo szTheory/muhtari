@@ -467,10 +467,10 @@ names carry no version.
   tracked file, with no digit or dot on either side.
 - `release.single_version_source.next` runs the same check for the next minor and next patch version, the
   versions a release pull request writes, so that pull request passes too.
-- Out of scope: `version.txt`, `.release-please-manifest.json`, `release-please-config.json` (its initial version
-  is release-please's input), `CHANGELOG.md`, and everything under `.planning/`.
+- Exempt: `version.txt`, `.release-please-manifest.json`, `release-please-config.json`, `CHANGELOG.md`,
+  `PROVENANCE.md` and `.planning/`.
 
-To check one version by hand: `cmake -DVERSION=<x.y.z> -P tests/cmake/single_version.cmake`.
+Hygiene and full CI run both checks. See [local commands](maintaining.md#version-checks).
 
 ## Budgets
 
