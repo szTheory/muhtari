@@ -200,14 +200,15 @@ static void exercise(int command_count, char **command_args, char *dir, unsigned
 }
 
 #ifndef _WIN32
-/* A real EPIPE, both at the final flush and when hash output fills stdio's
-   buffer during execution. The diagnostic changes both media exactly once. */
+/* Exercise a closed pipe before the frame loop and during a run. The
+   battery diagnostic changes both media exactly once. */
 static void broken_pipe(int command_count, char **command_args, char *dir, char *rom,
-                        int during_run, int inherited_ignore)
+                        int during_run, int inherited_ignore, char *query)
 {
     char save[1024], numbers[256][12];
     (void)snprintf(save, sizeof save, "%s/battery.sav", dir);
-    (void)remove(save);
+    if (query == NULL)
+        (void)remove(save);
     int output[2];
     int piped = pipe(output);
     CHECK_EQ_U64(piped, 0);
@@ -225,6 +226,14 @@ static void broken_pipe(int command_count, char **command_args, char *dir, char 
         int n = 0;
         for (int i = 0; i < command_count; i++)
             args[n++] = command_args[i];
+        if (query != NULL) {
+            args[n++] = query;
+            if (strcmp(query, "--probe") == 0)
+                args[n++] = rom;
+            args[n] = NULL;
+            execvp(args[0], args);
+            _exit(127);
+        }
         args[n++] = "--frames";
         args[n++] = during_run ? "375" : "120";
         args[n++] = "--save-dir";
@@ -260,6 +269,8 @@ static void broken_pipe(int command_count, char **command_args, char *dir, char 
     CHECK(WIFEXITED(status));
     if (WIFEXITED(status))
         CHECK_EQ_U64(WEXITSTATUS(status), 1);
+    if (query != NULL)
+        return;
     uint8_t bytes[34817] = {0};
     FILE *f = fopen(save, "rb");
     CHECK(f != NULL);
@@ -290,7 +301,10 @@ int main(int argc, char **argv)
 #ifndef _WIN32
     for (int during_run = 0; during_run < 2; during_run++)
         for (int ignored = 0; ignored < 2; ignored++)
-            broken_pipe(argc - 3, argv + 3, argv[1], argv[2], during_run, ignored);
+            broken_pipe(argc - 3, argv + 3, argv[1], argv[2], during_run, ignored, NULL);
+    char *queries[] = {"--help", "--version", "--probe"};
+    for (size_t i = 0; i < sizeof queries / sizeof queries[0]; i++)
+        broken_pipe(argc - 3, argv + 3, argv[1], argv[2], 0, 0, queries[i]);
 #endif
 #ifdef _WIN32
     (void)FreeConsole();

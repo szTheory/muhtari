@@ -2,7 +2,10 @@
 #ifndef MUHTARI_RUNNER_STOP_H
 #define MUHTARI_RUNNER_STOP_H
 
-/* Installs the handlers. Call once, after the command line is valid. */
+/* Make closed pipes report write failures before any command can print. */
+void muhtari__ignore_sigpipe(void);
+
+/* Install stop and save handlers after the command line is valid. */
 void muhtari__stop_install(void);
 
 /* 1 once SIGINT or SIGTERM has arrived, else 0. */
