@@ -8,7 +8,7 @@ compatibility claim, and pinned rows in the [compatibility page](compatibility.m
 
 ## 2026-12-24 — published runner
 
-The [v0.20.2 macOS arm64 runner](https://github.com/szTheory/muhtari/releases/tag/v0.20.2) and
+The published macOS arm64 runner from [release commit 3b294361](https://github.com/szTheory/muhtari/commit/3b2943612e39b8d65cfc3bb1ec728980935d8a59) and
 the maintainer's ladder agreed on every rung and stop reason for all 141 matched images.
 The runner completed the 600-frame script on all 141. Of those, 140 drew a non-uniform
 picture, 140 changed the picture, 133 changed an audio sample and 138 responded to input.
@@ -20,7 +20,7 @@ BIOS path, recorded 138 passes and three failures. A completed ladder can still 
 and the response count measures a different outcome from the boot pass count.
 
 To repeat the comparison, verify the runner ZIP against the release checksums and build
-`muhtari-test-predicate` from the v0.20.2 tag. Use the [maintainer sweep](local-sweep.md)
+`muhtari-test-predicate` from that release commit. Use the [maintainer sweep](local-sweep.md)
 to select the same inputs. For each selected file, compare `muhtari-run --sweep FILE` with
 `muhtari-test-predicate --ladder FILE`. The runner lists rungs in a fixed order and the
 predicate prints them as they occur. Compare the sets and the final outcome. This checks
