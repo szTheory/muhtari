@@ -2864,6 +2864,7 @@ static int run(const options *opt, replay *mv)
 
 static int runner_main_utf8(int argc, char **argv)
 {
+    muhtari__ignore_sigpipe();
     options opt;
     memset(&opt, 0, sizeof opt);
 #ifdef _WIN32
