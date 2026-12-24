@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.2](https://github.com/szTheory/muhtari/compare/v0.20.1...v0.20.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **runner:** report closed output pipes for help, version and probe ([#170](https://github.com/szTheory/muhtari/issues/170)) ([1fd2a63](https://github.com/szTheory/muhtari/commit/1fd2a6313d9ca70b232c9b0d863c636642adb3af))
+
 ## [0.20.1](https://github.com/szTheory/muhtari/compare/v0.20.0...v0.20.1) (2026-12-20)
 
 
