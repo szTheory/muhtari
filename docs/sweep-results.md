@@ -1,10 +1,30 @@
 # Local sweep results
 
-Three runs of the [local sweep](local-sweep.md) on 2026-12-17 and 2026-12-18, on macOS arm64, over the same 909
+The first three runs of the [local sweep](local-sweep.md) on 2026-12-17 and 2026-12-18, on macOS arm64, over the same 909
 `.a78` and `.bin` files: one before and one after a correction the first run led to, and a third on the shipped
 XM loader. A fourth, on 2026-12-19, judged a wider collection in place. The first three commit ids are from the
 development branch, before it was squashed onto `main`; the fourth is a `main` commit. The counts are not a
 compatibility claim, and pinned rows in the [compatibility page](compatibility.md) stay not evaluated.
+
+## 2026-12-24 — published runner
+
+The published macOS arm64 runner from [release commit 3b294361](https://github.com/szTheory/muhtari/commit/3b2943612e39b8d65cfc3bb1ec728980935d8a59) and
+the maintainer's ladder agreed on every rung and stop reason for all 141 matched images.
+The runner completed the 600-frame script on all 141. Of those, 140 drew a non-uniform
+picture, 140 changed the picture, 133 changed an audio sample and 138 responded to input.
+
+The maintainer sweep matched 141 of 204 pinned rows. The other 63 were absent. The comparison
+used one loose file per matched row. It excluded five duplicates, 624 unlisted files, six refused
+files and two oversized files. There were no archives. The separate boot checks, including the
+BIOS path, recorded 138 passes and three failures. A completed ladder can still miss a rung,
+and the response count measures a different outcome from the boot pass count.
+
+To repeat the comparison, verify the runner ZIP against the release checksums and build
+`muhtari-test-predicate` from that release commit. Use the [maintainer sweep](local-sweep.md)
+to select the same inputs. For each selected file, compare `muhtari-run --sweep FILE` with
+`muhtari-test-predicate --ladder FILE`. The runner lists rungs in a fixed order and the
+predicate prints them as they occur. Compare the sets and the final outcome. This checks
+agreement on these inputs on one platform. It gives no playability or compatibility verdict.
 
 ## 2026-12-19
 
