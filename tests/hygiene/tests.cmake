@@ -772,4 +772,5 @@ muhtari_add_test(NAME hygiene.firmware_scan.self_test
 
 # A stale compatibility page or an oversized document fails here, without
 # waiting for a native build.
+include(${CMAKE_CURRENT_LIST_DIR}/../policy/version.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/../policy/docs.cmake)

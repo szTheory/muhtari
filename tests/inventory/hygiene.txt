@@ -46,3 +46,5 @@ policy.workflow_permissions	hygiene,policy
 policy.workflow_permissions.controls	hygiene,policy
 policy.workflow_scripts	hygiene,policy
 policy.workflow_scripts.self_test	hygiene,policy
+release.single_version_source	hygiene,policy
+release.single_version_source.next	hygiene,policy

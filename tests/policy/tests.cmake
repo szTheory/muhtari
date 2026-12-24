@@ -48,17 +48,7 @@ muhtari_add_test(NAME policy.claims_wording.self_test
     "-DREGEX=README[.]md: missing.*docs/example[.]md: overclaims" -P ${policy_scripts}/expect_fail.cmake
   LABELS policy TIMEOUT 10)
 
-# One version source. The tree is checked at the current version and at the
-# next minor and next patch, the versions a release pull request writes into
-# version.txt; the self test is a fixture repository holding its version in
-# a second tracked file and expects that file named.
-muhtari_add_test(NAME release.single_version_source
-  COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR} -P ${policy_scripts}/single_version.cmake
-  LABELS policy TIMEOUT 30)
-muhtari_add_test(NAME release.single_version_source.next
-  COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR} -DNEXT=ON
-    -P ${policy_scripts}/single_version.cmake
-  LABELS policy TIMEOUT 30)
+include(${CMAKE_CURRENT_LIST_DIR}/version.cmake)
 
 find_package(Git REQUIRED)
 set(policy_repo ${CMAKE_BINARY_DIR}/policy/version_fixture)
