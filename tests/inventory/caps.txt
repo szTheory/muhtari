@@ -16,7 +16,8 @@ fuzz	10
 # (76-06), and the real policy.workflow_permissions check (fix round): 40
 # live + 5. The v33.0 close adds the live policy.inventory_ratchet check:
 # 45 live + 1.
-hygiene	46
+# Current and next version scans run in hygiene as well as full CI.
+hygiene	48
 library	47
 nofp	20
 vectors-full	258

@@ -57,6 +57,8 @@ set(cases
   "build skipped when heavy=true|pull_request|true|false|true|build=skipped|fail"
   "build skipped when changes failed|pull_request||false|true|changes=failure,${light}|fail"
   "hygiene skipped when heavy=false|pull_request|false|false|true|hygiene=skipped|fail"
+  "hygiene failed on a light pull request|pull_request|false|false|true|hygiene=failure,${light}|fail"
+  "hygiene failed on a full pull request|pull_request|true|false|true|hygiene=failure|fail"
   "title skipped on push|push|true|false|true|title=skipped|pass"
   "title skipped on a pull request|pull_request|true|false|true|title=skipped|fail"
   "perf skipped on push|push|true|false|true|perf=skipped|pass"
