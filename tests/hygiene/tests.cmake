@@ -236,6 +236,18 @@ release_push=$1"
 }
 check true '.planning/STATE.md\nsrc/core.c\n'
 check true 'src/core.c\n.planning/core.c\n'
+# Documentation-path fallbacks. A documentation edit, deletion, rename or
+# mode-only change never takes a lighter route than full CI, and an incomplete
+# listing or a listing/count mismatch still fails closed to heavy=true. These
+# pin the rules a docs-only heavy-skip route would have relied on.
+check true 'README.md\nsrc/core.c\n'
+check true 'docs/runner.md\nsrc/core.c\n'
+check true 'docs/runner.md\n'
+check true 'docs/old.md\ndocs/new.md\n'
+check true 'include/muhtari.h\n'
+check true 'libretro/muhtari_libretro.info.in\n'
+check true 'docs/status.md\n' 0
+check true 'docs/status.md\n' 3001
 check true ''
 check true '\n\n'
 check true '(listing failed)\n'
@@ -270,6 +282,8 @@ paths=$(printf '%s' '[{"filename":".release-please-manifest.json\nCHANGELOG.md"}
 check true "$paths" 3 true
 paths=$(printf '%s' '[{"filename":".release-please-manifest.json","previous_filename":"CHANGELOG.md\nversion.txt"},{"filename":"CHANGELOG.md"},{"filename":"version.txt"}]' | "$jq" -r -f "$jq_filter")
 check true "$paths" 3 true
+paths=$(printf '%s' '[{"filename":"docs/new.md","previous_filename":"docs/old.md"}]' | "$jq" -r -f "$jq_filter")
+check true "$paths" 2
 check true '.planning/STATE.md\n' 3001 false
 check false '.planning/STATE.md\n' 1 false
 check true 'src/core.c\n' 1 false
@@ -774,3 +788,25 @@ muhtari_add_test(NAME hygiene.firmware_scan.self_test
 # waiting for a native build.
 include(${CMAKE_CURRENT_LIST_DIR}/../policy/version.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/../policy/docs.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/../abi/api_version.cmake)
+
+# The four no-build documentation checks and their three self tests stay in the
+# hygiene inventory. The configure-time equality check catches a name leaving
+# only the registration or only the inventory; this pin catches a push that
+# drops a name from both.
+muhtari_add_test(NAME policy.docs_hygiene
+  COMMAND ${CMAKE_COMMAND} -DINVENTORY=${CMAKE_SOURCE_DIR}/tests/inventory/hygiene.txt
+    -P ${hygiene_scripts}/hygiene_docs.cmake
+  LABELS hygiene policy TIMEOUT 10)
+set(hygiene_docs_fixture ${CMAKE_BINARY_DIR}/hygiene/hygiene_docs_fixture)
+file(MAKE_DIRECTORY ${hygiene_docs_fixture})
+file(WRITE ${hygiene_docs_fixture}/hygiene.txt
+  "abi.api_version\tabi,hygiene\ndocs.api_names\thygiene,policy\npolicy.claims_wording\thygiene,policy\npolicy.notices\thygiene,policy\n")
+set(hygiene_docs_cmd ${CMAKE_COMMAND} -DINVENTORY=${hygiene_docs_fixture}/hygiene.txt
+  -P ${hygiene_scripts}/hygiene_docs.cmake)
+string(REPLACE ";" "$<SEMICOLON>" hygiene_docs_cmd "${hygiene_docs_cmd}")
+muhtari_add_test(NAME policy.docs_hygiene.self_test
+  COMMAND ${CMAKE_COMMAND} "-DCMD=${hygiene_docs_cmd}" -DCODE=1
+    "-DREGEX=no longer lists: policy[.]claims_wording[.]self_test"
+    -P ${hygiene_scripts}/expect_fail.cmake
+  LABELS hygiene policy TIMEOUT 10)
