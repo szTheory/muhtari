@@ -236,6 +236,18 @@ release_push=$1"
 }
 check true '.planning/STATE.md\nsrc/core.c\n'
 check true 'src/core.c\n.planning/core.c\n'
+# Documentation-path fallbacks. A documentation edit, deletion, rename or
+# mode-only change never takes a lighter route than full CI, and an incomplete
+# listing or a listing/count mismatch still fails closed to heavy=true. These
+# pin the rules a docs-only heavy-skip route would have relied on.
+check true 'README.md\nsrc/core.c\n'
+check true 'docs/runner.md\nsrc/core.c\n'
+check true 'docs/runner.md\n'
+check true 'docs/old.md\ndocs/new.md\n'
+check true 'include/muhtari.h\n'
+check true 'libretro/muhtari_libretro.info.in\n'
+check true 'docs/status.md\n' 0
+check true 'docs/status.md\n' 3001
 check true ''
 check true '\n\n'
 check true '(listing failed)\n'
@@ -270,6 +282,8 @@ paths=$(printf '%s' '[{"filename":".release-please-manifest.json\nCHANGELOG.md"}
 check true "$paths" 3 true
 paths=$(printf '%s' '[{"filename":".release-please-manifest.json","previous_filename":"CHANGELOG.md\nversion.txt"},{"filename":"CHANGELOG.md"},{"filename":"version.txt"}]' | "$jq" -r -f "$jq_filter")
 check true "$paths" 3 true
+paths=$(printf '%s' '[{"filename":"docs/new.md","previous_filename":"docs/old.md"}]' | "$jq" -r -f "$jq_filter")
+check true "$paths" 2
 check true '.planning/STATE.md\n' 3001 false
 check false '.planning/STATE.md\n' 1 false
 check true 'src/core.c\n' 1 false
