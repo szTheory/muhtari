@@ -774,3 +774,4 @@ muhtari_add_test(NAME hygiene.firmware_scan.self_test
 # waiting for a native build.
 include(${CMAKE_CURRENT_LIST_DIR}/../policy/version.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/../policy/docs.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/../abi/api_version.cmake)

@@ -1,7 +1,11 @@
 # Every test the hygiene preset registers: name<TAB>labels.
 # Sorted; configure fails when this differs from what is registered.
+abi.api_version	abi,hygiene
+abi.api_version.self_test	abi,hygiene
 ci.classify	hygiene
 ci.classify.workflow_guard.self_test	hygiene
+docs.api_names	hygiene,policy
+docs.api_names.self_test	hygiene,policy
 docs.budgets	hygiene,policy
 docs.budgets.controls	hygiene,policy
 hygiene.analyzer	hygiene
@@ -20,6 +24,8 @@ policy.cartdb_generated	hygiene,policy
 policy.cartdb_generated.self_test	hygiene,policy
 policy.ci_required	hygiene,policy
 policy.ci_required.self_test	hygiene,policy
+policy.claims_wording	hygiene,policy
+policy.claims_wording.self_test	hygiene,policy
 policy.compat_doc_fresh	hygiene,policy
 policy.compat_doc_fresh.self_test	hygiene,policy
 policy.dependabot	hygiene,policy
@@ -27,6 +33,7 @@ policy.dependabot.self_test	hygiene,policy
 policy.inventory_ratchet	hygiene,policy
 policy.inventory_ratchet.controls	hygiene,policy
 policy.junit_summary.controls	hygiene,policy
+policy.notices	hygiene,policy
 policy.pins	hygiene,policy
 policy.pins.self_test	hygiene,policy
 policy.publish_ref	hygiene,policy

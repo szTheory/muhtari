@@ -17,7 +17,7 @@ fuzz	10
 # live + 5. The v33.0 close adds the live policy.inventory_ratchet check:
 # 45 live + 1.
 # Current and next version scans run in hygiene as well as full CI.
-hygiene	48
+hygiene	55
 library	47
 nofp	20
 vectors-full	258

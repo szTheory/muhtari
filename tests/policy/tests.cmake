@@ -30,24 +30,6 @@ muhtari_add_test(NAME policy.no_skip.self_test
     "-DREGEX=CMakeLists.txt:1: ${policy_rule}" -P ${policy_scripts}/expect_fail.cmake
   LABELS policy TIMEOUT 10)
 
-# User-facing files carry the disclaimer and none overclaims. The self test is
-# a tree whose README drops the disclaimer and whose page overclaims in mixed
-# case; both files must be named.
-muhtari_add_test(NAME policy.claims_wording
-  COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR} -P ${policy_scripts}/claims_wording.cmake
-  LABELS policy TIMEOUT 10)
-set(policy_claims ${CMAKE_BINARY_DIR}/policy/claims_wording_fixture)
-file(WRITE ${policy_claims}/README.md "A readme without the disclaimer.\n")
-file(WRITE ${policy_claims}/libretro/muhtari_libretro.info.in
-  "description = \"No universal title compatibility.\"\n")
-file(WRITE ${policy_claims}/docs/example.md "Plays Every game at speed.\n")
-set(policy_cmd ${CMAKE_COMMAND} -DROOT=${policy_claims} -P ${policy_scripts}/claims_wording.cmake)
-string(REPLACE ";" "$<SEMICOLON>" policy_cmd "${policy_cmd}")
-muhtari_add_test(NAME policy.claims_wording.self_test
-  COMMAND ${CMAKE_COMMAND} "-DCMD=${policy_cmd}" -DCODE=1
-    "-DREGEX=README[.]md: missing.*docs/example[.]md: overclaims" -P ${policy_scripts}/expect_fail.cmake
-  LABELS policy TIMEOUT 10)
-
 include(${CMAKE_CURRENT_LIST_DIR}/version.cmake)
 
 find_package(Git REQUIRED)
@@ -87,32 +69,6 @@ foreach(mode IN ITEMS current next)
 endforeach()
 
 include(${CMAKE_CURRENT_LIST_DIR}/docs.cmake)
-
-# Every public name in the header appears in the embedding guide, and the
-# guide names nothing the header lacks. The self test is a header declaring a
-# call its guide omits beside a guide naming a call its header lacks, and
-# expects both named.
-muhtari_add_test(NAME docs.api_names
-  COMMAND ${CMAKE_COMMAND} -DHEADER=${CMAKE_SOURCE_DIR}/include/muhtari.h
-    -DDOC=${CMAKE_SOURCE_DIR}/docs/embedding.md -P ${policy_scripts}/api_names.cmake
-  LABELS policy TIMEOUT 10)
-set(policy_names ${CMAKE_BINARY_DIR}/policy/api_names_fixture)
-file(WRITE ${policy_names}/muhtari.h "#define MUHTARI_KEPT 1\nint muhtari_added(void);\n")
-file(WRITE ${policy_names}/embedding.md "Use `MUHTARI_KEPT` and `muhtari_removed`.\n")
-set(policy_cmd ${CMAKE_COMMAND} -DHEADER=${policy_names}/muhtari.h
-  -DDOC=${policy_names}/embedding.md -P ${policy_scripts}/api_names.cmake)
-string(REPLACE ";" "$<SEMICOLON>" policy_cmd "${policy_cmd}")
-muhtari_add_test(NAME docs.api_names.self_test
-  COMMAND ${CMAKE_COMMAND} "-DCMD=${policy_cmd}" -DCODE=1
-    "-DREGEX=muhtari_added is declared in the header but the guide never names it.*muhtari_removed is named in the guide but the header does not declare it"
-    -P ${policy_scripts}/expect_fail.cmake
-  LABELS policy TIMEOUT 10)
-
-# Each derived file has a notice, each notice has a file, and the libretro
-# .info licence field agrees with both.
-muhtari_add_test(NAME policy.notices
-  COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR} -P ${policy_scripts}/notices.cmake
-  LABELS policy TIMEOUT 10)
 
 # The ratchet against a fixture repository: a lowered row, an exception
 # expiring today or yesterday, a demotion to local and an unchanged ledger.
