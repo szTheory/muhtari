@@ -403,6 +403,11 @@ evidence across runs before changing workflow structure, caches or deadlines.
 See [Local GitHub Actions preflight](#local-github-actions-preflight) for when
 `act` can shorten feedback and which hosted results it cannot establish.
 
+Documentation edits still run full CI. The `hygiene` job runs the no-build documentation checks
+for claims wording, public API names, licence notices and the API version.
+Check that job first for errors while the build jobs run. Full CI also checks
+the built runner and packaged content.
+
 ### Measuring Windows ARM64 feedback
 
 Use successful full runs with the same trigger, Windows ARM64 image and

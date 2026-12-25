@@ -30,6 +30,8 @@ policy.compat_doc_fresh	hygiene,policy
 policy.compat_doc_fresh.self_test	hygiene,policy
 policy.dependabot	hygiene,policy
 policy.dependabot.self_test	hygiene,policy
+policy.docs_hygiene	hygiene,policy
+policy.docs_hygiene.self_test	hygiene,policy
 policy.inventory_ratchet	hygiene,policy
 policy.inventory_ratchet.controls	hygiene,policy
 policy.junit_summary.controls	hygiene,policy

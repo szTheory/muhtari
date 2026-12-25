@@ -17,7 +17,11 @@ fuzz	10
 # live + 5. The v33.0 close adds the live policy.inventory_ratchet check:
 # 45 live + 1.
 # Current and next version scans run in hygiene as well as full CI.
-hygiene	55
+# v37.0 adds nine rows: the four no-build documentation checks
+# (policy.claims_wording, docs.api_names, policy.notices, abi.api_version),
+# their three self tests, and the membership pin policy.docs_hygiene with its
+# self test: 48 -> 57.
+hygiene	57
 library	47
 nofp	20
 vectors-full	258
