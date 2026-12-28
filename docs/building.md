@@ -39,5 +39,6 @@ warnings; the build still succeeds.
 
 ## Developing muhtari
 
-`cmake --workflow --preset ci` builds and runs the tests. It needs CMake 4.3 and Ninja and treats warnings as
-errors, so it is not the way to build with the compilers above. See [testing](testing.md#the-entry-point).
+`cmake --workflow --preset ci` builds and runs the tests, after you fetch the pinned test tools. It needs CMake 4.3
+and Ninja and treats warnings as errors, so it is not the way to build with the compilers above. See
+[testing](testing.md#the-entry-point) for the fetch commands.
