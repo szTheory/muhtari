@@ -24,8 +24,11 @@ option(MUHTARI_BUILD_LIBRETRO "Build the libretro core" ON)
 # make warnings fatal through CMAKE_COMPILE_WARNING_AS_ERROR.
 function(muhtari_warnings target)
   if(PROJECT_IS_TOP_LEVEL)
+    # GCC gained -Wmissing-variable-declarations in 14; 9.4, 12.4 and 13.5
+    # reject it.
     target_compile_options(${target} PRIVATE
-      $<$<C_COMPILER_ID:GNU,Clang,AppleClang>:-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wstrict-prototypes -Wmissing-prototypes -Wvla -Wundef -Wcast-qual -Wimplicit-fallthrough -Wmissing-variable-declarations>
+      $<$<C_COMPILER_ID:GNU,Clang,AppleClang>:-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wstrict-prototypes -Wmissing-prototypes -Wvla -Wundef -Wcast-qual -Wimplicit-fallthrough>
+      $<$<OR:$<C_COMPILER_ID:Clang,AppleClang>,$<AND:$<C_COMPILER_ID:GNU>,$<VERSION_GREATER_EQUAL:$<C_COMPILER_VERSION>,14>>>:-Wmissing-variable-declarations>
       $<$<C_COMPILER_ID:GNU>:-Wduplicated-cond -Wlogical-op>
       $<$<C_COMPILER_ID:MSVC>:/W4 /utf-8>)
   endif()

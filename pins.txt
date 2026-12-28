@@ -67,3 +67,13 @@ mame-a2600-xml dddf4cd1faee https://raw.githubusercontent.com/mamedev/mame/dddf4
 
 # Publisher attestation verification; patched signer-workflow and source-ref matching.
 gh-linux-x86_64 2.102.0 https://github.com/cli/cli/releases/download/v2.102.0/gh_2.102.0_linux_amd64.tar.gz bb766f710eef8ede859c18578c72c327597cd4c8a85b06001b1f3843c6019386
+
+# CMake 3.31.7, the release libretro's current Linux build image installs:
+# scripts/libretro-linux.sh mounts it into that image.
+cmake-libretro-linux-x86_64 3.31.7 https://github.com/Kitware/CMake/releases/download/v3.31.7/cmake-3.31.7-linux-x86_64.tar.gz 14e15d0b445dbeac686acc13fe13b3135e8307f69ccf4c5c91403996ce5aa2d4
+
+# libretro's oldest Linux x64 build image (Ubuntu 16.04, GCC 9.4), from its
+# Docker Hub mirror, run by scripts/libretro-linux.sh. The digest is the image
+# manifest's; scripts/fetch-pin.sh does not serve this row, as for sst-6502-v1.
+# The image's own CMake is 3.20.5, below this project's 3.25 floor.
+libretro-linux-x64-image xenial-gcc9 https://hub.docker.com/r/reallibretroretroarch/libretro-build-amd64-ubuntu eecf1abd1234fca243bbb60477e957cf44f520c66eb452b624d1dc8662fa89ba

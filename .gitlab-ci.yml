@@ -1,0 +1,42 @@
+# The libretro buildbot recipe: five builds of the libretro core from
+# libretro's CI templates. docs/maintaining.md, "libretro recipe", describes it
+# and the local check of the Linux x64 build. The check reads .core-defs, so
+# keep its lines as plain KEY: value.
+.core-defs:
+  variables:
+    CORENAME: muhtari
+    CORE_ARGS: -DMUHTARI_TESTS=OFF
+    EXTRA_PATH: libretro
+
+include:
+  - project: 'libretro-infrastructure/ci-templates'
+    file: '/linux-cmake.yml'
+  - project: 'libretro-infrastructure/ci-templates'
+    file: '/windows-cmake-mingw.yml'
+  - project: 'libretro-infrastructure/ci-templates'
+    file: '/osx-cmake-x86.yml'
+  - project: 'libretro-infrastructure/ci-templates'
+    file: '/osx-cmake-arm64.yml'
+
+stages:
+  - build-prepare
+  - build-shared
+  - build-static
+
+libretro-build-linux-x64:
+  extends: [.libretro-linux-cmake-x86_64, .core-defs]
+
+libretro-build-linux-aarch64:
+  extends: [.libretro-linux-cmake-aarch64, .core-defs]
+
+libretro-build-windows-x64:
+  extends: [.libretro-windows-cmake-x86_64, .core-defs]
+
+libretro-build-osx-x64:
+  extends: [.libretro-osx-cmake-x86_64, .core-defs]
+  variables:
+    # The template sets no architecture.
+    CORE_ARGS: -DMUHTARI_TESTS=OFF -DCMAKE_OSX_ARCHITECTURES=x86_64
+
+libretro-build-osx-arm64:
+  extends: [.libretro-osx-cmake-arm64, .core-defs]
