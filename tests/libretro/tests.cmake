@@ -267,6 +267,15 @@ if(TARGET muhtari_libretro)
       ${libretro_ym_fixture_dir}/ym2151.a78
     LABELS audio libretro portable TIMEOUT 5)
   set_tests_properties(libretro.host.pair PROPERTIES FIXTURES_REQUIRED ym_carts)
+  # Fault prevented: a state RetroArch's rewind restores into a picture, sound
+  # or machine other than the one it was saved from.
+  muhtari_add_test(NAME libretro.host.state_rewind
+    COMMAND muhtari-test-libretro-host $<TARGET_FILE:muhtari_libretro> state_rewind
+      ${PROJECT_BINARY_DIR}/built/supergame-motion/supergame-motion.a78
+      ${libretro_ym_fixture_dir}/ym2151.a78
+    LABELS libretro portable TIMEOUT 30)  # provisional, n=0
+  set_tests_properties(libretro.host.state_rewind PROPERTIES
+    FIXTURES_REQUIRED "built_supergame_motion;ym_carts")
   # Fault prevented: a control, device, option or Restart that behaves
   # otherwise than the RetroPad layout and options docs/libretro.md lists.
   foreach(libretro_case IN ITEMS layout devices reset options)

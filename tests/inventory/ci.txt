@@ -557,6 +557,7 @@ libretro.host.rgb565	libretro,portable
 libretro.host.souper	libretro,portable
 libretro.host.souper_trace	libretro,portable
 libretro.host.state	libretro,portable
+libretro.host.state_rewind	libretro,portable
 libretro.host.xrgb8888	libretro,portable
 libretro.host.ym	audio,libretro,portable
 libretro.info_claims	libretro

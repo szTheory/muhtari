@@ -414,6 +414,21 @@ static void RETRO_CALLCONV video(const void *data, unsigned width, unsigned heig
     }
 }
 
+#define FNV_BASIS 14695981039346656037u
+
+/* FNV-1a, continuing h. */
+static uint64_t fnv1a(uint64_t h, const void *data, size_t bytes)
+{
+    const unsigned char *p = (const unsigned char *)data;
+    size_t i;
+    for (i = 0; i < bytes; i++) {
+        h = (h ^ p[i]) * 1099511628211u;
+    }
+    return h;
+}
+
+/* Of the batch samples since it was last set to FNV_BASIS. */
+static uint64_t batch_hash;
 static int checking_audio;
 static int16_t expected_audio[962];
 static uint32_t expected_count, audio_position;
@@ -442,6 +457,7 @@ static size_t RETRO_CALLCONV batch(const int16_t *data, size_t frames)
     size_t i;
     batch_calls++;
     batch_frames += frames;
+    batch_hash = fnv1a(batch_hash, data, frames * 2u * sizeof data[0]);
     for (size_t n = 0; n < frames; n++)
         check_audio_sample(data[2u * n], data[2u * n + 1u]);
     for (i = 0; i < frames * 2u; i++) {
@@ -1793,12 +1809,7 @@ static void case_devices(void)
 /* FNV-1a over the last frame received. */
 static uint64_t frame_hash(void)
 {
-    uint64_t h = 14695981039346656037u;
-    size_t i;
-    for (i = 0; i < sizeof frame; i++) {
-        h = (h ^ frame[i]) * 1099511628211u;
-    }
-    return h;
+    return fnv1a(FNV_BASIS, frame, sizeof frame);
 }
 
 /* Runs n frames and keeps each frame's hash. */
@@ -3833,6 +3844,120 @@ static void case_state(void)
     savestate_context = RETRO_SAVESTATE_CONTEXT_NORMAL;
 }
 
+/* ---- rewind ---- */
+
+#define REWIND_FRAMES 600u
+
+/* What the straight run showed: each frame's picture and sound, and the state
+   before the first frame and after each one. */
+static struct {
+    uint64_t video[REWIND_FRAMES];
+    uint64_t audio[REWIND_FRAMES];
+    uint8_t *states; /* REWIND_FRAMES + 1 entries of bytes each */
+    size_t bytes;
+    int nonzero; /* samples that were not silence */
+} history;
+static uint8_t rewind_scratch[TEST_STATE_MAX_BYTES];
+
+static uint8_t *history_state(unsigned i)
+{
+    return history.states + (size_t)i * history.bytes;
+}
+
+/* Runs frame i with its input: released, Right held for frames 120 to 359,
+   released. */
+static void rewind_run(unsigned i)
+{
+    pad[0] = i >= 120u && i < 360u ? BIT(RIGHT) : 0u;
+    video_calls = video_null = batch_calls = 0;
+    batch_hash = FNV_BASIS;
+    p_run();
+    CHECK_EQ_U64(video_calls, 1u);
+    CHECK_EQ_U64(video_null, 0u);
+    CHECK_EQ_U64(batch_calls, 1u);
+}
+
+/* Whether frame i, just run, gave the straight run's picture, sound and
+   state. */
+static bool rewind_matches(unsigned i)
+{
+    return frame_hash() == history.video[i] && batch_hash == history.audio[i] &&
+           p_serialize(rewind_scratch, history.bytes) &&
+           memcmp(rewind_scratch, history_state(i + 1u), history.bytes) == 0;
+}
+
+/* Replays the history from its last frame to its first, each frame from the
+   state `skew` entries after its own. Returns the first frame that differs, or
+   REWIND_FRAMES when none does. */
+static unsigned rewind_walk(unsigned skew)
+{
+    unsigned i;
+    for (i = REWIND_FRAMES; i-- > 0u;) {
+        CHECK(p_unserialize(history_state(i + skew), history.bytes));
+        rewind_run(i);
+        if (!rewind_matches(i)) {
+            return i;
+        }
+    }
+    return REWIND_FRAMES;
+}
+
+/* Records files[slot], then replays it: saving and loading before every
+   frame, and backwards as a frontend's rewind does. */
+static void rewind_cart(int slot)
+{
+    unsigned i, differ = 0u;
+
+    start(slot);
+    history.bytes = p_serialize_size();
+    CHECK(history.bytes > 0u && history.bytes <= TEST_STATE_MAX_BYTES);
+    if (history.bytes == 0u || history.bytes > TEST_STATE_MAX_BYTES) {
+        stop();
+        return;
+    }
+    history.states = (uint8_t *)malloc(history.bytes * (REWIND_FRAMES + 1u));
+    CHECK(history.states != NULL);
+    if (history.states == NULL) {
+        stop();
+        return;
+    }
+    batch_nonzero = 0;
+    CHECK(p_serialize(history_state(0u), history.bytes));
+    for (i = 0u; i < REWIND_FRAMES; i++) {
+        rewind_run(i);
+        history.video[i] = frame_hash();
+        history.audio[i] = batch_hash;
+        CHECK(p_serialize(history_state(i + 1u), history.bytes));
+    }
+    history.nonzero = batch_nonzero;
+    stop();
+
+    start(slot);
+    for (i = 0u; i < REWIND_FRAMES; i++) {
+        CHECK(p_serialize(rewind_scratch, history.bytes));
+        CHECK(p_unserialize(rewind_scratch, history.bytes));
+        rewind_run(i);
+        differ += !rewind_matches(i);
+    }
+    CHECK_EQ_U64(differ, 0u);
+    CHECK_EQ_U64(rewind_walk(0u), REWIND_FRAMES);
+    /* Control: the neighbouring state must not pass for the right one. */
+    CHECK(rewind_walk(1u) < REWIND_FRAMES);
+    stop();
+    free(history.states);
+    history.states = NULL;
+}
+
+/* files[0] changes its picture under input, files[1] plays sound; without
+   both, the comparisons would hold for a core that showed or played nothing. */
+static void case_state_rewind(void)
+{
+    rewind_cart(0);
+    CHECK(history.video[119] != history.video[REWIND_FRAMES - 1u]);
+    rewind_cart(1);
+    CHECK(history.nonzero > 0);
+}
+
 int main(int argc, char **argv)
 {
     static const struct {
@@ -3854,6 +3979,7 @@ int main(int argc, char **argv)
         {"battery", case_battery, 0},
         {"battery_order", case_battery_order, 0},
         {"state", case_state, 2},
+        {"state_rewind", case_state_rewind, 2},
     };
     size_t i;
     int found = 0;
