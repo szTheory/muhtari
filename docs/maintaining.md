@@ -355,7 +355,8 @@ The script reads `CORENAME`, `CORE_ARGS` and `EXTRA_PATH` from `.core-defs`, so 
 lines. It refuses what it would not reproduce: the Linux x64 job holds only its two-name `extends`, `.core-defs`
 only those three keys, `include` only template files, and no other top-level key is added. The macOS x64
 `CORE_ARGS` must start with the shared value. The script repeats the template's build lines: when the template
-changes them, update the script and the commit it cites. `--source DIR` builds another tree.
+changes them, update the script and the commit it cites. `--source DIR` builds another tree. The `hygiene` preset
+also runs the broken-recipe cases, without Docker.
 
 Two rows of `pins.txt` fix the toolchain:
 

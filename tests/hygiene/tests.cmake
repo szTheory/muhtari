@@ -28,6 +28,15 @@ muhtari_add_test(NAME hygiene.share_of_work.self_test
     ${CMAKE_SOURCE_DIR}/scripts/share-of-work.sh ${CMAKE_BINARY_DIR}/hygiene/share_of_work_fixture
   LABELS hygiene TIMEOUT 30)
 
+# The libretro recipe check, without Docker: each broken recipe is rejected by
+# name and the committed one passes, up to a source tree that does not exist.
+muhtari_add_test(NAME hygiene.libretro_recipe.self_test
+  COMMAND ${CMAKE_COMMAND}
+    "-DCMD=${MUHTARI_SH}$<SEMICOLON>${CMAKE_SOURCE_DIR}/scripts/libretro-linux.sh$<SEMICOLON>--control$<SEMICOLON>--source$<SEMICOLON>${CMAKE_BINARY_DIR}/hygiene/no_source"
+    -DCODE=1 "-DREGEX=control: rejected: the macOS x64.*libretro-linux: no source tree"
+    -P ${CMAKE_CURRENT_LIST_DIR}/../cmake/expect_fail.cmake
+  LABELS hygiene TIMEOUT 30)
+
 # Every tracked C file but the vendored libretro.h is formatted as
 # .clang-format says.
 muhtari_add_test(NAME hygiene.format
