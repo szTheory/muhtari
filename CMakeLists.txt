@@ -224,8 +224,17 @@ target_compile_definitions(muhtari-run PRIVATE _POSIX_C_SOURCE=200809L _XOPEN_SO
 target_compile_definitions(muhtari-run PRIVATE MUHTARI_TRACE_LOOP=$<BOOL:${MUHTARI_TRACE_LOOP}>)
 set_target_properties(muhtari-run PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/runner)
+if(MINGW)
+  # FILE_ID_INFO is declared only for Windows 8 and later, and wmain needs the
+  # Unicode startup code.
+  target_compile_definitions(muhtari-run PRIVATE _WIN32_WINNT=0x0602)
+  target_link_options(muhtari-run PRIVATE -municode)
+endif()
 muhtari_warnings(muhtari-run)
-install(TARGETS muhtari-run RUNTIME DESTINATION bin COMPONENT runner)
+# iOS and tvOS make every executable a bundle, which needs its own destination.
+install(TARGETS muhtari-run
+  RUNTIME DESTINATION bin COMPONENT runner
+  BUNDLE DESTINATION bin COMPONENT runner)
 
 # The libretro core links muhtari_host, which exists only at top level, so an
 # add_subdirectory embedding never builds it.
