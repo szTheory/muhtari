@@ -172,7 +172,7 @@ muhtari_add_test(NAME policy.ci_required.self_test
   LABELS hygiene policy TIMEOUT 30)
 
 # Missing compilation or quality dependencies must fail the actual roll-up audit.
-foreach(omitted be32 quality library)
+foreach(omitted be32 quality library libretro)
   file(READ ${hygiene_ci} hygiene_yml)
   string(REGEX REPLACE ", ${omitted}([] ,])" "\\1" hygiene_yml "${hygiene_yml}")
   file(WRITE ${CMAKE_BINARY_DIR}/hygiene/ci_required_omission/${omitted}.yml "${hygiene_yml}")

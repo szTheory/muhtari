@@ -614,6 +614,25 @@ jobs:
           cmake "-DJUNIT=build/library/junit.xml" -DSUMMARY="$GITHUB_STEP_SUMMARY"
           -P tests/cmake/junit_summary.cmake
 
+  # The libretro recipe's Linux x64 build on libretro's oldest toolchain
+  # (GCC 9.4), in its pinned image (docs/maintaining.md, "libretro recipe").
+  # docker run from a normal step: the image's glibc is too old for the
+  # actions to run inside it.
+  libretro:
+    needs: changes
+    if: needs.changes.outputs.heavy == 'true' && needs.changes.outputs.release_push != 'true'
+    name: libretro (linux-x64, GCC 9.4)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5  # provisional, n=0: the pull of the image, about 704 MB compressed, is unmeasured
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.ref || '' }}
+      - run: sh scripts/libretro-linux.sh
+      - name: The guard can fail
+        run: sh scripts/libretro-linux.sh --control
+
   # A real frontend shows the frames the runner hashes: RetroArch from the
   # pinned DMG runs the built core with no content and on the dma diagnostic
   # with an empty system directory; each screenshot, decoded by sips, equals
@@ -1033,7 +1052,7 @@ jobs:
   ci-required:
     name: CI required
     if: always() && needs.changes.outputs.release_push != 'true'
-    needs: [changes, hygiene, title, build, asan, nofp, be32, hash-equality, library, retroarch, perf, quality]
+    needs: [changes, hygiene, title, build, asan, nofp, be32, hash-equality, library, libretro, retroarch, perf, quality]
     runs-on: ubuntu-26.04
     timeout-minutes: 5  # roll-up floor; max 4 s, n=4, run 39617860376; provisional
     steps:
@@ -1045,7 +1064,7 @@ jobs:
           CALLED: ${{ inputs.ref && 'true' || 'false' }}
           FULL: ${{ needs.changes.outputs.full }}
         run: |
-          echo "$NEEDS" | jq -e --arg event "$EVENT" --arg heavy "$HEAVY" --arg called "$CALLED" --arg full "$FULL" 'keys == ["asan","be32","build","changes","hash-equality","hygiene","library","nofp","perf","quality","retroarch","title"] and (to_entries | all(
+          echo "$NEEDS" | jq -e --arg event "$EVENT" --arg heavy "$HEAVY" --arg called "$CALLED" --arg full "$FULL" 'keys == ["asan","be32","build","changes","hash-equality","hygiene","library","libretro","nofp","perf","quality","retroarch","title"] and (to_entries | all(
             .value.result == "success"
             or (.key == "title" and .value.result == "skipped" and $event != "pull_request")
             or (.key == "perf" and .value.result == "skipped" and ($event != "pull_request" or $called == "true"))

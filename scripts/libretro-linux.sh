@@ -1,7 +1,7 @@
 #!/bin/sh
 # Build the libretro recipe's Linux x64 job on libretro's oldest toolchain.
 #
-#   scripts/libretro-linux.sh [--source DIR]
+#   scripts/libretro-linux.sh [--source DIR] [--control]
 #
 # Fault prevented: a change that libretro's oldest Linux toolchain rejects
 # reaching main. The build runs in libretro's Ubuntu 16.04 image (GCC 9.4)
@@ -10,6 +10,10 @@
 # .core-defs in .gitlab-ci.yml (LIBRETRO_RECIPE names another file). DIR is
 # the tree to build, by default this repository; the recipe and the pins
 # always come from this repository. Exit status 1 on any failure, 2 on misuse.
+#
+# --control shows that the check can fail. It requires three broken copies of
+# the recipe to be named, then adds -Wmissing-variable-declarations to the
+# build without editing a source and passes only when GCC rejects it by name.
 #
 # The build lines are those of libretro's Linux template, read at
 # https://git.libretro.com/libretro-infrastructure/ci-templates/-/raw/38f5c4574c657860e37c888fb029621f79a3656c/linux-cmake.yml
@@ -24,18 +28,23 @@ die() {
 }
 
 usage() {
-  echo "usage: libretro-linux.sh [--source DIR]" >&2
+  echo "usage: libretro-linux.sh [--source DIR] [--control]" >&2
   exit 2
 }
 
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 source_dir=$root
+control=0
 while [ $# -gt 0 ]; do
   case $1 in
     --source)
       [ $# -ge 2 ] || usage
       source_dir=$2
       shift 2
+      ;;
+    --control)
+      control=1
+      shift
       ;;
     *) usage ;;
   esac
@@ -93,6 +102,33 @@ job=$(awk '
 [ "$job" = "extends: [.libretro-linux-cmake-x86_64, .core-defs]" ] ||
   die "job libretro-build-linux-x64 must be exactly 'extends: [.libretro-linux-cmake-x86_64, .core-defs]'"
 
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+# Runs this script on a copy of the recipe edited by sed program $1 and
+# requires it to fail with the message $2. The source tree named does not
+# exist, so a copy that passes the recipe checks still stops before Docker.
+recipe_fault() {
+  sed "$1" "$recipe" >"$tmp/recipe.yml"
+  if cmp -s "$recipe" "$tmp/recipe.yml"; then
+    die "control: the edit for '$2' changed nothing"
+  fi
+  rc=0
+  out=$(LIBRETRO_RECIPE=$tmp/recipe.yml sh "$0" --source "$tmp/none" 2>&1) || rc=$?
+  case $rc:$out in
+    0:*) die "control: a recipe that should fail with '$2' passed" ;;
+    *"libretro-linux: $2"*) echo "libretro-linux: control: rejected: $2" ;;
+    *) die "control: want '$2', got exit $rc: $out" ;;
+  esac
+}
+
+if [ "$control" = 1 ]; then
+  recipe_fault 's/^    CORE_ARGS: \(.*\)$/    CORE_ARGS: "\1"/' 'CORE_ARGS holds a quote'
+  recipe_fault '/^    EXTRA_PATH:/d' 'EXTRA_PATH is missing'
+  recipe_fault 's/\(extends: \[\.libretro-linux-cmake-x86_64, \.core-defs\)\]/\1, .more]/' \
+    'job libretro-build-linux-x64 must be exactly'
+fi
+
 # Field $2 of the pins.txt row named $1.
 pin() { awk -v n="$1" -v f="$2" '$1 == n { print $f; exit }' "$pins"; }
 
@@ -123,6 +159,10 @@ if [ "$got" != "$CMAKE_WANT" ]; then
 fi
 mkdir -p /tmp/work
 cd /tmp/work
+if [ "$CONTROL" = 1 ]; then
+  echo "add_compile_options(-Wmissing-variable-declarations)" >control.cmake
+  CORE_ARGS="$CORE_ARGS -DCMAKE_PROJECT_muhtari_INCLUDE=/tmp/work/control.cmake"
+fi
 ARCH=x86_64
 LIBNAME=${CORENAME}_libretro.so
 BUILD_DIR=build/linux-$ARCH
@@ -141,9 +181,26 @@ test -x $BUILD_DIR/runner/muhtari-run
 echo "libretro-linux: built ${LIBNAME} and all default targets"
 '
 
-docker run --rm --platform linux/amd64 --network none --cap-drop ALL \
-  --security-opt no-new-privileges \
-  -v "$source_dir:/src:ro" -v "$cmake_dir:/opt/cmake:ro" \
-  -e LC_ALL=C -e CMAKE_WANT="$cmake_version" \
-  -e CORENAME="$corename" -e CORE_ARGS="$core_args" -e EXTRA_PATH="$extra_path" \
-  "$image" sh -eu -c "$inside"
+# $1 is 1 for the control build.
+build() {
+  docker run --rm --platform linux/amd64 --network none --cap-drop ALL \
+    --security-opt no-new-privileges \
+    -v "$source_dir:/src:ro" -v "$cmake_dir:/opt/cmake:ro" \
+    -e LC_ALL=C -e CMAKE_WANT="$cmake_version" -e CONTROL="$1" \
+    -e CORENAME="$corename" -e CORE_ARGS="$core_args" -e EXTRA_PATH="$extra_path" \
+    "$image" sh -eu -c "$inside"
+}
+
+if [ "$control" = 0 ]; then
+  build 0
+  exit 0
+fi
+rc=0
+build 1 >"$tmp/build.log" 2>&1 || rc=$?
+if [ "$rc" -ne 0 ] &&
+  grep -q 'unrecognized command.line option.*-Wmissing-variable-declarations' "$tmp/build.log"; then
+  echo "libretro-linux: control: rejected -Wmissing-variable-declarations"
+  exit 0
+fi
+cat "$tmp/build.log" >&2
+die "control: the build did not fail naming -Wmissing-variable-declarations (exit $rc)"

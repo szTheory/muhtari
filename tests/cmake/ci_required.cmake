@@ -49,8 +49,8 @@ foreach(name IN LISTS names)
 endforeach()
 
 # name|event|heavy|called|full|job=result,...|want. Unlisted jobs succeeded.
-set(all changes hygiene title build asan nofp be32 hash-equality library retroarch perf quality)
-set(light build=skipped,asan=skipped,nofp=skipped,be32=skipped,hash-equality=skipped,library=skipped,retroarch=skipped,perf=skipped,quality=skipped)
+set(all changes hygiene title build asan nofp be32 hash-equality library libretro retroarch perf quality)
+set(light build=skipped,asan=skipped,nofp=skipped,be32=skipped,hash-equality=skipped,library=skipped,libretro=skipped,retroarch=skipped,perf=skipped,quality=skipped)
 set(cases
   "all succeeded|pull_request|true|false|true||pass"
   "light pull request|pull_request|false|false|true|${light}|pass"
@@ -71,6 +71,8 @@ set(cases
   "quality failed|pull_request|true|false|true|quality=failure|fail"
   "library failed|pull_request|true|false|true|library=failure|fail"
   "library skipped when heavy=true|pull_request|true|false|true|library=skipped|fail"
+  "libretro failed|pull_request|true|false|true|libretro=failure|fail"
+  "libretro skipped when heavy=true|pull_request|true|false|true|libretro=skipped|fail"
   "quality skipped in a call|pull_request|true|true|true|quality=skipped,perf=skipped|fail"
   "quality omitted|pull_request|true|false|true|quality=omitted|fail"
   "build cancelled|push|true|false|true|build=cancelled|fail"
