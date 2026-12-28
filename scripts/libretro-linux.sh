@@ -1,19 +1,24 @@
 #!/bin/sh
-# Build the libretro recipe's Linux x64 job on libretro's oldest toolchain.
+# Build the libretro recipe's Linux and Windows jobs on libretro's toolchains.
 #
-#   scripts/libretro-linux.sh [--source DIR] [--control | --qualify OUT]
+#   scripts/libretro-linux.sh [--source DIR]
+#     [--target linux-x64|linux-aarch64|windows-x64] [--control | --qualify OUT]
 #
 # Fault prevented: a change that libretro's oldest Linux toolchain rejects
-# reaching main. The build runs in libretro's Ubuntu 16.04 image (GCC 9.4)
-# with the CMake release its current Dockerfile installs, both pinned in
-# pins.txt, and needs Docker. CORENAME, CORE_ARGS and EXTRA_PATH come from
-# .core-defs in .gitlab-ci.yml (LIBRETRO_RECIPE names another file). DIR is
-# the tree to build, by default this repository; the recipe and the pins
-# always come from this repository. Exit status 1 on any failure, 2 on misuse.
+# reaching main. With no arguments the Linux x64 job's build runs in
+# libretro's Ubuntu 16.04 image (GCC 9.4) with the CMake release its current
+# Dockerfile installs. --target picks the Linux aarch64 job (GCC 12.4) or the
+# Windows x64 job (MinGW GCC 16.2) instead, each in libretro's image for it
+# with the image's own CMake. Images and CMake are pinned in pins.txt, and the
+# build needs Docker. CORENAME, CORE_ARGS and EXTRA_PATH come from .core-defs
+# in .gitlab-ci.yml (LIBRETRO_RECIPE names another file). DIR is the tree to
+# build, by default this repository; the recipe and the pins always come from
+# this repository. Exit status 1 on any failure, 2 on misuse.
 #
-# --control shows that the check can fail. It requires broken copies of the
-# recipe to be named, then adds -Wmissing-variable-declarations to the build
-# without editing a source and passes only when GCC rejects it by name.
+# --control, for linux-x64 only, shows that the check can fail. It requires
+# broken copies of the recipe and refused arguments to be named, then adds
+# -Wmissing-variable-declarations to the build without editing a source and
+# passes only when GCC rejects it by name.
 #
 # --qualify OUT also prepares a qualification of what that compiler builds.
 # Fault prevented: a libretro compiler changing the core's output. After the
@@ -23,9 +28,10 @@
 # build/pins/{wasmtime,7800basic,openbios,rcheevos}. Judge OUT with
 # tests/libretro/foreign_core.cmake.
 #
-# The build lines are those of libretro's Linux template, read at
+# The build lines are those of libretro's Linux and Windows templates, read at
 # https://git.libretro.com/libretro-infrastructure/ci-templates/-/raw/38f5c4574c657860e37c888fb029621f79a3656c/linux-cmake.yml
-# Nothing fetches the template and no copy of it is kept here.
+# https://git.libretro.com/libretro-infrastructure/ci-templates/-/raw/38f5c4574c657860e37c888fb029621f79a3656c/windows-cmake-mingw.yml
+# Nothing fetches the templates and no copy of them is kept here.
 set -eu
 LC_ALL=C
 export LC_ALL
@@ -36,12 +42,14 @@ die() {
 }
 
 usage() {
-  echo "usage: libretro-linux.sh [--source DIR] [--control | --qualify OUT]" >&2
+  echo "usage: libretro-linux.sh [--source DIR]" \
+    "[--target linux-x64|linux-aarch64|windows-x64] [--control | --qualify OUT]" >&2
   exit 2
 }
 
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 source_dir=$root
+target=linux-x64
 control=0
 qualify=''
 while [ $# -gt 0 ]; do
@@ -49,6 +57,11 @@ while [ $# -gt 0 ]; do
     --source)
       [ $# -ge 2 ] || usage
       source_dir=$2
+      shift 2
+      ;;
+    --target)
+      [ $# -ge 2 ] || usage
+      target=$2
       shift 2
       ;;
     --control)
@@ -63,7 +76,48 @@ while [ $# -gt 0 ]; do
     *) usage ;;
   esac
 done
-[ "$control" = 0 ] || [ -z "$qualify" ] || usage
+
+# Everything the three jobs differ in. cmake_pin is empty where the image's own
+# CMake is used, and wasmtime_pin is the one that configuring the test drivers
+# needs on the host of that build.
+cmake_pin=''
+cmake_command=cmake
+exe=''
+lib_suffix=so
+wasmtime_pin=wasmtime-x86_64-linux
+case $target in
+  linux-x64)
+    template=.libretro-linux-cmake-x86_64
+    platform=linux/amd64
+    cmake_pin=cmake-libretro-linux-x86_64
+    compiler_command=cc
+    compiler_want=9.4.0
+    build_dir=build/linux-x86_64
+    ;;
+  linux-aarch64)
+    template=.libretro-linux-cmake-aarch64
+    platform=linux/arm64
+    cmake_want=4.5.1
+    compiler_command=cc
+    compiler_want=12.4.0
+    build_dir=build/linux-aarch64
+    wasmtime_pin=wasmtime-aarch64-linux
+    ;;
+  windows-x64)
+    template=.libretro-windows-cmake-x86_64
+    platform=linux/amd64
+    cmake_command=x86_64-w64-mingw32.static-cmake
+    cmake_want=3.31.12
+    compiler_command=x86_64-w64-mingw32.static-gcc
+    compiler_want=16.2.0
+    build_dir=build/windows-x86_64
+    lib_suffix=dll
+    exe=.exe
+    ;;
+  *) usage ;;
+esac
+[ "$control" = 0 ] || { [ -z "$qualify" ] && [ "$target" = linux-x64 ]; } || usage
+
 recipe=${LIBRETRO_RECIPE:-$root/.gitlab-ci.yml}
 pins=$root/pins.txt
 [ -f "$recipe" ] || die "no recipe at $recipe"
@@ -110,12 +164,12 @@ extra_path=$value
 
 # Anything more in the job would change what libretro runs and not what this
 # script runs.
-job=$(awk '
-  /^[^ \t#]/ { inside = ($0 == "libretro-build-linux-x64:"); next }
+job=$(awk -v name="libretro-build-$target:" '
+  /^[^ \t#]/ { inside = ($0 == name); next }
   inside && !/^[ \t]*(#|$)/ { sub(/^[ \t]+/, ""); print }
 ' "$recipe")
-[ "$job" = "extends: [.libretro-linux-cmake-x86_64, .core-defs]" ] ||
-  die "job libretro-build-linux-x64 must be exactly 'extends: [.libretro-linux-cmake-x86_64, .core-defs]'"
+[ "$job" = "extends: [$template, .core-defs]" ] ||
+  die "job libretro-build-$target must be exactly 'extends: [$template, .core-defs]'"
 
 # So would more outside the job: .core-defs holds only the three keys, include
 # only names the templates, and no other top-level key is allowed. A wrapped
@@ -147,16 +201,18 @@ esac
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-# Runs this script on a copy of the recipe edited by sed program $1 and
-# requires it to fail with the message $2. The source tree named does not
-# exist, so a copy that passes the recipe checks still stops before Docker.
+# Runs this script for target $3 (linux-x64 if not given) on a copy of the
+# recipe edited by sed program $1 and requires it to fail with the message $2.
+# The source tree named does not exist, so a copy that passes the recipe checks
+# still stops before Docker.
 recipe_fault() {
   sed "$1" "$recipe" >"$tmp/recipe.yml"
   if cmp -s "$recipe" "$tmp/recipe.yml"; then
     die "control: the edit for '$2' changed nothing"
   fi
   rc=0
-  out=$(LIBRETRO_RECIPE=$tmp/recipe.yml sh "$0" --source "$tmp/none" 2>&1) || rc=$?
+  out=$(LIBRETRO_RECIPE=$tmp/recipe.yml sh "$0" --target "${3:-linux-x64}" --source "$tmp/none" 2>&1) ||
+    rc=$?
   case $rc:$out in
     0:*) die "control: a recipe that should fail with '$2' passed" ;;
     *"libretro-linux: $2"*) echo "libretro-linux: control: rejected: $2" ;;
@@ -164,7 +220,25 @@ recipe_fault() {
   esac
 }
 
+# Runs this script with the arguments after $2 and requires exit status $1 and
+# the message $2. Each of these refusals comes before any download or Docker.
+refusal() {
+  want=$1
+  message=$2
+  shift 2
+  rc=0
+  out=$(sh "$0" "$@" 2>&1) || rc=$?
+  case $rc:$out in
+    "$want":*"$message"*) echo "libretro-linux: control: rejected: $message" ;;
+    *) die "control: want exit $want and '$message', got exit $rc: $out" ;;
+  esac
+}
+
 if [ "$control" = 1 ]; then
+  # A run below that a broken check let through must not start the control
+  # again.
+  [ -z "${LIBRETRO_CONTROL_CHILD:-}" ] || die "control: a run that should be refused reached the control"
+  export LIBRETRO_CONTROL_CHILD=1
   recipe_fault 's/^    CORE_ARGS: \(.*\)$/    CORE_ARGS: "\1"/' 'CORE_ARGS holds a quote'
   recipe_fault '/^    EXTRA_PATH:/d' 'EXTRA_PATH is missing'
   recipe_fault 's/\(extends: \[\.libretro-linux-cmake-x86_64, \.core-defs\)\]/\1, .more]/' \
@@ -185,16 +259,29 @@ if [ "$control" = 1 ]; then
 &/' "$refused:   - local: more.yml"
   recipe_fault '/^\.core-defs:/,/^include:/s/^    CORE_ARGS: .*/& -DMORE=1/' \
     'the macOS x64 CORE_ARGS must start with the .core-defs value'
+  refusal 2 'usage: libretro-linux.sh' --source "$tmp/none" --target bogus
+  refusal 2 'usage: libretro-linux.sh' --source "$tmp/none" --control --qualify "$tmp/out"
+  refusal 2 'usage: libretro-linux.sh' --source "$tmp/none" --control --target linux-aarch64
+  recipe_fault 's/\(extends: \[\.libretro-linux-cmake-aarch64, \.core-defs\)\]/\1, .more]/' \
+    'job libretro-build-linux-aarch64 must be exactly' linux-aarch64
+  recipe_fault 's/\(extends: \[\.libretro-windows-cmake-x86_64, \.core-defs\)\]/\1, .more]/' \
+    'job libretro-build-windows-x64 must be exactly' windows-x64
+  mkdir "$tmp/empty" "$tmp/full"
+  : >"$tmp/full/file"
+  refusal 1 '--qualify needs an empty directory' --source "$tmp/empty" --qualify "$tmp/full"
+  refusal 1 'missing build/pins/wasmtime' --source "$tmp/empty" --qualify "$tmp/out"
 fi
 
 # Field $2 of the pins.txt row named $1.
 pin() { awk -v n="$1" -v f="$2" '$1 == n { print $f; exit }' "$pins"; }
 
-cmake_version=$(pin cmake-libretro-linux-x86_64 2)
-image_page=$(pin libretro-linux-x64-image 3)
-image_digest=$(pin libretro-linux-x64-image 4)
-[ -n "$cmake_version" ] || die "no row cmake-libretro-linux-x86_64 in pins.txt"
-[ -n "$image_digest" ] || die "no row libretro-linux-x64-image in pins.txt"
+if [ -n "$cmake_pin" ]; then
+  cmake_want=$(pin "$cmake_pin" 2)
+  [ -n "$cmake_want" ] || die "no row $cmake_pin in pins.txt"
+fi
+image_page=$(pin "libretro-$target-image" 3)
+image_digest=$(pin "libretro-$target-image" 4)
+[ -n "$image_digest" ] || die "no row libretro-$target-image in pins.txt"
 image_name=${image_page#https://hub.docker.com/r/}
 # An official image's page is under /_/.
 image=${image_name#https://hub.docker.com/_/}@sha256:$image_digest
@@ -207,7 +294,7 @@ if [ -n "$qualify" ]; then
   if [ -e "$qualify" ]; then
     [ -d "$qualify" ] && [ -z "$(ls -A "$qualify")" ] || die "--qualify needs an empty directory"
   fi
-  for row in wasmtime:wasmtime-x86_64-linux 7800basic:7800basic-wasm \
+  for row in "wasmtime:$wasmtime_pin" 7800basic:7800basic-wasm \
     openbios:7800openbios-asm rcheevos:rcheevos; do
     dir=build/pins/${row%:*}
     [ -d "$source_dir/$dir" ] ||
@@ -217,10 +304,13 @@ if [ -n "$qualify" ]; then
   qualify=$(CDPATH='' cd -- "$qualify" && pwd)
 fi
 
-cmake_dir=$root/build/pins/cmake-libretro-linux-x86_64
-if [ ! -f "$cmake_dir/bin/cmake" ]; then
-  PINS=$pins sh "$root/scripts/fetch-pin.sh" cmake-libretro-linux-x86_64 "$cmake_dir" >/dev/null ||
-    die "cannot fetch CMake"
+cmake_dir=''
+if [ -n "$cmake_pin" ]; then
+  cmake_dir=$root/build/pins/$cmake_pin
+  if [ ! -f "$cmake_dir/bin/cmake" ]; then
+    PINS=$pins sh "$root/scripts/fetch-pin.sh" "$cmake_pin" "$cmake_dir" >/dev/null ||
+      die "cannot fetch CMake"
+  fi
 fi
 
 # What runs in the image. The recipe's values arrive as environment variables.
@@ -229,12 +319,13 @@ fi
 # shellcheck disable=SC2016 # the container's shell expands these
 inside='
 PATH=/opt/cmake/bin:$PATH
-# cc is the compiler CMake picks. A newer one would not show what GCC 9.4 rejects.
-compiler=$(cc -dumpfullversion)
-got=$(cmake --version | sed -n "1s/^cmake version //p")
-echo "libretro-linux: cc $compiler, cmake $got"
-if [ "$compiler" != 9.4.0 ]; then
-  echo "libretro-linux: cc is $compiler, not GCC 9.4.0" >&2
+# The compiler CMake picks. A newer one would not show what this one rejects.
+compiler=$($COMPILER -dumpfullversion)
+# The MinGW wrapper prints lines of its own before the version.
+got=$($CMAKE --version 2>/dev/null | sed -n "s/^cmake version //p" | head -n 1)
+echo "libretro-linux: $COMPILER $compiler, cmake $got"
+if [ "$compiler" != "$COMPILER_WANT" ]; then
+  echo "libretro-linux: $COMPILER is $compiler, not GCC $COMPILER_WANT" >&2
   exit 1
 fi
 if [ "$got" != "$CMAKE_WANT" ]; then
@@ -247,36 +338,34 @@ if [ "$CONTROL" = 1 ]; then
   echo "add_compile_options(-Wmissing-variable-declarations)" >control.cmake
   CORE_ARGS="$CORE_ARGS -DCMAKE_PROJECT_muhtari_INCLUDE=/tmp/work/control.cmake"
 fi
-ARCH=x86_64
-LIBNAME=${CORENAME}_libretro.so
-BUILD_DIR=build/linux-$ARCH
+LIBNAME=${CORENAME}_libretro.$LIB_SUFFIX
 CMAKE_SOURCE_ROOT=/src
 
 # The template script.
-cmake -DCMAKE_BUILD_TYPE=Release $CORE_ARGS "$CMAKE_SOURCE_ROOT" -B$BUILD_DIR
-cmake --build $BUILD_DIR --target ${CORENAME}_libretro --config Release -- -j "$(nproc)"
+$CMAKE -DCMAKE_BUILD_TYPE=Release $CORE_ARGS "$CMAKE_SOURCE_ROOT" -B$BUILD_DIR
+$CMAKE --build $BUILD_DIR --target ${CORENAME}_libretro --config Release -- -j "$(nproc)"
 mv $BUILD_DIR/$EXTRA_PATH/$LIBNAME $LIBNAME
 strip --strip-unneeded $LIBNAME
 
 # The runner and everything else a source build makes by default.
-cmake --build $BUILD_DIR -- -j "$(nproc)"
+$CMAKE --build $BUILD_DIR -- -j "$(nproc)"
 test -s $LIBNAME
-test -x $BUILD_DIR/runner/muhtari-run
+test -x $BUILD_DIR/runner/muhtari-run$EXE
 echo "libretro-linux: built ${LIBNAME} and all default targets"
 
 # The recipe turns the tests off, so the drivers that write hashes.txt come
 # from a second build directory. OUT holds them in the layout of a build tree,
 # with the core as the recipe leaves it.
 if [ "$QUALIFY" = 1 ]; then
-  cmake -DCMAKE_BUILD_TYPE=Release $CORE_ARGS -DMUHTARI_TESTS=ON "$CMAKE_SOURCE_ROOT" \
+  $CMAKE -DCMAKE_BUILD_TYPE=Release $CORE_ARGS -DMUHTARI_TESTS=ON "$CMAKE_SOURCE_ROOT" \
     -B$BUILD_DIR-tests
-  cmake --build $BUILD_DIR-tests \
+  $CMAKE --build $BUILD_DIR-tests \
     --target muhtari-test-diag muhtari-test-state muhtari-test-ym2151 -- -j "$(nproc)"
   mkdir /out/libretro /out/runner /out/tests
   cp $LIBNAME /out/libretro/
-  cp $BUILD_DIR/runner/muhtari-run /out/runner/
+  cp $BUILD_DIR/runner/muhtari-run$EXE /out/runner/
   for driver in diag state ym2151; do
-    cp $BUILD_DIR-tests/tests/muhtari-test-$driver /out/tests/
+    cp $BUILD_DIR-tests/tests/muhtari-test-$driver$EXE /out/tests/
   done
   echo "libretro-linux: left the core, the runner and the drivers to qualify"
 fi
@@ -287,16 +376,20 @@ build() {
   control_build=$1
   qualify_build=0
   set --
+  if [ -n "$cmake_dir" ]; then
+    set -- -v "$cmake_dir:/opt/cmake:ro"
+  fi
   if [ -n "$qualify" ]; then
     # The caller's user, so that OUT does not end up owned by root.
     qualify_build=1
-    set -- --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$qualify:/out"
+    set -- "$@" --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$qualify:/out"
   fi
-  docker run --rm --platform linux/amd64 --network none --cap-drop ALL \
-    --security-opt no-new-privileges "$@" \
-    -v "$source_dir:/src:ro" -v "$cmake_dir:/opt/cmake:ro" \
-    -e LC_ALL=C -e CMAKE_WANT="$cmake_version" -e CONTROL="$control_build" \
-    -e QUALIFY="$qualify_build" \
+  docker run --rm --platform "$platform" --network none --cap-drop ALL \
+    --security-opt no-new-privileges "$@" -v "$source_dir:/src:ro" \
+    -e LC_ALL=C -e CMAKE="$cmake_command" -e CMAKE_WANT="$cmake_want" \
+    -e COMPILER="$compiler_command" -e COMPILER_WANT="$compiler_want" \
+    -e BUILD_DIR="$build_dir" -e LIB_SUFFIX="$lib_suffix" -e EXE="$exe" \
+    -e CONTROL="$control_build" -e QUALIFY="$qualify_build" \
     -e CORENAME="$corename" -e CORE_ARGS="$core_args" -e EXTRA_PATH="$extra_path" \
     "$image" sh -eu -c "$inside"
 }

@@ -28,12 +28,18 @@ muhtari_add_test(NAME hygiene.share_of_work.self_test
     ${CMAKE_SOURCE_DIR}/scripts/share-of-work.sh ${CMAKE_BINARY_DIR}/hygiene/share_of_work_fixture
   LABELS hygiene TIMEOUT 30)
 
-# The libretro recipe check, without Docker: each broken recipe is rejected by
-# name and the committed one passes, up to a source tree that does not exist.
+# The libretro recipe check, without Docker: each broken recipe and refused
+# --qualify is rejected by name and the committed recipe passes, up to a source
+# tree that does not exist.
+string(CONCAT libretro_recipe_regex
+  "control: rejected: the macOS x64.*"
+  "control: rejected: job libretro-build-windows-x64 must be exactly.*"
+  "control: rejected: missing build/pins/wasmtime.*"
+  "libretro-linux: no source tree")
 muhtari_add_test(NAME hygiene.libretro_recipe.self_test
   COMMAND ${CMAKE_COMMAND}
     "-DCMD=${MUHTARI_SH}$<SEMICOLON>${CMAKE_SOURCE_DIR}/scripts/libretro-linux.sh$<SEMICOLON>--control$<SEMICOLON>--source$<SEMICOLON>${CMAKE_BINARY_DIR}/hygiene/no_source"
-    -DCODE=1 "-DREGEX=control: rejected: the macOS x64.*libretro-linux: no source tree"
+    -DCODE=1 "-DREGEX=${libretro_recipe_regex}"
     -P ${CMAKE_CURRENT_LIST_DIR}/../cmake/expect_fail.cmake
   LABELS hygiene TIMEOUT 30)
 

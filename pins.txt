@@ -77,3 +77,10 @@ cmake-libretro-linux-x86_64 3.31.7 https://github.com/Kitware/CMake/releases/dow
 # manifest's; scripts/fetch-pin.sh does not serve this row, as for sst-6502-v1.
 # The image's own CMake is 3.20.5, below this project's 3.25 floor.
 libretro-linux-x64-image xenial-gcc9 https://hub.docker.com/r/reallibretroretroarch/libretro-build-amd64-ubuntu eecf1abd1234fca243bbb60477e957cf44f520c66eb452b624d1dc8662fa89ba
+
+# The same recipe's arm64 and Windows build images, from their Docker Hub
+# mirrors, run by scripts/libretro-linux.sh --target. Both carry their own CMake.
+# The Windows template names libretro-build-mxe-win-cross-cores:gcc16, which
+# Docker Hub does not mirror; this is the gcc16 image it does carry.
+libretro-linux-aarch64-image latest https://hub.docker.com/r/reallibretroretroarch/libretro-build-aarch64-ubuntu e087995c04daf13d206d465f8e537d5e9ac0b36f9b34a3e5cde8fb4a52cb42a3
+libretro-windows-x64-image gcc16 https://hub.docker.com/r/reallibretroretroarch/libretro-build-mxe-win64-cross 076739268828d02a4c1e4fbbf2be055055a30dcdd7df1856e4dcce76d8f341c9
