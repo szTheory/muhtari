@@ -369,7 +369,8 @@ Two rows of `pins.txt` fix the toolchain:
 If the mirror image disappears, use the official image
 `gcc@sha256:6cd30048f4fe0d0074ee62a3dae35f2937311b6e9f4793d5a2a30aadb5d94013` (GCC 9.4.0): put
 `https://hub.docker.com/_/gcc` and that digest in the image row. It gave the same pass and fail results as the
-mirror. Do not re-host the mirror.
+mirror, but it is Debian 10 with glibc 2.28, so it checks the compiler only: not Ubuntu 16.04's headers or glibc
+2.23. Do not re-host the mirror.
 
 What this does not establish: it is a build, so no emulator test runs with these compilers, and the other four
 targets have no recurring check. The mirror can differ from libretro's live images; only a real libretro pipeline
