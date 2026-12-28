@@ -348,17 +348,17 @@ The CI job `libretro` checks the Linux x64 job, which has the oldest compiler. R
 
 ```sh
 sh scripts/libretro-linux.sh             # the recipe's build on GCC 9.4, then every default target
-sh scripts/libretro-linux.sh --control   # broken recipes and a rejected flag must fail by name
+sh scripts/libretro-linux.sh --control   # broken recipes, bad arguments and a rejected flag must fail by name
 ```
 
 The script reads `CORENAME`, `CORE_ARGS` and `EXTRA_PATH` from `.core-defs`, so keep them as plain `KEY: value`
-lines. It refuses what it would not reproduce: the Linux x64 job holds only its two-name `extends`, `.core-defs`
+lines. It refuses what it would not reproduce: the target's job holds only its two-name `extends`, `.core-defs`
 only those three keys, `include` only template files, and no other top-level key is added. The macOS x64
 `CORE_ARGS` must start with the shared value. The script repeats the template's build lines: when the template
 changes them, update the script and the commit it cites. `--source DIR` builds another tree. The `hygiene` preset
 also runs the broken-recipe cases, without Docker.
 
-Two rows of `pins.txt` fix the toolchain:
+Two rows of `pins.txt` fix the Linux x64 toolchain:
 
 - `libretro-linux-x64-image` is the digest of `reallibretroretroarch/libretro-build-amd64-ubuntu:xenial-gcc9`,
   libretro's image mirror on Docker Hub. To bump it, take the digest that
@@ -373,9 +373,25 @@ If the mirror image disappears, use the official image
 mirror, but it is Debian 10 with glibc 2.28, so it checks the compiler only: not Ubuntu 16.04's headers or glibc
 2.23. Do not re-host the mirror.
 
-What this does not establish: it is a build, so no emulator test runs with these compilers, and the other four
-targets have no recurring check. The mirror can differ from libretro's live images; only a real libretro pipeline
-proves those.
+The nightly qualification judges what three of libretro's compilers build: Linux x64 (GCC 9.4), Linux aarch64
+(GCC 12.4) and Windows x64 (MinGW GCC 16.2). `--qualify` builds the recipe's core with the tests off, then
+`muhtari-run` and the hash drivers with the same compiler. `tests/libretro/foreign_core.cmake` requires their
+`hashes.txt` to equal a ci build's byte for byte, and that core to pass the `libretro.host` cases in the ci core's
+place, where the RGB565 core must fail. Windows is cross-built on Ubuntu and judged on a Windows runner against the
+MSVC build. On a Linux x64 host with Docker and the ci build's pins fetched (on aarch64, the aarch64 target):
+
+```sh
+cmake --preset ci && cmake --build --preset ci
+sh scripts/libretro-linux.sh --target linux-x64 --qualify build/foreign   # absent or empty directory
+cmake -DCI=build/ci -DFOREIGN=build/foreign -P tests/libretro/foreign_core.cmake
+```
+
+The three `qualify` jobs in `nightly.yml` also run on pull requests that touch their paths. They are not required
+checks. Their images are Docker Hub mirrors pinned in `pins.txt`; the Windows one is the gcc16 image Docker Hub
+carries, under another name than the template's.
+
+What this does not establish: the two macOS targets have no recurring check, and a mirror can differ from
+libretro's live images; only a real libretro pipeline proves those.
 
 ## Repository settings
 

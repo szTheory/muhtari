@@ -86,6 +86,44 @@ if(fault_detected)
   message(FATAL_ERROR "nightly: control failed to reject a report that omits the platform builds")
 endif()
 
+# Fault prevented: the qualification of libretro's compilers dropped from the
+# nightly verdict, or made tolerant, so a divergence reads as a good night.
+function(nightly_qualify_reported_valid content result)
+  string(REGEX MATCH "\n  report:\n((    [^\n]*\n|\n)*)" report_job "${content}")
+  set(valid TRUE)
+  set(needs "")
+  if(report_job MATCHES "\n    needs: \\[([^]\n]*)\\]\n")
+    string(REPLACE " " "" needs ",${CMAKE_MATCH_1},")
+  endif()
+  foreach(job IN ITEMS qualify-linux qualify-windows-build qualify-windows)
+    string(REGEX MATCH "\n  ${job}:\n((    [^\n]*\n|\n)*)" qualify_job "${content}")
+    if(qualify_job STREQUAL "" OR NOT needs MATCHES ",${job}," OR
+        qualify_job MATCHES "\n +(- )?(if|continue-on-error):")
+      set(valid FALSE)
+    endif()
+  endforeach()
+  set(${result} "${valid}" PARENT_SCOPE)
+endfunction()
+
+nightly_qualify_reported_valid("${workflow}" qualified)
+if(NOT qualified)
+  message(FATAL_ERROR
+    "nightly: the report must need the three qualify jobs, none conditional or tolerated")
+endif()
+
+string(REPLACE "qualify-windows-build, " "" unreported "${workflow}")
+nightly_qualify_reported_valid("${unreported}" fault_detected)
+if(fault_detected)
+  message(FATAL_ERROR "nightly: control failed to reject a report that omits a qualify job")
+endif()
+
+string(REPLACE "\n  qualify-windows:\n" "\n  qualify-windows:\n    continue-on-error: true\n"
+  tolerant "${workflow}")
+nightly_qualify_reported_valid("${tolerant}" fault_detected)
+if(fault_detected)
+  message(FATAL_ERROR "nightly: control failed to reject a tolerated qualification failure")
+endif()
+
 # Fault prevented: a cancelled property run reported as a good night. Runs the
 # report step's own jq program on synthetic results of the jobs it needs.
 find_program(NIGHTLY_JQ jq REQUIRED)

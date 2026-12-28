@@ -33,9 +33,10 @@ Next: [RetroArch setup](libretro.md), [runner options](runner.md) or [using the 
 
 ## Compilers
 
-The source has been built with GCC 9.4, 12 and 13, and with MinGW GCC cross-compiling for Windows. These were build
-checks only: no emulator test ran with those compilers. GCC 9.4 prints conversion warnings and MinGW prints two
-warnings; the build still succeeds.
+The source has been built with GCC 9.4, 12 and 13, and with MinGW GCC cross-compiling for Windows. A nightly job
+compares what libretro's GCC 9.4, GCC 12.4 and MinGW compilers build with a tested build
+([maintaining](maintaining.md#libretro-recipe)); GCC 13 has had a build check only. GCC 9.4 prints conversion
+warnings and MinGW prints two warnings; the build still succeeds.
 
 ## Developing muhtari
 

@@ -4,7 +4,9 @@
 # and run fuzz targets for 60 s each (the fuzz preset); and the property
 # tests at 10,000 cases each (docs/emulation-tests.md, prop). Reports go to
 # job summaries and artifacts, never to commits. A failed night opens or
-# updates the one open issue labelled nightly; a good night closes it.
+# updates the one open issue labelled nightly; a good night closes it. The
+# qualify jobs judge what libretro's compilers build against this tree
+# (docs/maintaining.md, "libretro recipe").
 name: Nightly
 
 on:
@@ -25,12 +27,14 @@ on:
     paths:
       - .github/workflows/nightly.yml
       - .github/workflows/be-equality.yml
+      - .gitlab-ci.yml
       - CMakeLists.txt
       - CMakePresets.json
       - cmake/**
       - include/**
       - pins.txt
       - scripts/fetch-pin.sh
+      - scripts/libretro-linux.sh
       - runner/**
       - src/**
       - libretro/**
@@ -173,6 +177,100 @@ jobs:
             build/fuzz/fuzz/run/crash/
           if-no-files-found: warn
 
+  # The libretro core from libretro's own compilers, judged against this
+  # tree: the same hashes.txt as a ci build, and a core that passes the
+  # libretro host cases. Not a required check. The images are Docker Hub
+  # mirrors at the digests in pins.txt.
+  qualify-linux:
+    name: qualify (${{ matrix.target }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20  # provisional, n=0: the image pull is unmeasured
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-26.04
+            target: linux-x64
+            arch: x86_64
+          - runner: ubuntu-26.04-arm
+            target: linux-aarch64
+            arch: aarch64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch wasmtime, 7800basic, OpenBIOS and rcheevos
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          scripts/fetch-pin.sh "wasmtime-$ARCH-linux" build/pins/wasmtime
+          scripts/fetch-pin.sh 7800basic-wasm build/pins/7800basic
+          scripts/fetch-pin.sh 7800openbios-asm build/pins/openbios
+          scripts/fetch-pin.sh rcheevos build/pins/rcheevos
+      - name: Build this tree
+        run: cmake --preset ci && cmake --build --preset ci
+      - name: Build with libretro's compiler
+        env:
+          TARGET: ${{ matrix.target }}
+        run: sh scripts/libretro-linux.sh --target "$TARGET" --qualify build/foreign
+      - name: Judge its core, runner and drivers
+        run: cmake -DCI=build/ci -DFOREIGN=build/foreign -P tests/libretro/foreign_core.cmake
+
+  # The Windows core is cross-built here, as libretro builds it, and judged on
+  # Windows against the MSVC build.
+  qualify-windows-build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15  # provisional, n=0: the MXE image, about 6 GB unpacked, is unmeasured
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch wasmtime, 7800basic, OpenBIOS and rcheevos
+        run: |
+          scripts/fetch-pin.sh wasmtime-x86_64-linux build/pins/wasmtime
+          scripts/fetch-pin.sh 7800basic-wasm build/pins/7800basic
+          scripts/fetch-pin.sh 7800openbios-asm build/pins/openbios
+          scripts/fetch-pin.sh rcheevos build/pins/rcheevos
+      - name: Build with libretro's compiler
+        run: sh scripts/libretro-linux.sh --target windows-x64 --qualify build/foreign
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qualify-windows-x64
+          path: build/foreign
+          if-no-files-found: error
+
+  qualify-windows:
+    needs: qualify-windows-build
+    runs-on: windows-2025
+    timeout-minutes: 40  # provisional, n=0: ci's Windows build and tests take about 19 min
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The MSVC developer environment for the runner's own architecture,
+      # without a third-party action.
+      - name: MSVC environment
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          $arch = if ($env:RUNNER_ARCH -eq 'ARM64') { 'arm64' } else { 'x64' }
+          cmd /c "`"$vs\VC\Auxiliary\Build\vcvarsall.bat`" $arch && set" |
+            ForEach-Object { if ($_ -match '^([^=]+)=(.*)$') { "$($Matches[1])=$($Matches[2])" >> $env:GITHUB_ENV } }
+      - name: Fetch wasmtime, 7800basic, OpenBIOS and rcheevos
+        run: |
+          scripts/fetch-pin.sh wasmtime-x86_64-windows build/pins/wasmtime
+          scripts/fetch-pin.sh 7800basic-wasm build/pins/7800basic
+          scripts/fetch-pin.sh 7800openbios-asm build/pins/openbios
+          scripts/fetch-pin.sh rcheevos build/pins/rcheevos
+      - name: Build this tree
+        run: cmake --preset ci-msvc && cmake --build --preset ci-msvc
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: qualify-windows-x64
+          path: build/foreign
+      - name: Judge its core, runner and drivers
+        run: cmake -DCI=build/ci-msvc -DFOREIGN=build/foreign -P tests/libretro/foreign_core.cmake
+
   # The eight property tests at 10,000 cases each, seeded with this run's ID,
   # under the names a pull request runs at 100 from a fixed seed. A failure
   # prints the seed and case to rerun locally. MUHTARI_TIMEOUT_SCALE 49 gives
@@ -243,7 +341,7 @@ jobs:
 
   # Decides from the jobs' results, never from a piped exit status.
   report:
-    needs: [bench, bench-wasm32, vectors-full, fuzz, be-equality, changed, platforms, prop]
+    needs: [bench, bench-wasm32, vectors-full, fuzz, be-equality, changed, platforms, qualify-linux, qualify-windows-build, qualify-windows, prop]
     if: always() && github.event_name != 'pull_request'
     runs-on: ubuntu-26.04
     timeout-minutes: 5  # roll-up floor; max 5 s, n=1, run 39544379935; provisional (skipped on pull requests)
