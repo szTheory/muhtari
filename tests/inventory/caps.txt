@@ -21,7 +21,8 @@ fuzz	10
 # (policy.claims_wording, docs.api_names, policy.notices, abi.api_version),
 # their three self tests, and the membership pin policy.docs_hygiene with its
 # self test: 48 -> 57.
-hygiene	57
+# The libretro recipe check's self test: 57 -> 58.
+hygiene	58
 library	47
 nofp	20
 vectors-full	258

@@ -1,0 +1,261 @@
+#!/bin/sh
+# Build the libretro recipe's Linux x64 job on libretro's oldest toolchain.
+#
+#   scripts/libretro-linux.sh [--source DIR] [--control]
+#
+# Fault prevented: a change that libretro's oldest Linux toolchain rejects
+# reaching main. The build runs in libretro's Ubuntu 16.04 image (GCC 9.4)
+# with the CMake release its current Dockerfile installs, both pinned in
+# pins.txt, and needs Docker. CORENAME, CORE_ARGS and EXTRA_PATH come from
+# .core-defs in .gitlab-ci.yml (LIBRETRO_RECIPE names another file). DIR is
+# the tree to build, by default this repository; the recipe and the pins
+# always come from this repository. Exit status 1 on any failure, 2 on misuse.
+#
+# --control shows that the check can fail. It requires broken copies of the
+# recipe to be named, then adds -Wmissing-variable-declarations to the build
+# without editing a source and passes only when GCC rejects it by name.
+#
+# The build lines are those of libretro's Linux template, read at
+# https://git.libretro.com/libretro-infrastructure/ci-templates/-/raw/38f5c4574c657860e37c888fb029621f79a3656c/linux-cmake.yml
+# Nothing fetches the template and no copy of it is kept here.
+set -eu
+LC_ALL=C
+export LC_ALL
+
+die() {
+  echo "libretro-linux: $*" >&2
+  exit 1
+}
+
+usage() {
+  echo "usage: libretro-linux.sh [--source DIR] [--control]" >&2
+  exit 2
+}
+
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+source_dir=$root
+control=0
+while [ $# -gt 0 ]; do
+  case $1 in
+    --source)
+      [ $# -ge 2 ] || usage
+      source_dir=$2
+      shift 2
+      ;;
+    --control)
+      control=1
+      shift
+      ;;
+    *) usage ;;
+  esac
+done
+recipe=${LIBRETRO_RECIPE:-$root/.gitlab-ci.yml}
+pins=$root/pins.txt
+[ -f "$recipe" ] || die "no recipe at $recipe"
+
+# The value of key $1 in the .core-defs variables block, as "=value", one line
+# for each time the key is listed.
+core_def() {
+  awk -v key="$1" '
+    /^[^ \t#]/ { block = ($0 == ".core-defs:"); vars = 0; next }
+    block && /^  [^ ]/ { vars = ($0 == "  variables:"); next }
+    block && vars && index($0, "    " key ":") == 1 {
+      value = substr($0, length(key) + 6)
+      sub(/^ +/, "", value)
+      sub(/ +$/, "", value)
+      print "=" value
+    }
+  ' "$recipe"
+}
+
+# Sets value from key $1. A quoted or commented value holds a character the
+# set below lacks, so the shell never sees anything it would have to parse.
+read_def() {
+  got=$(core_def "$1")
+  case $got in
+    '') die "$1 is missing from .core-defs" ;;
+    *'
+'*) die "$1 is listed twice in .core-defs" ;;
+  esac
+  value=${got#=}
+  [ -n "$value" ] || die "$1 is empty in .core-defs"
+  outside='[!A-Za-z0-9_./=+ -]'
+  # shellcheck disable=SC2254 # outside is a pattern
+  case $value in
+    *$outside*) die "$1 holds a quote or another character outside letters, digits, _ . / = + - and space" ;;
+  esac
+}
+
+read_def CORENAME
+corename=$value
+read_def CORE_ARGS
+core_args=$value
+read_def EXTRA_PATH
+extra_path=$value
+
+# Anything more in the job would change what libretro runs and not what this
+# script runs.
+job=$(awk '
+  /^[^ \t#]/ { inside = ($0 == "libretro-build-linux-x64:"); next }
+  inside && !/^[ \t]*(#|$)/ { sub(/^[ \t]+/, ""); print }
+' "$recipe")
+[ "$job" = "extends: [.libretro-linux-cmake-x86_64, .core-defs]" ] ||
+  die "job libretro-build-linux-x64 must be exactly 'extends: [.libretro-linux-cmake-x86_64, .core-defs]'"
+
+# So would more outside the job: .core-defs holds only the three keys, include
+# only names the templates, and no other top-level key is allowed. A wrapped
+# value shows up as an extra line.
+extra=$(awk '
+  /^[ \t]*(#|$)/ { next }
+  /^[^ \t]/ {
+    block = $0
+    if ($0 !~ /^(\.core-defs|include|stages|libretro-build-[a-z0-9-]+):$/) print
+    next
+  }
+  block == ".core-defs:" && !/^  variables:$/ && !/^    (CORENAME|CORE_ARGS|EXTRA_PATH):( |$)/ { print }
+  block == "include:" && !/^  - project: .libretro-infrastructure\/ci-templates.$/ &&
+    !/^    file: .\/[a-z0-9-]+\.yml.$/ { print }
+' "$recipe")
+[ -z "$extra" ] || die "the recipe holds a line the script does not reproduce: $extra"
+
+# The macOS x64 job replaces CORE_ARGS to add its architecture, so a flag added
+# to .core-defs must be repeated there.
+osx=$(awk '
+  /^[^ \t#]/ { inside = ($0 == "libretro-build-osx-x64:"); next }
+  inside && sub(/^    CORE_ARGS: */, "=")
+' "$recipe")
+case "${osx:-=$core_args} " in
+  "=$core_args "*) ;;
+  *) die "the macOS x64 CORE_ARGS must start with the .core-defs value" ;;
+esac
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+# Runs this script on a copy of the recipe edited by sed program $1 and
+# requires it to fail with the message $2. The source tree named does not
+# exist, so a copy that passes the recipe checks still stops before Docker.
+recipe_fault() {
+  sed "$1" "$recipe" >"$tmp/recipe.yml"
+  if cmp -s "$recipe" "$tmp/recipe.yml"; then
+    die "control: the edit for '$2' changed nothing"
+  fi
+  rc=0
+  out=$(LIBRETRO_RECIPE=$tmp/recipe.yml sh "$0" --source "$tmp/none" 2>&1) || rc=$?
+  case $rc:$out in
+    0:*) die "control: a recipe that should fail with '$2' passed" ;;
+    *"libretro-linux: $2"*) echo "libretro-linux: control: rejected: $2" ;;
+    *) die "control: want '$2', got exit $rc: $out" ;;
+  esac
+}
+
+if [ "$control" = 1 ]; then
+  recipe_fault 's/^    CORE_ARGS: \(.*\)$/    CORE_ARGS: "\1"/' 'CORE_ARGS holds a quote'
+  recipe_fault '/^    EXTRA_PATH:/d' 'EXTRA_PATH is missing'
+  recipe_fault 's/\(extends: \[\.libretro-linux-cmake-x86_64, \.core-defs\)\]/\1, .more]/' \
+    'job libretro-build-linux-x64 must be exactly'
+  # A wrapped value, another variable, a before_script, a global variable and
+  # another include would each change libretro's build and not this one.
+  refused='the recipe holds a line the script does not reproduce'
+  recipe_fault '/^\.core-defs:/,/^include:/s/^    CORE_ARGS: .*/&\
+      -DMORE=1/' "$refused:       -DMORE=1"
+  recipe_fault 's/^    EXTRA_PATH: .*/&\
+    CFLAGS: -O0/' "$refused:     CFLAGS: -O0"
+  recipe_fault 's/^\.core-defs:$/&\
+  before_script: []/' "$refused:   before_script: []"
+  recipe_fault 's/^stages:$/variables:\
+  CFLAGS: -std=c89\
+&/' "$refused: variables:"
+  recipe_fault 's/^stages:$/  - local: more.yml\
+&/' "$refused:   - local: more.yml"
+  recipe_fault '/^\.core-defs:/,/^include:/s/^    CORE_ARGS: .*/& -DMORE=1/' \
+    'the macOS x64 CORE_ARGS must start with the .core-defs value'
+fi
+
+# Field $2 of the pins.txt row named $1.
+pin() { awk -v n="$1" -v f="$2" '$1 == n { print $f; exit }' "$pins"; }
+
+cmake_version=$(pin cmake-libretro-linux-x86_64 2)
+image_page=$(pin libretro-linux-x64-image 3)
+image_digest=$(pin libretro-linux-x64-image 4)
+[ -n "$cmake_version" ] || die "no row cmake-libretro-linux-x86_64 in pins.txt"
+[ -n "$image_digest" ] || die "no row libretro-linux-x64-image in pins.txt"
+image_name=${image_page#https://hub.docker.com/r/}
+# An official image's page is under /_/.
+image=${image_name#https://hub.docker.com/_/}@sha256:$image_digest
+
+source_dir=$(CDPATH='' cd -- "$source_dir" && pwd) || die "no source tree"
+cmake_dir=$root/build/pins/cmake-libretro-linux-x86_64
+if [ ! -f "$cmake_dir/bin/cmake" ]; then
+  PINS=$pins sh "$root/scripts/fetch-pin.sh" cmake-libretro-linux-x86_64 "$cmake_dir" >/dev/null ||
+    die "cannot fetch CMake"
+fi
+
+# What runs in the image. The recipe's values arrive as environment variables.
+# The template's NUMPROC is nproc/5, which is 0 below five cores, so every
+# build here uses nproc.
+# shellcheck disable=SC2016 # the container's shell expands these
+inside='
+PATH=/opt/cmake/bin:$PATH
+# cc is the compiler CMake picks. A newer one would not show what GCC 9.4 rejects.
+compiler=$(cc -dumpfullversion)
+got=$(cmake --version | sed -n "1s/^cmake version //p")
+echo "libretro-linux: cc $compiler, cmake $got"
+if [ "$compiler" != 9.4.0 ]; then
+  echo "libretro-linux: cc is $compiler, not GCC 9.4.0" >&2
+  exit 1
+fi
+if [ "$got" != "$CMAKE_WANT" ]; then
+  echo "libretro-linux: cmake is $got, not $CMAKE_WANT" >&2
+  exit 1
+fi
+mkdir -p /tmp/work
+cd /tmp/work
+if [ "$CONTROL" = 1 ]; then
+  echo "add_compile_options(-Wmissing-variable-declarations)" >control.cmake
+  CORE_ARGS="$CORE_ARGS -DCMAKE_PROJECT_muhtari_INCLUDE=/tmp/work/control.cmake"
+fi
+ARCH=x86_64
+LIBNAME=${CORENAME}_libretro.so
+BUILD_DIR=build/linux-$ARCH
+CMAKE_SOURCE_ROOT=/src
+
+# The template script.
+cmake -DCMAKE_BUILD_TYPE=Release $CORE_ARGS "$CMAKE_SOURCE_ROOT" -B$BUILD_DIR
+cmake --build $BUILD_DIR --target ${CORENAME}_libretro --config Release -- -j "$(nproc)"
+mv $BUILD_DIR/$EXTRA_PATH/$LIBNAME $LIBNAME
+strip --strip-unneeded $LIBNAME
+
+# The runner and everything else a source build makes by default.
+cmake --build $BUILD_DIR -- -j "$(nproc)"
+test -s $LIBNAME
+test -x $BUILD_DIR/runner/muhtari-run
+echo "libretro-linux: built ${LIBNAME} and all default targets"
+'
+
+# $1 is 1 for the control build.
+build() {
+  docker run --rm --platform linux/amd64 --network none --cap-drop ALL \
+    --security-opt no-new-privileges \
+    -v "$source_dir:/src:ro" -v "$cmake_dir:/opt/cmake:ro" \
+    -e LC_ALL=C -e CMAKE_WANT="$cmake_version" -e CONTROL="$1" \
+    -e CORENAME="$corename" -e CORE_ARGS="$core_args" -e EXTRA_PATH="$extra_path" \
+    "$image" sh -eu -c "$inside"
+}
+
+if [ "$control" = 0 ]; then
+  # Report a rejected build as status 1, not as the container's status.
+  rc=0
+  build 0 || rc=$?
+  [ "$rc" -eq 0 ] || die "the build failed with status $rc"
+  exit 0
+fi
+rc=0
+build 1 >"$tmp/build.log" 2>&1 || rc=$?
+if [ "$rc" -ne 0 ] &&
+  grep -q 'unrecognized command.line option.*-Wmissing-variable-declarations' "$tmp/build.log"; then
+  echo "libretro-linux: control: rejected -Wmissing-variable-declarations"
+  exit 0
+fi
+cat "$tmp/build.log" >&2
+die "control: the build did not fail naming -Wmissing-variable-declarations (exit $rc)"

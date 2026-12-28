@@ -336,6 +336,47 @@ long-term-support line before the current one's end of life. Each bump is one `c
 from the release API (the asset's `digest` field). Packages installed with apt stay unpinned: they are signed, and
 drift fails loudly as a build failure or a hash change.
 
+## libretro recipe
+
+`.gitlab-ci.yml` is the recipe for libretro's buildbot. It builds the libretro core for five targets: Linux x64 and
+aarch64, Windows x64 (MinGW), and macOS x64 and arm64. Each job extends a template from the GitLab project
+`libretro-infrastructure/ci-templates` (read at commit `38f5c4574c657860e37c888fb029621f79a3656c`) and takes its
+values from `.core-defs`; the macOS x64 job also names its architecture. The templates run no tests, and no copy of
+them is kept here.
+
+The CI job `libretro` checks the Linux x64 job, which has the oldest compiler. Run it locally with Docker:
+
+```sh
+sh scripts/libretro-linux.sh             # the recipe's build on GCC 9.4, then every default target
+sh scripts/libretro-linux.sh --control   # broken recipes and a rejected flag must fail by name
+```
+
+The script reads `CORENAME`, `CORE_ARGS` and `EXTRA_PATH` from `.core-defs`, so keep them as plain `KEY: value`
+lines. It refuses what it would not reproduce: the Linux x64 job holds only its two-name `extends`, `.core-defs`
+only those three keys, `include` only template files, and no other top-level key is added. The macOS x64
+`CORE_ARGS` must start with the shared value. The script repeats the template's build lines: when the template
+changes them, update the script and the commit it cites. `--source DIR` builds another tree. The `hygiene` preset
+also runs the broken-recipe cases, without Docker.
+
+Two rows of `pins.txt` fix the toolchain:
+
+- `libretro-linux-x64-image` is the digest of `reallibretroretroarch/libretro-build-amd64-ubuntu:xenial-gcc9`,
+  libretro's image mirror on Docker Hub. To bump it, take the digest that
+  `docker buildx imagetools inspect <image>:xenial-gcc9` prints. The script fails unless its `cc` is GCC 9.4.0.
+- `cmake-libretro-linux-x86_64` is the CMake release that libretro's `Dockerfile.xenial-gcc9` installs; the
+  mirror's own 3.20.5 is below our floor. It follows that Dockerfile, not the policy above. After a bump, remove
+  `build/pins/cmake-libretro-linux-x86_64` so that the new release is fetched.
+
+If the mirror image disappears, use the official image
+`gcc@sha256:6cd30048f4fe0d0074ee62a3dae35f2937311b6e9f4793d5a2a30aadb5d94013` (GCC 9.4.0): put
+`https://hub.docker.com/_/gcc` and that digest in the image row. It gave the same pass and fail results as the
+mirror, but it is Debian 10 with glibc 2.28, so it checks the compiler only: not Ubuntu 16.04's headers or glibc
+2.23. Do not re-host the mirror.
+
+What this does not establish: it is a build, so no emulator test runs with these compilers, and the other four
+targets have no recurring check. The mirror can differ from libretro's live images; only a real libretro pipeline
+proves those.
+
 ## Repository settings
 
 `scripts/apply-repo-settings.sh` holds the repository's settings as code, and `.github/rulesets/main.json` holds the

@@ -221,7 +221,7 @@ Every lane's last step also runs `tests/cmake/junit_summary.cmake` under `if: al
 ## CI
 
 `.github/workflows/ci.yml` runs on every pull request, on each push to `main`, by hand, and when another workflow
-calls it with an optional `ref`. Each job runs the same workflow preset you run locally, then the JUnit check above
+calls it with an optional `ref`. Each job runs the same preset you run locally, then the JUnit check above
 with its lane's inventory and labels.
 
 PRs and pushes build Linux only. Calls with `ref` (release, Nightly after `main` moves) and dispatches build all;
@@ -240,6 +240,7 @@ run `gh workflow run ci.yml --ref <branch>` for platform code.
 | `wasm32-build`, `wasm32-compare` | `ubuntu-26.04` | fetches wasmtime and 7800basic, then preset `wasm32`; compares its `hashes.txt` with Linux x64 | `wasm32.txt`, label `portable` |
 | `retroarch` | `macos-15` | full runs: built core in RetroArch; see "Hosted RetroArch" | none |
 | `library` | `ubuntu-26.04` | full history; builds the `ci` preset's samples and OpenBIOS (`-L '^built$'`), then preset `library` over `build/ci/built` with the pull request's base for the ratchet | `library.txt` |
+| `libretro` | `ubuntu-26.04` | Linux x64 [recipe](maintaining.md#libretro-recipe) build on GCC 9.4 and its control | none |
 | `perf` | `ubuntu-26.04` | pull requests and dispatches only: Cachegrind instructions per frame of runners built with `MUHTARI_TESTS` OFF; see "Performance" | none |
 | `quality` | `ubuntu-26.04` | [trusted bounds and exact producer evidence](quality.md) | validated by producers |
 | `CI required` | `ubuntu-26.04` | the roll-up below | none |
@@ -275,7 +276,7 @@ missing file`. It fails a scope that starts with a digit (a plan number), a `Pha
 or `perf` scoped `ci`, `release`, `build`, `test` or `docs` (pipeline work cuts no release), and any CI skip
 token in the title or body. Editing the title reruns it. Try one: `echo | sh scripts/check-title.sh 'fix: x'`.
 
-**Concurrency.** A new push to a pull request cancels that pull request's run in progress. Runs on `main` are never
+**Concurrency.** A new push to a pull request cancels its run in progress. Runs on `main` are never
 cancelled, and a call from another workflow does not queue behind the push run on the same commit.
 
 **Reading a failure.** Open the red job and the first red step:
@@ -332,12 +333,13 @@ raises that ROM's limit through its expiry, at most 60 days away, and is removed
 `ubuntu-26.04-arm` and `macos-15`, and under wasmtime 48.0.6 on `ubuntu-26.04` (row `wasm32-wasmtime-48.0.6`).
 Each report has the runner's nine keys (`frames`, `fps_milli`, `p50_us` to `p99_999_us`, `max_us`), then
 `max_rss_kb` from `/usr/bin/time` (not for wasm32, where it would measure wasmtime) and `runner`. Find them in the
-run's job summaries and its `bench-<runner>` and `bench-wasm32` artifacts; they are trend data, never a gate and
-never committed. A failed night opens or comments on the one open issue labelled `nightly`, and a good night closes
-it; the report decides from the jobs' results. Dispatching the workflow with `force_failure` fails a run on purpose.
-The same workflow runs the `vectors-full` and `fuzz` lanes (`cmake --workflow --preset <name>`) on `ubuntu-26.04`, each
+run's job summaries and its `bench-<runner>` and `bench-wasm32` artifacts; they are trend data, never gated or
+committed. A failed night opens or comments on the one open issue labelled `nightly`, and a good night closes
+it; the report decides from the jobs' results. Dispatch with `force_failure` to fail a run on purpose.
+It also runs the `vectors-full` and `fuzz` lanes (`cmake --workflow --preset <name>`) on `ubuntu-26.04`, each
 followed by the JUnit check on its inventory; `fuzz` uploads both targets' crash directories when it fails. The `prop` job builds the `ci` preset with `MUHTARI_TIMEOUT_SCALE=49` and runs `ctest -L prop` with `MUHTARI_PROP_CASES=10000` and
-the run's ID as `MUHTARI_PROP_SEED`. A property failure fails the nightly; no merge waits on it. Bounds: 2x one run, provisional.
+the run's ID as `MUHTARI_PROP_SEED`. A property failure fails the nightly; no merge waits on it.
+Job bound: 2x the slowest of 11 runs. Per-test: 2x one run, provisional.
 A pull request runs this workflow only when it changes a file in the trigger's `paths`: this workflow and
 `.github/workflows/be-equality.yml`, `CMakeLists.txt`, `CMakePresets.json`, `pins.txt`, `scripts/fetch-pin.sh`, and any
 file under `cmake/`, `include/`, `libretro/`, `runner/`, `src/`, `tests/` and `tools/`. It runs every job but `prop` and
@@ -424,9 +426,9 @@ sample's manifest pin.
 
 ## Running the Linux lanes locally
 
-Every Linux lane runs in an `ubuntu:26.04` container on a Mac or any Docker host. Its apt CMake is too old for the
-presets, so the recipe fetches the pinned one first. An anonymous volume over `build` keeps the container's
-build apart from the host's:
+Every Linux lane runs in an `ubuntu:26.04` container on any Docker host. Its apt CMake is too old for the
+presets, so the recipe fetches the pinned one. An anonymous volume over `build` separates the container's and
+host's builds:
 
 ```sh
 docker run --rm --platform linux/arm64 -v "$PWD:/src" -v /src/build -w /src ubuntu:26.04 sh -c '
@@ -447,7 +449,7 @@ Every lane but `nofp`, `hygiene` and `fuzz` builds the sample, so also run
 `scripts/fetch-pin.sh 7800basic-wasm build/pins/7800basic` and
 `scripts/fetch-pin.sh 7800openbios-asm build/pins/openbios` before the workflow.
 
-To keep a lane's `hashes.txt`, mount a directory outside the repository and copy the file into it, e.g.
+To keep a lane's `hashes.txt`, mount a directory outside the repository and copy it there, e.g.
 `-v "$OUT:/out"` and `cp build/be32/hashes.txt /out/`. On an x86_64 host use `--platform linux/amd64` and the
 `cmake-linux-x86_64` row. Under Docker's x86_64 emulation on Apple Silicon, GNU tar cannot create nested folders
 ("Function not implemented"); add `libarchive-tools` to the install list and run

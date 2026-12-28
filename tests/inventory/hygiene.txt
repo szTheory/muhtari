@@ -13,6 +13,7 @@ hygiene.firmware_scan	hygiene
 hygiene.firmware_scan.self_test	hygiene
 hygiene.format	hygiene
 hygiene.history.self_test	hygiene
+hygiene.libretro_recipe.self_test	hygiene
 hygiene.no_float	hygiene
 hygiene.no_float.self_test	hygiene
 hygiene.planning_check.self_test	hygiene

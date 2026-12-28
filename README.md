@@ -32,7 +32,7 @@ and [portable host instructions](docs/libretro.md#portable-emscripten-bundle).
 
 ## Requirements
 
-- Linux x64/arm64: glibc 2.17+ for the core, 2.34+ for `muhtari-run`; musl: build from source.
+- Linux x64/arm64: glibc 2.17+ for the core, 2.34+ for `muhtari-run`; musl: [build from source](docs/building.md).
 - macOS 10.13+ (Intel) or 11+ (Apple Silicon).
 - Windows 10+ x64/arm64, with no runtime install.
 
@@ -62,8 +62,8 @@ Download `muhtari-runner-<os>-<arch>.zip` from the same release, unzip it, and r
 bin/muhtari-run --frames 1 --hash-frame 1
 ```
 
-On Windows, the executable is `bin/muhtari-run.exe`. To build the runner from source, see the
-[local build instructions](docs/testing.md#the-entry-point).
+On Windows, the executable is `bin/muhtari-run.exe`. To build the runner from source, see
+[building from source](docs/building.md).
 
 It prints the SHA-256 of the frame's picture, the same on every platform:
 
@@ -101,6 +101,7 @@ the [complete embedding API guide](docs/embedding.md).
 - [docs/runner.md](docs/runner.md): `muhtari-run` options, output, exit statuses and the test card.
 - [docs/embedding.md](docs/embedding.md): using the C library from CMake or pkg-config.
 - [docs/compatibility.md](docs/compatibility.md): which games and test ROMs run, generated from the compatibility ledger.
+- [docs/building.md](docs/building.md): building the library, runner and core from source.
 - [docs/testing.md](docs/testing.md): building, testing and the checks CI runs.
 
 For cross-core hosting and native or browser consumers, see the companion
