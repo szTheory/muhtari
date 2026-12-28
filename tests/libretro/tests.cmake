@@ -82,6 +82,52 @@ muhtari_add_test(NAME libretro.vendored
   COMMAND ${CMAKE_COMMAND} -P ${libretro_scripts}/vendored.cmake
   LABELS libretro TIMEOUT 10)
 
+# The qualification of a core from libretro's compilers (foreign_core.cmake)
+# has no row of its own: it needs what their images build, so the nightly runs
+# it. Its refusals run here over dummy files.
+set(libretro_foreign ${PROJECT_BINARY_DIR}/tests/foreign-core)
+file(WRITE ${libretro_foreign}/ci/libretro/muhtari_libretro.so "ci\n")
+file(WRITE ${libretro_foreign}/ci/libretro/muhtari_libretro_rgb565.so "rgb565\n")
+foreach(file IN ITEMS libretro/muhtari_libretro.so runner/muhtari-run tests/muhtari-test-diag
+    tests/muhtari-test-state tests/muhtari-test-ym2151)
+  file(WRITE ${libretro_foreign}/same/${file} "ci\n")
+  if(NOT file STREQUAL "tests/muhtari-test-state")
+    file(WRITE ${libretro_foreign}/missing/${file} "foreign\n")
+  endif()
+endforeach()
+# A ctest output in which one host case of the inventory failed.
+file(STRINGS ${PROJECT_SOURCE_DIR}/tests/inventory/ci.txt libretro_rows REGEX "^libretro[.]host[.]")
+set(libretro_log "")
+foreach(row IN LISTS libretro_rows)
+  string(REGEX REPLACE "\t.*" "" name "${row}")
+  if(name STREQUAL "libretro.host.xrgb8888")
+    string(APPEND libretro_log "1/2 Test #1: ${name} .........***Failed    0.01 sec\n")
+  else()
+    string(APPEND libretro_log "2/2 Test #2: ${name} .........   Passed    0.01 sec\n")
+  endif()
+endforeach()
+file(WRITE ${libretro_foreign}/cases.log "${libretro_log}")
+foreach(case IN ITEMS
+    "missing|-DCI=${libretro_foreign}/ci|-DFOREIGN=${libretro_foreign}/missing"
+    "same_core|-DCI=${libretro_foreign}/ci|-DFOREIGN=${libretro_foreign}/same"
+    "cases|-DCASE_LOG=${libretro_foreign}/cases.log")
+  string(REPLACE "|" ";" case "${case}")
+  list(POP_FRONT case name)
+  if(name STREQUAL "missing")
+    set(regex "foreign_core: missing tests/muhtari-test-state")
+  elseif(name STREQUAL "same_core")
+    set(regex "foreign_core: the foreign core equals the CI core")
+  else()
+    set(regex "foreign_core: libretro[.]host[.]xrgb8888 did not pass")
+  endif()
+  set(libretro_cmd ${CMAKE_COMMAND} ${case} -P ${CMAKE_CURRENT_LIST_DIR}/foreign_core.cmake)
+  string(REPLACE ";" "$<SEMICOLON>" libretro_cmd "${libretro_cmd}")
+  muhtari_add_test(NAME libretro.foreign_core.${name}.self_test
+    COMMAND ${CMAKE_COMMAND} "-DCMD=${libretro_cmd}" -DCODE=1 "-DREGEX=${regex}"
+      -P ${libretro_scripts}/expect_fail.cmake
+    LABELS libretro TIMEOUT 10)
+endforeach()
+
 # The rest needs the built core.
 if(TARGET muhtari_libretro)
   if(NOT EMSCRIPTEN)

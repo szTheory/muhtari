@@ -1,7 +1,7 @@
 #!/bin/sh
 # Build the libretro recipe's Linux x64 job on libretro's oldest toolchain.
 #
-#   scripts/libretro-linux.sh [--source DIR] [--control]
+#   scripts/libretro-linux.sh [--source DIR] [--control | --qualify OUT]
 #
 # Fault prevented: a change that libretro's oldest Linux toolchain rejects
 # reaching main. The build runs in libretro's Ubuntu 16.04 image (GCC 9.4)
@@ -14,6 +14,14 @@
 # --control shows that the check can fail. It requires broken copies of the
 # recipe to be named, then adds -Wmissing-variable-declarations to the build
 # without editing a source and passes only when GCC rejects it by name.
+#
+# --qualify OUT also prepares a qualification of what that compiler builds.
+# Fault prevented: a libretro compiler changing the core's output. After the
+# recipe and default targets it builds, with the tests on, the drivers that
+# tests/cmake/hashes.cmake runs, and leaves the recipe's core, muhtari-run and
+# those drivers in OUT, which must be absent or empty. The source tree needs
+# build/pins/{wasmtime,7800basic,openbios,rcheevos}. Judge OUT with
+# tests/libretro/foreign_core.cmake.
 #
 # The build lines are those of libretro's Linux template, read at
 # https://git.libretro.com/libretro-infrastructure/ci-templates/-/raw/38f5c4574c657860e37c888fb029621f79a3656c/linux-cmake.yml
@@ -28,13 +36,14 @@ die() {
 }
 
 usage() {
-  echo "usage: libretro-linux.sh [--source DIR] [--control]" >&2
+  echo "usage: libretro-linux.sh [--source DIR] [--control | --qualify OUT]" >&2
   exit 2
 }
 
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 source_dir=$root
 control=0
+qualify=''
 while [ $# -gt 0 ]; do
   case $1 in
     --source)
@@ -46,9 +55,15 @@ while [ $# -gt 0 ]; do
       control=1
       shift
       ;;
+    --qualify)
+      [ $# -ge 2 ] && [ -n "$2" ] || usage
+      qualify=$2
+      shift 2
+      ;;
     *) usage ;;
   esac
 done
+[ "$control" = 0 ] || [ -z "$qualify" ] || usage
 recipe=${LIBRETRO_RECIPE:-$root/.gitlab-ci.yml}
 pins=$root/pins.txt
 [ -f "$recipe" ] || die "no recipe at $recipe"
@@ -185,6 +200,23 @@ image_name=${image_page#https://hub.docker.com/r/}
 image=${image_name#https://hub.docker.com/_/}@sha256:$image_digest
 
 source_dir=$(CDPATH='' cd -- "$source_dir" && pwd) || die "no source tree"
+
+# Every refusal of --qualify comes before anything is downloaded or run. The
+# test drivers need these pins to configure.
+if [ -n "$qualify" ]; then
+  if [ -e "$qualify" ]; then
+    [ -d "$qualify" ] && [ -z "$(ls -A "$qualify")" ] || die "--qualify needs an empty directory"
+  fi
+  for row in wasmtime:wasmtime-x86_64-linux 7800basic:7800basic-wasm \
+    openbios:7800openbios-asm rcheevos:rcheevos; do
+    dir=build/pins/${row%:*}
+    [ -d "$source_dir/$dir" ] ||
+      die "missing $dir in $source_dir; fetch it with: scripts/fetch-pin.sh ${row#*:} $source_dir/$dir"
+  done
+  mkdir -p "$qualify"
+  qualify=$(CDPATH='' cd -- "$qualify" && pwd)
+fi
+
 cmake_dir=$root/build/pins/cmake-libretro-linux-x86_64
 if [ ! -f "$cmake_dir/bin/cmake" ]; then
   PINS=$pins sh "$root/scripts/fetch-pin.sh" cmake-libretro-linux-x86_64 "$cmake_dir" >/dev/null ||
@@ -231,14 +263,40 @@ cmake --build $BUILD_DIR -- -j "$(nproc)"
 test -s $LIBNAME
 test -x $BUILD_DIR/runner/muhtari-run
 echo "libretro-linux: built ${LIBNAME} and all default targets"
+
+# The recipe turns the tests off, so the drivers that write hashes.txt come
+# from a second build directory. OUT holds them in the layout of a build tree,
+# with the core as the recipe leaves it.
+if [ "$QUALIFY" = 1 ]; then
+  cmake -DCMAKE_BUILD_TYPE=Release $CORE_ARGS -DMUHTARI_TESTS=ON "$CMAKE_SOURCE_ROOT" \
+    -B$BUILD_DIR-tests
+  cmake --build $BUILD_DIR-tests \
+    --target muhtari-test-diag muhtari-test-state muhtari-test-ym2151 -- -j "$(nproc)"
+  mkdir /out/libretro /out/runner /out/tests
+  cp $LIBNAME /out/libretro/
+  cp $BUILD_DIR/runner/muhtari-run /out/runner/
+  for driver in diag state ym2151; do
+    cp $BUILD_DIR-tests/tests/muhtari-test-$driver /out/tests/
+  done
+  echo "libretro-linux: left the core, the runner and the drivers to qualify"
+fi
 '
 
 # $1 is 1 for the control build.
 build() {
+  control_build=$1
+  qualify_build=0
+  set --
+  if [ -n "$qualify" ]; then
+    # The caller's user, so that OUT does not end up owned by root.
+    qualify_build=1
+    set -- --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$qualify:/out"
+  fi
   docker run --rm --platform linux/amd64 --network none --cap-drop ALL \
-    --security-opt no-new-privileges \
+    --security-opt no-new-privileges "$@" \
     -v "$source_dir:/src:ro" -v "$cmake_dir:/opt/cmake:ro" \
-    -e LC_ALL=C -e CMAKE_WANT="$cmake_version" -e CONTROL="$1" \
+    -e LC_ALL=C -e CMAKE_WANT="$cmake_version" -e CONTROL="$control_build" \
+    -e QUALIFY="$qualify_build" \
     -e CORENAME="$corename" -e CORE_ARGS="$core_args" -e EXTRA_PATH="$extra_path" \
     "$image" sh -eu -c "$inside"
 }

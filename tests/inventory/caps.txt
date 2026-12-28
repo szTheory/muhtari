@@ -7,7 +7,8 @@
 # escape, help, directory, exit, skips, interrupt, bounds, privacy,
 # determinism) and the hashes comparison self-test: 764 live + 14.
 # Phase 80 adds policy.runner_lanes.controls: 779 and 722.
-ci	779
+# The foreign-core qualification's three refusal self tests: 779 + 3.
+ci	782
 emscripten	7
 fuzz	10
 # hygiene adds policy.inventory_ratchet.controls and
