@@ -1,7 +1,8 @@
 # The libretro buildbot recipe: five builds of the libretro core from
 # libretro's CI templates. docs/maintaining.md, "libretro recipe", describes it
 # and the local check of the Linux x64 build. The check reads .core-defs, so
-# keep its lines as plain KEY: value.
+# keep its lines as plain KEY: value. A flag added to CORE_ARGS also goes into
+# the macOS x64 job's override below.
 .core-defs:
   variables:
     CORENAME: muhtari

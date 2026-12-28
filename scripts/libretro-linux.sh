@@ -118,6 +118,17 @@ extra=$(awk '
 ' "$recipe")
 [ -z "$extra" ] || die "the recipe holds a line the script does not reproduce: $extra"
 
+# The macOS x64 job replaces CORE_ARGS to add its architecture, so a flag added
+# to .core-defs must be repeated there.
+osx=$(awk '
+  /^[^ \t#]/ { inside = ($0 == "libretro-build-osx-x64:"); next }
+  inside && sub(/^    CORE_ARGS: */, "=")
+' "$recipe")
+case "${osx:-=$core_args} " in
+  "=$core_args "*) ;;
+  *) die "the macOS x64 CORE_ARGS must start with the .core-defs value" ;;
+esac
+
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
@@ -157,6 +168,8 @@ if [ "$control" = 1 ]; then
 &/' "$refused: variables:"
   recipe_fault 's/^stages:$/  - local: more.yml\
 &/' "$refused:   - local: more.yml"
+  recipe_fault '/^\.core-defs:/,/^include:/s/^    CORE_ARGS: .*/& -DMORE=1/' \
+    'the macOS x64 CORE_ARGS must start with the .core-defs value'
 fi
 
 # Field $2 of the pins.txt row named $1.
