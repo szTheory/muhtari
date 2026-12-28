@@ -333,12 +333,13 @@ raises that ROM's limit through its expiry, at most 60 days away, and is removed
 `ubuntu-26.04-arm` and `macos-15`, and under wasmtime 48.0.6 on `ubuntu-26.04` (row `wasm32-wasmtime-48.0.6`).
 Each report has the runner's nine keys (`frames`, `fps_milli`, `p50_us` to `p99_999_us`, `max_us`), then
 `max_rss_kb` from `/usr/bin/time` (not for wasm32, where it would measure wasmtime) and `runner`. Find them in the
-run's job summaries and its `bench-<runner>` and `bench-wasm32` artifacts; they are trend data, never a gate and
-never committed. A failed night opens or comments on the one open issue labelled `nightly`, and a good night closes
-it; the report decides from the jobs' results. Dispatching the workflow with `force_failure` fails a run on purpose.
-The same workflow runs the `vectors-full` and `fuzz` lanes (`cmake --workflow --preset <name>`) on `ubuntu-26.04`, each
+run's job summaries and its `bench-<runner>` and `bench-wasm32` artifacts; they are trend data, never gated or
+committed. A failed night opens or comments on the one open issue labelled `nightly`, and a good night closes
+it; the report decides from the jobs' results. Dispatch with `force_failure` to fail a run on purpose.
+It also runs the `vectors-full` and `fuzz` lanes (`cmake --workflow --preset <name>`) on `ubuntu-26.04`, each
 followed by the JUnit check on its inventory; `fuzz` uploads both targets' crash directories when it fails. The `prop` job builds the `ci` preset with `MUHTARI_TIMEOUT_SCALE=49` and runs `ctest -L prop` with `MUHTARI_PROP_CASES=10000` and
-the run's ID as `MUHTARI_PROP_SEED`. A property failure fails the nightly; no merge waits on it. Bounds: job 2x 11 runs; per-test 2x one.
+the run's ID as `MUHTARI_PROP_SEED`. A property failure fails the nightly; no merge waits on it.
+Job bound: 2x the slowest of 11 runs. Per-test: 2x one run, provisional.
 A pull request runs this workflow only when it changes a file in the trigger's `paths`: this workflow and
 `.github/workflows/be-equality.yml`, `CMakeLists.txt`, `CMakePresets.json`, `pins.txt`, `scripts/fetch-pin.sh`, and any
 file under `cmake/`, `include/`, `libretro/`, `runner/`, `src/`, `tests/` and `tools/`. It runs every job but `prop` and
