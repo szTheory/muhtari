@@ -183,7 +183,7 @@ jobs:
   prop:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-26.04
-    timeout-minutes: 38  # ceil(2 x 1133 s / 60), run 49471579094; provisional
+    timeout-minutes: 51  # 2 x 1519 s, n=11 on image 20261214.36.1, run 52055922464
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

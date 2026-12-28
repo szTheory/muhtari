@@ -338,7 +338,7 @@ never committed. A failed night opens or comments on the one open issue labelled
 it; the report decides from the jobs' results. Dispatching the workflow with `force_failure` fails a run on purpose.
 The same workflow runs the `vectors-full` and `fuzz` lanes (`cmake --workflow --preset <name>`) on `ubuntu-26.04`, each
 followed by the JUnit check on its inventory; `fuzz` uploads both targets' crash directories when it fails. The `prop` job builds the `ci` preset with `MUHTARI_TIMEOUT_SCALE=49` and runs `ctest -L prop` with `MUHTARI_PROP_CASES=10000` and
-the run's ID as `MUHTARI_PROP_SEED`. A property failure fails the nightly; no merge waits on it. Bounds: 2x one run, provisional.
+the run's ID as `MUHTARI_PROP_SEED`. A property failure fails the nightly; no merge waits on it. Bounds: job 2x 11 runs; per-test 2x one.
 A pull request runs this workflow only when it changes a file in the trigger's `paths`: this workflow and
 `.github/workflows/be-equality.yml`, `CMakeLists.txt`, `CMakePresets.json`, `pins.txt`, `scripts/fetch-pin.sh`, and any
 file under `cmake/`, `include/`, `libretro/`, `runner/`, `src/`, `tests/` and `tools/`. It runs every job but `prop` and
