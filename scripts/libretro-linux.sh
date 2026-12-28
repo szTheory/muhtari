@@ -11,9 +11,9 @@
 # the tree to build, by default this repository; the recipe and the pins
 # always come from this repository. Exit status 1 on any failure, 2 on misuse.
 #
-# --control shows that the check can fail. It requires three broken copies of
-# the recipe to be named, then adds -Wmissing-variable-declarations to the
-# build without editing a source and passes only when GCC rejects it by name.
+# --control shows that the check can fail. It requires broken copies of the
+# recipe to be named, then adds -Wmissing-variable-declarations to the build
+# without editing a source and passes only when GCC rejects it by name.
 #
 # The build lines are those of libretro's Linux template, read at
 # https://git.libretro.com/libretro-infrastructure/ci-templates/-/raw/38f5c4574c657860e37c888fb029621f79a3656c/linux-cmake.yml
@@ -102,6 +102,22 @@ job=$(awk '
 [ "$job" = "extends: [.libretro-linux-cmake-x86_64, .core-defs]" ] ||
   die "job libretro-build-linux-x64 must be exactly 'extends: [.libretro-linux-cmake-x86_64, .core-defs]'"
 
+# So would more outside the job: .core-defs holds only the three keys, include
+# only names the templates, and no other top-level key is allowed. A wrapped
+# value shows up as an extra line.
+extra=$(awk '
+  /^[ \t]*(#|$)/ { next }
+  /^[^ \t]/ {
+    block = $0
+    if ($0 !~ /^(\.core-defs|include|stages|libretro-build-[a-z0-9-]+):$/) print
+    next
+  }
+  block == ".core-defs:" && !/^  variables:$/ && !/^    (CORENAME|CORE_ARGS|EXTRA_PATH):( |$)/ { print }
+  block == "include:" && !/^  - project: .libretro-infrastructure\/ci-templates.$/ &&
+    !/^    file: .\/[a-z0-9-]+\.yml.$/ { print }
+' "$recipe")
+[ -z "$extra" ] || die "the recipe holds a line the script does not reproduce: $extra"
+
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
@@ -127,6 +143,20 @@ if [ "$control" = 1 ]; then
   recipe_fault '/^    EXTRA_PATH:/d' 'EXTRA_PATH is missing'
   recipe_fault 's/\(extends: \[\.libretro-linux-cmake-x86_64, \.core-defs\)\]/\1, .more]/' \
     'job libretro-build-linux-x64 must be exactly'
+  # A wrapped value, another variable, a before_script, a global variable and
+  # another include would each change libretro's build and not this one.
+  refused='the recipe holds a line the script does not reproduce'
+  recipe_fault '/^\.core-defs:/,/^include:/s/^    CORE_ARGS: .*/&\
+      -DMORE=1/' "$refused:       -DMORE=1"
+  recipe_fault 's/^    EXTRA_PATH: .*/&\
+    CFLAGS: -O0/' "$refused:     CFLAGS: -O0"
+  recipe_fault 's/^\.core-defs:$/&\
+  before_script: []/' "$refused:   before_script: []"
+  recipe_fault 's/^stages:$/variables:\
+  CFLAGS: -std=c89\
+&/' "$refused: variables:"
+  recipe_fault 's/^stages:$/  - local: more.yml\
+&/' "$refused:   - local: more.yml"
 fi
 
 # Field $2 of the pins.txt row named $1.

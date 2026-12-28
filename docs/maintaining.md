@@ -348,12 +348,14 @@ The CI job `libretro` checks the Linux x64 job, which has the oldest compiler. R
 
 ```sh
 sh scripts/libretro-linux.sh             # the recipe's build on GCC 9.4, then every default target
-sh scripts/libretro-linux.sh --control   # three broken recipes and a rejected flag must fail by name
+sh scripts/libretro-linux.sh --control   # broken recipes and a rejected flag must fail by name
 ```
 
 The script reads `CORENAME`, `CORE_ARGS` and `EXTRA_PATH` from `.core-defs`, so keep them as plain `KEY: value`
-lines, and it requires the Linux x64 job to hold only its two-name `extends`. It repeats the template's build lines:
-when the template changes them, update the script and the commit it cites. `--source DIR` builds another tree.
+lines. It refuses what it would not reproduce: the Linux x64 job holds only its two-name `extends`, `.core-defs`
+only those three keys, `include` only template files, and no other top-level key is added. The script repeats the
+template's build lines: when the template changes them, update the script and the commit it cites. `--source DIR`
+builds another tree.
 
 Two rows of `pins.txt` fix the toolchain:
 
