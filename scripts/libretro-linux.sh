@@ -137,7 +137,9 @@ image_page=$(pin libretro-linux-x64-image 3)
 image_digest=$(pin libretro-linux-x64-image 4)
 [ -n "$cmake_version" ] || die "no row cmake-libretro-linux-x86_64 in pins.txt"
 [ -n "$image_digest" ] || die "no row libretro-linux-x64-image in pins.txt"
-image=${image_page#https://hub.docker.com/r/}@sha256:$image_digest
+image_name=${image_page#https://hub.docker.com/r/}
+# An official image's page is under /_/.
+image=${image_name#https://hub.docker.com/_/}@sha256:$image_digest
 
 source_dir=$(CDPATH='' cd -- "$source_dir" && pwd) || die "no source tree"
 cmake_dir=$root/build/pins/cmake-libretro-linux-x86_64
