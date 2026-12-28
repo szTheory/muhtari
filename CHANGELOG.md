@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.3](https://github.com/szTheory/muhtari/compare/v0.20.2...v0.20.3) (2026-12-28)
+
+
+### Bug Fixes
+
+* build with the compilers libretro uses ([#176](https://github.com/szTheory/muhtari/issues/176)) ([4918410](https://github.com/szTheory/muhtari/commit/491841091312758f98a25be20ac1ffcb1b594aed))
+
 ## [0.20.2](https://github.com/szTheory/muhtari/compare/v0.20.1...v0.20.2) (2026-12-24)
 
 
