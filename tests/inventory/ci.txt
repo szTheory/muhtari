@@ -562,7 +562,10 @@ libretro.host.xrgb8888	libretro,portable
 libretro.host.ym	audio,libretro,portable
 libretro.info_claims	libretro
 libretro.info_claims.description.self_test	libretro
+libretro.info_claims.deterministic.self_test	libretro
+libretro.info_claims.missing_rewind.self_test	libretro
 libretro.info_claims.missing_state.self_test	libretro
+libretro.info_claims.no_level.self_test	libretro
 libretro.info_claims.savestate	libretro
 libretro.info_claims.self_test	libretro
 libretro.observe	libretro,portable

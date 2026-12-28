@@ -227,9 +227,12 @@ report size zero and refuse save/load because that context requires big-endian i
 netplay codec.
 
 State bytes include emulated battery contents. Restore updates the live `RETRO_MEMORY_SAVE_RAM` span in place;
-the core does not read or write `.srm` files, which remain the frontend's responsibility. The `.info`
-`savestate = "true"` claim covers the loaded callback path exercised by the host harness. It does not qualify
-actual RetroArch use, rewind, run-ahead or rollback netplay; actual-host qualification is left to Phase 14.
+the core does not read or write `.srm` files, which remain the frontend's responsibility.
+
+The `.info` file declares `savestate_features = "serialized"`, the level RetroArch uses for rewind. A test of
+the built core replays frames from saved states, forwards and backwards, and requires the same picture, sound
+and state. The file does not claim `deterministic`, the level for run-ahead and netplay. The test calls the core
+from its own host program: rewind has not been observed in RetroArch.
 
 **Restart** power-cycles the console: volatile memory is cleared, the cartridge starts again the way it was loaded, and the
 difficulty switches go back to their options.
@@ -268,7 +271,7 @@ The stub has no routines, formatting or high-score screens and does not provide 
 Loaded-module tests cover persistence and firmware failures. A separate automated RetroArch roundtrip
 starts two fresh frontend processes, checks independently drawn HSC and EEPROM counters from 1 to 2,
 and compares every saved byte with independent expectations and fresh runner processes. The package
-declares battery saves, basic savestate callback support and optional HSC firmware. AtariVox speech is
+declares battery saves, `serialized` save states and optional HSC firmware. AtariVox speech is
 unavailable.
 
 ## Achievements

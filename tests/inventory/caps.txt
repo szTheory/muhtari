@@ -9,7 +9,8 @@
 # Phase 80 adds policy.runner_lanes.controls: 779 and 722.
 # The foreign-core qualification's three refusal self tests: 779 + 3.
 # The loaded-module rewind case, libretro.host.state_rewind: 782 + 1.
-ci	783
+# Three save-state level refusals of libretro.info_claims: 783 + 3.
+ci	786
 emscripten	7
 fuzz	10
 # hygiene adds policy.inventory_ratchet.controls and

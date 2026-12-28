@@ -463,7 +463,7 @@ include([==[${CMAKE_CURRENT_LIST_FILE}]==])
   # Exercise the actual claim consumer with state support and with its backing
   # test row removed, so metadata cannot outlive its executable evidence.
   set(libretro_state_claim ${PROJECT_BINARY_DIR}/libretro/savestate_claim.info)
-  file(WRITE ${libretro_state_claim} "savestate = \"true\"\n")
+  file(WRITE ${libretro_state_claim} "savestate = \"true\"\nsavestate_features = \"basic\"\n")
   muhtari_add_test(NAME libretro.info_claims.savestate
     COMMAND ${CMAKE_COMMAND} -DINFO=${libretro_state_claim}
       -DINVENTORY=${libretro_inventory} -P ${libretro_scripts}/info_claims.cmake
@@ -499,4 +499,27 @@ include([==[${CMAKE_CURRENT_LIST_FILE}]==])
     COMMAND ${CMAKE_COMMAND} "-DCMD=${libretro_cmd}" -DCODE=1
       "-DREGEX=description is 513 characters, over 512" -P ${libretro_scripts}/expect_fail.cmake
     LABELS libretro TIMEOUT 10)
+  # A save-state claim with no level, an unproven level, or a level whose test
+  # is gone must each fail by its own message.
+  function(libretro_level_fault name claim inventory regex)
+    set(fixture ${PROJECT_BINARY_DIR}/libretro/${name}.info)
+    file(WRITE ${fixture} "${claim}")
+    set(cmd ${CMAKE_COMMAND} -DINFO=${fixture} -DINVENTORY=${inventory}
+      -P ${libretro_scripts}/info_claims.cmake)
+    string(REPLACE ";" "$<SEMICOLON>" cmd "${cmd}")
+    muhtari_add_test(NAME libretro.info_claims.${name}.self_test
+      COMMAND ${CMAKE_COMMAND} "-DCMD=${cmd}" -DCODE=1 "-DREGEX=${regex}"
+        -P ${libretro_scripts}/expect_fail.cmake
+      LABELS libretro TIMEOUT 10)
+  endfunction()
+  libretro_level_fault(no_level "savestate = \"true\"\n" ${libretro_inventory}
+    "needs one savestate_features line, found 0")
+  libretro_level_fault(deterministic
+    "savestate = \"true\"\nsavestate_features = \"deterministic\"\n" ${libretro_inventory}
+    "savestate_features = .deterministic. maps to no test")
+  set(libretro_no_rewind ${PROJECT_BINARY_DIR}/libretro/rewind_missing_inventory.txt)
+  file(WRITE ${libretro_no_rewind} "libretro.host.state\tlibretro,portable\n")
+  libretro_level_fault(missing_rewind
+    "savestate = \"true\"\nsavestate_features = \"serialized\"\n" ${libretro_no_rewind}
+    "savestate_features = .serialized. needs.+libretro.host.state_rewind")  # CMake wraps the line
 endif()
