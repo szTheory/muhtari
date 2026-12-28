@@ -174,7 +174,8 @@ image=${image_name#https://hub.docker.com/_/}@sha256:$image_digest
 source_dir=$(CDPATH='' cd -- "$source_dir" && pwd) || die "no source tree"
 cmake_dir=$root/build/pins/cmake-libretro-linux-x86_64
 if [ ! -f "$cmake_dir/bin/cmake" ]; then
-  PINS=$pins sh "$root/scripts/fetch-pin.sh" cmake-libretro-linux-x86_64 "$cmake_dir" >/dev/null
+  PINS=$pins sh "$root/scripts/fetch-pin.sh" cmake-libretro-linux-x86_64 "$cmake_dir" >/dev/null ||
+    die "cannot fetch CMake"
 fi
 
 # What runs in the image. The recipe's values arrive as environment variables.
@@ -224,7 +225,10 @@ build() {
 }
 
 if [ "$control" = 0 ]; then
-  build 0
+  # Report a rejected build as status 1, not as the container's status.
+  rc=0
+  build 0 || rc=$?
+  [ "$rc" -eq 0 ] || die "the build failed with status $rc"
   exit 0
 fi
 rc=0
