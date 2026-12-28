@@ -568,6 +568,8 @@ libretro.info_claims.missing_state.self_test	libretro
 libretro.info_claims.no_level.self_test	libretro
 libretro.info_claims.savestate	libretro
 libretro.info_claims.self_test	libretro
+libretro.info_upstream	libretro
+libretro.info_upstream.self_test	libretro
 libretro.observe	libretro,portable
 libretro.observe.controls	libretro,portable
 libretro.observe.souper	libretro,portable

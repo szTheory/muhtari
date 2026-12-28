@@ -273,7 +273,7 @@ if(TARGET muhtari_libretro)
     COMMAND muhtari-test-libretro-host $<TARGET_FILE:muhtari_libretro> state_rewind
       ${PROJECT_BINARY_DIR}/built/supergame-motion/supergame-motion.a78
       ${libretro_ym_fixture_dir}/ym2151.a78
-    LABELS libretro portable TIMEOUT 30)  # provisional, n=0
+    LABELS libretro portable TIMEOUT 37)  # provisional: ceil(2 x 18.42 s), macOS arm64 local, one loaded full ci run
   set_tests_properties(libretro.host.state_rewind PROPERTIES
     FIXTURES_REQUIRED "built_supergame_motion;ym_carts")
   # Fault prevented: a control, device, option or Restart that behaves
@@ -522,4 +522,26 @@ include([==[${CMAKE_CURRENT_LIST_FILE}]==])
   libretro_level_fault(missing_rewind
     "savestate = \"true\"\nsavestate_features = \"serialized\"\n" ${libretro_no_rewind}
     "savestate_features = .serialized. needs.+libretro.host.state_rewind")  # CMake wraps the line
+  # The tracked copy to submit to libretro, held to the generated file.
+  set(libretro_upstream ${PROJECT_SOURCE_DIR}/libretro/upstream/muhtari_libretro.info)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${libretro_upstream})
+  set(libretro_cmd ${CMAKE_COMMAND} -DGENERATED=${PROJECT_BINARY_DIR}/libretro/muhtari_libretro.info)
+  muhtari_add_test(NAME libretro.info_upstream
+    COMMAND ${libretro_cmd} -DUPSTREAM=${libretro_upstream}
+      -P ${libretro_scripts}/info_upstream.cmake
+    LABELS libretro TIMEOUT 10)
+  # Control: one other line changed must fail.
+  file(READ ${libretro_upstream} libretro_text)
+  string(REPLACE "cheats = \"false\"" "cheats = \"true\"" libretro_changed "${libretro_text}")
+  if(libretro_changed STREQUAL libretro_text)
+    message(FATAL_ERROR "libretro: the info_upstream control changed no line of ${libretro_upstream}")
+  endif()
+  set(libretro_fixture ${PROJECT_BINARY_DIR}/libretro/changed_upstream.info)
+  file(WRITE ${libretro_fixture} "${libretro_changed}")
+  list(APPEND libretro_cmd -DUPSTREAM=${libretro_fixture} -P ${libretro_scripts}/info_upstream.cmake)
+  string(REPLACE ";" "$<SEMICOLON>" libretro_cmd "${libretro_cmd}")
+  muhtari_add_test(NAME libretro.info_upstream.self_test
+    COMMAND ${CMAKE_COMMAND} "-DCMD=${libretro_cmd}" -DCODE=1
+      "-DREGEX=info_upstream: the two files differ" -P ${libretro_scripts}/expect_fail.cmake
+    LABELS libretro TIMEOUT 10)
 endif()
