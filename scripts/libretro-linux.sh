@@ -184,8 +184,14 @@ fi
 # shellcheck disable=SC2016 # the container's shell expands these
 inside='
 PATH=/opt/cmake/bin:$PATH
+# cc is the compiler CMake picks. A newer one would not show what GCC 9.4 rejects.
+compiler=$(cc -dumpfullversion)
 got=$(cmake --version | sed -n "1s/^cmake version //p")
-echo "libretro-linux: gcc $(gcc -dumpfullversion), cmake $got"
+echo "libretro-linux: cc $compiler, cmake $got"
+if [ "$compiler" != 9.4.0 ]; then
+  echo "libretro-linux: cc is $compiler, not GCC 9.4.0" >&2
+  exit 1
+fi
 if [ "$got" != "$CMAKE_WANT" ]; then
   echo "libretro-linux: cmake is $got, not $CMAKE_WANT" >&2
   exit 1

@@ -361,7 +361,7 @@ Two rows of `pins.txt` fix the toolchain:
 
 - `libretro-linux-x64-image` is the digest of `reallibretroretroarch/libretro-build-amd64-ubuntu:xenial-gcc9`,
   libretro's image mirror on Docker Hub. To bump it, take the digest that
-  `docker buildx imagetools inspect <image>:xenial-gcc9` prints.
+  `docker buildx imagetools inspect <image>:xenial-gcc9` prints. The script fails unless its `cc` is GCC 9.4.0.
 - `cmake-libretro-linux-x86_64` is the CMake release that libretro's `Dockerfile.xenial-gcc9` installs; the
   mirror's own 3.20.5 is below our floor. It follows that Dockerfile, not the policy above. After a bump, remove
   `build/pins/cmake-libretro-linux-x86_64` so that the new release is fetched.
