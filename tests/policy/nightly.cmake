@@ -124,6 +124,60 @@ if(fault_detected)
   message(FATAL_ERROR "nightly: control failed to reject a tolerated qualification failure")
 endif()
 
+# Fault prevented: a hollow qualification, so a night reads green while nothing
+# is judged: a step deleted, or its exit status overridden. Each command must be
+# the whole run value of its step, with nothing after it in that step.
+set(judge "-DFOREIGN=build/foreign -P tests/libretro/foreign_core.cmake")
+set(qualify "--qualify build/foreign")
+set(qualify_runs
+  "qualify-linux|sh scripts/libretro-linux.sh --target \"$TARGET\" ${qualify}"
+  "qualify-linux|cmake -DCI=build/ci ${judge}"
+  "qualify-windows-build|sh scripts/libretro-linux.sh --target windows-x64 ${qualify}"
+  "qualify-windows|cmake -DCI=build/ci-msvc ${judge}")
+
+function(nightly_qualify_judged_valid content result)
+  set(valid TRUE)
+  foreach(entry IN LISTS qualify_runs)
+    string(REGEX REPLACE "[|].*" "" job "${entry}")
+    string(REGEX REPLACE ".*[|]" "" command "${entry}")
+    string(REGEX MATCH "\n  ${job}:\n((    [^\n]*\n|\n)*)" block "${content}")
+    set(line "\n        run: ${command}\n")
+    string(FIND "${block}" "${line}" at)
+    set(rest "no such step")
+    if(at GREATER_EQUAL 0)
+      string(LENGTH "${line}" length)
+      math(EXPR end "${at} + ${length}")
+      string(SUBSTRING "${block}" ${end} -1 rest)
+    endif()
+    # Only the job's end or the next step may follow.
+    if(NOT rest MATCHES "^\n*($|      [-#] )")
+      set(valid FALSE)
+    endif()
+  endforeach()
+  set(${result} "${valid}" PARENT_SCOPE)
+endfunction()
+
+nightly_qualify_judged_valid("${workflow}" judged)
+if(NOT judged)
+  message(FATAL_ERROR "nightly: each qualify job must run its build and judging commands, "
+    "their exit status untouched")
+endif()
+
+foreach(entry IN LISTS qualify_runs)
+  string(REGEX REPLACE ".*[|]" "" command "${entry}")
+  set(line "        run: ${command}\n")
+  # Deleted, tolerated on its line, and tolerated on a folded next line.
+  foreach(mutation IN ITEMS ""
+      "        run: ${command} || true\n"
+      "        run: ${command}\n          || true\n")
+    string(REPLACE "${line}" "${mutation}" hollowed "${workflow}")
+    nightly_qualify_judged_valid("${hollowed}" fault_detected)
+    if(fault_detected)
+      message(FATAL_ERROR "nightly: control failed to reject a hollowed '${command}': '${mutation}'")
+    endif()
+  endforeach()
+endforeach()
+
 # Fault prevented: a pull request that changes what libretro's compilers build
 # merging without the qualification, which would first run the next night.
 function(nightly_qualify_paths_valid content result)
