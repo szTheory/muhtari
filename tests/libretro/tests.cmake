@@ -289,10 +289,10 @@ if(TARGET muhtari_libretro)
     COMMAND muhtari-test-libretro-host $<TARGET_FILE:muhtari_libretro> state_rewind
       ${PROJECT_BINARY_DIR}/built/supergame-motion/supergame-motion.a78
       ${libretro_ym_fixture_dir}/ym2151.a78
-    # Provisional: ceil(2 x 48.58 s), the slowest complete wall time seen, on a
-    # macOS arm64 machine under outside load, where the case used 9.7 s of CPU
-    # and also ran 37.07 s into an earlier 37 s bound. No hosted run is
-    # measured: derive it again from the slowest one.
+    # Provisional: ceil(2 x 48.58 s), one complete run on a macOS arm64 machine
+    # under outside load, where the case uses 9.7 s of CPU and ran out an
+    # earlier 37 s bound. No hosted run is measured: derive it again from the
+    # slowest one.
     LABELS libretro portable TIMEOUT 98)
   set_tests_properties(libretro.host.state_rewind PROPERTIES
     FIXTURES_REQUIRED "built_supergame_motion;ym_carts")
