@@ -126,7 +126,7 @@ with the module disabled. Both keep the portable BankSet/XBoard/XM diagnostics a
 | `libretro` | Host controls, devices, BIOS/options/memory/state; Souper checks module/library state faults and repeated continuation. Also BIOS failures, achievements, `.info` and header checks. |
 | `install` | The library installed and found by an outside project, and embedded with `add_subdirectory`. |
 | `perf` | Allocation-free frames. |
-| `policy` | Rules about the repository and the tests themselves; `policy.claims_wording` requires the disclaimer and rejects overclaims in user-facing files (`tests/cmake/claims_wording.cmake`). |
+| `policy` | Rules about the repository and the tests themselves; `policy.claims_wording` requires the disclaimers and rejects overclaims in user-facing files (`tests/cmake/claims_wording.cmake`). |
 | `release` | The packaged zips, run after the package step. |
 
 ## Negative controls
@@ -165,7 +165,7 @@ output matches the expected message; a crash or a missing file does not count.
 | `policy.no_skip.self_test` | A test file that sets a skip property. |
 | `libretro.info_claims.self_test` | An `.info` file claiming a capability no test covers. |
 | `libretro.info_claims.description.self_test` | A 513-character `.info` description. |
-| `policy.claims_wording.self_test` | A README without the disclaimer; a page overclaiming in mixed case. |
+| `policy.claims_wording.self_test` | Missing disclaimers; a page overclaiming in mixed case. |
 | `release.archive_contents.self_test` | A libretro zip without `THIRD-PARTY-NOTICES.md`. |
 | `release.firmware_scan.self_test` | A zip holding a synthetic 256-byte A78 file and a list naming the SHA-1 of its last 128 bytes; the scan must exit 1 with `matches synthetic (header stripped)`. |
 | `release.floor.self_test` | An impossible floor: glibc 2.0, macOS 9.0, or no allowed Windows DLL. |
