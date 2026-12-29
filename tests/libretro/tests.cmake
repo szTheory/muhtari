@@ -82,6 +82,68 @@ muhtari_add_test(NAME libretro.vendored
   COMMAND ${CMAKE_COMMAND} -P ${libretro_scripts}/vendored.cmake
   LABELS libretro TIMEOUT 10)
 
+# The qualification of a core from libretro's compilers (foreign_core.cmake)
+# has no row of its own: it needs what their images build, so the nightly runs
+# it. Its refusals run here over dummy files.
+set(libretro_foreign ${PROJECT_BINARY_DIR}/tests/foreign-core)
+foreach(tree IN ITEMS ci interrupted)
+  file(WRITE ${libretro_foreign}/${tree}/libretro/muhtari_libretro.so "ci\n")
+  file(WRITE ${libretro_foreign}/${tree}/libretro/muhtari_libretro_rgb565.so "rgb565\n")
+endforeach()
+file(WRITE ${libretro_foreign}/interrupted/foreign-hashes/ci-core "ci\n")
+foreach(file IN ITEMS libretro/muhtari_libretro.so runner/muhtari-run tests/muhtari-test-diag
+    tests/muhtari-test-state tests/muhtari-test-ym2151)
+  file(WRITE ${libretro_foreign}/ci/${file} "ci\n")
+  file(WRITE ${libretro_foreign}/same/${file} "ci\n")
+  # The last program checked is the one left as the ci build made it.
+  set(content "foreign\n")
+  if(file STREQUAL "tests/muhtari-test-ym2151")
+    set(content "ci\n")
+  endif()
+  file(WRITE ${libretro_foreign}/same-program/${file} "${content}")
+  if(NOT file STREQUAL "tests/muhtari-test-state")
+    file(WRITE ${libretro_foreign}/missing/${file} "foreign\n")
+  endif()
+endforeach()
+# A ctest output in which one host case of the inventory failed.
+file(STRINGS ${PROJECT_SOURCE_DIR}/tests/inventory/ci.txt libretro_rows REGEX "^libretro[.]host[.]")
+set(libretro_log "")
+foreach(row IN LISTS libretro_rows)
+  string(REGEX REPLACE "\t.*" "" name "${row}")
+  if(name STREQUAL "libretro.host.xrgb8888")
+    string(APPEND libretro_log "1/2 Test #1: ${name} .........***Failed    0.01 sec\n")
+  else()
+    string(APPEND libretro_log "2/2 Test #2: ${name} .........   Passed    0.01 sec\n")
+  endif()
+endforeach()
+file(WRITE ${libretro_foreign}/cases.log "${libretro_log}")
+foreach(case IN ITEMS
+    "missing|-DCI=${libretro_foreign}/ci|-DFOREIGN=${libretro_foreign}/missing"
+    "same_core|-DCI=${libretro_foreign}/ci|-DFOREIGN=${libretro_foreign}/same"
+    "same_program|-DCI=${libretro_foreign}/ci|-DFOREIGN=${libretro_foreign}/same-program"
+    "interrupted|-DCI=${libretro_foreign}/interrupted|-DFOREIGN=${libretro_foreign}/same"
+    "cases|-DCASE_LOG=${libretro_foreign}/cases.log")
+  string(REPLACE "|" ";" case "${case}")
+  list(POP_FRONT case name)
+  if(name STREQUAL "missing")
+    set(regex "foreign_core: missing tests/muhtari-test-state")
+  elseif(name STREQUAL "same_core")
+    set(regex "foreign_core: the foreign core equals the CI core")
+  elseif(name STREQUAL "same_program")
+    set(regex "foreign_core: the foreign tests/muhtari-test-ym2151 equals the CI tree's")
+  elseif(name STREQUAL "interrupted")
+    set(regex "foreign_core: an interrupted run left another core in place")
+  else()
+    set(regex "foreign_core: libretro[.]host[.]xrgb8888 did not pass")
+  endif()
+  set(libretro_cmd ${CMAKE_COMMAND} ${case} -P ${CMAKE_CURRENT_LIST_DIR}/foreign_core.cmake)
+  string(REPLACE ";" "$<SEMICOLON>" libretro_cmd "${libretro_cmd}")
+  muhtari_add_test(NAME libretro.foreign_core.${name}.self_test
+    COMMAND ${CMAKE_COMMAND} "-DCMD=${libretro_cmd}" -DCODE=1 "-DREGEX=${regex}"
+      -P ${libretro_scripts}/expect_fail.cmake
+    LABELS libretro TIMEOUT 10)
+endforeach()
+
 # The rest needs the built core.
 if(TARGET muhtari_libretro)
   if(NOT EMSCRIPTEN)
@@ -221,6 +283,18 @@ if(TARGET muhtari_libretro)
       ${libretro_ym_fixture_dir}/ym2151.a78
     LABELS audio libretro portable TIMEOUT 5)
   set_tests_properties(libretro.host.pair PROPERTIES FIXTURES_REQUIRED ym_carts)
+  # Fault prevented: a state RetroArch's rewind restores into a picture, sound
+  # or machine other than the one it was saved from.
+  muhtari_add_test(NAME libretro.host.state_rewind
+    COMMAND muhtari-test-libretro-host $<TARGET_FILE:muhtari_libretro> state_rewind
+      ${PROJECT_BINARY_DIR}/built/supergame-motion/supergame-motion.a78
+      ${libretro_ym_fixture_dir}/ym2151.a78
+    # Provisional: ceil(2 x 48.58 s), one complete run on a macOS arm64 machine
+    # under outside load, where the case uses 9.7 s of CPU and has outrun a 37 s
+    # bound. No hosted run is measured: derive it again from the slowest one.
+    LABELS libretro portable TIMEOUT 98)
+  set_tests_properties(libretro.host.state_rewind PROPERTIES
+    FIXTURES_REQUIRED "built_supergame_motion;ym_carts")
   # Fault prevented: a control, device, option or Restart that behaves
   # otherwise than the RetroPad layout and options docs/libretro.md lists.
   foreach(libretro_case IN ITEMS layout devices reset options)
@@ -408,7 +482,7 @@ include([==[${CMAKE_CURRENT_LIST_FILE}]==])
   # Exercise the actual claim consumer with state support and with its backing
   # test row removed, so metadata cannot outlive its executable evidence.
   set(libretro_state_claim ${PROJECT_BINARY_DIR}/libretro/savestate_claim.info)
-  file(WRITE ${libretro_state_claim} "savestate = \"true\"\n")
+  file(WRITE ${libretro_state_claim} "savestate = \"true\"\nsavestate_features = \"basic\"\n")
   muhtari_add_test(NAME libretro.info_claims.savestate
     COMMAND ${CMAKE_COMMAND} -DINFO=${libretro_state_claim}
       -DINVENTORY=${libretro_inventory} -P ${libretro_scripts}/info_claims.cmake
@@ -443,5 +517,50 @@ include([==[${CMAKE_CURRENT_LIST_FILE}]==])
   muhtari_add_test(NAME libretro.info_claims.description.self_test
     COMMAND ${CMAKE_COMMAND} "-DCMD=${libretro_cmd}" -DCODE=1
       "-DREGEX=description is 513 characters, over 512" -P ${libretro_scripts}/expect_fail.cmake
+    LABELS libretro TIMEOUT 10)
+  # A save-state claim with no level, an unproven level, or a level whose test
+  # is gone must each fail by its own message.
+  function(libretro_level_fault name claim inventory regex)
+    set(fixture ${PROJECT_BINARY_DIR}/libretro/${name}.info)
+    file(WRITE ${fixture} "${claim}")
+    set(cmd ${CMAKE_COMMAND} -DINFO=${fixture} -DINVENTORY=${inventory}
+      -P ${libretro_scripts}/info_claims.cmake)
+    string(REPLACE ";" "$<SEMICOLON>" cmd "${cmd}")
+    muhtari_add_test(NAME libretro.info_claims.${name}.self_test
+      COMMAND ${CMAKE_COMMAND} "-DCMD=${cmd}" -DCODE=1 "-DREGEX=${regex}"
+        -P ${libretro_scripts}/expect_fail.cmake
+      LABELS libretro TIMEOUT 10)
+  endfunction()
+  libretro_level_fault(no_level "savestate = \"true\"\n" ${libretro_inventory}
+    "needs one savestate_features line, found 0")
+  libretro_level_fault(deterministic
+    "savestate = \"true\"\nsavestate_features = \"deterministic\"\n" ${libretro_inventory}
+    "savestate_features = .deterministic. maps to no test")
+  set(libretro_no_rewind ${PROJECT_BINARY_DIR}/libretro/rewind_missing_inventory.txt)
+  file(WRITE ${libretro_no_rewind} "libretro.host.state\tlibretro,portable\n")
+  libretro_level_fault(missing_rewind
+    "savestate = \"true\"\nsavestate_features = \"serialized\"\n" ${libretro_no_rewind}
+    "savestate_features = .serialized. needs.+libretro.host.state_rewind")  # CMake wraps the line
+  # The tracked copy to submit to libretro, held to the generated file.
+  set(libretro_upstream ${PROJECT_SOURCE_DIR}/libretro/upstream/muhtari_libretro.info)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${libretro_upstream})
+  set(libretro_cmd ${CMAKE_COMMAND} -DGENERATED=${PROJECT_BINARY_DIR}/libretro/muhtari_libretro.info)
+  muhtari_add_test(NAME libretro.info_upstream
+    COMMAND ${libretro_cmd} -DUPSTREAM=${libretro_upstream}
+      -P ${libretro_scripts}/info_upstream.cmake
+    LABELS libretro TIMEOUT 10)
+  # Control: one other line changed must fail.
+  file(READ ${libretro_upstream} libretro_text)
+  string(REPLACE "cheats = \"false\"" "cheats = \"true\"" libretro_changed "${libretro_text}")
+  if(libretro_changed STREQUAL libretro_text)
+    message(FATAL_ERROR "libretro: the info_upstream control changed no line of ${libretro_upstream}")
+  endif()
+  set(libretro_fixture ${PROJECT_BINARY_DIR}/libretro/changed_upstream.info)
+  file(WRITE ${libretro_fixture} "${libretro_changed}")
+  list(APPEND libretro_cmd -DUPSTREAM=${libretro_fixture} -P ${libretro_scripts}/info_upstream.cmake)
+  string(REPLACE ";" "$<SEMICOLON>" libretro_cmd "${libretro_cmd}")
+  muhtari_add_test(NAME libretro.info_upstream.self_test
+    COMMAND ${CMAKE_COMMAND} "-DCMD=${libretro_cmd}" -DCODE=1
+      "-DREGEX=info_upstream: the two files differ" -P ${libretro_scripts}/expect_fail.cmake
     LABELS libretro TIMEOUT 10)
 endif()

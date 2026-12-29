@@ -1,0 +1,46 @@
+# Software Information
+display_name = "Atari - 7800 (muhtari)"
+authors = "muhtari contributors"
+corename = "muhtari"
+categories = "Emulator"
+license = "MIT, BSD-3-Clause, CC0-1.0"
+permissions = ""
+display_version = "Git"
+
+# Hardware Information
+manufacturer = "Atari"
+systemname = "Atari 7800"
+systemid = "atari_7800"
+
+# Libretro Features
+database = "Atari - 7800"
+supported_extensions = "a78|bin"
+supports_no_game = "true"
+needs_fullpath = "false"
+hw_render = "false"
+savestate = "true"
+savestate_features = "serialized"
+libretro_saves = "true"
+memory_descriptors = "true"
+input_descriptors = "true"
+core_options = "true"
+core_options_version = "2.0"
+cheats = "false"
+disk_control = "false"
+load_subsystem = "false"
+is_experimental = "false"
+
+# Firmware / BIOS
+firmware_count = "3"
+firmware0_desc = "7800 BIOS (U).rom (Atari 7800 NTSC BIOS)"
+firmware0_path = "7800 BIOS (U).rom"
+firmware0_opt = "true"
+firmware1_desc = "7800 BIOS (E).rom (Atari 7800 PAL BIOS)"
+firmware1_path = "7800 BIOS (E).rom"
+firmware1_opt = "true"
+firmware2_desc = "highscre.bin (optional High Score Cartridge ROM)"
+firmware2_path = "highscre.bin"
+firmware2_opt = "true"
+
+# Description
+description = "Atari 7800 core with NTSC and PAL timing, the ProSystem RetroPad layout, fast boot or an optional BIOS, and RetroAchievements memory maps. Includes the selected Souper mapper, checked with generated fixtures, and the selected YM2151 digital profile on XM. Boards and devices have diagnostic evidence for model conformance only; no title is verified playable. BupChip audio, Covox/ADPCM and full-XM services are unavailable. No universal title compatibility."

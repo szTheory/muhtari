@@ -44,9 +44,10 @@ muhtari_add_test(NAME policy.notices
   COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR} -P ${policy_docs_scripts}/notices.cmake
   LABELS ${policy_docs_labels} TIMEOUT 10)
 
-# User-facing files carry the disclaimer and none overclaims. The self test is
-# a tree whose README drops the disclaimer and whose page overclaims in mixed
-# case; both files must be named.
+# User-facing files carry the disclaimers and none overclaims. The self test is
+# a tree whose README drops its disclaimer, whose .info and sweep page do not
+# say that no title is verified playable, and whose page overclaims in mixed
+# case; each file must be named.
 muhtari_add_test(NAME policy.claims_wording
   COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR} -P ${policy_docs_scripts}/claims_wording.cmake
   LABELS ${policy_docs_labels} TIMEOUT 10)
@@ -54,12 +55,14 @@ set(policy_docs_claims ${CMAKE_BINARY_DIR}/policy/claims_wording_fixture)
 file(WRITE ${policy_docs_claims}/README.md "A readme without the disclaimer.\n")
 file(WRITE ${policy_docs_claims}/libretro/muhtari_libretro.info.in
   "description = \"No universal title compatibility.\"\n")
+file(WRITE ${policy_docs_claims}/docs/sweep-results.md "A sweep page without the statement.\n")
 file(WRITE ${policy_docs_claims}/docs/example.md "Plays Every game at speed.\n")
 set(policy_docs_cmd ${CMAKE_COMMAND} -DROOT=${policy_docs_claims} -P ${policy_docs_scripts}/claims_wording.cmake)
 string(REPLACE ";" "$<SEMICOLON>" policy_docs_cmd "${policy_docs_cmd}")
 muhtari_add_test(NAME policy.claims_wording.self_test
   COMMAND ${CMAKE_COMMAND} "-DCMD=${policy_docs_cmd}" -DCODE=1
-    "-DREGEX=README[.]md: missing.*docs/example[.]md: overclaims" -P ${policy_docs_scripts}/expect_fail.cmake
+    "-DREGEX=README[.]md: missing.*info[.]in: missing .no title.*sweep-results[.]md: missing.*example[.]md: overclaims"
+    -P ${policy_docs_scripts}/expect_fail.cmake
   LABELS ${policy_docs_labels} TIMEOUT 10)
 
 # Every public name in the header appears in the embedding guide, and the

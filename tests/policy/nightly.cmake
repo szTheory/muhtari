@@ -86,6 +86,125 @@ if(fault_detected)
   message(FATAL_ERROR "nightly: control failed to reject a report that omits the platform builds")
 endif()
 
+# Fault prevented: the qualification of libretro's compilers dropped from the
+# nightly verdict, or made tolerant, so a divergence reads as a good night.
+function(nightly_qualify_reported_valid content result)
+  string(REGEX MATCH "\n  report:\n((    [^\n]*\n|\n)*)" report_job "${content}")
+  set(valid TRUE)
+  set(needs "")
+  if(report_job MATCHES "\n    needs: \\[([^]\n]*)\\]\n")
+    string(REPLACE " " "" needs ",${CMAKE_MATCH_1},")
+  endif()
+  foreach(job IN ITEMS qualify-linux qualify-windows-build qualify-windows)
+    string(REGEX MATCH "\n  ${job}:\n((    [^\n]*\n|\n)*)" qualify_job "${content}")
+    if(qualify_job STREQUAL "" OR NOT needs MATCHES ",${job}," OR
+        qualify_job MATCHES "\n +(- )?(if|continue-on-error):")
+      set(valid FALSE)
+    endif()
+  endforeach()
+  set(${result} "${valid}" PARENT_SCOPE)
+endfunction()
+
+nightly_qualify_reported_valid("${workflow}" qualified)
+if(NOT qualified)
+  message(FATAL_ERROR
+    "nightly: the report must need the three qualify jobs, none conditional or tolerated")
+endif()
+
+string(REPLACE "qualify-windows-build, " "" unreported "${workflow}")
+nightly_qualify_reported_valid("${unreported}" fault_detected)
+if(fault_detected)
+  message(FATAL_ERROR "nightly: control failed to reject a report that omits a qualify job")
+endif()
+
+string(REPLACE "\n  qualify-windows:\n" "\n  qualify-windows:\n    continue-on-error: true\n"
+  tolerant "${workflow}")
+nightly_qualify_reported_valid("${tolerant}" fault_detected)
+if(fault_detected)
+  message(FATAL_ERROR "nightly: control failed to reject a tolerated qualification failure")
+endif()
+
+# Fault prevented: a hollow qualification, so a night reads green while nothing
+# is judged: a step deleted, or its exit status overridden. Each command must be
+# the whole run value of its step, with nothing after it in that step.
+set(judge "-DFOREIGN=build/foreign -P tests/libretro/foreign_core.cmake")
+set(qualify "--qualify build/foreign")
+set(qualify_runs
+  "qualify-linux|sh scripts/libretro-linux.sh --target \"$TARGET\" ${qualify}"
+  "qualify-linux|cmake -DCI=build/ci ${judge}"
+  "qualify-windows-build|sh scripts/libretro-linux.sh --target windows-x64 ${qualify}"
+  "qualify-windows|cmake -DCI=build/ci-msvc ${judge}")
+
+function(nightly_qualify_judged_valid content result)
+  set(valid TRUE)
+  foreach(entry IN LISTS qualify_runs)
+    string(REGEX REPLACE "[|].*" "" job "${entry}")
+    string(REGEX REPLACE ".*[|]" "" command "${entry}")
+    string(REGEX MATCH "\n  ${job}:\n((    [^\n]*\n|\n)*)" block "${content}")
+    set(line "\n        run: ${command}\n")
+    string(FIND "${block}" "${line}" at)
+    set(rest "no such step")
+    if(at GREATER_EQUAL 0)
+      string(LENGTH "${line}" length)
+      math(EXPR end "${at} + ${length}")
+      string(SUBSTRING "${block}" ${end} -1 rest)
+    endif()
+    # Only the job's end or the next step may follow.
+    if(NOT rest MATCHES "^\n*($|      [-#] )")
+      set(valid FALSE)
+    endif()
+  endforeach()
+  set(${result} "${valid}" PARENT_SCOPE)
+endfunction()
+
+nightly_qualify_judged_valid("${workflow}" judged)
+if(NOT judged)
+  message(FATAL_ERROR "nightly: each qualify job must run its build and judging commands, "
+    "their exit status untouched")
+endif()
+
+foreach(entry IN LISTS qualify_runs)
+  string(REGEX REPLACE ".*[|]" "" command "${entry}")
+  set(line "        run: ${command}\n")
+  # Deleted, tolerated on its line, and tolerated on a folded next line.
+  foreach(mutation IN ITEMS ""
+      "        run: ${command} || true\n"
+      "        run: ${command}\n          || true\n")
+    string(REPLACE "${line}" "${mutation}" hollowed "${workflow}")
+    nightly_qualify_judged_valid("${hollowed}" fault_detected)
+    if(fault_detected)
+      message(FATAL_ERROR "nightly: control failed to reject a hollowed '${command}': '${mutation}'")
+    endif()
+  endforeach()
+endforeach()
+
+# Fault prevented: a pull request that changes what libretro's compilers build
+# merging without the qualification, which would first run the next night.
+function(nightly_qualify_paths_valid content result)
+  string(REGEX MATCH "\n  pull_request:\n    paths:\n((      - [^\n]*\n)*)" paths "${content}")
+  set(valid TRUE)
+  foreach(path IN ITEMS .gitlab-ci.yml CMakeLists.txt pins.txt scripts/libretro-linux.sh
+      cmake/** host/** include/** libretro/** runner/** src/** tests/**)
+    string(FIND "${paths}" "\n      - ${path}\n" at)
+    if(at LESS 0)
+      set(valid FALSE)
+    endif()
+  endforeach()
+  set(${result} "${valid}" PARENT_SCOPE)
+endfunction()
+
+nightly_qualify_paths_valid("${workflow}" triggered)
+if(NOT triggered)
+  message(FATAL_ERROR
+    "nightly: a pull request must run the qualification for every file it builds or reads")
+endif()
+
+string(REPLACE "      - host/**\n" "" untriggered "${workflow}")
+nightly_qualify_paths_valid("${untriggered}" fault_detected)
+if(fault_detected)
+  message(FATAL_ERROR "nightly: control failed to reject a path filter that omits host/")
+endif()
+
 # Fault prevented: a cancelled property run reported as a good night. Runs the
 # report step's own jq program on synthetic results of the jobs it needs.
 find_program(NIGHTLY_JQ jq REQUIRED)

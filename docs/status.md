@@ -26,6 +26,10 @@ for the evidence and its limits. A [local sweep](sweep-results.md) publishes per
 names the pinned titles it could not judge, and publishes the aggregate rungs the held titles reached in a short input
 script; it verifies no title and is not a compatibility claim.
 
+The libretro core's information file no longer marks it experimental. That rests on boot evidence only; see
+[why the core is not marked experimental](sweep-results.md#why-the-core-is-not-marked-experimental) for what keeps
+the mark off and what would restore it.
+
 ## Still missing
 
 - GameDrive/Covox streamed ADPCM and BupChip/BupBoop audio have not been implemented. GameDrive's public profile
