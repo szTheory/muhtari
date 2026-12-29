@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.0](https://github.com/szTheory/muhtari/compare/v0.20.3...v0.21.0) (2026-12-29)
+
+
+### Features
+
+* drop the experimental mark and claim rewind, proven by tests ([#178](https://github.com/szTheory/muhtari/issues/178)) ([21adaa0](https://github.com/szTheory/muhtari/commit/21adaa0b42c4bd2e0f512d35e01de950bf1ba359))
+
 ## [0.20.3](https://github.com/szTheory/muhtari/compare/v0.20.2...v0.20.3) (2026-12-28)
 
 
