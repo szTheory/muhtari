@@ -76,6 +76,13 @@ list(LENGTH rgb565 rgb565_modules)
 if(NOT modules EQUAL 1 OR NOT rgb565_modules EQUAL 1)
   message(FATAL_ERROR "foreign_core: ${CI}/libretro needs one core and one RGB565 core")
 endif()
+# A run killed between the swap and the restore below leaves another core in
+# the ci tree, and this copy is then the only one of its own.
+set(saved "${CI}/foreign-hashes/ci-core")
+if(EXISTS "${saved}")
+  message(FATAL_ERROR "foreign_core: an interrupted run left another core in place; delete "
+    "${module} and ${CI}/foreign-hashes, then build again")
+endif()
 file(SHA256 "${module}" ci_digest)
 file(SHA256 "${foreign_module}" foreign_digest)
 if(ci_digest STREQUAL foreign_digest)
@@ -112,7 +119,6 @@ endif()
 
 # From here the ci tree holds another core, so failures are collected and
 # raised only after its own core is back.
-set(saved "${work}/ci-core")
 file(COPY_FILE "${module}" "${saved}")
 set(fault "")
 file(COPY_FILE "${foreign_module}" "${module}" RESULT copied)
@@ -147,6 +153,7 @@ if(fault STREQUAL "")
   endif()
 endif()
 file(COPY_FILE "${saved}" "${module}")
+file(REMOVE "${saved}")
 if(NOT fault STREQUAL "")
   message(FATAL_ERROR "foreign_core: ${fault}")
 endif()

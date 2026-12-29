@@ -86,8 +86,11 @@ muhtari_add_test(NAME libretro.vendored
 # has no row of its own: it needs what their images build, so the nightly runs
 # it. Its refusals run here over dummy files.
 set(libretro_foreign ${PROJECT_BINARY_DIR}/tests/foreign-core)
-file(WRITE ${libretro_foreign}/ci/libretro/muhtari_libretro.so "ci\n")
-file(WRITE ${libretro_foreign}/ci/libretro/muhtari_libretro_rgb565.so "rgb565\n")
+foreach(tree IN ITEMS ci interrupted)
+  file(WRITE ${libretro_foreign}/${tree}/libretro/muhtari_libretro.so "ci\n")
+  file(WRITE ${libretro_foreign}/${tree}/libretro/muhtari_libretro_rgb565.so "rgb565\n")
+endforeach()
+file(WRITE ${libretro_foreign}/interrupted/foreign-hashes/ci-core "ci\n")
 foreach(file IN ITEMS libretro/muhtari_libretro.so runner/muhtari-run tests/muhtari-test-diag
     tests/muhtari-test-state tests/muhtari-test-ym2151)
   file(WRITE ${libretro_foreign}/same/${file} "ci\n")
@@ -110,6 +113,7 @@ file(WRITE ${libretro_foreign}/cases.log "${libretro_log}")
 foreach(case IN ITEMS
     "missing|-DCI=${libretro_foreign}/ci|-DFOREIGN=${libretro_foreign}/missing"
     "same_core|-DCI=${libretro_foreign}/ci|-DFOREIGN=${libretro_foreign}/same"
+    "interrupted|-DCI=${libretro_foreign}/interrupted|-DFOREIGN=${libretro_foreign}/same"
     "cases|-DCASE_LOG=${libretro_foreign}/cases.log")
   string(REPLACE "|" ";" case "${case}")
   list(POP_FRONT case name)
@@ -117,6 +121,8 @@ foreach(case IN ITEMS
     set(regex "foreign_core: missing tests/muhtari-test-state")
   elseif(name STREQUAL "same_core")
     set(regex "foreign_core: the foreign core equals the CI core")
+  elseif(name STREQUAL "interrupted")
+    set(regex "foreign_core: an interrupted run left another core in place")
   else()
     set(regex "foreign_core: libretro[.]host[.]xrgb8888 did not pass")
   endif()

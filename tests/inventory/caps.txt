@@ -11,7 +11,8 @@
 # The loaded-module rewind case, libretro.host.state_rewind: 782 + 1.
 # Three save-state level refusals of libretro.info_claims: 783 + 3.
 # The upstream info copy's comparison and its control: 786 + 2.
-ci	788
+# The qualification's refusal after an interrupted run: 788 + 1.
+ci	789
 emscripten	7
 fuzz	10
 # hygiene adds policy.inventory_ratchet.controls and

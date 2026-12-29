@@ -539,6 +539,7 @@ install.stage	install
 ladder.shared_definition	portable,title
 libretro.bios_failures	libretro,portable
 libretro.foreign_core.cases.self_test	libretro
+libretro.foreign_core.interrupted.self_test	libretro
 libretro.foreign_core.missing.self_test	libretro
 libretro.foreign_core.same_core.self_test	libretro
 libretro.host.audio	audio,libretro,portable
