@@ -542,6 +542,7 @@ libretro.foreign_core.cases.self_test	libretro
 libretro.foreign_core.interrupted.self_test	libretro
 libretro.foreign_core.missing.self_test	libretro
 libretro.foreign_core.same_core.self_test	libretro
+libretro.foreign_core.same_program.self_test	libretro
 libretro.host.audio	audio,libretro,portable
 libretro.host.battery	libretro,portable
 libretro.host.battery_order	libretro,portable

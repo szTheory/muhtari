@@ -93,7 +93,14 @@ endforeach()
 file(WRITE ${libretro_foreign}/interrupted/foreign-hashes/ci-core "ci\n")
 foreach(file IN ITEMS libretro/muhtari_libretro.so runner/muhtari-run tests/muhtari-test-diag
     tests/muhtari-test-state tests/muhtari-test-ym2151)
+  file(WRITE ${libretro_foreign}/ci/${file} "ci\n")
   file(WRITE ${libretro_foreign}/same/${file} "ci\n")
+  # The last program checked is the one left as the ci build made it.
+  set(content "foreign\n")
+  if(file STREQUAL "tests/muhtari-test-ym2151")
+    set(content "ci\n")
+  endif()
+  file(WRITE ${libretro_foreign}/same-program/${file} "${content}")
   if(NOT file STREQUAL "tests/muhtari-test-state")
     file(WRITE ${libretro_foreign}/missing/${file} "foreign\n")
   endif()
@@ -113,6 +120,7 @@ file(WRITE ${libretro_foreign}/cases.log "${libretro_log}")
 foreach(case IN ITEMS
     "missing|-DCI=${libretro_foreign}/ci|-DFOREIGN=${libretro_foreign}/missing"
     "same_core|-DCI=${libretro_foreign}/ci|-DFOREIGN=${libretro_foreign}/same"
+    "same_program|-DCI=${libretro_foreign}/ci|-DFOREIGN=${libretro_foreign}/same-program"
     "interrupted|-DCI=${libretro_foreign}/interrupted|-DFOREIGN=${libretro_foreign}/same"
     "cases|-DCASE_LOG=${libretro_foreign}/cases.log")
   string(REPLACE "|" ";" case "${case}")
@@ -121,6 +129,8 @@ foreach(case IN ITEMS
     set(regex "foreign_core: missing tests/muhtari-test-state")
   elseif(name STREQUAL "same_core")
     set(regex "foreign_core: the foreign core equals the CI core")
+  elseif(name STREQUAL "same_program")
+    set(regex "foreign_core: the foreign tests/muhtari-test-ym2151 equals the CI tree's")
   elseif(name STREQUAL "interrupted")
     set(regex "foreign_core: an interrupted run left another core in place")
   else()

@@ -89,6 +89,15 @@ if(ci_digest STREQUAL foreign_digest)
   # Nothing built by the other compiler would be under test.
   message(FATAL_ERROR "foreign_core: the foreign core equals the CI core")
 endif()
+# The hashes come from these programs, not from the core.
+foreach(program IN ITEMS "${foreign_run}" "${foreign_diag}" "${foreign_state}" "${foreign_ym}")
+  file(RELATIVE_PATH name "${FOREIGN}" "${program}")
+  file(SHA256 "${program}" program_digest)
+  file(SHA256 "${CI}/${name}" ci_program_digest)
+  if(program_digest STREQUAL ci_program_digest)
+    message(FATAL_ERROR "foreign_core: the foreign ${name} equals the CI tree's")
+  endif()
+endforeach()
 
 file(REMOVE "${CI}/hashes.txt")
 execute_process(COMMAND ${CMAKE_CTEST_COMMAND} --test-dir "${CI}" -R "^runner[.]hashes_file$"
