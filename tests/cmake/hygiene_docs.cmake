@@ -35,6 +35,7 @@ set(hygiene_docs_required
   docs.api_names
   docs.api_names.self_test
   policy.notices
+  policy.libretro_page policy.libretro_page.self_test
   abi.api_version
   abi.api_version.self_test)
 set(hygiene_docs_missing "")
@@ -47,4 +48,4 @@ if(hygiene_docs_missing)
   list(JOIN hygiene_docs_missing ", " hygiene_docs_missing_text)
   message(FATAL_ERROR "hygiene_docs: no longer lists: ${hygiene_docs_missing_text}")
 endif()
-message(STATUS "hygiene_docs: the hygiene inventory lists all seven documentation checks")
+message(STATUS "hygiene_docs: the hygiene inventory lists every required documentation check")

@@ -6,11 +6,13 @@ muhtari_add_test(NAME policy.ci_run.controls
     -DWORK=${CMAKE_BINARY_DIR}/policy/ci_run_fixture -P ${CMAKE_CURRENT_LIST_DIR}/ci_run.cmake
   LABELS policy TIMEOUT 10)
 
+# Windows arm64 is the slow lane: 8.42 s in run 52601711213, then over 10 s in run 52603534484.
+# Provisional 26 s until more samples.
 muhtari_add_test(NAME policy.nightly.controls
   COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR}
     -DWORK=${CMAKE_BINARY_DIR}/policy/nightly_controls
     -P ${CMAKE_CURRENT_LIST_DIR}/nightly.cmake
-  LABELS policy TIMEOUT 10)
+  LABELS policy TIMEOUT 26)
 
 muhtari_add_test(NAME policy.no_skip
   COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR} -P ${policy_scripts}/no_skip.cmake

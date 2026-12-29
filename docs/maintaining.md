@@ -398,6 +398,19 @@ prints for the row's image and tag, then update that target's `compiler_want` an
 What this does not establish: the two macOS targets have no recurring check, and a mirror can differ from
 libretro's live images; only a real libretro pipeline proves those.
 
+### Once listed
+
+muhtari is not listed now. These rules apply from the day it is:
+
+- libretro builds the core from `main` with no release gate, so every merge can reach players. To withdraw a
+  change, revert it on `main`.
+- Never force-push `main`: libretro's mirror only fast-forwards and would stall. The ruleset
+  `.github/rulesets/main.json` blocks it; keep it.
+- A change to the state format or behaviour revision can stop players' save states loading as soon as it merges.
+- A change to options, devices, firmware names or claims also needs pull requests to `libretro/libretro-super`
+  (info file) and `libretro/docs` (page). `policy.libretro_page` compares only part of the tracked page;
+  [libretro/upstream/README.md](../libretro/upstream/README.md) says which, with the files and steps.
+
 ## Repository settings
 
 `scripts/apply-repo-settings.sh` holds the repository's settings as code, and `.github/rulesets/main.json` holds the
@@ -466,7 +479,7 @@ See [Local GitHub Actions preflight](#local-github-actions-preflight) for when
 `act` can shorten feedback and which hosted results it cannot establish.
 
 Documentation edits still run full CI. The `hygiene` job runs the no-build documentation checks
-for claims wording, public API names, licence notices and the API version.
+for claims wording, public API names, licence notices, the API version and the libretro docs page.
 Check that job first for errors while the build jobs run. Full CI also checks
 the built runner and packaged content.
 

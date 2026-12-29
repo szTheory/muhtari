@@ -7,6 +7,21 @@ attached is refused with a line in the frontend's log such as
 `muhtari: content refused: unsupported board: bankset`; see the [BankSet diagnostic](bankset-tests.md) for
 the tested configurations and evidence limits.
 
+## Core Downloader
+
+muhtari is not in RetroArch's Core Downloader and has not been submitted. Install it from the latest release.
+On desktop, download the archive for your platform from the
+[releases page](https://github.com/szTheory/muhtari/releases/latest), then copy the core module and `.info` file into
+RetroArch's Cores and Core Info directories. For the web, see the [Emscripten bundle](#portable-emscripten-bundle).
+
+| Platform | If muhtari is listed |
+|---|---|
+| Linux x64 and arm64, Windows x64, macOS Intel and Apple silicon | covered when listed |
+| Windows arm64, web ([Emscripten bundle](#portable-emscripten-bundle)) | release archive only |
+| Android, iOS, tvOS, 32-bit native systems, consoles | no build |
+
+"Covered when listed" describes the [build recipe](../.gitlab-ci.yml); it is not a promise of listing.
+
 ## Controls
 
 The RetroPad follows the ProSystem core's layout, so remaps made for it carry over.
