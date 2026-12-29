@@ -31,6 +31,7 @@ on:
       - CMakeLists.txt
       - CMakePresets.json
       - cmake/**
+      - host/**
       - include/**
       - pins.txt
       - scripts/fetch-pin.sh

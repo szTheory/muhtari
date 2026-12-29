@@ -342,7 +342,7 @@ the run's ID as `MUHTARI_PROP_SEED`. A property failure fails the nightly; no me
 Job bound: 2x the slowest of 11 runs. Per-test: 2x one run, provisional.
 A pull request runs this workflow only when it changes a file in the trigger's `paths`: this workflow and
 `.github/workflows/be-equality.yml`, `CMakeLists.txt`, `CMakePresets.json`, `pins.txt`, `scripts/fetch-pin.sh`, and any
-file under `cmake/`, `include/`, `libretro/`, `runner/`, `src/`, `tests/` and `tools/`. It runs every job but `prop` and
+file under `cmake/`, `host/`, `include/`, `libretro/`, `runner/`, `src/`, `tests/` and `tools/`. It runs every job but `prop` and
 the report, so it writes no issue.
 
 **Bumping the vector pin.** One `ci:` pull request: set the new commit in the `sst-6502-v1` row and the sample's

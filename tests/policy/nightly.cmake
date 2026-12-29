@@ -124,6 +124,33 @@ if(fault_detected)
   message(FATAL_ERROR "nightly: control failed to reject a tolerated qualification failure")
 endif()
 
+# Fault prevented: a pull request that changes what libretro's compilers build
+# merging without the qualification, which would first run the next night.
+function(nightly_qualify_paths_valid content result)
+  string(REGEX MATCH "\n  pull_request:\n    paths:\n((      - [^\n]*\n)*)" paths "${content}")
+  set(valid TRUE)
+  foreach(path IN ITEMS .gitlab-ci.yml CMakeLists.txt pins.txt scripts/libretro-linux.sh
+      cmake/** host/** include/** libretro/** runner/** src/** tests/**)
+    string(FIND "${paths}" "\n      - ${path}\n" at)
+    if(at LESS 0)
+      set(valid FALSE)
+    endif()
+  endforeach()
+  set(${result} "${valid}" PARENT_SCOPE)
+endfunction()
+
+nightly_qualify_paths_valid("${workflow}" triggered)
+if(NOT triggered)
+  message(FATAL_ERROR
+    "nightly: a pull request must run the qualification for every file it builds or reads")
+endif()
+
+string(REPLACE "      - host/**\n" "" untriggered "${workflow}")
+nightly_qualify_paths_valid("${untriggered}" fault_detected)
+if(fault_detected)
+  message(FATAL_ERROR "nightly: control failed to reject a path filter that omits host/")
+endif()
+
 # Fault prevented: a cancelled property run reported as a good night. Runs the
 # report step's own jq program on synthetic results of the jobs it needs.
 find_program(NIGHTLY_JQ jq REQUIRED)
