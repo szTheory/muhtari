@@ -3948,14 +3948,21 @@ static void rewind_cart(int slot)
     history.states = NULL;
 }
 
-/* files[0] changes its picture under input, files[1] plays sound; without
-   both, the comparisons would hold for a core that showed or played nothing. */
+/* files[0] changes its picture under input, files[1] plays sound that changes
+   between frames; without both, the comparisons would hold for a core that
+   showed or played the same thing throughout. */
 static void case_state_rewind(void)
 {
+    unsigned i, changed = 0u;
+
     rewind_cart(0);
     CHECK(history.video[119] != history.video[REWIND_FRAMES - 1u]);
     rewind_cart(1);
     CHECK(history.nonzero > 0);
+    for (i = 1u; i < REWIND_FRAMES; i++) {
+        changed += history.audio[i] != history.audio[i - 1u];
+    }
+    CHECK(changed > 0u);
 }
 
 int main(int argc, char **argv)
