@@ -11,6 +11,8 @@ See the [project status](docs/status.md), [compatibility evidence](docs/compatib
 
 ## Install in RetroArch (macOS, Apple Silicon)
 
+muhtari is not in RetroArch's Core Downloader and has not been submitted. Install it from the latest release. See [which platforms a listing would cover](docs/libretro.md#core-downloader).
+
 On Apple Silicon, this command assumes RetroArch is installed in its usual location and the running RetroArch
 process is native arm64. It puts the core and its information file into RetroArch's configured folders:
 

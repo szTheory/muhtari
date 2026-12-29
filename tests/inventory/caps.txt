@@ -13,7 +13,9 @@
 # The upstream info copy's comparison and its control: 786 + 2.
 # The qualification's refusals after an interrupted run and of a program the
 # ci tree also built: 788 + 2.
-ci	790
+# The libretro documentation page check and its self test: ci 790 + 2, hygiene
+# 58 + 2, wasm32 722 + 2.
+ci	792
 emscripten	7
 fuzz	10
 # hygiene adds policy.inventory_ratchet.controls and
@@ -28,8 +30,8 @@ fuzz	10
 # their three self tests, and the membership pin policy.docs_hygiene with its
 # self test: 48 -> 57.
 # The libretro recipe check's self test: 57 -> 58.
-hygiene	58
+hygiene	60
 library	47
 nofp	20
 vectors-full	258
-wasm32	722
+wasm32	724

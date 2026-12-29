@@ -805,7 +805,7 @@ include(${CMAKE_CURRENT_LIST_DIR}/../policy/version.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/../policy/docs.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/../abi/api_version.cmake)
 
-# The four no-build documentation checks and their three self tests stay in the
+# The no-build documentation checks and their self tests stay in the
 # hygiene inventory. The configure-time equality check catches a name leaving
 # only the registration or only the inventory; this pin catches a push that
 # drops a name from both.
