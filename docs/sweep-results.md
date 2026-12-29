@@ -11,7 +11,8 @@ the published runner. The counts are not a compatibility claim, and pinned rows 
 ## Why the core is not marked experimental
 
 RetroArch's Core Downloader hides experimental cores by default. The libretro core's mark is off on boot evidence
-only: no title is verified playable, and there is no claim of universal title compatibility.
+only: no title is verified playable, and there is no claim of universal title compatibility. The sweep runs the
+library and the runner, not the libretro core or RetroArch; the libretro host checks load the core with test images.
 
 It stays off while:
 
