@@ -3,8 +3,38 @@
 The first three runs of the [local sweep](local-sweep.md) on 2026-12-17 and 2026-12-18, on macOS arm64, over the same 909
 `.a78` and `.bin` files: one before and one after a correction the first run led to, and a third on the shipped
 XM loader. A fourth, on 2026-12-19, judged a wider collection in place. The first three commit ids are from the
-development branch, before it was squashed onto `main`; the fourth is a `main` commit. The counts are not a
-compatibility claim, and pinned rows in the [compatibility page](compatibility.md) stay not evaluated.
+development branch, before it was squashed onto `main`; the fourth is a `main` commit. A fifth, on 2026-12-24, used
+the published runner. The counts are not a compatibility claim, and pinned rows in the
+[compatibility page](compatibility.md) stay not evaluated. What they are used for is in
+[Why the core is not marked experimental](#why-the-core-is-not-marked-experimental).
+
+## Why the core is not marked experimental
+
+RetroArch's Core Downloader hides experimental cores by default. The libretro core's mark is off on boot evidence
+only: no title is verified playable, and there is no claim of universal title compatibility.
+
+It stays off while:
+
+- CI passes, including the libretro host checks, and builds from libretro's Linux and Windows compilers give the
+  same test hashes ([how that is checked](maintaining.md#libretro-recipe)).
+- When the core is submitted to libretro, the latest local sweep used the same core sources, judged at least two
+  thirds of the pinned entries, and each failed entry has a recorded disposition with no known Muhtari fault among
+  them.
+
+A later failure that the reference avoids reopens this: fix it or restore the mark. A failed entry is never counted
+as a pass.
+
+The latest sweep is [2026-12-24, with the published runner](#2026-12-24--published-runner) (release commit
+`3b2943612e39`, macOS arm64): 141 of 204 pinned entries matched, boot checks 138 pass and 3 fail, 63 absent. That
+section gives no reason codes, so they come from the [2026-12-19 run](#2026-12-19) (core commit `d43907fe9416`). The
+core sources are identical at both commits, and the core gives the same output for the same input. The dispositions
+come from a comparison with `ProSystem 1.3e 8a88014` on 2026-12-17 and were carried to the later runs.
+
+| Failed entry | Reason code | Disposition |
+| --- | --- | --- |
+| First | `one-frame` | draws after frame 120, past the check's window, as the released ProSystem core does |
+| Second | `one-frame` | draws after frame 120, past the check's window, as the released ProSystem core does |
+| Third | `no-dma` | does not draw within 600 frames; the reference does not draw it either; cause not established |
 
 ## 2026-12-24 — published runner
 

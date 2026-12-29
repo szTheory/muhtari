@@ -1,9 +1,11 @@
 # User-facing wording check, run as
 #   cmake -DROOT=<source dir> -P claims_wording.cmake
 # Fault prevented: README.md or the libretro .info drops its disclaimer that
-# the evidence covers only the rows listed, or a user-facing file overclaims
-# compatibility. The phrase list below is the whole deny list; it is matched
-# without regard to case in README.md, docs/*.md and libretro/*.info.in.
+# the evidence covers only the rows listed; the .info or the sweep page, which
+# says why the core is not marked experimental, stops saying that no title is
+# verified playable; or a user-facing file overclaims compatibility. The phrase
+# list below is the whole deny list; it is matched without regard to case in
+# README.md, docs/*.md and libretro/*.info.in.
 if(NOT IS_DIRECTORY "${ROOT}")
   message(FATAL_ERROR "claims_wording: -DROOT=<source dir> is required")
 endif()
@@ -11,31 +13,33 @@ endif()
 set(readme_sentence
   "Evidence covers the rows listed; there is no claim of universal title compatibility.")
 set(info_sentence "No universal title compatibility.")
+set(playable_phrase "no title is verified playable")
 set(deny "whole[ -]library" "every game" "all games" "fully compatible" "full compatibility")
 
 set(problems "")
 file(GLOB info_files "${ROOT}/libretro/*.info.in")
 file(GLOB doc_files "${ROOT}/docs/*.md")
 
-# The disclaimer is required where users read it.
-if(EXISTS "${ROOT}/README.md")
-  file(READ "${ROOT}/README.md" text)
-  string(FIND "${text}" "${readme_sentence}" at)
-  if(at EQUAL -1)
-    string(APPEND problems "\n  README.md: missing \"${readme_sentence}\"")
+# Adds a problem for each phrase after rel that the file does not hold.
+function(require_phrases rel)
+  if(NOT EXISTS "${ROOT}/${rel}")
+    string(APPEND problems "\n  ${rel}: file is missing")
+  else()
+    file(READ "${ROOT}/${rel}" text)
+    foreach(phrase IN LISTS ARGN)
+      string(FIND "${text}" "${phrase}" at)
+      if(at EQUAL -1)
+        string(APPEND problems "\n  ${rel}: missing \"${phrase}\"")
+      endif()
+    endforeach()
   endif()
-else()
-  string(APPEND problems "\n  README.md: file is missing")
-endif()
-if(EXISTS "${ROOT}/libretro/muhtari_libretro.info.in")
-  file(READ "${ROOT}/libretro/muhtari_libretro.info.in" text)
-  string(FIND "${text}" "${info_sentence}" at)
-  if(at EQUAL -1)
-    string(APPEND problems "\n  libretro/muhtari_libretro.info.in: missing \"${info_sentence}\"")
-  endif()
-else()
-  string(APPEND problems "\n  libretro/muhtari_libretro.info.in: file is missing")
-endif()
+  set(problems "${problems}" PARENT_SCOPE)
+endfunction()
+
+# The disclaimers are required where users read them.
+require_phrases(README.md "${readme_sentence}")
+require_phrases(libretro/muhtari_libretro.info.in "${info_sentence}" "${playable_phrase}")
+require_phrases(docs/sweep-results.md "${playable_phrase}")
 
 # No user-facing file overclaims.
 set(scanned "")
