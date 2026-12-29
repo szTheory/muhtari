@@ -390,6 +390,11 @@ The three `qualify` jobs in `nightly.yml` also run on pull requests that touch t
 checks. Their images are Docker Hub mirrors pinned in `pins.txt`; the Windows one is the gcc16 image Docker Hub
 carries, under another name than the template's.
 
+The `libretro-linux-aarch64-image` and `libretro-windows-x64-image` rows have no CMake row beside them, because
+those images carry their own. To bump one, take the digest that `docker buildx imagetools inspect <image>:<tag>`
+prints for the row's image and tag, then update that target's `compiler_want` and `cmake_want` in the script's
+`case` block. The build fails until both match the image.
+
 What this does not establish: the two macOS targets have no recurring check, and a mirror can differ from
 libretro's live images; only a real libretro pipeline proves those.
 
